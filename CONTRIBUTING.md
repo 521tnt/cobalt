@@ -72,7 +72,7 @@ python cobalt.py test
 
 ### B. 加一个新组件
 
-1. 在 `components.css` 里按现有分节写（用 `.cb-xxx` 前缀，只用 `var(--token)`）
+1. 在 `components.css` 里按现有分节写（类名统一 `cb-` 前缀，只用 `var(--token)`）
 2. 五态齐全：Rest / Hover / Pressed / Focus / Disabled
 3. 在 `COMPONENTS.md` 里补一条说明（含 HTML 结构）
 4. 加到 `preview.html` 里能看到

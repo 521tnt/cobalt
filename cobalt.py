@@ -2049,30 +2049,62 @@ def cmd_test() -> int:
 
     print("\n32. COMPONENTS.md 里的数值必须和 components.css 一致")
     # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
-    # 这里抽查几个最常被引用的数值（宽高、最大宽）。
-    # 抽查不是全覆盖，但动到这些值中的任何一个都会被拦下来。
+    # 这里从文档里**解析出数字**，再去 CSS 里取值比对 —— 不是两边各写一份常量。
+    # 支持 var(--space-*) 这类 token：先换成 tokens.css 里的实际值再比。
     _comp = (ROOT / "COMPONENTS.md").read_text(encoding="utf-8")
     _css6 = (ROOT / "components.css").read_text(encoding="utf-8")
+    _tok6 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+
+    def _token(name):
+        # 传进来的可能是 "--space-6"，也可能是 "space-6"，统一去掉前缀
+        name = name.lstrip("-")
+        m = re.search(r"--" + name + r":\s*([^;]+);", _tok6)
+        return m.group(1).strip() if m else None
+
+    def _resolve(v):
+        def _r(m):
+            tv = _token(m.group(1))
+            return tv if tv else m.group(0)
+        return re.sub(r"var\((--[\w-]+)(?:,[^)]*)?\)", _r, v)
 
     def _section(header):
         m = re.search(r"(?s)## " + header + r".*?(?=\n## |\n# )", _comp)
         return m.group(0) if m else ""
 
-    def _css_px(sel, prop):
+    def _css_nums(sel, prop):
+        """取 CSS 规则里某个属性的所有 px 数值（token 已解析）。"""
+        # 规则前面可能是换行，也可能是上一条规则的 "}"（没有空行）
         i = _css6.find("\n" + sel + " {")
         if i == -1:
+            i = _css6.find("}" + sel + " {")
+            if i != -1:
+                i += 1
+        if i == -1:
             return None
+        # 从 { 之后开始切片：否则「第一个属性」前面是选择器而不是 ; 或行首，会漏掉
+        i = _css6.find("{", i) + 1
         j = _css6.find("}", i)
-        m = re.search(prop + r"\s*:\s*(\d+)px", _css6[i:j])
-        return int(m.group(1)) if m else None
+        m = re.search(r"(?:^|;)\s*" + prop + r"\s*:\s*([^;]+)", _css6[i:j])
+        if not m:
+            return None
+        return [int(x) for x in re.findall(r"(\d+)px", _resolve(m.group(1)))]
 
+    # (章节, 文档里的数值模式, 说明, CSS 选择器, CSS 属性)
     _pairs6 = [
         ("C2 Toast", r"宽 (\d+) ·", "Toast 宽度", ".cb-toast", "width"),
+        ("C2 Toast", r"内边距 (\d+) (\d+)", "Toast 内边距", ".cb-toast", "padding"),
         ("C4 Drawer", r"宽 (\d+)", "Drawer 宽度", ".cb-drawer", "width"),
+        ("C4 Drawer", r"头部高 (\d+)", "Drawer 头部高", ".cb-drawer .cb-head", "height"),
         ("C3 ContentDialog", r"最大宽 (\d+)", "Dialog 最大宽", ".cb-dialog", "max-width"),
+        ("C3 ContentDialog", r"内边距 (\d+)", "Dialog 内边距", ".cb-dialog", "padding"),
         ("B7 Tooltip", r"最大宽 (\d+)", "Tooltip 最大宽", ".cb-tooltip", "max-width"),
+        ("B7 Tooltip", r"内边距 (\d+) (\d+)", "Tooltip 内边距", ".cb-tooltip", "padding"),
         ("B3 DataGrid", r"表头：高 (\d+)", "表格表头高", ".cb-datagrid thead th", "height"),
+        ("B8 Popover", r"min (\d+)", "弹出层最小宽", ".cb-flyout", "min-width"),
+        ("B8 Popover", r"max (\d+)", "弹出层最大宽", ".cb-flyout", "max-width"),
+        ("A15 SegmentedControl", r"圆角 (\d+)", "分段控件圆角", ".cb-segmented", "border-radius"),
     ]
+
     _bad6 = []
     for _hdr6, _pat6, _label6, _sel6, _prop6 in _pairs6:
         _chunk6 = _section(_hdr6)
@@ -2081,14 +2113,14 @@ def cmd_test() -> int:
             continue
         _m6 = re.search(_pat6, _chunk6)
         if not _m6:
-            _bad6.append(f"{_label6}：文档里找不到数值声明")
+            _bad6.append(f"{_label6}：文档里找不到这条声明")
             continue
-        _dv6 = int(_m6.group(1))
-        _cv6 = _css_px(_sel6, _prop6)
+        _dv6 = [int(g) for g in _m6.groups()]
+        _cv6 = _css_nums(_sel6, _prop6)
         if _cv6 is None:
             _bad6.append(f"{_label6}：CSS 里找不到 {_sel6} {{ {_prop6} }}")
         elif _dv6 != _cv6:
-            _bad6.append(f"{_label6}：文档写 {_dv6}，CSS 是 {_cv6}")
+            _bad6.append(f"{_label6}：文档 {_dv6}，CSS {_cv6}")
 
     if _bad6:
         no(f"{len(_bad6)} 处文档与实现不一致", "; ".join(_bad6[:4]))
@@ -2381,7 +2413,8 @@ def cmd_test() -> int:
     _cc = (ROOT / "components.css").read_text(encoding="utf-8")
     _lib = set(re.findall(r"\.(cb-[\w-]+)", _cc))
     _DOCS = ["README.md", "SPEC.md", "COMPONENTS.md", "PATTERNS.md",
-             "RECIPES.md", "ONBOARDING.md", "AI-CONTRACT.md", "REFERENCE.md"]
+             "RECIPES.md", "ONBOARDING.md", "AI-CONTRACT.md", "REFERENCE.md",
+             "CONTRIBUTING.md", "integrations/stacks.md"]
     _bad = {}
     for _d in _DOCS:
         _p = ROOT / _d
