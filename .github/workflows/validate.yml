@@ -86,7 +86,9 @@ jobs:
         run: python cobalt.py api
 
       - name: 组件库必须 lint-clean
-        run: python cobalt.py lint components.css examples/
+        # 之前只检查 components.css 和 examples/ —— 根目录那三个页面从来没 lint 过。
+        # 而 preview.html 是最大的那个文件（7000+ 行），最该检查的恰恰是它。
+        run: python cobalt.py lint components.css examples/ preview.html index.html verify.html
 
       - name: 版本号必须与 CHANGELOG 一致
         run: |

@@ -50,7 +50,10 @@ body { min-height: 100vh; }
   }
   .toc-panel[hidden] { display: none; }
   .toc-panel a {
-    display: block; height: 28px; line-height: 28px;
+    /* 高度要跟随密度：24 是 default 下的 sm 控件高，再加 4 的内边距
+       得到 28 —— 但三档密度都会跟着变，而不是钉死在 28。 */
+    display: block; height: calc(var(--control-height-sm) + var(--space-1));
+    line-height: calc(var(--control-height-sm) + var(--space-1));
     padding: 0 var(--space-3); border-radius: var(--corner-control);
     font-size: var(--font-size-caption); color: var(--text-fill-primary); text-decoration: none;
   }

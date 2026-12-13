@@ -13,6 +13,122 @@
 
 ---
 
+## [2.32.0] — 2026-12-14
+
+### 12 个组件的高度其实不跟密度
+
+`data-density` 切到 `compact` 时，按钮变小了、输入框变小了 ——
+但这些东西没变：
+
+```
+.cb-datagrid thead th     32 / 32 / 32
+.cb-bulkbar               32 / 32 / 32
+.cb-nav-header            40 / 40 / 40
+.cb-palette-item          40 / 40 / 40
+.cb-drawer .cb-head       56 / 56 / 56
+...
+```
+
+浏览器实测出来的，不是猜的。
+
+**为什么一直没发现**：检查 28 号称「所有控件高度都走 density token」，
+但它内部有个 12 个类名的白名单 —— 而 datagrid、bulkbar、drawer、palette
+都是后来加的，从来没进过那个名单。
+
+> 一个检查的名字比它的实际范围大，比没有检查更危险。
+
+### 修
+
+12 条全部改成 token 组合，**default 档下的渲染值完全不变**：
+
+| 选择器 | 原来 | 现在 | default 值 |
+|---|---|---|---|
+| `.cb-calendar-nav` | `28px` | `calc(var(--control-height) - var(--space-1))` | 28 |
+| `.cb-datagrid thead th` | `32px` | `var(--control-height)` | 32 |
+| `.cb-bulkbar` | `32px` | `var(--control-height)` | 32 |
+| `.cb-infobar .cb-close` | `24px` | `var(--control-height-sm)` | 24 |
+| `.cb-toast .cb-close` | `24px` | `var(--control-height-sm)` | 24 |
+| `.cb-drawer .cb-head` | `56px` | `calc(var(--control-height) + var(--space-6))` | 56 |
+| `.cb-drawer .cb-head .cb-close` | `32px` | `var(--control-height)` | 32 |
+| `.cb-nav-header` | `40px` | `var(--list-item-height)` | 40 |
+| `.cb-taginput .cb-title` | `24px` | `var(--control-height-sm)` | 24 |
+| `.cb-palette .cb-search` | `48px` | `calc(var(--control-height) + var(--space-4))` | 48 |
+| `.cb-palette .cb-palette-item` | `40px` | `var(--list-item-height)` | 40 |
+| `.cb-palette .cb-foot` | `32px` | `var(--control-height)` | 32 |
+
+浏览器实测（compact / default / spacious）：
+
+```
+datagrid thead th   28 / 32 / 40
+bulkbar             24 / 32 / 40
+nav-header          28 / 40 / 48
+```
+
+### 检查 28 的白名单从 12 个扩到 22 个
+
+并改成报出实际检查了几个类：
+
+```
+✓ 22 类控件的 height 都走 density token，没有写死
+```
+
+扩完立刻抓到一个漏网的：`.cb-step .cb-dot` 24px。查了一下 ——
+那是步骤条上的圆点，装饰元素，固定尺寸是**对的**。所以把 `cb-step`
+从名单里去掉了，而不是硬改成 token。
+
+**不是所有写死的高度都错。** 装饰性的（圆点、头像、徽章、分隔线、滑块几何）
+本来就该固定。检查要能区分这两种，而不是一刀切。
+
+### 检查 32 学会了算 calc()
+
+改完之后检查 32 立刻报错：
+
+```
+Drawer 头部高：文档 [56]，CSS [32, 24]
+```
+
+因为它把 `calc(var(--control-height) + var(--space-6))` 里的数字全抓出来
+当成两个独立的值。加了个只支持「两个 px 加减」的求值器：
+
+```python
+calc(32px + 24px) → 56px
+```
+
+不支持更复杂的表达式 —— **宁可算不出来报错，也不要悄悄算错。**
+
+### 顺手清理了一个绕过组件库的页面
+
+`verify.html` 用的是 `class="btn"`，不是 `cb-btn` —— 它自带一套按钮和卡片样式，
+是 `cb-` 前缀改名之前留下的。它只引了 `tokens.css`，没引 `components.css`。
+
+现在改成 `cb-btn` / `cb-card`，删掉本地那套实现，并补上 `components.css`。
+实测按钮高度 24/32/40 跟着密度走了。
+
+### 预览页的目录面板也写死了高度
+
+上一轮加目录时写了 `height: 28px`。现在改成：
+
+```css
+height: calc(var(--control-height-sm) + var(--space-1));
+```
+
+default 下还是 28px，但三档密度都会跟着变。
+
+### CI 的 lint 范围扩到根目录三个页面
+
+之前只 lint `components.css` 和 `examples/`。
+`preview.html`（最大的那个文件）从来没被 lint 过 —— 上面那个 28px 就是这么漏的。
+
+### 新增检查 36：所有 JS 文件必须能通过语法检查
+
+`audit_render.js` / `audit_behavior.js` / `audit_runner.js` 是三个
+「只在浏览器里跑」的文件，没有任何静态校验。一个语法错误 = 页面上静默没有审计。
+
+现在统一跑 `node --check`（6 个文件）。验证：在 `audit_runner.js` 里多写一个
+`}` → `✗ 1 个 JS 文件语法错误` → 还原。
+
+---
+
 ## [2.31.0] — 2026-12-14
 
 ### CI 里漏了一整个测试套件

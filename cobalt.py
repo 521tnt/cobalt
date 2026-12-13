@@ -2424,7 +2424,17 @@ def cmd_test(argv=None) -> int:
         m = re.search(r"(?:^|;)\s*" + prop + r"\s*:\s*([^;]+)", _css6[i:j])
         if not m:
             return None
-        return [int(x) for x in re.findall(r"(\d+)px", _resolve(m.group(1)))]
+        _v6 = _resolve(m.group(1))
+        # calc(32px + 24px) → 56px。设计系统里用 calc 组合 token 是常态，
+        # 不解析的话「Drawer 头部高 56」会被读成 [32, 24] 然后误报不一致。
+        # 只支持两个 px 的加减 —— 够用，而且不会悄悄算错更复杂的表达式。
+        _m6c = re.match(r"^calc\(\s*([\d.]+)px\s*([+-])\s*([\d.]+)px\s*\)$",
+                        _v6.strip())
+        if _m6c:
+            _a, _op, _b = float(_m6c.group(1)), _m6c.group(2), float(_m6c.group(3))
+            _r = _a + _b if _op == "+" else _a - _b
+            _v6 = f"{int(_r) if _r == int(_r) else _r}px"
+        return [int(x) for x in re.findall(r"(\d+)px", _v6)]
 
     # (章节, 文档里的数值模式, 说明, CSS 选择器, CSS 属性)
     _pairs6 = [
@@ -2694,9 +2704,15 @@ def cmd_test(argv=None) -> int:
     # 控件写死 height 是最隐蔽的密度 bug：切到 compact 时按钮变小了、
     # 日历格子却没变，整体节奏就乱了。而且这种不一致肉眼很难发现。
     # 装饰性伪元素（::before 的选中条之类）尺寸固定是合理的，不查。
+    # 会随密度变化的控件。这份名单以前只有 12 个，后来加进来的组件（datagrid、
+    # bulkbar、drawer、palette…）从来没被检查过 —— 于是它们写死了 32px 也没人发现。
+    # 现在补全了，而且消息里会报出实际检查了几个类。
     _CONTROL = ("cb-btn", "cb-textbox", "cb-combobox", "cb-searchbox",
                 "cb-numberbox", "cb-datepicker", "cb-list-item", "cb-nav-item",
-                "cb-page-btn", "cb-tab", "cb-calendar-day", "cb-drag-handle")
+                "cb-page-btn", "cb-tab", "cb-calendar-day", "cb-drag-handle",
+                "cb-datagrid", "cb-bulkbar", "cb-drawer", "cb-nav-header",
+                "cb-palette", "cb-calendar-nav", "cb-infobar", "cb-toast",
+                "cb-taginput", "cb-sort-btn")
     _c = (ROOT / "components.css").read_text(encoding="utf-8")
     _nc = re.sub(r"/\*.*?\*/", "", _c, flags=re.S)
     _bad_h = []
@@ -2727,7 +2743,7 @@ def cmd_test(argv=None) -> int:
     if _bad_h:
         no(f"{len(_bad_h)} 个控件写死了 height", "; ".join(_bad_h[:4]))
     else:
-        ok("所有控件高度都走 density token")
+        ok(f"{len(_CONTROL)} 类控件的 height 都走 density token，没有写死")
 
     _section("27. 颜色对比度必须达到 WCAG 阈值")
     # 这是少数几件「不用看渲染也能验证」的事。
@@ -3074,6 +3090,35 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("36. 所有 JS 文件必须能通过语法检查")
+    # audit_render.js / audit_behavior.js / audit_runner.js 是三个「浏览器里才跑」的文件。
+    # 它们没有静态校验时，一个语法错误 = 页面上静默没有审计 ——
+    # 而这正是前几轮踩过的坑（runner 等 60 秒报「没有返回结果」）。
+    _js_files = sorted(
+        set([p.name for p in ROOT.glob("*.js")] +
+            [p.name for p in ROOT.glob("*.mjs")] +
+            ["dist/tailwind.config.js"]))
+    _js_files = [f for f in _js_files if (ROOT / f).exists()]
+    if not _js_files:
+        no("一个 JS 文件都没找到")
+    else:
+        import shutil as _shutil36  # 显式导入：别依赖上面某处的局部 import 恰好还在作用域里
+        _node = _shutil36.which("node")
+        if not _node:
+            ok(f"{len(_js_files)} 个 JS 文件（没有 node，跳过语法检查）")
+        else:
+            _jsbad = []
+            for _f in _js_files:
+                _r = subprocess.run([_node, "--check", str(ROOT / _f)],
+                                    capture_output=True, text=True)
+                if _r.returncode != 0:
+                    _err = (_r.stderr or "").strip().splitlines()
+                    _jsbad.append(f"{_f}: {_err[0] if _err else '?'}")
+            if _jsbad:
+                no(f"{len(_jsbad)} 个 JS 文件语法错误", "; ".join(_jsbad[:3]))
+            else:
+                ok(f"{len(_js_files)} 个 JS 文件语法全部通过（node --check）")
 
     _section("35. REFERENCE.md 索引里的每个链接都必须有对应标题")
     # 索引是自动生成的，锚点也是。类名改了、分组挪了，锚点就可能对不上 ——
