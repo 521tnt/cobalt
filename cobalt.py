@@ -2184,6 +2184,38 @@ def cmd_test() -> int:
                 no(f"preview 与组件库有 {len(mismatch)} 处声明不一致",
                    ", ".join(mismatch[:8]) + "  —— 改了组件库要同步 preview.html")
 
+    print("\n19. 组件参考文档必须是最新的")
+    # REFERENCE.md / components.json 由 gen_reference.py 从源码生成。
+    # 生成物一旦过期，用户/AI 看到的用法就是错的 —— 所以必须比对。
+    ref_md = ROOT / "REFERENCE.md"
+    comp_json = ROOT / "components.json"
+    if not ref_md.exists() or not comp_json.exists():
+        no("REFERENCE.md 或 components.json 不存在", "python cobalt.py ref")
+    else:
+        before = (ref_md.read_text(encoding="utf-8"),
+                  comp_json.read_text(encoding="utf-8"))
+        r = subprocess.run([sys.executable, "gen_reference.py"], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace")
+        after = (ref_md.read_text(encoding="utf-8"),
+                 comp_json.read_text(encoding="utf-8"))
+        if r.returncode != 0:
+            no("生成组件参考失败", (r.stderr or "")[-300:])
+        elif before != after:
+            no("组件参考已过期（源码改了但没重新生成）", "python cobalt.py ref")
+        else:
+            man = json.loads(after[1])
+            ok(f"组件参考最新（{len(man['components'])} 个组件，"
+               f"{man['counts']['variants']} 个变体）")
+
+        # 每个组件都要有用法示例，否则文档等于没说
+        man = json.loads(after[1])
+        noex = [b for b, e in man["components"].items() if not e.get("example")]
+        if noex:
+            no(f"{len(noex)} 个组件没有用法示例", ", ".join(noex[:8]))
+        else:
+            ok("每个组件都有 HTML 用法示例")
+
     print("\n18. doctor 在当前仓库应无阻塞问题")
     r = subprocess.run([sys.executable, "cobalt.py", "doctor"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
@@ -2350,6 +2382,16 @@ def main():
 
     if cmd == "doctor":
         return cmd_doctor()
+
+    if cmd == "ref":
+        import subprocess as _sp
+        r = _sp.run([sys.executable, "gen_reference.py"], cwd=ROOT,
+                    capture_output=True, text=True, encoding="utf-8",
+                    errors="replace")
+        print(r.stdout, end="")
+        if r.stderr:
+            print(r.stderr, end="", file=sys.stderr)
+        return r.returncode
 
     if cmd == "test":
         return cmd_test()

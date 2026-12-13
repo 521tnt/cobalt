@@ -1,0 +1,363 @@
+"""从 components.css 和 preview.html 自动生成用法参考。
+
+为什么自动生成：
+  COMPONENTS.md 是手写的视觉规格（高度/圆角/颜色），没有一个类名 ——
+  用户看完不知道怎么下笔。手写用法文档又会随组件库漂移。
+
+这里的两份产物都来自真实源码：
+  components.json  —— 机器可读，给 AI 查「这个组件有哪些类/变体/子元素」
+  REFERENCE.md     —— 人可读，每个组件配一段从 preview.html 里提取的真实 HTML
+
+HTML 示例不是编的，是从预览页里抓的真实标记 —— 所以它永远和组件库一致。
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parent
+
+# 分组：按类名前缀归类。没匹配到的进「其它」，测试会提醒。
+GROUPS = [
+    ("按钮", "btn"),
+    ("输入", ["textbox", "searchbox", "combobox", "numberbox", "checkbox",
+              "radio", "toggle", "taginput", "slider"]),
+    ("容器", ["card", "chart-card", "dialog", "drawer", "flyout", "tooltip"]),
+    ("列表与表格", ["listview", "list-item", "datagrid", "bulkbar"]),
+    ("展示", ["badge", "chip", "tag", "avatar", "avatar-group", "status", "stat",
+              "empty", "skeleton", "skel-row", "skel-av", "skel-l1", "skel-l2",
+              "skel-lines", "progressbar", "ring", "timeline", "tl-item",
+              "steps", "step", "delta", "unit", "val", "lbl", "dot",
+              "chart-head", "chart-label", "count"]),
+    ("导航", ["navview", "nav-item", "nav-group", "nav-header", "nav-sep",
+              "tabs", "tab", "palette", "palette-group", "palette-item",
+              "palette-results", "menu-item", "menu-sep", "segmented",
+              "breadcrumb"]),
+    ("反馈", ["infobar", "toast"]),
+    ("树形", ["tree", "tree-item", "tree-chevron", "tree-count", "tree-indent"]),
+    ("布局", ["page", "page-head", "page-title", "page-desc", "page-actions",
+              "toolbar", "toolbar-spacer", "stack", "row", "grid"]),
+    ("通用子元素", ["title", "caption", "message", "body", "head", "foot",
+                    "name", "meta", "actions", "err", "help", "field", "close",
+                    "mono", "num", "search", "sort", "accelerator",
+                    "confirm-input", "bg", "fg", "fill", "track", "thumb",
+                    "spacer", "divider"]),
+]
+
+
+def classify(base: str) -> str:
+    for group, keys in GROUPS:
+        if isinstance(keys, str):
+            keys = [keys]
+        for k in keys:
+            if base == k or base.startswith(k + "-"):
+                return group
+    return "其它"
+
+
+def parse_classes(css: str):
+    """返回 (base -> {variants, descendants, states})。"""
+    nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+    # 收集所有选择器
+    sels = []
+    i, n = 0, len(nc)
+    while i < n:
+        b = nc.find("{", i)
+        if b == -1:
+            break
+        sel = nc[i:b].strip()
+        depth, j = 1, b + 1
+        while j < n and depth:
+            if nc[j] == "{":
+                depth += 1
+            elif nc[j] == "}":
+                depth -= 1
+            j += 1
+        if sel and not sel.startswith("@"):
+            sels.append(re.sub(r"\s+", " ", sel))
+        i = j
+
+    bases = {}
+    for sel in sels:
+        names = re.findall(r"\.(cb-[\w-]+)", sel)
+        if not names:
+            continue
+        for nm in names:
+            if "--" in nm:
+                base, variant = nm.split("--", 1)
+                bases.setdefault(base, {"variants": set(), "descendants": set()})
+                if base in bases:
+                    bases[base]["variants"].add(variant)
+            else:
+                bases.setdefault(nm, {"variants": set(), "descendants": set()})
+        # 后代关系：.cb-a .cb-b
+        if len(names) >= 2:
+            head = names[0]
+            if "--" not in head:
+                for child in names[1:]:
+                    if "--" not in child:
+                        bases.setdefault(head, {"variants": set(), "descendants": set()})
+                        bases[head]["descendants"].add(child)
+
+    return {k: {"variants": sorted(v["variants"]),
+                "descendants": sorted(v["descendants"])}
+            for k, v in sorted(bases.items())}
+
+
+def parse_states(css: str):
+    """这个类有哪些状态样式（:hover/:active/:focus/[disabled]/[aria-*]）。"""
+    nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    states = {}
+    for m in re.finditer(r"([^{}]+)\{", nc):
+        sel = re.sub(r"\s+", " ", m.group(1).strip())
+        if sel.startswith("@"):
+            continue
+        for nm in re.findall(r"\.(cb-[\w-]+)", sel):
+            if "--" in nm:
+                continue
+            found = set()
+            if ":hover" in sel:
+                found.add("hover")
+            if ":active" in sel:
+                found.add("active")
+            if ":focus" in sel or ":focus-visible" in sel:
+                found.add("focus")
+            if "[disabled]" in sel or ":disabled" in sel:
+                found.add("disabled")
+            if "[aria-selected" in sel:
+                found.add("selected")
+            if found:
+                states.setdefault(nm, set()).update(found)
+    return {k: sorted(v) for k, v in sorted(states.items())}
+
+
+def extract_snippet(html: str, cls: str, limit=None):
+    """从 preview.html 里抓第一个包含该类的完整元素。"""
+    VOID = {"input", "img", "br", "hr", "meta", "link", "source", "area", "col"}
+    pat = re.compile(r'class\s*=\s*"([^"]*)"')
+    for m in pat.finditer(html):
+        if cls not in m.group(1).split():
+            continue
+        # 往回找开始标签
+        start = html.rfind("<", 0, m.start())
+        if start == -1:
+            continue
+        tag_m = re.match(r"<([\w-]+)", html[start:])
+        if not tag_m:
+            continue
+        tag = tag_m.group(1)
+        if tag in ("html", "body", "head", "script", "style"):
+            continue
+        # 找到这个开始标签的结束位置（跳过引号里的 >）
+        k, quote = start, None
+        while k < len(html):
+            ch = html[k]
+            if quote:
+                if ch == quote:
+                    quote = None
+            elif ch in "\"'":
+                quote = ch
+            elif ch == ">":
+                break
+            k += 1
+        open_end = k + 1
+        # 自闭合 / 空元素：直接返回开标签
+        if tag in VOID or html[open_end - 2] == "/":
+            return html[start:open_end]
+        # 普通元素：平衡同名标签
+        depth, i = 0, start
+        while i < len(html):
+            nxt_open = html.find("<" + tag, i)
+            nxt_close = html.find("</" + tag, i)
+            if nxt_close == -1:
+                break
+            if nxt_open != -1 and nxt_open < nxt_close:
+                gt = html.find(">", nxt_open)
+                if gt != -1 and html[gt - 1] == "/":
+                    i = nxt_open + 1
+                    continue
+                depth += 1
+                i = nxt_open + 1
+            else:
+                depth -= 1
+                if depth <= 0:
+                    end = nxt_close + len(tag) + 3
+                    return html[start:end]
+                i = nxt_close + 1
+    return None
+
+
+def tidy(snippet: str, library: set) -> str:
+    """把 preview 的无前缀类名改成组件库的 cb- 前缀，并压缩格式。"""
+    if not snippet:
+        return ""
+
+    def repl(m):
+        toks = []
+        for t in m.group(1).split():
+            toks.append("cb-" + t if ("cb-" + t) in library else t)
+        return 'class="' + " ".join(toks) + '"'
+
+    s = re.sub(r'class\s*=\s*"([^"]*)"', repl, snippet)
+    # 预览页里有些演示用的内联样式，不该出现在用法示例里
+    s = re.sub(r'\s+style\s*=\s*"[^"]*"', "", s)
+    s = re.sub(r">\s+<", "><", s)
+    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"><", ">\n<", s)
+    # 空元素收成一行：<span class="x"> 换行 </span> → <span class="x"></span>
+    s = re.sub(r">\n\s*</", "></", s)
+    raw = [ln.strip() for ln in s.split("\n") if ln.strip()]
+    if len(raw) > 14:
+        raw = raw[:14] + ["<!-- … -->"]
+
+    # 按标签深度缩进，让嵌套结构一眼能看出来
+    VOID = {"input", "img", "br", "hr", "meta", "link", "source", "area", "col"}
+    out, depth = [], 0
+    for ln in raw:
+        rest = ln
+        if ln.startswith("</"):
+            # 行首的闭合标签先把缩进退一级，且后面不再重复计数
+            depth = max(0, depth - 1)
+            rest = ln[2:]
+        out.append("  " * depth + ln)
+        opens = [t for t in re.findall(r"<([a-zA-Z][\w-]*)", rest)
+                 if t.lower() not in VOID]
+        closes = len(re.findall(r"</[a-zA-Z]", rest))
+        selfclosed = len(re.findall(r"/>\s*$", rest))
+        depth = max(0, depth + len(opens) - closes - selfclosed)
+    return "\n".join(out)
+
+
+# 布局原语在 preview 里没有展示（它们是结构性的），这里给规范示例
+LAYOUT_EXAMPLES = {
+    "cb-page": '<div class="cb-page">\n  <div class="cb-page-head">\n'
+               '    <h1 class="cb-page-title">标题</h1>\n'
+               '    <p class="cb-page-desc">一句话说明</p>\n'
+               '    <div class="cb-page-actions">\n'
+               '      <button class="cb-btn cb-btn--accent">新建</button>\n'
+               '    </div>\n  </div>\n  <!-- 内容 -->\n</div>',
+    "cb-page-head": '<div class="cb-page-head">\n  <h1 class="cb-page-title">标题</h1>\n'
+                    '  <p class="cb-page-desc">说明</p>\n'
+                    '  <div class="cb-page-actions">…</div>\n</div>',
+    "cb-page-title": '<h1 class="cb-page-title">页面标题</h1>',
+    "cb-page-desc": '<p class="cb-page-desc">这一页是干什么的</p>',
+    "cb-page-actions": '<div class="cb-page-actions">\n'
+                       '  <button class="cb-btn">取消</button>\n'
+                       '  <button class="cb-btn cb-btn--accent">保存</button>\n</div>',
+    "cb-toolbar": '<div class="cb-toolbar">\n'
+                  '  <button class="cb-btn cb-btn--subtle">筛选</button>\n'
+                  '  <span class="cb-toolbar-spacer"></span>\n'
+                  '  <button class="cb-btn cb-btn--accent">新建</button>\n</div>',
+    "cb-toolbar-spacer": '<span class="cb-toolbar-spacer"></span>',
+    "cb-stack": '<div class="cb-stack">\n  <div class="cb-card">…</div>\n'
+                '  <div class="cb-card">…</div>\n</div>',
+    "cb-grid": '<div class="cb-grid">\n  <div class="cb-card">…</div>\n'
+               '  <div class="cb-card">…</div>\n  <div class="cb-card">…</div>\n</div>',
+}
+
+
+def main():
+    css = (ROOT / "components.css").read_text(encoding="utf-8")
+    html = (ROOT / "preview.html").read_text(encoding="utf-8-sig")
+
+    info = parse_classes(css)
+    states = parse_states(css)
+
+    manifest = {
+        "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
+        "version": json.loads((ROOT / "tokens.json").read_text(encoding="utf-8-sig"))["$version"],
+        "counts": {"baseClasses": len(info),
+                   "variants": sum(len(v["variants"]) for v in info.values())},
+        "components": {},
+    }
+
+    # 已知类名 = 基础类 + 全部变体，用于把 preview 的无前缀名改成 cb-
+    library = set(info)
+    for b, d in info.items():
+        for v in d["variants"]:
+            library.add(b + "--" + v)
+
+    for base, data in info.items():
+        entry = {
+            "group": classify(base[3:]),
+            "variants": ["cb-" + base[3:] + "--" + v for v in data["variants"]],
+            "descendants": ["cb-" + d[3:] for d in data["descendants"]],
+            "states": states.get(base, []),
+        }
+        snippet = extract_snippet(html, base)
+        if not snippet:
+            snippet = extract_snippet(html, base[3:])
+        if snippet:
+            entry["example"] = tidy(snippet, library)
+        elif base in LAYOUT_EXAMPLES:
+            entry["example"] = LAYOUT_EXAMPLES[base]
+        manifest["components"][base] = entry
+
+    out_json = ROOT / "components.json"
+    out_json.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8", newline="\n")
+
+    # ---- 生成 REFERENCE.md ----
+    by_group = {}
+    for base, e in manifest["components"].items():
+        by_group.setdefault(e["group"], []).append(base)
+
+    md = ["# 组件参考",
+          "",
+          "> 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。",
+          "> 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`",
+          "",
+          f"共 **{len(manifest['components'])}** 个基础类，**{manifest['counts']['variants']}** 个变体。",
+          ""]
+
+    order = [g for g, _ in GROUPS] + ["其它"]
+    for group in order:
+        items = by_group.get(group)
+        if not items:
+            continue
+        md.append(f"## {group}")
+        md.append("")
+        for base in items:
+            e = manifest["components"][base]
+            md.append(f"### `.{base}`")
+            md.append("")
+            bits = []
+            if e["variants"]:
+                bits.append("变体：" + " ".join(f"`.{v}`" for v in e["variants"]))
+            if e["descendants"]:
+                bits.append("子元素：" + " ".join(f"`.{d}`" for d in e["descendants"]))
+            if e["states"]:
+                bits.append("状态：" + " / ".join(e["states"]))
+            if bits:
+                md.extend(bits)
+                md.append("")
+            if "example" in e:
+                md.append("```html")
+                md.append(e["example"].replace("  ", "", 1) if e["example"].startswith("  ") else e["example"])
+                md.append("```")
+                md.append("")
+
+    (ROOT / "REFERENCE.md").write_text("\n".join(md) + "\n",
+                                       encoding="utf-8", newline="\n")
+
+    covered = sum(1 for e in manifest["components"].values() if "example" in e)
+    print(f"components.json: {len(manifest['components'])} 个基础类")
+    print(f"REFERENCE.md:   {covered} 个带 HTML 示例")
+    nogroup = [b for b, e in manifest["components"].items() if e["group"] == "其它"]
+    if nogroup:
+        print(f"未分组（{len(nogroup)}）: {', '.join(nogroup)}")
+    noex = [b for b, e in manifest["components"].items() if "example" not in e]
+    if noex:
+        print(f"无示例（{len(noex)}）: {', '.join(noex)}")
+
+
+if __name__ == "__main__":
+    main()

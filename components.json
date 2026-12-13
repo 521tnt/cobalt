@@ -1,0 +1,964 @@
+{
+  "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
+  "version": "2.0.0",
+  "counts": {
+    "baseClasses": 109,
+    "variants": 37
+  },
+  "components": {
+    "cb-accelerator": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-accelerator\">Ctrl+C</span>"
+    },
+    "cb-actions": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-actions\">\n  <button class=\"cb-btn\">取消</button>\n  <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div>"
+    },
+    "cb-avatar": {
+      "group": "展示",
+      "variants": [
+        "cb-avatar--lg",
+        "cb-avatar--sm",
+        "cb-avatar--sq"
+      ],
+      "descendants": [
+        "cb-dot"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-avatar\">张</div>"
+    },
+    "cb-avatar-group": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-avatar"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-avatar-group\">\n  <div class=\"cb-avatar cb-avatar--sm\">A</div>\n  <div class=\"cb-avatar cb-avatar--sm\">B</div>\n  <div class=\"cb-avatar cb-avatar--sm\">C</div>\n  <div class=\"cb-avatar cb-avatar--sm\">+5</div></div>"
+    },
+    "cb-badge": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-badge\">3</span>"
+    },
+    "cb-bg": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<circle class=\"cb-bg\" cx=\"16\" cy=\"16\" r=\"14\"></circle>"
+    },
+    "cb-body": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-body\">\n  <div class=\"cb-title\">有可用更新</div>\n  <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>"
+    },
+    "cb-btn": {
+      "group": "按钮",
+      "variants": [
+        "cb-btn--accent",
+        "cb-btn--danger",
+        "cb-btn--icon",
+        "cb-btn--subtle"
+      ],
+      "descendants": [],
+      "states": [
+        "active",
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-btn cb-btn--accent\">部署</button>"
+    },
+    "cb-bulkbar": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [
+        "cb-spacer"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-bulkbar\">\n  <span>已选 2 项</span>\n  <span class=\"cb-spacer\"></span>\n  <button class=\"cb-btn cb-btn--subtle\">重新部署</button>\n  <button class=\"cb-btn cb-btn--subtle\">导出</button>\n  <button class=\"cb-btn cb-btn--subtle\">取消选择</button></div>"
+    },
+    "cb-caption": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-caption\">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>"
+    },
+    "cb-card": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-card\">\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Display 68/92</span>\n    <span>构建</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title Large 40/52</span>\n    <span>部署流水线</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title 28/36</span>\n    <span>最近部署</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Subtitle 20/28 · 600</span>\n    <span>服务健康度</span></div>\n  <div class=\"spec-row\">\n    <!-- … -->"
+    },
+    "cb-card-body": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-card-body\">最近一次构建于 3 分钟前完成，耗时 1.24s，无警告。</div>"
+    },
+    "cb-card-head": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-card-head\">\n  <span class=\"fluent-icon\">&#xE9D9;</span>\n  <span class=\"cb-card-title\">构建状态</span></div>"
+    },
+    "cb-card-title": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-card-title\">构建状态</span>"
+    },
+    "cb-chart-card": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-card cb-chart-card\">\n  <div class=\"cb-chart-head\">\n    <span class=\"cb-title\">每日部署</span>\n    <span class=\"cb-chart-label\">近 7 天</span></div>\n  <div class=\"bars\">\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">一</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">二</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">三</div></div>\n    <!-- … -->"
+    },
+    "cb-chart-head": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-chart-label",
+        "cb-title"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-chart-head\">\n  <span class=\"cb-title\">每日部署</span>\n  <span class=\"cb-chart-label\">近 7 天</span></div>"
+    },
+    "cb-chart-label": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-chart-label\">近 7 天</span>"
+    },
+    "cb-checkbox": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<label class=\"cb-checkbox\">\n  <input type=\"checkbox\" checked> 已选中</label>"
+    },
+    "cb-chip": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "hover"
+      ],
+      "example": "<button class=\"cb-chip\" aria-pressed=\"true\">\n  <span class=\"fluent-icon\">&#xE73E;</span>生产环境</button>"
+    },
+    "cb-close": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "hover"
+      ],
+      "example": "<button class=\"cb-close\">&#xE711;</button>"
+    },
+    "cb-combobox": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-combobox\">生产环境 <span class=\"fluent-icon\">&#xE70D;</span></div>"
+    },
+    "cb-confirm-input": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-confirm-input cb-field\">\n  <label>请输入 <span class=\"cobalt-mono\">api-gateway</span> 以确认</label>\n  <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>"
+    },
+    "cb-count": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-count\">24</span>"
+    },
+    "cb-datagrid": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [
+        "cb-datagrid",
+        "cb-mono",
+        "cb-num",
+        "cb-sort"
+      ],
+      "states": [
+        "hover",
+        "selected"
+      ],
+      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th>服务 <span class=\"cb-sort\">&#xE70D;</span></th>\n        <th>修订</th>\n        <!-- … -->"
+    },
+    "cb-delta": {
+      "group": "展示",
+      "variants": [
+        "cb-delta--down",
+        "cb-delta--flat",
+        "cb-delta--up"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-delta cb-delta--up\">&#x25B2; 12.4% 较昨日</div>"
+    },
+    "cb-dialog": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [
+        "cb-actions",
+        "cb-confirm-input"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-dialog\">\n  <h3>删除项目 \"api-gateway\"？</h3>\n  <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cobalt-mono\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div></div>"
+    },
+    "cb-dot": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-dot\"></span>"
+    },
+    "cb-drawer": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [
+        "cb-body",
+        "cb-close",
+        "cb-foot",
+        "cb-head"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-drawer\">\n  <div class=\"cb-head\">环境变量 <button class=\"cb-close\">&#xE711;</button></div>\n  <div class=\"cb-body\"> 环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。 </div>\n  <div class=\"cb-foot\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--accent\">保存</button></div></div>"
+    },
+    "cb-empty": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-btn",
+        "cb-caption",
+        "cb-title"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-empty\">\n  <span class=\"fluent-icon\">&#xE8FD;</span>\n  <div class=\"cb-title\">还没有部署记录</div>\n  <div class=\"cb-caption\">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>\n  <button class=\"cb-btn cb-btn--accent\">连接仓库</button></div>"
+    },
+    "cb-err": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-err\">\n  <span class=\"fluent-icon\">&#xE783;</span>该标签在仓库中不存在</span>"
+    },
+    "cb-fg": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<circle class=\"cb-fg\" cx=\"16\" cy=\"16\" r=\"14\"></circle>"
+    },
+    "cb-field": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [
+        "cb-err",
+        "cb-help"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-field\">\n  <label>默认</label>\n  <input class=\"cb-textbox\" placeholder=\"请输入名称\"></div>"
+    },
+    "cb-fill": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-fill\"></div>"
+    },
+    "cb-flyout": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-flyout\">\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\"></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
+    },
+    "cb-foot": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-foot\">\n  <span>↑↓ 选择</span>\n  <span>↵ 执行</span>\n  <span>Esc 关闭</span></div>"
+    },
+    "cb-grid": {
+      "group": "布局",
+      "variants": [
+        "cb-grid--narrow",
+        "cb-grid--wide"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-grid\">\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n</div>"
+    },
+    "cb-head": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-head\">环境变量 <button class=\"cb-close\">&#xE711;</button></div>"
+    },
+    "cb-help": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-help\">1024–65535 之间的端口</span>"
+    },
+    "cb-infobar": {
+      "group": "反馈",
+      "variants": [
+        "cb-infobar--err",
+        "cb-infobar--info",
+        "cb-infobar--ok",
+        "cb-infobar--warn"
+      ],
+      "descendants": [
+        "cb-body",
+        "cb-close",
+        "cb-message",
+        "cb-title"
+      ],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-infobar cb-infobar--info\">\n  <span class=\"fluent-icon\">&#xE946;</span>\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\">&#xE711;</button></div>"
+    },
+    "cb-lbl": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-lbl\">Default</div>"
+    },
+    "cb-list-item": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [
+        "cb-meta",
+        "cb-name"
+      ],
+      "states": [
+        "hover",
+        "selected"
+      ],
+      "example": "<div class=\"cb-list-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE8A5;</span>\n  <span class=\"cb-name\">api-gateway</span>\n  <span class=\"cb-meta\">rev_8f3a91</span>\n  <span class=\"cb-status cb-status--ok\">运行中</span></div>"
+    },
+    "cb-listview": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-listview\">\n  <div class=\"cb-list-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-name\">api-gateway</span>\n    <span class=\"cb-meta\">rev_8f3a91</span>\n    <span class=\"cb-status cb-status--ok\">运行中</span></div>\n  <div class=\"cb-list-item\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-name\">auth-service</span>\n    <span class=\"cb-meta\">rev_8f3a8c</span>\n    <span class=\"cb-status cb-status--info\">部署中</span></div>\n  <div class=\"cb-list-item\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-name\">billing-worker</span>\n    <!-- … -->"
+    },
+    "cb-menu-item": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [
+        "cb-accelerator"
+      ],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-menu-item\">\n  <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>"
+    },
+    "cb-menu-sep": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-menu-sep\"></div>"
+    },
+    "cb-message": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div>"
+    },
+    "cb-meta": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-meta\">rev_8f3a91</span>"
+    },
+    "cb-mono": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<td class=\"cb-mono\">rev_8f3a91</td>"
+    },
+    "cb-name": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-name\">api-gateway</span>"
+    },
+    "cb-nav-group": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-nav-group\">数据</div>"
+    },
+    "cb-nav-header": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-nav-header\">\n  <span class=\"fluent-icon\">&#xE8FD;</span>\n  <span>示例应用</span></div>"
+    },
+    "cb-nav-item": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [
+        "cb-count"
+      ],
+      "states": [
+        "hover",
+        "selected"
+      ],
+      "example": "<a class=\"cb-nav-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE80F;</span>\n  <span>概览</span></a>"
+    },
+    "cb-nav-sep": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-nav-sep\"></div>"
+    },
+    "cb-navview": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<nav class=\"cb-navview\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … -->"
+    },
+    "cb-num": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<th class=\"cb-num\">耗时</th>"
+    },
+    "cb-numberbox": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [
+        "cb-unit",
+        "cb-val"
+      ],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-numberbox\">\n  <button>&#xE70E;</button>\n  <div class=\"cb-val\">3<span class=\"cb-unit\">副本</span></div>\n  <button>&#xE70D;</button></div>"
+    },
+    "cb-page": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-page\">\n  <div class=\"cb-page-head\">\n    <h1 class=\"cb-page-title\">标题</h1>\n    <p class=\"cb-page-desc\">一句话说明</p>\n    <div class=\"cb-page-actions\">\n      <button class=\"cb-btn cb-btn--accent\">新建</button>\n    </div>\n  </div>\n  <!-- 内容 -->\n</div>"
+    },
+    "cb-page-actions": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-page-actions\">\n  <button class=\"cb-btn\">取消</button>\n  <button class=\"cb-btn cb-btn--accent\">保存</button>\n</div>"
+    },
+    "cb-page-desc": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<p class=\"cb-page-desc\">这一页是干什么的</p>"
+    },
+    "cb-page-head": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-page-head\">\n  <h1 class=\"cb-page-title\">标题</h1>\n  <p class=\"cb-page-desc\">说明</p>\n  <div class=\"cb-page-actions\">…</div>\n</div>"
+    },
+    "cb-page-title": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<h1 class=\"cb-page-title\">组件预览</h1>"
+    },
+    "cb-palette": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [
+        "cb-accelerator",
+        "cb-foot",
+        "cb-palette-group",
+        "cb-palette-item",
+        "cb-palette-results",
+        "cb-search"
+      ],
+      "states": [
+        "selected"
+      ],
+      "example": "<div class=\"cb-palette\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input value=\"deploy\" readonly></div>\n  <div class=\"cb-palette-results\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" aria-selected=\"true\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … -->"
+    },
+    "cb-palette-group": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-palette-group\">命令</div>"
+    },
+    "cb-palette-item": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "selected"
+      ],
+      "example": "<div class=\"cb-palette-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE768;</span>\n  <span>\n    <mark>Deploy</mark> 当前分支</span>\n  <span class=\"cb-accelerator\">Ctrl+D</span></div>"
+    },
+    "cb-palette-results": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-palette-results\">\n  <div class=\"cb-palette-group\">命令</div>\n  <div class=\"cb-palette-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\">&#xE768;</span>\n    <span>\n      <mark>Deploy</mark> 当前分支</span>\n    <span class=\"cb-accelerator\">Ctrl+D</span></div>\n  <div class=\"cb-palette-item\">\n    <span class=\"fluent-icon\">&#xE72C;</span>\n    <span>重新 <mark>deploy</mark> 上次修订</span>\n    <span class=\"cb-accelerator\">Ctrl+Shift+D</span></div>\n  <div class=\"cb-palette-item\">\n    <span class=\"fluent-icon\">&#xE71A;</span>\n    <span>取消进行中的 <mark>deploy</mark></span></div>\n  <!-- … -->"
+    },
+    "cb-progressbar": {
+      "group": "展示",
+      "variants": [
+        "cb-progressbar--ind"
+      ],
+      "descendants": [
+        "cb-fill"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-progressbar\">\n  <div class=\"cb-fill\"></div></div>"
+    },
+    "cb-radio": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus"
+      ],
+      "example": "<label class=\"cb-radio\">\n  <input type=\"radio\" name=\"r1\" checked> 选项 A</label>"
+    },
+    "cb-ring": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-bg",
+        "cb-fg"
+      ],
+      "states": [],
+      "example": "<svg class=\"cb-ring\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\">\n  <circle class=\"cb-bg\" cx=\"16\" cy=\"16\" r=\"14\"></circle>\n  <circle class=\"cb-fg\" cx=\"16\" cy=\"16\" r=\"14\"></circle></svg>"
+    },
+    "cb-row": {
+      "group": "布局",
+      "variants": [
+        "cb-row--between",
+        "cb-row--end"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-row mb-5\">\n  <button class=\"cb-btn cb-btn--accent\">部署</button>\n  <button class=\"cb-btn\">预览</button>\n  <button class=\"cb-btn cb-btn--subtle\">取消</button>\n  <button class=\"cb-btn cb-btn--danger\">回滚</button>\n  <button class=\"cb-btn\" disabled>禁用</button></div>"
+    },
+    "cb-search": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input value=\"deploy\" readonly></div>"
+    },
+    "cb-searchbox": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-searchbox\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input placeholder=\"搜索部署…\"></div>"
+    },
+    "cb-segmented": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "selected"
+      ],
+      "example": "<div class=\"cb-segmented\">\n  <button aria-selected=\"true\">列表</button>\n  <button>网格</button>\n  <button>时间线</button></div>"
+    },
+    "cb-skel-av": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cobalt-skeleton cb-skel-av\"></div>"
+    },
+    "cb-skel-l1": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cobalt-skeleton cb-skel-l1\"></div>"
+    },
+    "cb-skel-l2": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cobalt-skeleton cb-skel-l2\"></div>"
+    },
+    "cb-skel-lines": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-skel-lines\">\n  <div class=\"cobalt-skeleton cb-skel-l1\"></div>\n  <div class=\"cobalt-skeleton cb-skel-l2\"></div></div>"
+    },
+    "cb-skel-row": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-skel-av",
+        "cb-skel-l1",
+        "cb-skel-l2",
+        "cb-skel-lines"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-skel-row\">\n  <div class=\"cobalt-skeleton cb-skel-av\"></div>\n  <div class=\"cb-skel-lines\">\n    <div class=\"cobalt-skeleton cb-skel-l1\"></div>\n    <div class=\"cobalt-skeleton cb-skel-l2\"></div></div></div>"
+    },
+    "cb-slider": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [
+        "cb-fill",
+        "cb-thumb",
+        "cb-track"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-slider\">\n  <div class=\"cb-track\"></div>\n  <div class=\"cb-fill\"></div>\n  <div class=\"cb-thumb\"></div></div>"
+    },
+    "cb-sort": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-sort\">&#xE70D;</span>"
+    },
+    "cb-spacer": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-spacer\"></span>"
+    },
+    "cb-stack": {
+      "group": "布局",
+      "variants": [
+        "cb-stack--loose",
+        "cb-stack--tight"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-stack\">\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n</div>"
+    },
+    "cb-stat": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [
+        "cb-delta",
+        "cb-lbl",
+        "cb-unit",
+        "cb-val"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-card cb-stat\">\n  <div class=\"cb-lbl\">总请求数</div>\n  <div class=\"cb-val\">1,284,930</div>\n  <div class=\"cb-delta cb-delta--up\">&#x25B2; 12.4% 较昨日</div></div>"
+    },
+    "cb-status": {
+      "group": "展示",
+      "variants": [
+        "cb-status--err",
+        "cb-status--idle",
+        "cb-status--info",
+        "cb-status--ok",
+        "cb-status--warn"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-status cb-status--ok\">运行中</span>"
+    },
+    "cb-step": {
+      "group": "展示",
+      "variants": [
+        "cb-step--active",
+        "cb-step--done"
+      ],
+      "descendants": [
+        "cb-dot",
+        "cb-lbl"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-step cb-step--done\">\n  <div class=\"cb-dot\">&#xE73E;</div>\n  <div class=\"cb-lbl\">选择仓库</div></div>"
+    },
+    "cb-steps": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-steps\">\n  <div class=\"cb-step cb-step--done\">\n    <div class=\"cb-dot\">&#xE73E;</div>\n    <div class=\"cb-lbl\">选择仓库</div></div>\n  <div class=\"cb-step cb-step--done\">\n    <div class=\"cb-dot\">&#xE73E;</div>\n    <div class=\"cb-lbl\">配置构建</div></div>\n  <div class=\"cb-step cb-step--active\">\n    <div class=\"cb-dot\">3</div>\n    <div class=\"cb-lbl\">设置环境</div></div>\n  <div class=\"cb-step\">\n    <div class=\"cb-dot\">4</div>\n    <div class=\"cb-lbl\">确认部署</div></div></div>"
+    },
+    "cb-tab": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [
+        "cb-close"
+      ],
+      "states": [
+        "hover",
+        "selected"
+      ],
+      "example": "<button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\">&#xE711;</span></button>"
+    },
+    "cb-tabs": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-tabs\">\n  <button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">配置 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">环境变量 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">日志 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">\n    <span class=\"fluent-icon\">&#xE710;</span></button></div>"
+    },
+    "cb-tag": {
+      "group": "展示",
+      "variants": [
+        "cb-tag--err",
+        "cb-tag--ok",
+        "cb-tag--warn"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-tag\">production</span>"
+    },
+    "cb-taginput": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [
+        "cb-title"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-taginput\">\n  <span class=\"cb-title\">production <span class=\"fluent-icon\">&#xE711;</span></span>\n  <span class=\"cb-title\">us-east-1 <span class=\"fluent-icon\">&#xE711;</span></span>\n  <input placeholder=\"添加标签…\"></div>"
+    },
+    "cb-textbox": {
+      "group": "输入",
+      "variants": [
+        "cb-textbox--error",
+        "cb-textbox--focused"
+      ],
+      "descendants": [
+        "cb-textbox"
+      ],
+      "states": [
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<input class=\"cb-textbox\" placeholder=\"请输入名称\">"
+    },
+    "cb-thumb": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-thumb\"></div>"
+    },
+    "cb-timeline": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-timeline\">\n  <div class=\"cb-tl-item cb-tl-item--done\">\n    <span class=\"cb-title\">构建完成</span>\n    <span class=\"cb-timeline-time\">3 分钟前</span>\n    <div class=\"cb-caption\">耗时 1.24s，无警告</div></div>\n  <div class=\"cb-tl-item cb-tl-item--active\">\n    <span class=\"cb-title\">部署中</span>\n    <span class=\"cb-timeline-time\">刚刚</span>\n    <div class=\"cb-caption\">正在切换到 rev_8f3a91</div></div>\n  <div class=\"cb-tl-item\">\n    <span class=\"cb-title\">健康检查</span>\n    <div class=\"cb-caption\">等待部署完成</div></div></div>"
+    },
+    "cb-timeline-time": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-timeline-time\">3 分钟前</span>"
+    },
+    "cb-title": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-title\">production <span class=\"fluent-icon\">&#xE711;</span></span>"
+    },
+    "cb-tl-item": {
+      "group": "展示",
+      "variants": [
+        "cb-tl-item--active",
+        "cb-tl-item--done"
+      ],
+      "descendants": [
+        "cb-caption",
+        "cb-timeline-time",
+        "cb-title"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-tl-item cb-tl-item--done\">\n  <span class=\"cb-title\">构建完成</span>\n  <span class=\"cb-timeline-time\">3 分钟前</span>\n  <div class=\"cb-caption\">耗时 1.24s，无警告</div></div>"
+    },
+    "cb-toast": {
+      "group": "反馈",
+      "variants": [
+        "cb-toast--err",
+        "cb-toast--ok"
+      ],
+      "descendants": [
+        "cb-message",
+        "cb-title",
+        "cb-toast-action"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-toast cb-toast--ok\">\n  <div>\n    <div class=\"cb-title\">部署成功</div>\n    <div class=\"cb-message\">api-gateway 已切换到 rev_8f3a91</div></div></div>"
+    },
+    "cb-toast-action": {
+      "group": "反馈",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<button class=\"cb-toast-action\">查看日志</button>"
+    },
+    "cb-toggle": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus"
+      ],
+      "example": "<label class=\"cb-toggle\">\n  <input type=\"checkbox\" checked> 自动更新</label>"
+    },
+    "cb-toolbar": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-toolbar\">\n  <button class=\"cb-btn cb-btn--subtle\">筛选</button>\n  <span class=\"cb-toolbar-spacer\"></span>\n  <button class=\"cb-btn cb-btn--accent\">新建</button>\n</div>"
+    },
+    "cb-toolbar-spacer": {
+      "group": "布局",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-toolbar-spacer\"></span>"
+    },
+    "cb-tooltip": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-tooltip\">部署完成后会自动切换流量，无需手动操作。</div>"
+    },
+    "cb-track": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-track\"></div>"
+    },
+    "cb-tree": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-tree\">\n  <div class=\"cb-tree-item\">\n    <span class=\"cb-tree-chevron\">&#xE70D;</span>\n    <span class=\"fluent-icon\">&#xE8B7;</span>\n    <span class=\"cb-lbl\">services</span>\n    <span class=\"cb-tree-count\">4</span></div>\n  <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n    <span class=\"cb-tree-chevron\">&#xE76C;</span>\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">api-gateway</span></div>\n  <div class=\"cb-tree-item cb-tree-indent-2\">\n    <span class=\"cb-tree-chevron\"></span>\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">deployment.yaml</span></div>\n  <!-- … -->"
+    },
+    "cb-tree-chevron": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-tree-chevron\">&#xE70D;</span>"
+    },
+    "cb-tree-count": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-tree-count\">4</span>"
+    },
+    "cb-tree-indent-1": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n  <span class=\"cb-tree-chevron\">&#xE76C;</span>\n  <span class=\"fluent-icon\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">api-gateway</span></div>"
+    },
+    "cb-tree-indent-2": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-tree-item cb-tree-indent-2\">\n  <span class=\"cb-tree-chevron\"></span>\n  <span class=\"fluent-icon\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">deployment.yaml</span></div>"
+    },
+    "cb-tree-item": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [
+        "cb-lbl",
+        "cb-tree-chevron",
+        "cb-tree-count"
+      ],
+      "states": [
+        "hover",
+        "selected"
+      ],
+      "example": "<div class=\"cb-tree-item\">\n  <span class=\"cb-tree-chevron\">&#xE70D;</span>\n  <span class=\"fluent-icon\">&#xE8B7;</span>\n  <span class=\"cb-lbl\">services</span>\n  <span class=\"cb-tree-count\">4</span></div>"
+    },
+    "cb-unit": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-unit\">副本</span>"
+    },
+    "cb-val": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-val\">3<span class=\"cb-unit\">副本</span></div>"
+    }
+  }
+}

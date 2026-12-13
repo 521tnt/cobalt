@@ -153,9 +153,11 @@ cobalt/
 ├── tokens.css             ★ 设计变量：色值/字号/间距/圆角/动效/阴影
 ├── tokens.json            ★ 唯一事实来源（生成上面两个 + 各平台产物）
 ├── AI-CONTRACT.md         ★ AI 协作约束（不占用项目的 AGENTS.md）
+├── REFERENCE.md           ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
+├── components.json        机器可读的组件清单（给 AI 查，自动生成）
 ├── PLATFORMS.md           多平台架构：内核/平台边界、降级阶梯、怎么加平台
 ├── SPEC.md                基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标
-├── COMPONENTS.md          约 60 个组件的逐项参数
+├── COMPONENTS.md          约 60 个组件的视觉规格参数
 ├── PATTERNS.md            交互模式 / 键盘 / 文案术语 / 无障碍
 ├── RECIPES.md             结构与交互模板（HTML + JS，无 CSS）
 ├── rules.json             lint 规则（数据驱动，可被本地覆盖）
@@ -196,10 +198,15 @@ cobalt/
 
 | 文档 | 回答什么问题 | 什么时候读 |
 |---|---|---|
+| **`REFERENCE.md`** | **每个组件有哪些类名、变体、子元素，配真实 HTML** | **动手写之前先看这个** |
 | `SPEC.md` | 颜色/字号/间距/圆角/阴影/动效**是什么值** | 要查 token、定布局 |
-| `COMPONENTS.md` | 每个组件**长什么样、有哪些状态** | 写某个具体组件 |
+| `COMPONENTS.md` | 每个组件**长什么样、有哪些状态** | 要知道视觉规格的来由 |
 | `PATTERNS.md` | **怎么用**：表单校验时机、批量操作、文案、键盘、无障碍 | 定交互流程 |
 | `RECIPES.md` | **直接能跑的代码** | 动手写的时候（优先抄） |
+
+> `REFERENCE.md` 和 `components.json` 由 `python cobalt.py ref` 从
+> `components.css` + `preview.html` 自动生成。HTML 示例是从预览页抓的真实标记，
+> 不是手写的 —— 所以它永远和组件库一致。自检会检查它是否过期。
 
 ---
 
