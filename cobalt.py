@@ -15,6 +15,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint --strict src/       # warning 也算失败
     python cobalt.py lint --json src/         # JSON 输出
     python cobalt.py test                     # 自检
+    python cobalt.py test --only api          # 只跑标题含 api 的段落
     python cobalt.py doctor                   # 体检：接入有没有配错
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py render                   # 浏览器审计的入口（含线上直链）
@@ -1755,18 +1756,39 @@ def cmd_lint(args) -> int:
     return 1 if failed else 0
 
 
-def cmd_test() -> int:
+def cmd_test(argv=None) -> int:
     t = load_tokens()
     passed = failed = 0
     failed_names = []
 
+    # --only <关键词> 只看关心的段落。可以给多个。
+    # 注意：跳过的段落**代码仍然会执行**，只是不计入结果 ——
+    # 目的是「看重点」，不是「跑得快」。58 项本来也只要 3 秒。
+    _only = []
+    _argv = argv or []
+    for _i, _a in enumerate(_argv):
+        if _a == "--only" and _i + 1 < len(_argv):
+            _only.append(_argv[_i + 1].lower())
+        elif _a.startswith("--only="):
+            _only.append(_a.split("=", 1)[1].lower())
+
+    _active = [True]
+
+    def _section(title):
+        _active[0] = (not _only) or any(k in title.lower() for k in _only)
+        print("\n" + title)
+
     def ok(n):
         nonlocal passed
+        if not _active[0]:
+            return
         passed += 1
         print(f"  \033[32m✓\033[0m {n}")
 
     def no(n, d=""):
         nonlocal failed
+        if not _active[0]:
+            return
         failed += 1
         failed_names.append(n)
         print(f"  \033[31m✗\033[0m {n}")
@@ -1774,11 +1796,11 @@ def cmd_test() -> int:
             print(f"    \033[2m{d}\033[0m")
 
     print("\nCobalt 自检 (Python)\n")
-    print("1. Token 校验")
+    _section("1. Token 校验")
     errs = validate(t)
     ok("tokens.json 通过全部断言") if not errs else no("校验失败", "\n".join(errs))
 
-    print("\n2. 产物同步")
+    _section("2. 产物同步")
     if TOKENS_CSS.exists():
         css = TOKENS_CSS.read_text(encoding="utf-8-sig")
         need = ["--accent-fill-default", "--text-fill-primary", "--focus-ring",
@@ -1795,7 +1817,7 @@ def cmd_test() -> int:
     else:
         no("tokens.css 不存在")
 
-    print("\n3. 组件样式单一来源")
+    _section("3. 组件样式单一来源")
     recipes = ROOT / "RECIPES.md"
     comp_file = ROOT / "components.css"
     if recipes.exists():
@@ -1820,7 +1842,7 @@ def cmd_test() -> int:
             no("components.css 存在违规",
                "\n".join(f"{i['line']}: {i['message']}" for i in cerrs[:5]))
 
-    print("\n4. linter 检出能力")
+    _section("4. linter 检出能力")
     bad_css = """.btn {
   height: 32px;
   background: #3b82f6;
@@ -1843,7 +1865,7 @@ def cmd_test() -> int:
     miss = must - found
     ok(f"命中 {len(found)} 类规则，无漏报") if not miss else no("有规则漏报", ", ".join(sorted(miss)))
 
-    print("\n5. cobalt-ignore 指令")
+    _section("5. cobalt-ignore 指令")
     tmp = ROOT / "_tmp_ignore.css"
     write_lf(tmp, """/* cobalt-ignore-file interactive-needs-focus */
 .a {
@@ -1871,7 +1893,7 @@ def cmd_test() -> int:
     else:
         no("ignore 行为不符预期", f"期望命中 [7, 16]，实际 {lines}")
 
-    print("\n6. 文档完整性")
+    _section("6. 文档完整性")
     docs = ["SPEC.md", "COMPONENTS.md", "PATTERNS.md", "RECIPES.md",
             "AI-CONTRACT.md", "README.md"]
     missing = [d for d in docs if not (ROOT / d).exists()]
@@ -1884,7 +1906,7 @@ def cmd_test() -> int:
     else:
         ok("未占用项目级 AGENTS.md")
 
-    print("\n7. 文档引用的 token 必须真实存在")
+    _section("7. 文档引用的 token 必须真实存在")
     if TOKENS_CSS.exists():
         css = TOKENS_CSS.read_text(encoding="utf-8-sig")
         defined = set(re.findall(r"(--[\w-]+)\s*:", css))
@@ -1906,7 +1928,7 @@ def cmd_test() -> int:
     else:
         no("tokens.css 不存在，无法校验 token 引用")
 
-    print("\n8. 目录整洁")
+    _section("8. 目录整洁")
     # 允许清单在 repo-layout.json 里，test.mjs 读同一份 —— 避免两边各维护一套而漂移
     layout = json.loads((ROOT / "repo-layout.json").read_text(encoding="utf-8-sig"))
     allowed_in_root = set(layout["allowedRootFiles"])
@@ -1929,7 +1951,7 @@ def cmd_test() -> int:
     else:
         ok(f"{len(allowed_dirs)} 个子目录齐备")
 
-    print("\n9. 本地资源引用")
+    _section("9. 本地资源引用")
     broken = []
     # 检查所有 HTML：根目录 + examples/
     html_targets = [ROOT / "index.html", ROOT / "preview.html", ROOT / "verify.html"]
@@ -1956,7 +1978,7 @@ def cmd_test() -> int:
     else:
         ok(f"HTML 引用的本地资源都存在（检查 {len(html_targets)} 个文件）")
 
-    print("\n10. 内核一致性与平台声明")
+    _section("10. 内核一致性与平台声明")
     if not ((ROOT / "core.json").exists() and (ROOT / "names.json").exists()):
         no("core.json / names.json 缺失")
     else:
@@ -2033,7 +2055,7 @@ def cmd_test() -> int:
             else:
                 no("存在悬空引用", ", ".join(sorted(dangling)[:6]))
 
-    print("\n11. 非 Web 平台产物正确性")
+    _section("11. 非 Web 平台产物正确性")
     umg = ROOT / "dist" / "umg-tokens.json"
     if not umg.exists():
         ok("跳过（未生成 UMG 产物）")
@@ -2103,7 +2125,7 @@ def cmd_test() -> int:
         else:
             no("动效时长单位不对", f"normal = {dur}")
 
-    print("\n12. smoke 能否抓到坏页面")
+    _section("12. smoke 能否抓到坏页面")
     smoke = ROOT / "smoke.py"
     if not smoke.exists():
         no("smoke.py 不存在")
@@ -2151,7 +2173,7 @@ def cmd_test() -> int:
         import shutil
         shutil.rmtree(tmpdir, ignore_errors=True)
 
-    print("\n13. 语义色必须成对定义（否则 hover 会翻车）")
+    _section("13. 语义色必须成对定义（否则 hover 会翻车）")
     # 教训：`.btn:hover`（0,2,0）优先级高于 `.btn--danger`（0,1,0）。
     # 危险按钮如果没显式写 :hover，悬停时背景会被替换成中性的 control-fill-secondary，
     # 配上浅色文字 → 对比度崩塌到几乎看不见。
@@ -2186,7 +2208,7 @@ def cmd_test() -> int:
         else:
             no("tokens.css 缺危险色三态", ", ".join(miss))
 
-    print("\n14. 组件库 components.css")
+    _section("14. 组件库 components.css")
     comp = ROOT / "components.css"
     if not comp.exists():
         no("components.css 不存在",
@@ -2323,7 +2345,7 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
-    print("\n34. cobalt.py init 的起手页只能引用真实存在的类")
+    _section("34. cobalt.py init 的起手页只能引用真实存在的类")
     # 起手页是用户第一次接触这个库时看到的东西。它引用了不存在的类，
     # 用户就会以为「这库坏了」—— 而实际上是他抄到了一个过期的模板。
     _self6 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
@@ -2342,7 +2364,7 @@ def cmd_test() -> int:
         else:
             ok(f"起手页引用的 {len(_used6)} 个类全部存在")
 
-    print("\n33. dist/cobalt.css 必须是最新的单文件包")
+    _section("33. dist/cobalt.css 必须是最新的单文件包")
     # 单文件包是给「不想管两个 <link>」的人用的。它一旦过期，
     # 用这个文件的人拿到的是旧样式 —— 而且完全没有报错。
     _bp = DIST / "cobalt.css"
@@ -2362,7 +2384,7 @@ def cmd_test() -> int:
             _kb = len(_expect.encode()) / 1024
             ok(f"单文件包最新（{_kb:.1f} KB，tokens + components 已拼合）")
 
-    print("\n32. 文档里的数值必须和实现一致（COMPONENTS.md + SPEC.md）")
+    _section("32. 文档里的数值必须和实现一致（COMPONENTS.md + SPEC.md）")
     # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
     # 这里从文档里**解析出数字**，再去 CSS 里取值比对 —— 不是两边各写一份常量。
     # 支持 var(--space-*) 这类 token：先换成 tokens.css 里的实际值再比。
@@ -2382,7 +2404,7 @@ def cmd_test() -> int:
             return tv if tv else m.group(0)
         return re.sub(r"var\((--[\w-]+)(?:,[^)]*)?\)", _r, v)
 
-    def _section(header):
+    def _doc_section(header):
         m = re.search(r"(?s)## " + header + r".*?(?=\n## |\n# )", _comp)
         return m.group(0) if m else ""
 
@@ -2422,7 +2444,7 @@ def cmd_test() -> int:
 
     _bad6 = []
     for _hdr6, _pat6, _label6, _sel6, _prop6 in _pairs6:
-        _chunk6 = _section(_hdr6)
+        _chunk6 = _doc_section(_hdr6)
         if not _chunk6:
             _bad6.append(f"{_label6}：文档缺这一节")
             continue
@@ -2495,7 +2517,7 @@ def cmd_test() -> int:
     else:
         ok(f"{len(_pairs6)} 个关键数值 + SPEC §3.1 的 {len(_pairs7) + 1} 项尺寸基线，全部一致")
 
-    print("\n31. 每处 outline: none 都必须有焦点兜底")
+    _section("31. 每处 outline: none 都必须有焦点兜底")
     # 这是第 16 轮发现的那个 bug：.cb-searchbox input 和 .cb-taginput input 写了
     # outline: none，注释声称「焦点环由 .searchbox:focus-within 提供」——
     # 而那个规则根本不存在。结果：键盘聚焦时毫无视觉反馈。
@@ -2546,7 +2568,7 @@ def cmd_test() -> int:
     else:
         ok(f"18 处 outline:none 都有焦点兜底")
 
-    print("\n30. 组件内边距只能落在 4 或 2 的网格上")
+    _section("30. 组件内边距只能落在 4 或 2 的网格上")
     # SPEC §3.2 写了：页面级用 4 的阶梯，组件内部允许 2 的网格（2/6/10/14），
     # 但不许出现 3/5/7/9/11/13/15 —— 那些是随手写的，不是任何一套网格。
     # 规则写进文档不执行等于没写，所以这里查。
@@ -2584,7 +2606,7 @@ def cmd_test() -> int:
     else:
         ok("所有 padding/gap/margin 都在 4 或 2 的网格上")
 
-    print("\n29. 必须能在更老的 Python 上解析（跨版本语法）")
+    _section("29. 必须能在更老的 Python 上解析（跨版本语法）")
     # 起因：用 f-string 时在花括号里写了反斜杠（`f"{re.sub(r'\\s+', ...)}"`）。
     # 本地 Python 3.12（PEP 701）允许，CI 的 3.11 直接 SyntaxError ——
     # 本地全绿，CI 挂掉。ast 的 feature_version 抓不到这种差异，只能真拿老解释器跑。
@@ -2628,7 +2650,7 @@ def cmd_test() -> int:
         else:
             ok(f"{len(_files)} 个 Python 文件都能被 {_ver} 解析")
 
-    print("\n28. 控件高度必须跟随密度，不能写死")
+    _section("28. 控件高度必须跟随密度，不能写死")
     # 控件写死 height 是最隐蔽的密度 bug：切到 compact 时按钮变小了、
     # 日历格子却没变，整体节奏就乱了。而且这种不一致肉眼很难发现。
     # 装饰性伪元素（::before 的选中条之类）尺寸固定是合理的，不查。
@@ -2667,7 +2689,7 @@ def cmd_test() -> int:
     else:
         ok("所有控件高度都走 density token")
 
-    print("\n27. 颜色对比度必须达到 WCAG 阈值")
+    _section("27. 颜色对比度必须达到 WCAG 阈值")
     # 这是少数几件「不用看渲染也能验证」的事。
     # 本仓库没有浏览器做视觉验证，而对比度不足是最常见的可访问性缺陷，
     # 而且真的发生过：危险按钮悬停时背景被盖掉，浅色文字几乎看不见。
@@ -2690,7 +2712,7 @@ def cmd_test() -> int:
         except Exception as _e:
             no("对比度检查运行失败", str(_e)[:160])
 
-    print("\n26. 每个组件都必须有自己的文档小节")
+    _section("26. 每个组件都必须有自己的文档小节")
     # 第一版写成「类名在 REFERENCE.md 里出现过」，结果把 cb-rating-star 那节删掉
     # 它照样通过 —— 因为这个名字在 cb-rating 的子元素列表里也出现了。
     # 检查必须精确到「有自己的 ### .cb-xxx 小节」，不能只看「文中提没提到」。
@@ -2707,7 +2729,7 @@ def cmd_test() -> int:
         else:
             ok(f"{len(_m['components'])} 个组件都有自己的文档小节")
 
-    print("\n25. 组合配方必须合法")
+    _section("25. 组合配方必须合法")
     _rp = ROOT / "recipes.json"
     if not _rp.exists():
         no("recipes.json 不存在")
@@ -2774,7 +2796,7 @@ def cmd_test() -> int:
             _extra = f"，{_js_count} 段 js 语法检查通过" if _js_count else ""
             ok(f"{len(_list)} 个配方合法（类名都存在、都有规则说明{_extra}）")
 
-    print("\n24. 文档里提到的类名必须真实存在")
+    _section("24. 文档里提到的类名必须真实存在")
     # RECIPES.md 曾经有 32 个类名在组件库里根本不存在 ——
     # 它是「直接抄」的模板，抄过去样式是空的，而且没人会发现。
     # 文档漂移和代码漂移一样会让人踩坑，所以也要查。
@@ -2803,7 +2825,7 @@ def cmd_test() -> int:
                             for d, v in sorted(_bad.items()))
         no(f"文档里有 {_total} 个不存在的类名", _detail)
 
-    print("\n21. tokens.css 不得包含类选择器")
+    _section("21. tokens.css 不得包含类选择器")
     # tokens.css 只该有变量和元素级重置。类属于组件层，必须写在 components.css。
     # 以前 .fluent-icon / .cobalt-mono / .cobalt-skeleton 住在这里，
     # 用的是另一套前缀 cobalt- —— 第二套命名就是这么长出来的。
@@ -2822,7 +2844,7 @@ def cmd_test() -> int:
         else:
             ok("没有残留的 cobalt- 前缀")
 
-    print("\n22. dist/tokens.d.ts 必须精确对应 tokens.css 的变量")
+    _section("22. dist/tokens.d.ts 必须精确对应 tokens.css 的变量")
     _dts = ROOT / "dist" / "tokens.d.ts"
     if _dts.exists() and TOKENS_CSS.exists():
         _defined = set(re.findall(r"(--[\w-]+)\s*:", TOKENS_CSS.read_text(encoding="utf-8-sig")))
@@ -2841,7 +2863,7 @@ def cmd_test() -> int:
     else:
         no("dist/tokens.d.ts 不存在", "python cobalt.py build")
 
-    print("\n23. build 与 adapt.py 必须产出同一个 tokens.css")
+    _section("23. build 与 adapt.py 必须产出同一个 tokens.css")
     # 以前两套模板各生成一份，内容不同（数字格式/字体栈/注释都不一样）。
     # 谁跑 build 谁就得到 CI 认为「不同步」的文件 —— 这种 bug 极难自己发现。
     #
@@ -2861,7 +2883,7 @@ def cmd_test() -> int:
             else:
                 ok("adapt.py 产出与仓库一致（build 也走同一条流水线）")
 
-    print("\n19. 组件参考文档必须是最新的")
+    _section("19. 组件参考文档必须是最新的")
     # REFERENCE.md / components.json 由 gen_reference.py 从源码生成。
     # 生成物一旦过期，用户/AI 看到的用法就是错的 —— 所以必须比对。
     #
@@ -2893,7 +2915,7 @@ def cmd_test() -> int:
         else:
             ok("每个组件都有 HTML 用法示例")
 
-    print("\n18. doctor 在当前仓库应无阻塞问题")
+    _section("18. doctor 在当前仓库应无阻塞问题")
     r = subprocess.run([sys.executable, "cobalt.py", "doctor"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
@@ -2905,7 +2927,7 @@ def cmd_test() -> int:
                if ln.strip().startswith("•")]
         no("doctor 报了阻塞问题", "；".join(bad[:3]) or (r.stdout or "")[-300:])
 
-    print("\n17. 版本号一致性")
+    _section("17. 版本号一致性")
     ver_file = ROOT / "VERSION"
     changelog = ROOT / "CHANGELOG.md"
     tok_ver = json.loads(TOKENS_JSON.read_text(encoding="utf-8-sig")).get("$version")
@@ -2931,7 +2953,7 @@ def cmd_test() -> int:
         else:
             ok(f"版本 {v} 三处一致（VERSION / tokens.json / CHANGELOG / 快照）")
 
-    print("\n16. 公共 API 契约")
+    _section("16. 公共 API 契约")
     r = subprocess.run([sys.executable, "api_snapshot.py"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
@@ -2945,7 +2967,7 @@ def cmd_test() -> int:
            (r.stdout or r.stderr)[-600:] +
            "\n确认是有意改动后运行：python cobalt.py api --update（并升版本 + 写 CHANGELOG）")
 
-    print("\n15. cobalt-local/ 覆盖机制")
+    _section("15. cobalt-local/ 覆盖机制")
     import tempfile
     import shutil
 
@@ -3028,7 +3050,11 @@ def cmd_test() -> int:
         for _m in re.finditer(r"(\d+)\s*项检查", _dt):
             _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
                                 int(_m.group(1)), _m.group(0)[:40]))
-    _doc_bad = [(f, ln, n, s) for f, ln, n, s in _doc_claims if n != passed]
+    # --only 模式下列表是残缺的，这个数字没有意义，不能拿去和文档比
+    if not _only:
+        _doc_bad = [(f, ln, n, s) for f, ln, n, s in _doc_claims if n != passed]
+    else:
+        _doc_bad = []
     if _doc_bad:
         print("\033[31m✗ 文档里写的项数和实际不符\033[0m")
         for _f, _ln, _n, _s in _doc_bad[:6]:
@@ -3107,7 +3133,7 @@ def main():
         return r.returncode
 
     if cmd == "test":
-        return cmd_test()
+        return cmd_test(args)
 
     print(f"未知命令: {cmd}\n", file=sys.stderr)
     print(__doc__)
