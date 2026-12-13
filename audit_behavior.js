@@ -13,8 +13,12 @@
 (async function () {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const fails = [];
+  // 页面里没有这个组件 → 跳过，不算失败。
+  // 这样同一个脚本可以拿去测任何用了 Cobalt 的页面，而不只是 preview.html。
+  const skips = [];
   let n = 0;
   const ok = (name) => { n++; };
+  const skip = (name) => { skips.push(name); };
   const bad = (name, detail) => { n++; fails.push(`${name}${detail ? ' — ' + detail : ''}`); };
   const eq = (name, actual, want) => {
     n++;
@@ -26,7 +30,7 @@
   // ---------- 1. 文件拖放区 ----------
   {
     const zone = document.querySelector('.cb-dropzone');
-    if (!zone) bad('拖放区存在');
+    if (!zone) skip('拖放区');
     else {
       ok();
       // 和 REFERENCE.md「文件上传」配方一致
@@ -54,7 +58,7 @@
     const dlg = document.querySelector('.cb-dialog');
     const input = dlg && dlg.querySelector('.cb-textbox');
     const danger = dlg && dlg.querySelector('.cb-btn--danger');
-    if (!input || !danger) bad('确认对话框存在');
+    if (!input || !danger) skip('确认对话框');
     else {
       ok();
       const WANT = 'api-gateway';
@@ -71,7 +75,7 @@
   {
     const grid = document.querySelector('.cb-datagrid');
     const bulk = grid && grid.querySelector('.cb-bulkbar');
-    if (!bulk) bad('批量操作条存在');
+    if (!bulk) skip('批量操作条');
     else {
       ok();
       const count = bulk.querySelector('span');
@@ -102,7 +106,7 @@
   // ---------- 4. 拖拽排序 ----------
   {
     const list = document.getElementById('sortableDemo');
-    if (!list) bad('拖拽演示列表存在');
+    if (!list) skip('拖拽演示列表');
     else {
       ok();
       const items = () => [...list.querySelectorAll('.cb-list-item')];
@@ -138,7 +142,10 @@
   // ---------- 5. 分段控件键盘导航 ----------
   {
     const g = document.getElementById('segKbd');
-    if (!g || g.getAttribute('role') !== 'tablist') bad('分段控件有 tablist 语义');
+    // 两件事要分开：页面里没有这个组件 → 跳过；
+    // 有但语义不对 → 失败。混在一起会把「没装」当成「装错了」。
+    if (!g) skip('分段控件（页面里没有 #segKbd）');
+    else if (g.getAttribute('role') !== 'tablist') bad('分段控件有 tablist 语义');
     else {
       ok();
       const tabs = [...g.querySelectorAll('[role="tab"]')];
@@ -186,7 +193,14 @@
   }
 
   // ---------- 6. 模态对话框与抽屉 ----------
-  {
+  modalSection: {
+    // 这节后面有多处直接读 document.getElementById('dlgScrim')，
+    // 页面里没有就整节跳过 —— 否则会 getComputedStyle(null) 抛异常，
+    // 把整轮审计带崩（而且崩得静默）。
+    if (!document.getElementById('dlgScrim') && !document.getElementById('drawerScrim')) {
+      skip('模态对话框与抽屉');
+      break modalSection;
+    }
     // 动画会让元素在测量时还没到位 —— 全程关掉
     const st = document.createElement('style');
     st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
@@ -205,7 +219,7 @@
     ]) {
       const btn = document.getElementById(openId);
       const scrim = document.getElementById(scrimId);
-      if (!btn || !scrim) { bad(`${label}存在`); continue; }
+      if (!btn || !scrim) { skip(`${label}`); continue; }
       ok();
       const panel = scrim.querySelector('[role="dialog"]');
 
@@ -241,14 +255,16 @@
     }
 
     // 关闭后必须是 display:none —— 这是「假模态」的判定点
-    eq('对话框隐藏后 display:none', getComputedStyle(document.getElementById('dlgScrim')).display, 'none');
+    if (document.getElementById('dlgScrim')) {
+      eq('对话框隐藏后 display:none', getComputedStyle(document.getElementById('dlgScrim')).display, 'none');
+    }
 
     // 危险操作确认在对话框里也要生效
     const dl = document.getElementById('openDlg');
     const ds = document.getElementById('dlgScrim');
     const dInput = document.getElementById('dlgInput');
     const dOk = document.getElementById('dlgOk');
-    if (dInput && dOk) {
+    if (dl && ds && dInput && dOk) {
       ok();
       dl.click();
       await Promise.resolve();
@@ -272,7 +288,7 @@
   // ---------- 7. Toast ----------
   {
     const has = window.Cobalt && typeof Cobalt.toast === 'function';
-    if (!has) bad('Toast helper 存在');
+    if (!has) skip('Toast helper ');
     else {
       ok();
       const host = () => document.querySelector('.cb-toast-host');
@@ -329,7 +345,7 @@
     // Tooltip：纯 CSS，hover / focus-within 触发
     const ta = document.querySelector('.cb-tooltip-anchor');
     const tip = ta && ta.querySelector('.cb-tooltip');
-    if (!tip) bad('Tooltip 存在');
+    if (!tip) skip('Tooltip ');
     else {
       ok();
       const btn = ta.querySelector('button');
@@ -351,7 +367,7 @@
 
     // Flyout：点击开合 + 方向键 + Esc + 点外关闭
     const f = window.__cobaltFlyout && window.__cobaltFlyout.a;
-    if (!f) bad('Flyout helper 存在');
+    if (!f) skip('Flyout helper ');
     else {
       ok();
       const { btn, panel } = f;
@@ -412,8 +428,8 @@
   // ---------- 9. 表格排序 ----------
   {
     const table = document.querySelector('.cb-datagrid table');
-    if (!table) bad('表格存在');
-    else {
+    if (!table) skip('表格');
+    else tableSection: {
       ok();
       const tbody = table.tBodies[0];
       const col = (i) => [...tbody.rows].map((r) => r.cells[i].textContent.trim());
@@ -421,6 +437,9 @@
 
       // 表头必须是按钮 —— 裸 th 键盘不可达
       const thBtn = th(5) && th(5).querySelector('.cb-sort-btn');
+      // 别的页面也可能有 .cb-datagrid，但列结构完全不同。
+      // 不判断就会对 null 调 .click()，整个审计崩掉 —— 而崩掉是静默的。
+      if (!thBtn || !th(1)) { skip('表格排序（列结构不匹配）'); break tableSection; }
       eq('表头是 button（键盘可达）', thBtn && thBtn.tagName, 'BUTTON');
       eq('按钮可 Tab 到达', thBtn && thBtn.tabIndex >= 0, true);
 
@@ -473,7 +492,7 @@
   // ---------- 10. 命令面板 ----------
   {
     const pal = window.__cobaltPalette;
-    if (!pal) bad('命令面板 helper 存在');
+    if (!pal) skip('命令面板 helper ');
     else {
       ok();
       const scrim = document.getElementById('paletteScrim');
@@ -545,7 +564,7 @@
   // ---------- 11. 组件目录（预览页导航） ----------
   {
     const toc = window.__cobaltToc;
-    if (!toc) bad('组件目录存在');
+    if (!toc) skip('组件目录');
     else {
       ok();
       const heads = document.querySelectorAll('main h2');
@@ -582,10 +601,17 @@
     }
   }
 
-  const summary = fails.length
+  const skipNote = skips.length ? `\n（跳过 ${skips.length} 项：页面里没有 ${skips.join('、')}）` : '';
+  const summary = (fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
-    : `PASS ${n}`;
-  window.__cobaltBehavior = { pass: n - fails.length, total: n, fails, summary };
+    : `PASS ${n}`) + skipNote;
+  window.__cobaltBehavior = { pass: n - fails.length, total: n, fails, skips, summary };
   console.log(summary);
   return summary;
-})();
+})().catch((err) => {
+  // 兜底：某节抛异常时，至少要让调用方拿到结果，而不是一直等一个永远不来的 Promise。
+  const msg = `审计中断：${err && err.message ? err.message : err}`;
+  window.__cobaltBehavior = { pass: 0, total: 0, fails: [msg], skips: [], summary: msg };
+  console.log(msg);
+  return msg;
+});
