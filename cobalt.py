@@ -14,9 +14,10 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint <路径...>            # 检查代码是否符合规范
     python cobalt.py lint --strict src/       # warning 也算失败
     python cobalt.py lint --json src/         # JSON 输出
-    python cobalt.py test                     # 自检（40 项）
+    python cobalt.py test                     # 自检
     python cobalt.py doctor                   # 体检：接入有没有配错
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
+    python cobalt.py render                   # 浏览器审计的入口（含线上直链）
     python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
     python cobalt.py rules                    # 列出全部 lint 规则
     python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
@@ -1080,6 +1081,46 @@ def cmd_check(t) -> int:
         print("  运行 python cobalt.py build 重新生成")
         return 1
     print("✓ tokens.css 与 tokens.json 同步")
+    return 0
+
+
+def cmd_render(args) -> int:
+    """浏览器审计的入口提示。
+
+    Python 驱动不了浏览器，所以这里不是「跑测试」，而是给出能一键跑通的地址。
+    preview.html 带 ?audit 参数时会自动加载两份审计并显示结果 ——
+    这意味着刚改完组件，打开一个 URL 就知道有没有弄坏什么。
+    """
+    import socket
+    port = 8735
+    if "--port" in args:
+        port = int(args[args.index("--port") + 1])
+
+    live = "https://521tnt.github.io/cobalt/preview.html?audit"
+    local = f"http://127.0.0.1:{port}/preview.html?audit"
+
+    print("浏览器审计（需要真实的浏览器，CI 跑不了）")
+    print()
+    print("  线上直接看：")
+    print(f"    {live}")
+    print()
+    print("  本地看（先起静态服务器）：")
+    print(f"    python -m http.server {port}")
+    print(f"    {local}")
+    print()
+
+    # 顺手报一下本地服务器在不在
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.3)
+    alive = s.connect_ex(("127.0.0.1", port)) == 0
+    s.close()
+    print(f"  本地 {port} 端口：{'已在监听 ✓' if alive else '没有服务'}")
+    print()
+    print("  两份审计分别覆盖：")
+    print("    audit_render.js   长什么样 —— 密度、对比度、布局、焦点可见性")
+    print("    audit_behavior.js 动起来对不对 —— 配方里的 JS 真的跑一遍")
+    print()
+    print("  ⚠ 焦点相关检查要求浏览器窗口处于聚焦状态（先点一下页面）")
     return 0
 
 
@@ -2555,6 +2596,9 @@ def main():
         print("✓ Token 校验通过")
         cmd_build(t, accent)
         return 0
+
+    if cmd == "render":
+        return cmd_render(args)
 
     if cmd == "check":
         return cmd_check(t)
