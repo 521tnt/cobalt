@@ -370,6 +370,80 @@ position: absolute; left: 62%; transform: translateX(-50%);
   box-shadow: inset 0 0 0 1px var(--control-stroke-on-accent-default);
 }
 
+/* ---- 日期选择器 DatePicker ---- */
+.cb-datepicker {
+height: var(--control-height); min-width: 200px; padding: 0 var(--space-2) 0 10px;
+display: inline-flex; align-items: center; gap: var(--space-2);
+background: var(--control-fill-default); color: var(--text-fill-primary);
+border: 1px solid var(--control-stroke-default);
+border-bottom-color: var(--control-stroke-secondary);
+border-radius: var(--corner-control);
+font-family: inherit; font-size: var(--density-font-size);
+cursor: pointer; text-align: left;
+transition: background-color var(--duration-faster) var(--curve-easy-ease);
+}
+.cb-datepicker:hover { background: var(--control-fill-secondary); }
+.cb-datepicker:focus-visible {
+outline: none; box-shadow: var(--focus-ring);
+background: var(--control-fill-input-active, var(--control-fill-default));
+}
+.cb-datepicker[disabled] {
+background: var(--control-fill-disabled); color: var(--text-fill-disabled); cursor: default;
+}
+.cb-datepicker .cb-icon-end {
+margin-left: auto; flex: none; font-size: 16px; color: var(--text-fill-secondary);
+}
+.cb-datepicker--placeholder { color: var(--text-fill-secondary); }
+
+.cb-calendar {
+width: 296px; padding: var(--space-3);
+background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
+border: 1px solid var(--control-stroke-default);
+border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
+color: var(--text-fill-primary);
+}
+.cb-calendar-head {
+display: flex; align-items: center; justify-content: space-between;
+margin-bottom: var(--space-2); padding: 0 var(--space-1);
+}
+.cb-calendar-title {
+font-size: var(--font-size-body-strong); font-weight: var(--font-weight-semibold);
+}
+.cb-calendar-nav {
+width: 28px; height: 28px; padding: 0; flex: none;
+display: inline-flex; align-items: center; justify-content: center;
+background: transparent; border: 0; border-radius: var(--corner-control);
+color: var(--text-fill-secondary); cursor: pointer;
+}
+.cb-calendar-nav:hover { background: var(--subtle-fill-secondary); color: var(--text-fill-primary); }
+.cb-calendar-nav:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-calendar-weekdays,
+.cb-calendar-grid {
+display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+}
+.cb-calendar-weekdays { margin-bottom: 2px; }
+.cb-calendar-weekdays span {
+height: 28px; display: flex; align-items: center; justify-content: center;
+font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+}
+.cb-calendar-day {
+height: 34px; display: flex; align-items: center; justify-content: center;
+background: transparent; border: 0; border-radius: var(--corner-circle);
+color: var(--text-fill-primary); font-family: inherit;
+font-size: var(--font-size-body); font-variant-numeric: tabular-nums; cursor: pointer;
+transition: background-color var(--duration-ultra-fast) var(--curve-easy-ease);
+}
+.cb-calendar-day:hover { background: var(--subtle-fill-secondary); }
+.cb-calendar-day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-calendar-day--outside { color: var(--text-fill-tertiary); }
+.cb-calendar-day--today { color: var(--accent-text-primary); font-weight: var(--font-weight-semibold); }
+.cb-calendar-day--selected {
+background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+font-weight: var(--font-weight-semibold);
+}
+.cb-calendar-day--selected:hover { background: var(--accent-fill-secondary); }
+.cb-calendar-day[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
+
 /* ==========================================================================
    容器 Container
    ========================================================================== */
@@ -515,6 +589,31 @@ height: 32px; display: flex; align-items: center; gap: var(--space-3);
 .cb-bulkbar .cb-spacer {
 flex: 1;
 }
+
+/* ---- 分页 Pagination ---- */
+.cb-pagination {
+display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
+font-size: var(--font-size-body); color: var(--text-fill-secondary);
+}
+.cb-pagination-total { margin-right: var(--space-3); font-variant-numeric: tabular-nums; }
+.cb-page-btn {
+min-width: var(--control-height-sm); height: var(--control-height-sm);
+padding: 0 var(--space-2); flex: none;
+display: inline-flex; align-items: center; justify-content: center;
+background: transparent; border: 1px solid transparent;
+border-radius: var(--corner-control);
+color: var(--text-fill-primary); font-family: inherit; font-size: var(--font-size-body);
+font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.cb-page-btn:hover { background: var(--subtle-fill-secondary); }
+.cb-page-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-page-btn--current {
+background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+font-weight: var(--font-weight-semibold); cursor: default;
+}
+.cb-page-btn--current:hover { background: var(--accent-fill-default); }
+.cb-page-btn[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
+.cb-pagination-ellipsis { padding: 0 var(--space-1); color: var(--text-fill-tertiary); }
 
 /* ==========================================================================
    展示 Display
@@ -1252,7 +1351,26 @@ font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-l
 
 .cb-tl-item .cb-caption {
 font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px;
-}/* ==========================================================================
+}/* ---- 面包屑 Breadcrumb ---- */
+.cb-breadcrumb {
+display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
+font-size: var(--font-size-body); color: var(--text-fill-secondary);
+}
+.cb-breadcrumb-item {
+display: inline-flex; align-items: center; gap: var(--space-1);
+padding: 2px var(--space-1); border-radius: var(--corner-control);
+color: var(--text-fill-secondary); text-decoration: none;
+}
+a.cb-breadcrumb-item:hover {
+color: var(--text-fill-primary); background: var(--subtle-fill-secondary);
+}
+a.cb-breadcrumb-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-breadcrumb-item--current {
+color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
+}
+.cb-breadcrumb-sep { color: var(--text-fill-tertiary); font-size: var(--font-size-caption); }
+
+/* ==========================================================================
    动画关键帧
    ========================================================================== */
 

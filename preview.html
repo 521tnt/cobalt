@@ -27,6 +27,8 @@ body { min-height: 100vh; }
 }
 .titlebar .brand .fluent-icon { font-size: 16px; color: var(--accent-text-primary); }
 /* demo-override: 演示上下文微调，不是组件重复定义 */ .titlebar .cb-spacer { flex: 1; }
+/* cobalt-ignore-start no-hardcoded-control-height */
+/* 模拟 Windows 标题栏控件：28px 是系统值，不跟随密度 */
 .titlebar .ctrl {
   height: 28px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px;
   font-family: inherit; font-size: 12px; color: var(--text-fill-primary);
@@ -34,6 +36,7 @@ body { min-height: 100vh; }
   border-bottom-color: var(--control-stroke-secondary);
   border-radius: var(--corner-control); cursor: pointer;
 }
+/* cobalt-ignore-end */
 .titlebar .ctrl:hover { background: var(--control-fill-secondary); }
 .caption-btn {
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
@@ -306,6 +309,78 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       </div>
     </section>
 
+    <!-- 日期选择 -->
+    <section class="group">
+      <h2>DatePicker / Calendar</h2>
+      <p class="desc">选中态用强调色实心圆 · 今天用强调色文字 · 非本月日期降为三级文字</p>
+      <div class="cb-card">
+        <div class="cb-row mb-5">
+          <button class="cb-datepicker" type="button">
+            <span class="fluent-icon">&#xE787;</span>
+            <span>2026-12-13</span>
+            <span class="fluent-icon cb-icon-end">&#xE70D;</span>
+          </button>
+          <button class="cb-datepicker cb-datepicker--placeholder" type="button">
+            <span class="fluent-icon">&#xE787;</span>
+            <span>选择日期</span>
+            <span class="fluent-icon cb-icon-end">&#xE70D;</span>
+          </button>
+          <button class="cb-datepicker" type="button" disabled>
+            <span class="fluent-icon">&#xE787;</span>
+            <span>不可用</span>
+          </button>
+        </div>
+
+        <div class="cb-calendar">
+          <div class="cb-calendar-head">
+            <button class="cb-calendar-nav" type="button" aria-label="上个月"><span class="fluent-icon">&#xE76B;</span></button>
+            <span class="cb-calendar-title">2026 年 12 月</span>
+            <button class="cb-calendar-nav" type="button" aria-label="下个月"><span class="fluent-icon">&#xE76C;</span></button>
+          </div>
+          <div class="cb-calendar-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cb-calendar-grid">
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button">30</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button">1</button>
+            <button class="cb-calendar-day" type="button">2</button>
+            <button class="cb-calendar-day" type="button">3</button>
+            <button class="cb-calendar-day" type="button">4</button>
+            <button class="cb-calendar-day" type="button">5</button>
+            <button class="cb-calendar-day" type="button">6</button>
+            <button class="cb-calendar-day" type="button">7</button>
+            <button class="cb-calendar-day" type="button">8</button>
+            <button class="cb-calendar-day" type="button">9</button>
+            <button class="cb-calendar-day cb-calendar-day--today" type="button">10</button>
+            <button class="cb-calendar-day" type="button">11</button>
+            <button class="cb-calendar-day" type="button">12</button>
+            <button class="cb-calendar-day cb-calendar-day--selected" type="button">13</button>
+            <button class="cb-calendar-day" type="button">14</button>
+            <button class="cb-calendar-day" type="button">15</button>
+            <button class="cb-calendar-day" type="button">16</button>
+            <button class="cb-calendar-day" type="button">17</button>
+            <button class="cb-calendar-day" type="button">18</button>
+            <button class="cb-calendar-day" type="button">19</button>
+            <button class="cb-calendar-day" type="button">20</button>
+            <button class="cb-calendar-day" type="button" disabled>21</button>
+            <button class="cb-calendar-day" type="button" disabled>22</button>
+            <button class="cb-calendar-day" type="button">23</button>
+            <button class="cb-calendar-day" type="button">24</button>
+            <button class="cb-calendar-day" type="button">25</button>
+            <button class="cb-calendar-day" type="button">26</button>
+            <button class="cb-calendar-day" type="button">27</button>
+            <button class="cb-calendar-day" type="button">28</button>
+            <button class="cb-calendar-day" type="button">29</button>
+            <button class="cb-calendar-day" type="button">30</button>
+            <button class="cb-calendar-day" type="button">31</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button">1</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button">2</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button">3</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 卡片 / 列表 -->
     <section class="group">
       <h2>Card 与 ListView</h2>
@@ -352,9 +427,9 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
         <div class="cb-bulkbar">
           <span>已选 2 项</span>
           <span class="cb-spacer"></span>
-          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">重新部署</button>
-          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">导出</button>
-          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">取消选择</button>
+          <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
+          <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
+          <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
         </div>
         <table>
           <thead>
@@ -392,6 +467,16 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="cb-pagination" style="margin-top: var(--space-3)">
+        <span class="cb-pagination-total">共 248 条</span>
+        <button class="cb-page-btn" type="button" disabled aria-label="上一页">&#xE76B;</button>
+        <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+        <button class="cb-page-btn" type="button">2</button>
+        <button class="cb-page-btn" type="button">3</button>
+        <span class="cb-pagination-ellipsis">…</span>
+        <button class="cb-page-btn" type="button">25</button>
+        <button class="cb-page-btn" type="button" aria-label="下一页">&#xE76C;</button>
       </div>
     </section>
 
@@ -588,6 +673,23 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
         <div style="padding:var(--space-4);font-size:var(--font-size-body);color:var(--text-fill-secondary)">
           标签内容区。切换时内容淡入 150ms。
         </div>
+      </div>
+    </section>
+
+    <!-- 面包屑 -->
+    <section class="group">
+      <h2>Breadcrumb</h2>
+      <p class="desc">可点的是链接（悬停变主文字色）· 当前页加粗且不可点 · 分隔符用三级文字</p>
+      <div class="cb-card">
+        <nav class="cb-breadcrumb" aria-label="面包屑">
+          <a class="cb-breadcrumb-item" href="#">全部项目</a>
+          <span class="cb-breadcrumb-sep">/</span>
+          <a class="cb-breadcrumb-item" href="#">api-gateway</a>
+          <span class="cb-breadcrumb-sep">/</span>
+          <a class="cb-breadcrumb-item" href="#">部署记录</a>
+          <span class="cb-breadcrumb-sep">/</span>
+          <span class="cb-breadcrumb-item cb-breadcrumb-item--current" aria-current="page">rev_8f3a91</span>
+        </nav>
       </div>
     </section>
 

@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **112** 个基础类，**39** 个变体。
+共 **128** 个基础类，**45** 个变体。
 
 ## 按钮
 
@@ -17,6 +17,96 @@
 ```
 
 ## 输入
+
+### `.cb-calendar`
+
+```html
+<div class="cb-calendar">
+  <div class="cb-calendar-head">
+    <button class="cb-calendar-nav" type="button" aria-label="上个月">
+      <span class="fluent-icon">&#xE76B;</span></button>
+    <span class="cb-calendar-title">2026 年 12 月</span>
+    <button class="cb-calendar-nav" type="button" aria-label="下个月">
+      <span class="fluent-icon">&#xE76C;</span></button></div>
+  <div class="cb-calendar-weekdays">
+    <span>一</span>
+    <span>二</span>
+    <span>三</span>
+    <span>四</span>
+    <span>五</span>
+    <span>六</span>
+    <!-- … -->
+```
+
+### `.cb-calendar-day`
+
+变体：`.cb-calendar-day--outside` `.cb-calendar-day--selected` `.cb-calendar-day--today`
+状态：disabled / focus / hover
+
+```html
+<button class="cb-calendar-day cb-calendar-day--outside" type="button">30</button>
+```
+
+### `.cb-calendar-grid`
+
+```html
+<div class="cb-calendar-grid">
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button">30</button>
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button">1</button>
+  <button class="cb-calendar-day" type="button">2</button>
+  <button class="cb-calendar-day" type="button">3</button>
+  <button class="cb-calendar-day" type="button">4</button>
+  <button class="cb-calendar-day" type="button">5</button>
+  <button class="cb-calendar-day" type="button">6</button>
+  <button class="cb-calendar-day" type="button">7</button>
+  <button class="cb-calendar-day" type="button">8</button>
+  <button class="cb-calendar-day" type="button">9</button>
+  <button class="cb-calendar-day cb-calendar-day--today" type="button">10</button>
+  <button class="cb-calendar-day" type="button">11</button>
+  <button class="cb-calendar-day" type="button">12</button>
+  <!-- … -->
+```
+
+### `.cb-calendar-head`
+
+```html
+<div class="cb-calendar-head">
+  <button class="cb-calendar-nav" type="button" aria-label="上个月">
+    <span class="fluent-icon">&#xE76B;</span></button>
+  <span class="cb-calendar-title">2026 年 12 月</span>
+  <button class="cb-calendar-nav" type="button" aria-label="下个月">
+    <span class="fluent-icon">&#xE76C;</span></button></div>
+```
+
+### `.cb-calendar-nav`
+
+状态：focus / hover
+
+```html
+<button class="cb-calendar-nav" type="button" aria-label="上个月">
+  <span class="fluent-icon">&#xE76B;</span></button>
+```
+
+### `.cb-calendar-title`
+
+```html
+<span class="cb-calendar-title">2026 年 12 月</span>
+```
+
+### `.cb-calendar-weekdays`
+
+子元素：`.cb-calendar-grid`
+
+```html
+<div class="cb-calendar-weekdays">
+  <span>一</span>
+  <span>二</span>
+  <span>三</span>
+  <span>四</span>
+  <span>五</span>
+  <span>六</span>
+  <span>日</span></div>
+```
 
 ### `.cb-checkbox`
 
@@ -33,6 +123,19 @@
 
 ```html
 <div class="cb-combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+```
+
+### `.cb-datepicker`
+
+变体：`.cb-datepicker--placeholder`
+子元素：`.cb-icon-end`
+状态：disabled / focus / hover
+
+```html
+<button class="cb-datepicker" type="button">
+  <span class="fluent-icon">&#xE787;</span>
+  <span>2026-12-13</span>
+  <span class="fluent-icon cb-icon-end">&#xE70D;</span></button>
 ```
 
 ### `.cb-numberbox`
@@ -227,9 +330,9 @@
 <div class="cb-bulkbar">
   <span>已选 2 项</span>
   <span class="cb-spacer"></span>
-  <button class="cb-btn cb-btn--subtle">重新部署</button>
-  <button class="cb-btn cb-btn--subtle">导出</button>
-  <button class="cb-btn cb-btn--subtle">取消选择</button></div>
+  <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
+  <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
+  <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button></div>
 ```
 
 ### `.cb-datagrid`
@@ -242,9 +345,9 @@
   <div class="cb-bulkbar">
     <span>已选 2 项</span>
     <span class="cb-spacer"></span>
-    <button class="cb-btn cb-btn--subtle">重新部署</button>
-    <button class="cb-btn cb-btn--subtle">导出</button>
-    <button class="cb-btn cb-btn--subtle">取消选择</button></div>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button></div>
   <table>
     <thead>
       <tr>
@@ -286,6 +389,41 @@
     <span class="fluent-icon">&#xE8A5;</span>
     <span class="cb-name">billing-worker</span>
     <!-- … -->
+```
+
+### `.cb-page-btn`
+
+变体：`.cb-page-btn--current`
+状态：disabled / focus / hover
+
+```html
+<button class="cb-page-btn" type="button" disabled aria-label="上一页">&#xE76B;</button>
+```
+
+### `.cb-pagination`
+
+```html
+<div class="cb-pagination">
+  <span class="cb-pagination-total">共 248 条</span>
+  <button class="cb-page-btn" type="button" disabled aria-label="上一页">&#xE76B;</button>
+  <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+  <button class="cb-page-btn" type="button">2</button>
+  <button class="cb-page-btn" type="button">3</button>
+  <span class="cb-pagination-ellipsis">…</span>
+  <button class="cb-page-btn" type="button">25</button>
+  <button class="cb-page-btn" type="button" aria-label="下一页">&#xE76C;</button></div>
+```
+
+### `.cb-pagination-ellipsis`
+
+```html
+<span class="cb-pagination-ellipsis">…</span>
+```
+
+### `.cb-pagination-total`
+
+```html
+<span class="cb-pagination-total">共 248 条</span>
 ```
 
 ## 展示
@@ -548,6 +686,34 @@
 ```
 
 ## 导航
+
+### `.cb-breadcrumb`
+
+```html
+<nav class="cb-breadcrumb" aria-label="面包屑">
+  <a class="cb-breadcrumb-item" href="#">全部项目</a>
+  <span class="cb-breadcrumb-sep">/</span>
+  <a class="cb-breadcrumb-item" href="#">api-gateway</a>
+  <span class="cb-breadcrumb-sep">/</span>
+  <a class="cb-breadcrumb-item" href="#">部署记录</a>
+  <span class="cb-breadcrumb-sep">/</span>
+  <span class="cb-breadcrumb-item cb-breadcrumb-item--current" aria-current="page">rev_8f3a91</span></nav>
+```
+
+### `.cb-breadcrumb-item`
+
+变体：`.cb-breadcrumb-item--current`
+状态：focus / hover
+
+```html
+<a class="cb-breadcrumb-item" href="#">全部项目</a>
+```
+
+### `.cb-breadcrumb-sep`
+
+```html
+<span class="cb-breadcrumb-sep">/</span>
+```
 
 ### `.cb-menu-item`
 
@@ -1039,6 +1205,12 @@
 
 ```html
 <span class="cb-help">1024–65535 之间的端口</span>
+```
+
+### `.cb-icon-end`
+
+```html
+<span class="fluent-icon cb-icon-end">&#xE70D;</span>
 ```
 
 ### `.cb-message`

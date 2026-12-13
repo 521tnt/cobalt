@@ -13,6 +13,54 @@
 
 ---
 
+## [2.3.0] — 2026-12-13
+
+### 新增组件
+
+三个数据后台最常用、之前完全缺失的组件。全部只用 token、零硬编码，
+状态齐全（hover / focus / disabled / selected）。
+
+**日期选择器**
+
+| 类 | 说明 |
+|---|---|
+| `.cb-datepicker` | 触发器，长得像组合框，右侧日历图标 |
+| `.cb-datepicker--placeholder` | 未选择时用二级文字 |
+| `.cb-calendar` | 弹出面板（亚克力底 + flyout 阴影） |
+| `.cb-calendar-head` / `.cb-calendar-title` / `.cb-calendar-nav` | 月份导航 |
+| `.cb-calendar-weekdays` / `.cb-calendar-grid` | 7 列网格 |
+| `.cb-calendar-day` | 单日 |
+| `--outside` / `--today` / `--selected` | 非本月 / 今天 / 选中 |
+
+**分页**
+
+| 类 | 说明 |
+|---|---|
+| `.cb-pagination` | 容器，可换行 |
+| `.cb-pagination-total` | 「共 248 条」 |
+| `.cb-page-btn` | 页码按钮，`--current` 是强调色实心 |
+| `.cb-pagination-ellipsis` | 省略号 |
+
+**面包屑**
+
+| 类 | 说明 |
+|---|---|
+| `.cb-breadcrumb` | 容器 |
+| `.cb-breadcrumb-item` | 链接项，悬停变主文字色 |
+| `.cb-breadcrumb-item--current` | 当前页，加粗不可点 |
+| `.cb-breadcrumb-sep` | 分隔符 |
+
+### 同时
+
+- 预览页的三个 `style="height:24px;font-size:12px"` 内联高度
+  换成了新加的 `.cb-btn--sm`（2.2.0 补的尺寸变体）—— 预览页 0 warning
+- 标题栏控件的 28px 高度用 `cobalt-ignore-start/end` 显式豁免并写明理由
+  （模拟 Windows 标题栏，系统值不跟随密度）
+
+组件库现在 **1509 行 / 320 条规则 / 173 个类 / 46.1 KB**。
+
+---
+
 ## [2.2.0] — 2026-12-13
 
 ### 改动

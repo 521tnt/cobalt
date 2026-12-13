@@ -28,9 +28,11 @@ ROOT = Path(__file__).resolve().parent
 GROUPS = [
     ("按钮", "btn"),
     ("输入", ["textbox", "searchbox", "combobox", "numberbox", "checkbox",
-              "radio", "toggle", "taginput", "slider"]),
+              "radio", "toggle", "taginput", "slider",
+              "datepicker", "calendar"]),
     ("容器", ["card", "chart-card", "dialog", "drawer", "flyout", "tooltip"]),
-    ("列表与表格", ["listview", "list-item", "datagrid", "bulkbar"]),
+    ("列表与表格", ["listview", "list-item", "datagrid", "bulkbar",
+              "pagination", "page-btn"]),
     ("展示", ["badge", "chip", "tag", "avatar", "avatar-group", "status", "stat",
               "empty", "skeleton", "skel-row", "skel-av", "skel-l1", "skel-l2",
               "skel-lines", "progressbar", "ring", "timeline", "tl-item",
@@ -39,7 +41,7 @@ GROUPS = [
     ("导航", ["navview", "nav-item", "nav-group", "nav-header", "nav-sep",
               "tabs", "tab", "palette", "palette-group", "palette-item",
               "palette-results", "menu-item", "menu-sep", "segmented",
-              "breadcrumb"]),
+              "breadcrumb", "breadcrumb-item", "breadcrumb-sep"]),
     ("反馈", ["infobar", "toast"]),
     ("树形", ["tree", "tree-item", "tree-chevron", "tree-count", "tree-indent"]),
     ("布局", ["page", "page-head", "page-title", "page-desc", "page-actions",
@@ -48,7 +50,7 @@ GROUPS = [
                     "name", "meta", "actions", "err", "help", "field", "close",
                     "mono", "num", "code", "search", "sort", "accelerator",
                     "confirm-input", "bg", "fg", "fill", "track", "thumb",
-                    "spacer", "divider"]),
+                    "spacer", "divider", "icon-end"]),
 ]
 
 

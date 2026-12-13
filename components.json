@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "counts": {
-    "baseClasses": 112,
-    "variants": 39
+    "baseClasses": 128,
+    "variants": 45
   },
   "components": {
     "cb-accelerator": {
@@ -63,6 +63,32 @@
       "states": [],
       "example": "<div class=\"cb-body\">\n  <div class=\"cb-title\">有可用更新</div>\n  <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>"
     },
+    "cb-breadcrumb": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<nav class=\"cb-breadcrumb\" aria-label=\"面包屑\">\n  <a class=\"cb-breadcrumb-item\" href=\"#\">全部项目</a>\n  <span class=\"cb-breadcrumb-sep\">/</span>\n  <a class=\"cb-breadcrumb-item\" href=\"#\">api-gateway</a>\n  <span class=\"cb-breadcrumb-sep\">/</span>\n  <a class=\"cb-breadcrumb-item\" href=\"#\">部署记录</a>\n  <span class=\"cb-breadcrumb-sep\">/</span>\n  <span class=\"cb-breadcrumb-item cb-breadcrumb-item--current\" aria-current=\"page\">rev_8f3a91</span></nav>"
+    },
+    "cb-breadcrumb-item": {
+      "group": "导航",
+      "variants": [
+        "cb-breadcrumb-item--current"
+      ],
+      "descendants": [],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<a class=\"cb-breadcrumb-item\" href=\"#\">全部项目</a>"
+    },
+    "cb-breadcrumb-sep": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-breadcrumb-sep\">/</span>"
+    },
     "cb-btn": {
       "group": "按钮",
       "variants": [
@@ -89,7 +115,69 @@
         "cb-spacer"
       ],
       "states": [],
-      "example": "<div class=\"cb-bulkbar\">\n  <span>已选 2 项</span>\n  <span class=\"cb-spacer\"></span>\n  <button class=\"cb-btn cb-btn--subtle\">重新部署</button>\n  <button class=\"cb-btn cb-btn--subtle\">导出</button>\n  <button class=\"cb-btn cb-btn--subtle\">取消选择</button></div>"
+      "example": "<div class=\"cb-bulkbar\">\n  <span>已选 2 项</span>\n  <span class=\"cb-spacer\"></span>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>"
+    },
+    "cb-calendar": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-calendar\">\n  <div class=\"cb-calendar-head\">\n    <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n      <span class=\"fluent-icon\">&#xE76B;</span></button>\n    <span class=\"cb-calendar-title\">2026 年 12 月</span>\n    <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"下个月\">\n      <span class=\"fluent-icon\">&#xE76C;</span></button></div>\n  <div class=\"cb-calendar-weekdays\">\n    <span>一</span>\n    <span>二</span>\n    <span>三</span>\n    <span>四</span>\n    <span>五</span>\n    <span>六</span>\n    <!-- … -->"
+    },
+    "cb-calendar-day": {
+      "group": "输入",
+      "variants": [
+        "cb-calendar-day--outside",
+        "cb-calendar-day--selected",
+        "cb-calendar-day--today"
+      ],
+      "descendants": [],
+      "states": [
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">30</button>"
+    },
+    "cb-calendar-grid": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-calendar-grid\">\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">30</button>\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">1</button>\n  <button class=\"cb-calendar-day\" type=\"button\">2</button>\n  <button class=\"cb-calendar-day\" type=\"button\">3</button>\n  <button class=\"cb-calendar-day\" type=\"button\">4</button>\n  <button class=\"cb-calendar-day\" type=\"button\">5</button>\n  <button class=\"cb-calendar-day\" type=\"button\">6</button>\n  <button class=\"cb-calendar-day\" type=\"button\">7</button>\n  <button class=\"cb-calendar-day\" type=\"button\">8</button>\n  <button class=\"cb-calendar-day\" type=\"button\">9</button>\n  <button class=\"cb-calendar-day cb-calendar-day--today\" type=\"button\">10</button>\n  <button class=\"cb-calendar-day\" type=\"button\">11</button>\n  <button class=\"cb-calendar-day\" type=\"button\">12</button>\n  <!-- … -->"
+    },
+    "cb-calendar-head": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-calendar-head\">\n  <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n    <span class=\"fluent-icon\">&#xE76B;</span></button>\n  <span class=\"cb-calendar-title\">2026 年 12 月</span>\n  <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"下个月\">\n    <span class=\"fluent-icon\">&#xE76C;</span></button></div>"
+    },
+    "cb-calendar-nav": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n  <span class=\"fluent-icon\">&#xE76B;</span></button>"
+    },
+    "cb-calendar-title": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-calendar-title\">2026 年 12 月</span>"
+    },
+    "cb-calendar-weekdays": {
+      "group": "输入",
+      "variants": [],
+      "descendants": [
+        "cb-calendar-grid"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-calendar-weekdays\">\n  <span>一</span>\n  <span>二</span>\n  <span>三</span>\n  <span>四</span>\n  <span>五</span>\n  <span>六</span>\n  <span>日</span></div>"
     },
     "cb-caption": {
       "group": "通用子元素",
@@ -221,7 +309,22 @@
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th>服务 <span class=\"cb-sort\">&#xE70D;</span></th>\n        <th>修订</th>\n        <!-- … -->"
+      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th>服务 <span class=\"cb-sort\">&#xE70D;</span></th>\n        <th>修订</th>\n        <!-- … -->"
+    },
+    "cb-datepicker": {
+      "group": "输入",
+      "variants": [
+        "cb-datepicker--placeholder"
+      ],
+      "descendants": [
+        "cb-icon-end"
+      ],
+      "states": [
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-datepicker\" type=\"button\">\n  <span class=\"fluent-icon\">&#xE787;</span>\n  <span>2026-12-13</span>\n  <span class=\"fluent-icon cb-icon-end\">&#xE70D;</span></button>"
     },
     "cb-delta": {
       "group": "展示",
@@ -342,6 +445,13 @@
       "descendants": [],
       "states": [],
       "example": "<span class=\"cb-help\">1024–65535 之间的端口</span>"
+    },
+    "cb-icon-end": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"fluent-icon cb-icon-end\">&#xE70D;</span>"
     },
     "cb-infobar": {
       "group": "反馈",
@@ -508,6 +618,19 @@
       "states": [],
       "example": "<div class=\"cb-page-actions\">\n  <button class=\"cb-btn\">取消</button>\n  <button class=\"cb-btn cb-btn--accent\">保存</button>\n</div>"
     },
+    "cb-page-btn": {
+      "group": "列表与表格",
+      "variants": [
+        "cb-page-btn--current"
+      ],
+      "descendants": [],
+      "states": [
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-page-btn\" type=\"button\" disabled aria-label=\"上一页\">&#xE76B;</button>"
+    },
     "cb-page-desc": {
       "group": "布局",
       "variants": [],
@@ -528,6 +651,27 @@
       "descendants": [],
       "states": [],
       "example": "<h1 class=\"cb-page-title\">组件预览</h1>"
+    },
+    "cb-pagination": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-pagination\">\n  <span class=\"cb-pagination-total\">共 248 条</span>\n  <button class=\"cb-page-btn\" type=\"button\" disabled aria-label=\"上一页\">&#xE76B;</button>\n  <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\">1</button>\n  <button class=\"cb-page-btn\" type=\"button\">2</button>\n  <button class=\"cb-page-btn\" type=\"button\">3</button>\n  <span class=\"cb-pagination-ellipsis\">…</span>\n  <button class=\"cb-page-btn\" type=\"button\">25</button>\n  <button class=\"cb-page-btn\" type=\"button\" aria-label=\"下一页\">&#xE76C;</button></div>"
+    },
+    "cb-pagination-ellipsis": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-pagination-ellipsis\">…</span>"
+    },
+    "cb-pagination-total": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-pagination-total\">共 248 条</span>"
     },
     "cb-palette": {
       "group": "导航",
