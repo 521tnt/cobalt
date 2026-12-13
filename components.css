@@ -1574,6 +1574,28 @@ height: 40px; display: flex; align-items: center; gap: var(--space-3);
 font-size: 16px; color: var(--text-fill-secondary);
 }
 
+/* 命令面板的浮层：靠上而不是居中。
+   居中的对话框适合「确认一件事」，命令面板适合「快速敲几个字」——
+   眼睛和手都在键盘上，面板出现在上方三分之一处最省移动。 */
+.cb-scrim--palette {
+place-items: start center; padding-top: 12vh;
+  animation: cb-fade-in var(--duration-fast) var(--curve-easy-ease);
+}
+
+.cb-scrim--palette > .cb-palette {
+animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
+}
+
+/* 没有匹配结果时的提示。不用 .cb-empty —— 那个是整页空状态，太大了。 */
+.cb-palette .cb-palette-empty {
+padding: var(--space-6) var(--space-4); text-align: center;
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+.cb-scrim--palette, .cb-scrim--palette > .cb-palette { animation: none; }
+}
+
 .cb-palette .cb-palette-item[aria-selected="true"] {
 background: var(--subtle-fill-secondary);
 }

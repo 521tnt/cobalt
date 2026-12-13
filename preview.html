@@ -866,33 +866,46 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>命令面板</h2>
       <p class="desc">Ctrl/Cmd + K · 宽 640 · 模糊匹配 · 最近使用置顶</p>
-      <div class="palette-demo">
-        <div class="cb-palette">
+      <button class="cb-btn cb-btn--accent" id="openPalette">打开命令面板</button>
+      <p class="desc" style="margin-top:var(--space-2)">或按 Ctrl / Cmd + K · ↑↓ 选择 · ↵ 执行 · Esc 关闭 · 输入即过滤</p>
+
+      <div class="cb-scrim cb-scrim--palette" id="paletteScrim" hidden>
+        <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="cb-search">
             <span class="fluent-icon">&#xE721;</span>
-            <input value="deploy" readonly>
+            <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
           </div>
-          <div class="cb-palette-results">
+          <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
             <div class="cb-palette-group">命令</div>
-            <div class="cb-palette-item" aria-selected="true">
+            <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
               <span class="fluent-icon">&#xE768;</span>
               <span><mark>Deploy</mark> 当前分支</span>
               <span class="cb-accelerator">Ctrl+D</span>
             </div>
-            <div class="cb-palette-item">
+            <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
               <span class="fluent-icon">&#xE72C;</span>
               <span>重新 <mark>deploy</mark> 上次修订</span>
               <span class="cb-accelerator">Ctrl+Shift+D</span>
             </div>
-            <div class="cb-palette-item">
+            <div class="cb-palette-item" role="option" aria-selected="false" data-label="取消进行中的 deploy">
               <span class="fluent-icon">&#xE71A;</span>
               <span>取消进行中的 <mark>deploy</mark></span>
             </div>
             <div class="cb-palette-group">文件</div>
-            <div class="cb-palette-item">
+            <div class="cb-palette-item" role="option" aria-selected="false" data-label="services api-gateway deployment.yaml">
               <span class="fluent-icon">&#xE8A5;</span>
               <span>services/api-gateway/<mark>deploy</mark>ment.yaml</span>
             </div>
+            <div class="cb-palette-item" role="option" aria-selected="false" data-label="打开日志">
+              <span class="fluent-icon">&#xE9F9;</span>
+              <span>打开日志</span>
+            </div>
+            <div class="cb-palette-item" role="option" aria-selected="false" data-label="切换主题">
+              <span class="fluent-icon">&#xE793;</span>
+              <span>切换主题</span>
+              <span class="cb-accelerator">Ctrl+T</span>
+            </div>
+            <div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
           </div>
           <div class="cb-foot">
             <span>↑↓ 选择</span><span>↵ 执行</span><span>Esc 关闭</span>
@@ -1214,6 +1227,103 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     };
   })();
 
+  // 命令面板 —— 和 REFERENCE.md「命令面板」配方一致
+  (() => {
+    const scrim = document.getElementById('paletteScrim');
+    const input = document.getElementById('paletteInput');
+    const results = document.getElementById('paletteResults');
+    const empty = document.getElementById('paletteEmpty');
+    const openBtn = document.getElementById('openPalette');
+    if (!scrim || !input || !results) return;
+
+    const items = () => [...results.querySelectorAll('.cb-palette-item')];
+    const visible = () => items().filter((el) => !el.hidden);
+    let lastFocus = null;
+
+    const select = (el) => {
+      items().forEach((i) => i.setAttribute('aria-selected', String(i === el)));
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    };
+
+    // 分组标题也要跟着藏 —— 只留一个「文件」却下面什么都没有，很怪
+    function syncGroups() {
+      const kids = [...results.children];
+      kids.forEach((el, i) => {
+        if (!el.classList.contains('cb-palette-group')) return;
+        let has = false;
+        for (let k = i + 1; k < kids.length; k++) {
+          const s = kids[k];
+          if (s.classList.contains('cb-palette-group')) break;
+          if (s.classList.contains('cb-palette-item') && !s.hidden) { has = true; break; }
+        }
+        el.hidden = !has;
+      });
+    }
+
+    function filter(q) {
+      const needle = q.trim().toLowerCase();
+      items().forEach((el) => {
+        const label = (el.dataset.label || el.textContent || '').toLowerCase();
+        el.hidden = !!needle && !label.includes(needle);
+      });
+      syncGroups();
+      const list = visible();
+      empty.hidden = list.length > 0;
+      select(list[0] || null);
+    }
+
+    function open() {
+      lastFocus = (document.activeElement && document.activeElement !== document.body)
+        ? document.activeElement : openBtn;
+      scrim.hidden = false;
+      input.value = '';
+      filter('');
+      input.focus();
+      document.addEventListener('keydown', onKey);
+    }
+
+    function close() {
+      scrim.hidden = true;
+      document.removeEventListener('keydown', onKey);
+      if (lastFocus) lastFocus.focus();
+    }
+
+    function onKey(e) {
+      const list = visible();
+      const i = list.findIndex((el) => el.getAttribute('aria-selected') === 'true');
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault(); select(list[(i + 1) % list.length] || null); return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault(); select(list[(i - 1 + list.length) % list.length] || null); return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const cur = list[i];
+        if (!cur) return;
+        const label = cur.dataset.label || cur.textContent.trim();
+        close();
+        if (window.Cobalt && Cobalt.toast) Cobalt.toast({ variant: 'success', title: '已执行', message: label });
+      }
+    }
+
+    input.addEventListener('input', () => filter(input.value));
+    openBtn.addEventListener('click', open);
+    scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+    items().forEach((el) => el.addEventListener('click', () => { select(el); }));
+
+    // Ctrl / Cmd + K 全局唤起
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        scrim.hidden ? open() : close();
+      }
+    });
+
+    window.__cobaltPalette = { open, close, filter, visible, select };
+  })();
+
   // DataGrid 排序 —— 和 REFERENCE.md「表格排序」配方一致
   (() => {
     const grid = document.querySelector('.cb-datagrid table');
@@ -1278,14 +1388,19 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     window.Cobalt = window.Cobalt || {};
 
     Cobalt.toast = function ({ variant = 'info', title, message, action, duration } = {}) {
-      const host = Cobalt._toastHost || (() => {
+      // 缓存的宿主节点可能已经被移除（比如页面切换、测试清理）——
+  // 那时再往里 appendChild 只会插进一个游离节点，toast 永远不显示。
+  // 所以每次都要确认它还在文档里。
+  const host = (Cobalt._toastHost && Cobalt._toastHost.isConnected)
+    ? Cobalt._toastHost
+    : (Cobalt._toastHost = (() => {
         const el = document.createElement('div');
         el.className = 'cb-toast-host';
         el.setAttribute('role', 'region');
         el.setAttribute('aria-label', '通知');
         document.body.appendChild(el);
         return (Cobalt._toastHost = el);
-      })();
+      })());
 
       const mod = TOAST_VARIANT[variant] ?? '';
       const el = document.createElement('div');

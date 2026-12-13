@@ -398,14 +398,19 @@ window.Cobalt = window.Cobalt || {};
 const TOAST_VARIANT = { success: 'ok', ok: 'ok', error: 'err', err: 'err', info: '' };
 
 Cobalt.toast = function ({ variant = 'info', title, message, action, duration } = {}) {
-  const host = Cobalt._toastHost || (() => {
+  // 缓存的宿主节点可能已经被移除（比如页面切换、测试清理）——
+  // 那时再往里 appendChild 只会插进一个游离节点，toast 永远不显示。
+  // 所以每次都要确认它还在文档里。
+  const host = (Cobalt._toastHost && Cobalt._toastHost.isConnected)
+    ? Cobalt._toastHost
+    : (Cobalt._toastHost = (() => {
     const el = document.createElement('div');
     el.className = 'cb-toast-host';
     el.setAttribute('role', 'region');
     el.setAttribute('aria-label', '通知');
     document.body.appendChild(el);
     return (Cobalt._toastHost = el);
-  })();
+  })());
 
   const mod = TOAST_VARIANT[variant] ?? '';
   const el = document.createElement('div');

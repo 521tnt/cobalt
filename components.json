@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "counts": {
-    "baseClasses": 142,
-    "variants": 58
+    "baseClasses": 143,
+    "variants": 59
   },
   "components": {
     "cb-accelerator": {
@@ -760,6 +760,7 @@
       "descendants": [
         "cb-accelerator",
         "cb-foot",
+        "cb-palette-empty",
         "cb-palette-group",
         "cb-palette-item",
         "cb-palette-results",
@@ -769,7 +770,14 @@
         "focus",
         "selected"
       ],
-      "example": "<div class=\"cb-palette\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input value=\"deploy\" readonly></div>\n  <div class=\"cb-palette-results\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" aria-selected=\"true\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … -->"
+      "example": "<div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n  <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … -->"
+    },
+    "cb-palette-empty": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-palette-empty\" id=\"paletteEmpty\" hidden>没有匹配的命令</div>"
     },
     "cb-palette-group": {
       "group": "导航",
@@ -786,14 +794,14 @@
         "focus",
         "selected"
       ],
-      "example": "<div class=\"cb-palette-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE768;</span>\n  <span>\n    <mark>Deploy</mark> 当前分支</span>\n  <span class=\"cb-accelerator\">Ctrl+D</span></div>"
+      "example": "<div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n  <span class=\"fluent-icon\">&#xE768;</span>\n  <span>\n    <mark>Deploy</mark> 当前分支</span>\n  <span class=\"cb-accelerator\">Ctrl+D</span></div>"
     },
     "cb-palette-results": {
       "group": "导航",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-palette-results\">\n  <div class=\"cb-palette-group\">命令</div>\n  <div class=\"cb-palette-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\">&#xE768;</span>\n    <span>\n      <mark>Deploy</mark> 当前分支</span>\n    <span class=\"cb-accelerator\">Ctrl+D</span></div>\n  <div class=\"cb-palette-item\">\n    <span class=\"fluent-icon\">&#xE72C;</span>\n    <span>重新 <mark>deploy</mark> 上次修订</span>\n    <span class=\"cb-accelerator\">Ctrl+Shift+D</span></div>\n  <div class=\"cb-palette-item\">\n    <span class=\"fluent-icon\">&#xE71A;</span>\n    <span>取消进行中的 <mark>deploy</mark></span></div>\n  <!-- … -->"
+      "example": "<div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n  <div class=\"cb-palette-group\">命令</div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n    <span class=\"fluent-icon\">&#xE768;</span>\n    <span>\n      <mark>Deploy</mark> 当前分支</span>\n    <span class=\"cb-accelerator\">Ctrl+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n    <span class=\"fluent-icon\">&#xE72C;</span>\n    <span>重新 <mark>deploy</mark> 上次修订</span>\n    <span class=\"cb-accelerator\">Ctrl+Shift+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"取消进行中的 deploy\">\n    <span class=\"fluent-icon\">&#xE71A;</span>\n    <span>取消进行中的 <mark>deploy</mark></span></div>\n  <!-- … -->"
     },
     "cb-progressbar": {
       "group": "展示",
@@ -867,13 +875,14 @@
     "cb-scrim": {
       "group": "容器",
       "variants": [
-        "cb-scrim--drawer"
+        "cb-scrim--drawer",
+        "cb-scrim--palette"
       ],
       "descendants": [
         "cb-dialog"
       ],
       "states": [],
-      "example": "<div class=\"cb-scrim\" id=\"dlgScrim\" hidden>\n  <div class=\"cb-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dlgTitle\">\n    <h3 id=\"dlgTitle\">删除项目 \"api-gateway\"？</h3>\n    <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n    <div class=\"cb-confirm-input cb-field\">\n      <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n      <input class=\"cb-textbox\" id=\"dlgInput\" placeholder=\"api-gateway\"></div>\n    <div class=\"cb-actions\">\n      <button class=\"cb-btn\" id=\"dlgCancel\">取消</button>\n      <button class=\"cb-btn cb-btn--danger\" id=\"dlgOk\" disabled>删除项目</button></div></div></div>"
+      "example": "<div class=\"cb-scrim cb-scrim--palette\" id=\"paletteScrim\" hidden>\n  <div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n    <div class=\"cb-search\">\n      <span class=\"fluent-icon\">&#xE721;</span>\n      <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n    <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n      <div class=\"cb-palette-group\">命令</div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n        <span class=\"fluent-icon\">&#xE768;</span>\n        <span>\n          <mark>Deploy</mark> 当前分支</span>\n        <span class=\"cb-accelerator\">Ctrl+D</span></div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n        <span class=\"fluent-icon\">&#xE72C;</span>\n        <!-- … -->"
     },
     "cb-search": {
       "group": "通用子元素",
@@ -882,7 +891,7 @@
       "states": [
         "focus"
       ],
-      "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input value=\"deploy\" readonly></div>"
+      "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>"
     },
     "cb-searchbox": {
       "group": "输入",

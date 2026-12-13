@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **142** 个基础类，**58** 个变体。
+共 **143** 个基础类，**59** 个变体。
 
 ## 按钮
 
@@ -340,20 +340,25 @@
 
 ### `.cb-scrim`
 
-变体：`.cb-scrim--drawer`
+变体：`.cb-scrim--drawer` `.cb-scrim--palette`
 子元素：`.cb-dialog`
 
 ```html
-<div class="cb-scrim" id="dlgScrim" hidden>
-  <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-    <h3 id="dlgTitle">删除项目 "api-gateway"？</h3>
-    <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
-    <div class="cb-confirm-input cb-field">
-      <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
-      <input class="cb-textbox" id="dlgInput" placeholder="api-gateway"></div>
-    <div class="cb-actions">
-      <button class="cb-btn" id="dlgCancel">取消</button>
-      <button class="cb-btn cb-btn--danger" id="dlgOk" disabled>删除项目</button></div></div></div>
+<div class="cb-scrim cb-scrim--palette" id="paletteScrim" hidden>
+  <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cb-search">
+      <span class="fluent-icon">&#xE721;</span>
+      <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+    <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
+      <div class="cb-palette-group">命令</div>
+      <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
+        <span class="fluent-icon">&#xE768;</span>
+        <span>
+          <mark>Deploy</mark> 当前分支</span>
+        <span class="cb-accelerator">Ctrl+D</span></div>
+      <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
+        <span class="fluent-icon">&#xE72C;</span>
+        <!-- … -->
 ```
 
 ### `.cb-tooltip`
@@ -936,25 +941,31 @@
 
 ### `.cb-palette`
 
-子元素：`.cb-accelerator` `.cb-foot` `.cb-palette-group` `.cb-palette-item` `.cb-palette-results` `.cb-search`
+子元素：`.cb-accelerator` `.cb-foot` `.cb-palette-empty` `.cb-palette-group` `.cb-palette-item` `.cb-palette-results` `.cb-search`
 状态：focus / selected
 
 ```html
-<div class="cb-palette">
+<div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
   <div class="cb-search">
     <span class="fluent-icon">&#xE721;</span>
-    <input value="deploy" readonly></div>
-  <div class="cb-palette-results">
+    <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+  <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
     <div class="cb-palette-group">命令</div>
-    <div class="cb-palette-item" aria-selected="true">
+    <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
       <span class="fluent-icon">&#xE768;</span>
       <span>
         <mark>Deploy</mark> 当前分支</span>
       <span class="cb-accelerator">Ctrl+D</span></div>
-    <div class="cb-palette-item">
+    <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
       <span class="fluent-icon">&#xE72C;</span>
       <span>重新 <mark>deploy</mark> 上次修订</span>
       <!-- … -->
+```
+
+### `.cb-palette-empty`
+
+```html
+<div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
 ```
 
 ### `.cb-palette-group`
@@ -968,7 +979,7 @@
 状态：focus / selected
 
 ```html
-<div class="cb-palette-item" aria-selected="true">
+<div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
   <span class="fluent-icon">&#xE768;</span>
   <span>
     <mark>Deploy</mark> 当前分支</span>
@@ -978,18 +989,18 @@
 ### `.cb-palette-results`
 
 ```html
-<div class="cb-palette-results">
+<div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
   <div class="cb-palette-group">命令</div>
-  <div class="cb-palette-item" aria-selected="true">
+  <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
     <span class="fluent-icon">&#xE768;</span>
     <span>
       <mark>Deploy</mark> 当前分支</span>
     <span class="cb-accelerator">Ctrl+D</span></div>
-  <div class="cb-palette-item">
+  <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
     <span class="fluent-icon">&#xE72C;</span>
     <span>重新 <mark>deploy</mark> 上次修订</span>
     <span class="cb-accelerator">Ctrl+Shift+D</span></div>
-  <div class="cb-palette-item">
+  <div class="cb-palette-item" role="option" aria-selected="false" data-label="取消进行中的 deploy">
     <span class="fluent-icon">&#xE71A;</span>
     <span>取消进行中的 <mark>deploy</mark></span></div>
   <!-- … -->
@@ -1405,7 +1416,7 @@
 ```html
 <div class="cb-search">
   <span class="fluent-icon">&#xE721;</span>
-  <input value="deploy" readonly></div>
+  <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
 ```
 
 ### `.cb-sort`
@@ -1976,5 +1987,144 @@ grid.querySelectorAll('th[data-col]').forEach((th) => {
 
 // 初始排序要和 aria-sort 声明的状态一致，否则第一次点击的行为会反直觉
 sortBy(1, 'ascending');
+```
+
+### 命令面板
+
+**什么时候用**：命令多到侧边栏放不下，或者熟练用户想不离开键盘就完成操作
+
+用到：`.cb-scrim` `.cb-palette` `.cb-search` `.cb-palette-item` `.cb-palette-empty`
+
+- `Ctrl/Cmd + K` 全局唤起。**监听在 `document` 上**，否则焦点在输入框里时按不出来
+- 打开后立刻 `input.focus()` —— 用户按快捷键就是为了直接打字，不该再点一下
+- **过滤要按「可见项」移动**：方向键落到被隐藏的项上，用户会觉得键盘失灵了
+- **搜索用 `data-label` 而不是 `textContent`**：`textContent` 会把快捷键、图标字符也拼进来，搜 `ctrl` 会命中一堆无关项
+- 分组标题要跟着藏。只剩一个「文件」标题、下面空无一物，看着像坏了
+- 没有结果时显示 `.cb-palette-empty`，不要留一片空白
+- `role="listbox"` + 每项 `role="option"` + `aria-selected` —— 三个都要，否则读屏软件不知道这是可选列表
+- 关闭后焦点回到打开它的按钮
+
+```html
+<button class="cb-btn cb-btn--accent" id="openPalette">打开命令面板</button>
+
+<div class="cb-scrim cb-scrim--palette" id="paletteScrim" hidden>
+  <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cb-search">
+      <span class="fluent-icon">&#xE721;</span>
+      <input id="paletteInput" placeholder="搜索命令…" autocomplete="off">
+    </div>
+    <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
+      <div class="cb-palette-group">命令</div>
+      <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
+        <span class="fluent-icon">&#xE768;</span><span>Deploy 当前分支</span>
+        <span class="cb-accelerator">Ctrl+D</span>
+      </div>
+      <div class="cb-palette-item" role="option" aria-selected="false" data-label="打开日志">
+        <span class="fluent-icon">&#xE9F9;</span><span>打开日志</span>
+      </div>
+      <div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
+    </div>
+    <div class="cb-foot"><span>↑↓ 选择</span><span>↵ 执行</span><span>Esc 关闭</span></div>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+const scrim = document.getElementById('paletteScrim');
+const input = document.getElementById('paletteInput');
+const results = document.getElementById('paletteResults');
+const empty = document.getElementById('paletteEmpty');
+const openBtn = document.getElementById('openPalette');
+
+const items = () => [...results.querySelectorAll('.cb-palette-item')];
+// 过滤时要按「可见项」移动，否则方向键会落到被隐藏的项上
+const visible = () => items().filter((el) => !el.hidden);
+let lastFocus = null;
+
+function select(el) {
+  items().forEach((i) => i.setAttribute('aria-selected', String(i === el)));
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+
+// 分组标题跟着藏：只留一个「文件」标题、下面空无一物，很怪
+function syncGroups() {
+  const kids = [...results.children];
+  kids.forEach((el, i) => {
+    if (!el.classList.contains('cb-palette-group')) return;
+    let has = false;
+    for (let k = i + 1; k < kids.length; k++) {
+      const s = kids[k];
+      if (s.classList.contains('cb-palette-group')) break;
+      if (s.classList.contains('cb-palette-item') && !s.hidden) { has = true; break; }
+    }
+    el.hidden = !has;
+  });
+}
+
+function filter(q) {
+  const needle = q.trim().toLowerCase();
+  items().forEach((el) => {
+    // data-label 是给搜索用的「纯文本」——直接拿 textContent 会把
+    // 快捷键、图标字符也拼进来，搜 "ctrl" 会命中一堆无关项
+    const label = (el.dataset.label || el.textContent || '').toLowerCase();
+    el.hidden = !!needle && !label.includes(needle);
+  });
+  syncGroups();
+  const list = visible();
+  empty.hidden = list.length > 0;
+  select(list[0] || null);
+}
+
+function open() {
+  // 兜底：程序化 click 不会聚焦按钮
+  lastFocus = (document.activeElement && document.activeElement !== document.body)
+    ? document.activeElement : openBtn;
+  scrim.hidden = false;
+  input.value = '';
+  filter('');
+  input.focus();          // 打开就聚焦输入框，用户可以直接打字
+  document.addEventListener('keydown', onKey);
+}
+
+function close() {
+  scrim.hidden = true;
+  document.removeEventListener('keydown', onKey);
+  if (lastFocus) lastFocus.focus();
+}
+
+function onKey(e) {
+  const list = visible();
+  const i = list.findIndex((el) => el.getAttribute('aria-selected') === 'true');
+  if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); select(list[(i + 1) % list.length] || null); return; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); select(list[(i - 1 + list.length) % list.length] || null); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const cur = list[i];
+    if (!cur) return;
+    run(cur);
+    close();
+  }
+}
+
+function run(item) {
+  // 这里接你自己的动作
+  console.log('执行：', item.dataset.label);
+}
+
+input.addEventListener('input', () => filter(input.value));
+openBtn.addEventListener('click', open);
+scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+items().forEach((el) => el.addEventListener('click', () => { select(el); run(el); close(); }));
+
+// Ctrl / Cmd + K 全局唤起
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    scrim.hidden ? open() : close();
+  }
+});
 ```
 

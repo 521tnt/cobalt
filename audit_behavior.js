@@ -470,6 +470,78 @@
     }
   }
 
+  // ---------- 10. 命令面板 ----------
+  {
+    const pal = window.__cobaltPalette;
+    if (!pal) bad('命令面板 helper 存在');
+    else {
+      ok();
+      const scrim = document.getElementById('paletteScrim');
+      const input = document.getElementById('paletteInput');
+      const empty = document.getElementById('paletteEmpty');
+      const openBtn = document.getElementById('openPalette');
+      const sel = () => pal.visible()
+        .findIndex((e) => e.getAttribute('aria-selected') === 'true');
+      const key = (k) => document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+      const kv = (k, mods) => document.dispatchEvent(
+        new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, mods)));
+      const type = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+
+      eq('初始隐藏', scrim.hidden, true);
+
+      kv('k', { ctrlKey: true });
+      await Promise.resolve();
+      eq('Ctrl+K 打开', scrim.hidden, false);
+      eq('焦点在输入框', document.activeElement, input);
+      eq('初始全部可见', pal.visible().length, 6);
+      eq('初始选中第一项', sel(), 0);
+
+      type('deploy');
+      await Promise.resolve();
+      eq('输入即过滤', pal.visible().length, 4);
+      eq('过滤后选中第一项', sel(), 0);
+
+      key('ArrowDown'); await Promise.resolve();
+      eq('ArrowDown 下移', sel(), 1);
+      key('ArrowUp'); await Promise.resolve();
+      eq('ArrowUp 上移', sel(), 0);
+
+      // 过滤到没有结果
+      type('zzzz');
+      await Promise.resolve();
+      eq('无结果时列表为空', pal.visible().length, 0);
+      eq('无结果时有提示', empty.hidden, false);
+
+      // 恢复
+      type('');
+      await Promise.resolve();
+      eq('清空搜索后全部回来', pal.visible().length, 6);
+      eq('无结果提示隐藏', empty.hidden, true);
+
+      key('Escape'); await Promise.resolve();
+      eq('Esc 关闭', scrim.hidden, true);
+      eq('Esc 后焦点回到触发按钮', document.activeElement, openBtn);
+
+      // Enter 执行：应当关闭面板并产生一条 toast
+      openBtn.focus();
+      openBtn.click();
+      await Promise.resolve();
+      type('日志');
+      await Promise.resolve();
+      eq('中文关键词能匹配', pal.visible().length, 1);
+      const before = document.querySelectorAll('.cb-toast-host .cb-toast').length;
+      key('Enter'); await Promise.resolve();
+      eq('Enter 执行后关闭', scrim.hidden, true);
+      eq('Enter 产生一条 toast',
+        document.querySelectorAll('.cb-toast-host .cb-toast').length, before + 1);
+
+      // 收尾：清掉测试过程中产生的 toast
+      const host = document.querySelector('.cb-toast-host');
+      if (host) host.remove();
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;
