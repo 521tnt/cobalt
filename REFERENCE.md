@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **139** 个基础类，**55** 个变体。
+共 **141** 个基础类，**58** 个变体。
 
 ## 按钮
 
@@ -306,16 +306,36 @@
 ### `.cb-flyout`
 
 ```html
-<div class="cb-flyout">
-  <div class="cb-menu-item">
+<div class="cb-flyout" id="flyout" role="menu" hidden>
+  <div class="cb-menu-item" role="menuitem" tabindex="0">
     <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-  <div class="cb-menu-item">
+  <div class="cb-menu-item" role="menuitem" tabindex="0">
     <span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-  <div class="cb-menu-item">
+  <div class="cb-menu-item" role="menuitem" tabindex="0">
     <span class="fluent-icon">&#xE898;</span>导出</div>
   <div class="cb-menu-sep"></div>
-  <div class="cb-menu-item">
+  <div class="cb-menu-item" role="menuitem" tabindex="0">
     <span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
+```
+
+### `.cb-flyout-anchor`
+
+变体：`.cb-flyout-anchor--end`
+子元素：`.cb-flyout`
+
+```html
+<div class="cb-flyout-anchor" id="flyoutAnchor">
+  <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
+  <div class="cb-flyout" id="flyout" role="menu" hidden>
+    <div class="cb-menu-item" role="menuitem" tabindex="0">
+      <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+    <div class="cb-menu-item" role="menuitem" tabindex="0">
+      <span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+    <div class="cb-menu-item" role="menuitem" tabindex="0">
+      <span class="fluent-icon">&#xE898;</span>导出</div>
+    <div class="cb-menu-sep"></div>
+    <div class="cb-menu-item" role="menuitem" tabindex="0">
+      <span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div></div>
 ```
 
 ### `.cb-scrim`
@@ -338,8 +358,23 @@
 
 ### `.cb-tooltip`
 
+状态：focus / hover
+
 ```html
-<div class="cb-tooltip">部署完成后会自动切换流量，无需手动操作。</div>
+<div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div>
+```
+
+### `.cb-tooltip-anchor`
+
+变体：`.cb-tooltip-anchor--bottom` `.cb-tooltip-anchor--right`
+子元素：`.cb-tooltip` `.cb-tooltip-anchor`
+状态：focus / hover
+
+```html
+<div class="cb-tooltip-anchor">
+  <button class="cb-btn cb-btn--icon" aria-describedby="tip1">
+    <span class="fluent-icon">&#xE946;</span></button>
+  <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div></div>
 ```
 
 ## 列表与表格
@@ -838,7 +873,7 @@
 状态：focus / hover
 
 ```html
-<div class="cb-menu-item">
+<div class="cb-menu-item" role="menuitem" tabindex="0">
   <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
 ```
 

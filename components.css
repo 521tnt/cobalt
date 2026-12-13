@@ -1083,6 +1083,59 @@ width: 260px; padding: var(--space-1);
   box-shadow: var(--shadow-flyout);
 }
 
+/* ==========================================================================
+   Tooltip 与 Flyout 的定位
+   --------------------------------------------------------------------------
+   之前这两个只是「一个盒子」：有背景、有圆角、有阴影，但不会出现在任何
+   应该出现的地方 —— 它们只会老实待在文档流里。
+
+   Tooltip 用纯 CSS：hover / focus-within 触发，不需要 JS。
+   Flyout 用 JS（点击开合、Esc、点外关闭），锚点定位由这里提供。
+   ========================================================================== */
+
+.cb-tooltip-anchor { position: relative; display: inline-flex; }
+
+.cb-tooltip-anchor > .cb-tooltip {
+position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-tooltip); width: max-content;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  /* 只过渡 opacity。把 visibility 也写进 transition 是个坑：
+     它是离散属性，过渡不推进时（后台标签页、动画被禁用）会一直停在
+     hidden —— 表现就是 tooltip 永远不出来。让它立即切换。 */
+  transition: opacity var(--duration-faster) var(--curve-easy-ease);
+}
+
+.cb-tooltip-anchor:hover > .cb-tooltip,
+.cb-tooltip-anchor:focus-within > .cb-tooltip {
+opacity: 1; visibility: visible;
+}
+
+/* 下方弹出 */
+.cb-tooltip-anchor--bottom > .cb-tooltip {
+bottom: auto; top: calc(100% + var(--space-2));
+}
+
+/* 右侧弹出 */
+.cb-tooltip-anchor--right > .cb-tooltip {
+bottom: auto; left: calc(100% + var(--space-2)); top: 50%;
+  transform: translateY(-50%);
+}
+
+.cb-flyout-anchor { position: relative; display: inline-flex; }
+
+.cb-flyout-anchor > .cb-flyout {
+position: absolute; top: calc(100% + var(--space-1)); left: 0;
+  z-index: var(--z-overlay);
+  animation: cb-dialog-in var(--duration-fast) var(--curve-decelerate-min);
+}
+
+/* 右对齐：菜单靠右时不会溢出视口 */
+.cb-flyout-anchor--end > .cb-flyout { left: auto; right: 0; }
+
+/* 关键：hidden 必须是 display:none —— opacity 隐藏的浮层仍然能被 Tab 到 */
+.cb-flyout[hidden] { display: none; }
+
 .cb-menu-item {
 height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);

@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -227,6 +227,7 @@
     "cb-file-item",
     "cb-fill",
     "cb-flyout",
+    "cb-flyout-anchor",
     "cb-foot",
     "cb-grid",
     "cb-head",
@@ -304,6 +305,7 @@
     "cb-toolbar",
     "cb-toolbar-spacer",
     "cb-tooltip",
+    "cb-tooltip-anchor",
     "cb-track",
     "cb-tree",
     "cb-tree-chevron",
@@ -334,6 +336,7 @@
     "cb-delta--up",
     "cb-dropzone--active",
     "cb-dropzone--disabled",
+    "cb-flyout-anchor--end",
     "cb-grid--narrow",
     "cb-grid--wide",
     "cb-infobar--err",
@@ -369,7 +372,9 @@
     "cb-tl-item--active",
     "cb-tl-item--done",
     "cb-toast--err",
-    "cb-toast--ok"
+    "cb-toast--ok",
+    "cb-tooltip-anchor--bottom",
+    "cb-tooltip-anchor--right"
   ],
   "attributes": [
     "data-density",
@@ -377,7 +382,7 @@
   ],
   "counts": {
     "cssVariables": 170,
-    "baseClasses": 139,
-    "variants": 55
+    "baseClasses": 141,
+    "variants": 58
   }
 }

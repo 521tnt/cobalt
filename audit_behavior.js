@@ -324,6 +324,91 @@
     }
   }
 
+  // ---------- 8. Tooltip 与 Flyout ----------
+  {
+    // Tooltip：纯 CSS，hover / focus-within 触发
+    const ta = document.querySelector('.cb-tooltip-anchor');
+    const tip = ta && ta.querySelector('.cb-tooltip');
+    if (!tip) bad('Tooltip 存在');
+    else {
+      ok();
+      const btn = ta.querySelector('button');
+      btn.blur();
+      eq('Tooltip 默认不可见', getComputedStyle(tip).visibility, 'hidden');
+      btn.focus();
+      await Promise.resolve();
+      eq('聚焦时可见', getComputedStyle(tip).visibility, 'visible');
+      btn.blur();
+      await Promise.resolve();
+      eq('失焦后隐藏', getComputedStyle(tip).visibility, 'hidden');
+      // role=tooltip 必须存在，读屏软件才知道这是提示
+      eq('role=tooltip', tip.getAttribute('role'), 'tooltip');
+    }
+
+    // 实现里用 setTimeout(0) 才挂上「点外关闭」的监听（避免被打开它的那次
+    // 点击立刻关掉），所以测试要在 open 之后等一个宏任务。
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+
+    // Flyout：点击开合 + 方向键 + Esc + 点外关闭
+    const f = window.__cobaltFlyout && window.__cobaltFlyout.a;
+    if (!f) bad('Flyout helper 存在');
+    else {
+      ok();
+      const { btn, panel } = f;
+      eq('Flyout 初始隐藏', panel.hidden, true);
+
+      btn.focus();
+      btn.click();
+      await tick();
+      eq('点击后打开', panel.hidden, false);
+      eq('aria-expanded=true', btn.getAttribute('aria-expanded'), 'true');
+
+      const items = [...panel.querySelectorAll('[role="menuitem"]')];
+      if (items.length < 2) bad('Flyout 有菜单项', String(items.length));
+      else {
+        ok();
+        eq('打开后焦点在第一项', document.activeElement, items[0]);
+
+        const key = (k) => panel.dispatchEvent(
+          new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+
+        key('ArrowDown'); await Promise.resolve();
+        eq('ArrowDown 到第二项', document.activeElement, items[1]);
+        key('End'); await Promise.resolve();
+        eq('End 到最后一项', document.activeElement, items[items.length - 1]);
+        key('ArrowDown'); await Promise.resolve();
+        eq('末尾向下循环到第一项', document.activeElement, items[0]);
+        key('ArrowUp'); await Promise.resolve();
+        eq('开头向上循环到最后一项', document.activeElement, items[items.length - 1]);
+      }
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      eq('Esc 关闭', panel.hidden, true);
+      eq('Esc 后 aria-expanded=false', btn.getAttribute('aria-expanded'), 'false');
+      eq('Esc 后焦点回到按钮', document.activeElement, btn);
+
+      // 点外部关闭
+      btn.click();
+      await tick();
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      await Promise.resolve();
+      eq('点外部关闭', panel.hidden, true);
+
+      // 点内部不关
+      btn.click();
+      await tick();
+      items[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      await Promise.resolve();
+      eq('点面板内部不会关', panel.hidden, false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await Promise.resolve();
+
+      // 隐藏时必须是 display:none，否则里面的项还能被 Tab 到
+      eq('隐藏后 display:none', getComputedStyle(panel).display, 'none');
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;

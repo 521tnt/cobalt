@@ -819,18 +819,43 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <!-- 浮层 -->
     <section class="group">
       <h2>浮层</h2>
-      <p class="desc">圆角 8 · 亚克力底 · Flyout 阴影（两段式）</p>
-      <div class="row-lg">
-        <div class="cb-flyout">
-          <div class="cb-menu-item"><span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-          <div class="cb-menu-item"><span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-          <div class="cb-menu-item"><span class="fluent-icon">&#xE898;</span>导出</div>
-          <div class="cb-menu-sep"></div>
-          <div class="cb-menu-item"><span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
+      <p class="desc">圆角 8 · 亚克力底 · Flyout 阴影（两段式）· Tooltip 纯 CSS，悬停或聚焦即显示</p>
+      <div class="row-lg" style="gap:var(--space-6);align-items:flex-start">
+        <!-- Flyout：点击开合 -->
+        <div class="cb-flyout-anchor" id="flyoutAnchor">
+          <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
+          <div class="cb-flyout" id="flyout" role="menu" hidden>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE898;</span>导出</div>
+            <div class="cb-menu-sep"></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
+          </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start">
-          <div class="cb-tooltip">部署完成后会自动切换流量，无需手动操作。</div>
-          <div class="cb-tooltip" style="font-family:var(--font-family-mono)">Ctrl + Shift + P</div>
+
+        <!-- Flyout 右对齐 -->
+        <div class="cb-flyout-anchor cb-flyout-anchor--end" id="flyoutEndAnchor">
+          <button class="cb-btn" id="flyoutEndBtn" aria-haspopup="menu" aria-expanded="false">右对齐菜单</button>
+          <div class="cb-flyout" id="flyoutEnd" role="menu" hidden>
+            <div class="cb-menu-item" role="menuitem" tabindex="0">置顶</div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0">归档</div>
+          </div>
+        </div>
+
+        <!-- Tooltip：纯 CSS，不需要 JS -->
+        <div style="display:flex;gap:var(--space-6);align-items:center">
+          <div class="cb-tooltip-anchor">
+            <button class="cb-btn cb-btn--icon" aria-describedby="tip1"><span class="fluent-icon">&#xE946;</span></button>
+            <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div>
+          </div>
+          <div class="cb-tooltip-anchor cb-tooltip-anchor--bottom">
+            <button class="cb-btn cb-btn--icon" aria-describedby="tip2"><span class="fluent-icon">&#xE765;</span></button>
+            <div class="cb-tooltip" id="tip2" role="tooltip">下方弹出</div>
+          </div>
+          <div class="cb-tooltip-anchor cb-tooltip-anchor--right">
+            <button class="cb-btn cb-btn--icon" aria-describedby="tip3"><span class="fluent-icon">&#xE8BD;</span></button>
+            <div class="cb-tooltip" id="tip3" role="tooltip">右侧弹出</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1131,6 +1156,60 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       const after = e.clientY > rect.top + rect.height / 2;
       list.insertBefore(dragging, after ? over.nextSibling : over);
     });
+  })();
+
+  // Flyout —— 点击开合、Esc 关闭、点外关闭、方向键移动
+  (() => {
+    function makeFlyout(btn, panel) {
+      if (!btn || !panel) return null;
+      const items = () => [...panel.querySelectorAll('[role="menuitem"]:not([disabled])')];
+
+      function close(returnFocus) {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('mousedown', onOutside);
+        if (returnFocus) btn.focus();
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const list = items();
+        if (!list.length) return;
+        const i = list.indexOf(document.activeElement);
+        const next = e.key === 'ArrowDown' ? (i + 1) % list.length
+          : e.key === 'ArrowUp' ? (i - 1 + list.length) % list.length
+          : e.key === 'Home' ? 0 : list.length - 1;
+        list[next].focus();
+      }
+
+      function onOutside(e) {
+        if (!panel.contains(e.target) && !btn.contains(e.target)) close(false);
+      }
+
+      function open() {
+        panel.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        document.addEventListener('keydown', onKey);
+        // 用 mousedown 而不是 click：click 在按钮抬起时才触发，
+        // 会和打开它的那次点击撞上，导致刚开就关
+        setTimeout(() => document.addEventListener('mousedown', onOutside), 0);
+        const list = items();
+        if (list.length) list[0].focus();
+      }
+
+      btn.addEventListener('click', () => { panel.hidden ? open() : close(false); });
+      panel.querySelectorAll('[role="menuitem"]').forEach((it) =>
+        it.addEventListener('click', () => close(true)));
+      return { open, close, panel, btn };
+    }
+
+    window.__cobaltFlyout = {
+      a: makeFlyout(document.getElementById('flyoutBtn'), document.getElementById('flyout')),
+      b: makeFlyout(document.getElementById('flyoutEndBtn'), document.getElementById('flyoutEnd')),
+    };
   })();
 
   // Toast —— 和 RECIPES.md「模板 E · Toast」一致

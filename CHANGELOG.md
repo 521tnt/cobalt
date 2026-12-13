@@ -13,6 +13,72 @@
 
 ---
 
+## [2.17.0] — 2026-12-13
+
+### Tooltip 和 Flyout 之前只是「一个盒子」
+
+有背景、有圆角、有阴影 —— 但不会出现在任何该出现的地方。
+它们只会老老实实待在文档流里，和周围的文字排在一起。
+
+和 `cb-dialog` 是同一类问题：**有外观，没有行为**。
+
+### Tooltip 用纯 CSS 做完了
+
+不需要 JS：
+
+```html
+<div class="cb-tooltip-anchor">
+  <button aria-describedby="tip1">…</button>
+  <div class="cb-tooltip" id="tip1" role="tooltip">提示内容</div>
+</div>
+```
+
+`hover` 与 `focus-within` 都能触发 —— 键盘用户悬停不了，所以焦点这条不能少。
+三个方向：默认上方、`--bottom`、`--right`。
+
+### Flyout 需要 JS（点击开合）
+
+`cb-flyout-anchor` 提供定位，JS 负责：点击开合、`aria-expanded` 同步、
+Esc 关闭、点外关闭、方向键 / Home / End 移动、关闭后焦点回到按钮。
+
+### 一个真实缺陷：过渡 `visibility` 会让 tooltip 永远不出来
+
+第一版把 `visibility` 也写进了 `transition`：
+
+```css
+transition: opacity var(--duration-faster), visibility var(--duration-faster);
+```
+
+`visibility` 是**离散属性**，只在过渡的终点翻转。过渡没推进时
+（后台标签页、动画被禁用、`prefers-reduced-motion`），它就永远停在 `hidden`。
+
+实测：`focusWithin=true`、选择器能匹配、规则里写着 `visibility: visible`，
+但 `getComputedStyle` 返回 `hidden`。
+
+修法：**只过渡 `opacity`，让 `visibility` 立即切换**。
+
+> 这是一个很常见的写法，多数时候"能用" —— 但在被打断的场景里会彻底失效，
+> 而且看起来像样式没生效，极难定位。
+
+### 行为审计 70 → 91 项
+
+新增 21 项：Tooltip 默认隐藏 / 聚焦可见 / 失焦隐藏 / `role=tooltip`；
+Flyout 开合、`aria-expanded`、焦点进入、方向键、末尾循环、Esc 关闭、
+焦点返回、点外关闭、点内不关、隐藏后 `display: none`。
+
+### 测试又教了一次时序
+
+Flyout 用 `setTimeout(0)` 才挂「点外关闭」的监听（否则会被打开它的那次点击
+立刻关掉）。测试如果只等一个微任务，监听器还没挂上，测出来「点外部关不掉」。
+
+等一个宏任务就好了。这次是**测试错了，实现是对的** —— 值得区分。
+
+浏览器实测：**行为 PASS 91 / 渲染 PASS 31**。
+
+组件库现在 **1800 行 / 399 条规则 / 199 个类 / 57.8 KB**。
+
+---
+
 ## [2.16.0] — 2026-12-13
 
 ### Toast 的文档代码抄下来是坏的

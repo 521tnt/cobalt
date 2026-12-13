@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "counts": {
-    "baseClasses": 139,
-    "variants": 55
+    "baseClasses": 141,
+    "variants": 58
   },
   "components": {
     "cb-accelerator": {
@@ -474,7 +474,18 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-flyout\">\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\"></div>\n  <div class=\"cb-menu-item\">\n    <span class=\"fluent-icon\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
+      "example": "<div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" hidden>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\"></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
+    },
+    "cb-flyout-anchor": {
+      "group": "容器",
+      "variants": [
+        "cb-flyout-anchor--end"
+      ],
+      "descendants": [
+        "cb-flyout"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-flyout-anchor\" id=\"flyoutAnchor\">\n  <button class=\"cb-btn\" id=\"flyoutBtn\" aria-haspopup=\"menu\" aria-expanded=\"false\">更多操作</button>\n  <div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" hidden>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\">&#xE898;</span>导出</div>\n    <div class=\"cb-menu-sep\"></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div></div>"
     },
     "cb-foot": {
       "group": "通用子元素",
@@ -575,7 +586,7 @@
         "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-menu-item\">\n  <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>"
+      "example": "<div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n  <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>"
     },
     "cb-menu-sep": {
       "group": "导航",
@@ -1187,8 +1198,27 @@
       "group": "容器",
       "variants": [],
       "descendants": [],
-      "states": [],
-      "example": "<div class=\"cb-tooltip\">部署完成后会自动切换流量，无需手动操作。</div>"
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<div class=\"cb-tooltip\" id=\"tip1\" role=\"tooltip\">部署完成后自动切换流量，无需手动操作</div>"
+    },
+    "cb-tooltip-anchor": {
+      "group": "容器",
+      "variants": [
+        "cb-tooltip-anchor--bottom",
+        "cb-tooltip-anchor--right"
+      ],
+      "descendants": [
+        "cb-tooltip",
+        "cb-tooltip-anchor"
+      ],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<div class=\"cb-tooltip-anchor\">\n  <button class=\"cb-btn cb-btn--icon\" aria-describedby=\"tip1\">\n    <span class=\"fluent-icon\">&#xE946;</span></button>\n  <div class=\"cb-tooltip\" id=\"tip1\" role=\"tooltip\">部署完成后自动切换流量，无需手动操作</div></div>"
     },
     "cb-track": {
       "group": "通用子元素",
