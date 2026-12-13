@@ -13,6 +13,72 @@
 
 ---
 
+## [2.16.0] — 2026-12-13
+
+### Toast 的文档代码抄下来是坏的
+
+`RECIPES.md` 的「模板 E · Toast」里写着：
+
+```js
+el.className = `cb-toast cb-toast${variant}`;
+```
+
+而 CSS 里只有 `.cb-toast--ok` 和 `.cb-toast--err`。于是：
+
+- `variant: 'success'` → 类名 `cb-toastsuccess` —— **不存在**
+- `variant: 'error'` → 类名 `cb-toasterror` —— **不存在**
+- `variant: 'info'`（默认值）→ 也没有对应样式
+
+**照抄这段代码，得到的 toast 没有状态色竖条。** 语法正确、跑得通、看着像在工作，只是样式静默失效。
+
+用 `gen_reference` 的类名检查也抓不到 —— 因为它只查文档里提到的 `cb-` 类名是否存在，
+而 `cb-toastsuccess` 是运行时拼出来的字符串，静态文本里没有。
+
+修法是加一张显式映射表：
+
+```js
+const TOAST_VARIANT = { success: 'ok', ok: 'ok', error: 'err', err: 'err', info: '' };
+```
+
+`info` 映射到空 —— 左边框本来就是 `--system-attention`，不需要修饰类。
+
+### 顺手补齐三处缺失样式
+
+- **`.cb-toast .cb-close` 完全没样式** —— 落在页面上是浏览器默认按钮（灰底黑边系统字）
+- **`.cb-toast .cb-body` 没有 flex 规则** —— 长消息会把关闭按钮挤出容器
+- **没有进场动画** —— 补了从右侧 16px 滑入
+
+### 测试逼出来的内存泄漏
+
+`dismiss()` 原本只靠 `transitionend` 移除元素：
+
+```js
+el.addEventListener('transitionend', () => el.remove(), { once: true });
+```
+
+实测：
+
+```
+opacity=0  connected=true      ← 已经透明了，但还在 DOM 里
+```
+
+`transitionend` 在后台标签页、动画被禁用、或过渡没生效时**不会触发**。
+只靠它等于把每一条 toast 永久留在 DOM 里 —— 一个长跑的应用会攒下几百个隐藏节点。
+
+加了 `setTimeout(() => el.remove(), 600)` 兜底。
+
+### 行为审计 58 → 70 项
+
+新增 12 项 Toast 检查：三种变体的类名映射、`cb-toast--ok` **真的有样式**
+（用探针元素读 `borderLeftColor`）、宿主唯一、最多 3 条、丢弃最旧的、
+关闭按钮存在且点击后开始消失。
+
+浏览器实测：**行为 PASS 70 / 渲染 PASS 31**。
+
+组件库现在 **1747 行 / 390 条规则 / 194 个类 / 55.7 KB**。
+
+---
+
 ## [2.15.0] — 2026-12-13
 
 ### 验证从「我知道怎么跑」变成「一个链接就能跑」

@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "counts": {
     "baseClasses": 139,
     "variants": 55
@@ -262,6 +262,7 @@
       "variants": [],
       "descendants": [],
       "states": [
+        "focus",
         "hover"
       ],
       "example": "<button class=\"cb-close\">&#xE711;</button>"
@@ -1133,12 +1134,17 @@
         "cb-toast--ok"
       ],
       "descendants": [
+        "cb-body",
+        "cb-close",
         "cb-message",
         "cb-title",
         "cb-toast-action"
       ],
-      "states": [],
-      "example": "<div class=\"cb-toast cb-toast--ok\">\n  <div>\n    <div class=\"cb-title\">部署成功</div>\n    <div class=\"cb-message\">api-gateway 已切换到 rev_8f3a91</div></div></div>"
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<div class=\"cb-toast cb-toast--ok\">\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">部署成功</div>\n    <div class=\"cb-message\">api-gateway 已切换到 rev_8f3a91</div></div></div>"
     },
     "cb-toast-action": {
       "group": "反馈",

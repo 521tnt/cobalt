@@ -1013,11 +1013,12 @@
 ### `.cb-toast`
 
 变体：`.cb-toast--err` `.cb-toast--ok`
-子元素：`.cb-message` `.cb-title` `.cb-toast-action`
+子元素：`.cb-body` `.cb-close` `.cb-message` `.cb-title` `.cb-toast-action`
+状态：focus / hover
 
 ```html
 <div class="cb-toast cb-toast--ok">
-  <div>
+  <div class="cb-body">
     <div class="cb-title">部署成功</div>
     <div class="cb-message">api-gateway 已切换到 rev_8f3a91</div></div></div>
 ```
@@ -1255,7 +1256,7 @@
 
 ### `.cb-close`
 
-状态：hover
+状态：focus / hover
 
 ```html
 <button class="cb-close">&#xE711;</button>

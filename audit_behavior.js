@@ -269,6 +269,61 @@
     st.remove();
   }
 
+  // ---------- 7. Toast ----------
+  {
+    const has = window.Cobalt && typeof Cobalt.toast === 'function';
+    if (!has) bad('Toast helper 存在');
+    else {
+      ok();
+      const host = () => document.querySelector('.cb-toast-host');
+      const clear = () => { const h = host(); if (h) h.innerHTML = ''; };
+
+      clear();
+      const a = Cobalt.toast({ variant: 'success', title: 'A', duration: 60000 });
+      eq('success 映射到 cb-toast--ok', a.el.className, 'cb-toast cb-toast--ok');
+      const b = Cobalt.toast({ variant: 'error', title: 'B', duration: 60000 });
+      eq('error 映射到 cb-toast--err', b.el.className, 'cb-toast cb-toast--err');
+      const c = Cobalt.toast({ variant: 'info', title: 'C', duration: 60000 });
+      eq('info 不加修饰类', c.el.className, 'cb-toast');
+
+      // 类名必须真实存在于样式表，否则样式静默失效
+      const probe = document.createElement('div');
+      probe.className = 'cb-toast--ok';
+      document.body.appendChild(probe);
+      const styled = getComputedStyle(probe).borderLeftColor;
+      probe.remove();
+      eq('cb-toast--ok 有真实样式', styled !== 'rgba(0, 0, 0, 0)' && styled !== 'transparent', true);
+
+      eq('宿主容器只有一个', document.querySelectorAll('.cb-toast-host').length, 1);
+
+      // 关闭按钮要真的能关
+      a.dismiss();
+      await Promise.resolve();
+      eq('dismiss 后透明度归零', a.el.style.opacity, '0');
+
+      // 最多同时 3 条
+      clear();
+      for (let i = 1; i <= 5; i++) Cobalt.toast({ variant: 'success', title: '第' + i + '条', duration: 60000 });
+      eq('最多同时 3 条', host().children.length, 3);
+      eq('丢弃的是最旧的', host().firstElementChild.querySelector('.cb-title').textContent, '第3条');
+
+      // 关闭按钮存在且可点击
+      const first = host().firstElementChild;
+      const closeBtn = first.querySelector('.cb-close');
+      eq('每条都有关闭按钮', !!closeBtn, true);
+      if (closeBtn) {
+        const before = host().children.length;
+        closeBtn.click();
+        await Promise.resolve();
+        eq('点关闭后立即开始消失', first.style.opacity, '0');
+        eq('条数没变（过渡结束后才移除）', host().children.length, before);
+      }
+
+      clear();
+      if (host()) host().remove();
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;

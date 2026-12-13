@@ -391,7 +391,13 @@ form.addEventListener('submit', async (e) => {
 ```js
 window.Cobalt = window.Cobalt || {};
 
-Cobalt.toast = function ({ variant = 'info', title, message, action, duration }) {
+// 变体映射。CSS 里只有 .cb-toast--ok 和 .cb-toast--err ——
+// 默认的 info 不需要修饰类（左边框本来就是 --system-attention）。
+// 不要写成字符串直接拼接：那样会得到 "cb-toast" 加变体名的怪类名，
+// 而那个类并不存在，样式静默失效。
+const TOAST_VARIANT = { success: 'ok', ok: 'ok', error: 'err', err: 'err', info: '' };
+
+Cobalt.toast = function ({ variant = 'info', title, message, action, duration } = {}) {
   const host = Cobalt._toastHost || (() => {
     const el = document.createElement('div');
     el.className = 'cb-toast-host';
@@ -401,8 +407,9 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration })
     return (Cobalt._toastHost = el);
   })();
 
+  const mod = TOAST_VARIANT[variant] ?? '';
   const el = document.createElement('div');
-  el.className = `cb-toast cb-toast${variant}`;
+  el.className = 'cb-toast' + (mod ? ` cb-toast--${mod}` : '');
   el.setAttribute('role', variant === 'error' ? 'alert' : 'status');
   el.setAttribute('aria-live', variant === 'error' ? 'assertive' : 'polite');
 
@@ -440,14 +447,22 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration })
 
   host.appendChild(el);
 
-  // 最多同时 3 条
+  // 最多同时 3 条，超出丢弃最旧的
   while (host.children.length > 3) host.firstElementChild.remove();
 
-  // 有操作按钮时停留更久；悬停暂停
+  // 有操作按钮时停留更久；鼠标悬停时暂停（用剩余时间续上，不是重新计时）
   let remaining = duration ?? (action ? 8000 : 4000);
+  let startedAt = Date.now();
   let timer = setTimeout(dismiss, remaining);
-  el.addEventListener('mouseenter', () => { clearTimeout(timer); });
-  el.addEventListener('mouseleave', () => { timer = setTimeout(dismiss, remaining); });
+
+  el.addEventListener('mouseenter', () => {
+    clearTimeout(timer);
+    remaining = Math.max(0, remaining - (Date.now() - startedAt));
+  });
+  el.addEventListener('mouseleave', () => {
+    startedAt = Date.now();
+    timer = setTimeout(dismiss, remaining);
+  });
 
   function dismiss() {
     clearTimeout(timer);
@@ -459,11 +474,14 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration })
     el.style.transition = 'opacity var(--duration-fast) var(--curve-accelerate-min),' +
                           'transform var(--duration-fast) var(--curve-accelerate-min)';
     el.style.opacity = '0';
-    el.style.transform = 'translateX(8px)';
+    el.style.transform = 'translateX(16px)';
+    // 兜底：transitionend 在某些情况下不会触发（元素在后台、动画被禁用、
+    // 或者 transition 属性没生效）。只靠它就等于把元素永久留在 DOM 里。
     el.addEventListener('transitionend', () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 600);
   }
 
-  return { dismiss };
+  return { dismiss, el };
 };
 ```
 
