@@ -433,7 +433,8 @@ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
 }
 .cb-calendar-weekdays { margin-bottom: 2px; }
 .cb-calendar-weekdays span {
-height: 28px; display: flex; align-items: center; justify-content: center;
+/* 星期表头是文字行，不是控件；它跟着日历整体的字号走，不跟控件高度 */
+  height: 28px; display: flex; align-items: center; justify-content: center; /* cobalt-ignore no-hardcoded-control-height */
 font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 .cb-calendar-day {
@@ -801,7 +802,8 @@ display: inline-flex; align-items: center; justify-content: center;
 }
 
 .cb-tag {
-display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
+/* 小标签是行内 chip：高度由内容决定，不随控件密度变（WinUI 的 Chip 同样固定） */
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; /* cobalt-ignore no-hardcoded-control-height */
   border-radius: var(--corner-control); font-size: var(--font-size-caption);
   background: var(--subtle-fill-secondary); color: var(--text-fill-secondary);
 }
@@ -823,7 +825,8 @@ background: var(--system-critical-background); color: var(--system-critical);
 }
 
 .cb-chip {
-display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+/* chip 同理：行内标签，固定高度，不参与页面级密度节奏 */
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; /* cobalt-ignore no-hardcoded-control-height */
   border-radius: 14px; font-size: var(--font-size-caption);
   background: var(--control-fill-default); color: var(--text-fill-primary);
   border: 1px solid var(--control-stroke-default); cursor: pointer;

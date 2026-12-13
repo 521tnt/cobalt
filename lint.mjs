@@ -217,6 +217,10 @@ const RULES = [
       if (!m) return null;
       const val = m[1].trim();
       if (val === 'none' || val.startsWith('var(') || val.includes('inset')) return null;
+      // 环（halo / focus ring）：x=0 y=0 blur=0 spread>0。
+      // 它不是投影，是「描边」效果 —— 时间线激活点的光晕就是这种。
+      // 两段式阴影的规则针对的是控件投影，不该管到环。
+      if (/^0\s+0\s+0(?:px)?\s+\d/.test(val.trim())) return null;
       // 两段式 = 至少两个逗号分隔的阴影，或含 "0 0 2px"
       const parts = val.split(/,(?![^(]*\))/);
       if (parts.length >= 2) return null;
@@ -314,7 +318,9 @@ const RULES = [
     hint: '数字列右对齐 + font-variant-numeric: tabular-nums。见硬约束 9',
     checkFile: (content, file) => {
       if (!/<table|<thead|<td/.test(content) && !/\.datagrid|\.table/.test(content)) return null;
-      if (/tabular-nums/.test(content)) return null;
+      // .cb-num 由组件库提供右对齐 + tabular-nums，用了它也算合规 ——
+      // 页面不该为了过检查再抄一遍字体特性。
+      if (/tabular-nums|cb-num/.test(content)) return null;
       return `${file}: 有表格但没找到 tabular-nums`;
     }
   },

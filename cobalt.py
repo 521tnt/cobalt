@@ -960,7 +960,12 @@ def lint_file(path: Path, root: Path):
             m = re.search(r"box-shadow\s*:\s*([^;]+);?", line, re.I)
             if m:
                 val = m.group(1).strip()
-                if val not in ("none",) and not val.startswith("var(") and "inset" not in val:
+                # 环（halo / focus ring）：x=0 y=0 blur=0 spread>0，不是投影。
+                # 和 lint.mjs 里同一条规则保持一致 —— 两个 linter 各写一份，
+                # 改了其中一个就必须同步改另一个，否则 CI 和本地会得出不同结论。
+                _is_ring = re.match(r"^0\s+0\s+0(?:px)?\s+\d", val)
+                if (val not in ("none",) and not val.startswith("var(")
+                        and "inset" not in val and not _is_ring):
                     parts = re.split(r",(?![^(]*\))", val)
                     if len(parts) < 2 and not re.search(r"0\s+0\s+2px", val):
                         emit("no-single-layer-shadow-on-control", "warning",
@@ -3090,6 +3095,78 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("37. 两个 linter（Python / Node）必须对同一份代码得出一致结论")
+    # lint 有两套独立实现：cobalt.py lint（CI 用的是它）和 lint.mjs（交叉验证用）。
+    # 规则各写一份 —— 改了其中一个忘了另一个，本地和 CI 就会给出不同答案。
+    # 这一轮真的踩到了：给 lint.mjs 加「环不算阴影」，Python 版没加，
+    # 于是 cobalt.py lint 一直报那条警告，而 node lint.mjs 不报。
+    import json as _json37
+    import tempfile as _tf37
+
+    try:
+        import shutil as _sh37
+        _node37 = _sh37.which("node")
+    except Exception:
+        _node37 = None
+
+    if not _node37:
+        ok("没有 node，跳过双 linter 对账")
+    else:
+        _probe37 = """<!doctype html>
+<html><head><style>
+  .a { color: #ff0000; }
+  .b { transition: all .2s; }
+  .c { font-weight: 500; }
+  .d { border-radius: 20px; }
+  .e { height: 32px; }
+  .f { box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  .g { outline: none; }
+</style></head><body><div class="a b c d e f g">x</div></body></html>
+"""
+        with _tf37.TemporaryDirectory() as _td37:
+            _f37 = Path(_td37) / "probe.html"
+            _f37.write_text(_probe37, encoding="utf-8")
+
+            def _rules(cmd):
+                _r = subprocess.run(cmd, cwd=ROOT, capture_output=True,
+                                    text=True, encoding="utf-8", errors="replace")
+                _raw = (_r.stdout or "").strip()
+                try:
+                    _d = _json37.loads(_raw)
+                except Exception:
+                    return None
+                return sorted({i.get("rule", "?") for i in _d.get("issues", [])})
+
+            _py37 = _rules([sys.executable, "cobalt.py", "lint", str(_f37), "--json"])
+            _js37 = _rules([_node37, "lint.mjs", str(_f37), "--json"])
+
+            if _py37 is None or _js37 is None:
+                no("至少一个 linter 的 --json 输出解析失败",
+                   f"python={'ok' if _py37 is not None else 'fail'}, "
+                   f"node={'ok' if _js37 is not None else 'fail'}")
+            elif not _py37:
+                no("探针文件没有触发任何规则", "探针或规则集可能失效了")
+            elif _py37 != _js37:
+                _pg = [x for x in _py37 if x not in _js37]
+                _jg = [x for x in _js37 if x not in _py37]
+                no("两个 linter 结论不一致",
+                   f"只有 Python 报：{_pg or '-'}；只有 Node 报：{_jg or '-'}")
+            else:
+                # 阴性对账同样重要：只比「报了哪些」抓不到「一边报一边不报」。
+                # 这轮踩到的正是这种 —— Python 报了一条警告，Node 不报。
+                _pyc = _rules([sys.executable, "cobalt.py", "lint",
+                               "components.css", "--json"])
+                _jsc = _rules([_node37, "lint.mjs", "components.css", "--json"])
+                if _pyc != _jsc:
+                    no("对 components.css 的结论不一致",
+                       f"Python {_pyc or '无'} / Node {_jsc or '无'}")
+                elif _pyc:
+                    no(f"components.css 上两个 linter 都报了 {len(_pyc)} 条",
+                       "组件库本身应该 lint-clean")
+                else:
+                    ok(f"两个 linter 对探针文件的 {len(_py37)} 类规则结论一致，"
+                       f"且对 components.css 都判为干净")
 
     _section("36. 所有 JS 文件必须能通过语法检查")
     # audit_render.js / audit_behavior.js / audit_runner.js 是三个「浏览器里才跑」的文件。

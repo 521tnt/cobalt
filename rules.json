@@ -174,9 +174,9 @@
       "scope": "file",
       "severity": "warning",
       "message": "表格建议显式声明数字列对齐",
-      "hint": "数字列右对齐 + font-variant-numeric: tabular-nums。见硬约束 9",
+      "hint": "数字列右对齐 + tabular-nums。用库里的 .cb-num 也算 —— 对齐和等宽数字都由它提供。见硬约束 9",
       "when": "<table|<thead|<td|\\.datagrid|\\.table",
-      "require": "tabular-nums"
+      "require": "tabular-nums|cb-num"
     },
     {
       "id": "page-uses-density-tokens",
