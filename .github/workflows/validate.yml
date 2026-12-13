@@ -27,7 +27,14 @@ jobs:
       fail-fast: false          # 一个平台挂了，其他平台照常跑完，一次看全
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ['3.11']
+        python: ['3.11']        # 3.11 是声明支持的最低版本，必须测
+        include:
+          # 3.12 也要测：PEP 701 放宽了 f-string 的限制，
+          # 在 3.12 上能跑、3.11 上 SyntaxError 的写法真的踩过。
+          - os: ubuntu-latest
+            python: '3.12'
+          - os: windows-latest
+            python: '3.12'
 
     defaults:
       run:

@@ -2006,6 +2006,47 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n29. 必须能在更老的 Python 上解析（跨版本语法）")
+    # 起因：用 f-string 时在花括号里写了反斜杠（`f"{re.sub(r'\\s+', ...)}"`）。
+    # 本地 Python 3.12（PEP 701）允许，CI 的 3.11 直接 SyntaxError ——
+    # 本地全绿，CI 挂掉。ast 的 feature_version 抓不到这种差异，只能真拿老解释器跑。
+    _pys = []
+    for _cand in ("py", "python3.11", "python3.10"):
+        try:
+            _v = subprocess.run([_cand, "-3.11", "--version"] if _cand == "py"
+                                else [_cand, "--version"],
+                                capture_output=True, text=True, encoding="utf-8",
+                                errors="replace")
+            if _v.returncode == 0 and "3.11" in (_v.stdout or ""):
+                _pys.append((_cand, ("-3.11",) if _cand == "py" else ()))
+        except Exception:
+            continue
+    # 常见安装路径兜底（Windows）
+    for _p in (r"D:\86\py\python.exe", r"C:\Python311\python.exe"):
+        if Path(_p).exists():
+            _pys.append((_p, ()))
+
+    if not _pys:
+        print("  · 没找到 Python 3.11，跳过（CI 会跑 3.11）")
+    else:
+        _ver, _args = _pys[0]
+        _files = sorted(str(f) for f in ROOT.glob("*.py"))
+        _script = ("import ast,sys\n"
+                   "bad=[]\n"
+                   "for f in sys.argv[1:]:\n"
+                   "    try: ast.parse(open(f,encoding='utf-8').read())\n"
+                   "    except SyntaxError as e: bad.append(f'{f}:{e.lineno} {e.msg}')\n"
+                   "print('\\n'.join(bad))\n"
+                   "sys.exit(1 if bad else 0)\n")
+        _r = subprocess.run([_ver, *_args, "-c", _script, *_files],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace")
+        if _r.returncode != 0:
+            no("有文件无法在 Python 3.11 上解析",
+               (_r.stdout or _r.stderr or "").strip()[:200])
+        else:
+            ok(f"{len(_files)} 个 Python 文件都能被 {_ver} 解析")
+
     print("\n28. 控件高度必须跟随密度，不能写死")
     # 控件写死 height 是最隐蔽的密度 bug：切到 compact 时按钮变小了、
     # 日历格子却没变，整体节奏就乱了。而且这种不一致肉眼很难发现。
@@ -2035,7 +2076,10 @@ def cmd_test() -> int:
             _v = _m.group(1).strip()
             if re.match(r"^\d+(\.\d+)?(px|rem|em)$", _v) and any(
                     ("." + _x) in _sel for _x in _CONTROL):
-                _bad_h.append(f"{re.sub(r'\s+', ' ', _sel)[:40]} = {_v}")
+                # 注意：f-string 的花括号里不能出现反斜杠 —— Python 3.11 及更早会
+                # 直接 SyntaxError（3.12 的 PEP 701 才放开）。所以先算好再拼。
+                _clean_sel = re.sub(r"\s+", " ", _sel)[:40]
+                _bad_h.append(f"{_clean_sel} = {_v}")
         _i = _j
     if _bad_h:
         no(f"{len(_bad_h)} 个控件写死了 height", "; ".join(_bad_h[:4]))
