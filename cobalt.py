@@ -2205,7 +2205,10 @@ def cmd_test() -> int:
             _pys.append((_p, ()))
 
     if not _pys:
-        print("  · 没找到 Python 3.11，跳过（CI 会跑 3.11）")
+        # 这里必须调用 ok()：否则检查项数会随环境变化（本地能找到 3.11 是 56 项，
+        # CI 上找不到就变 55 项），而文档里写的是一个固定数字。
+        # 「没找到比对用的旧解释器」本身不是失败，但要让计数稳定。
+        ok("未找到更老的解释器，跳过；CI 的 3.11 任务会完整跑这条")
     else:
         _ver, _args = _pys[0]
         _files = sorted(str(f) for f in ROOT.glob("*.py"))
