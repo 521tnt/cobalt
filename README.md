@@ -77,16 +77,37 @@ git submodule update --remote cobalt
 cp -r <仓库地址或本地路径> 你的项目/cobalt
 ```
 
-### 方式三：只要两个 CSS 文件
+### 方式三：只要 CSS 文件
 
 不需要 git，不需要任何工具链。
+
+**单文件版**（推荐给「不想管两个 `<link>`」的场景）：
+
+```bash
+curl -O <raw地址>/dist/cobalt.css
+```
+
+```html
+<link rel="stylesheet" href="cobalt.css">
+```
+
+**分文件版**（想按需替换 tokens 时用）：
 
 ```bash
 curl -O <raw地址>/tokens.css
 curl -O <raw地址>/components.css
 ```
 
-> 三种方式都**不需要** npm、不需要构建。
+```html
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+```
+
+`dist/cobalt.css` 是两者按顺序拼起来的，由 `python cobalt.py build` 生成，
+检查 33 会验证它没有过期。
+
+> 所有方式都**不需要** npm、不需要构建。
+> 单文件版约 79 KB，gzip 后约 15 KB —— 服务器开 gzip 就行，不需要预压缩。
 
 ---
 
@@ -184,7 +205,12 @@ cobalt/
 ├── preview.html           组件预览（全部组件可视化）
 ├── verify.html            产物验证
 ├── smoke.py               运行时体检（资源可达性，lint 管不到的部分）
-└── dist/                  次生产物
+└── dist/                  次生产物（由 build 生成）
+    ├── cobalt.css         ★ 单文件包：tokens + components 拼合
+    ├── tokens.d.ts        TypeScript 类型
+    ├── tailwind.config.js Tailwind 预设
+    ├── figma-variables.json
+    └── umg-tokens.json    UE5 用
 ```
 
 ★ = 核心。
@@ -226,7 +252,7 @@ python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑�
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
-python cobalt.py test       # 自检（56 项）
+python cobalt.py test       # 自检（57 项）
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
 ```
@@ -363,7 +389,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 56 项
+python cobalt.py test      # 57 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 

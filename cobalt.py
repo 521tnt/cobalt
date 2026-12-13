@@ -1016,6 +1016,32 @@ def walk(target: Path):
 # =============================================================================
 
 
+def gen_bundle(t) -> str:
+    """把 tokens.css + components.css 拼成单文件。
+
+    顺序不能反：components.css 里全是 var(--token)，token 必须先定义。
+
+    不做压缩。CSS 的 gzip 压缩率通常在 80% 左右，服务端一行配置就够了；
+    而自己写压缩器要处理字符串里的空格、选择器的后代组合符，
+    弄错一个边角就是「本地好的、线上坏」—— 不值这个风险。
+    """
+    ver = t.get("$version", "?")
+    header = f"""/*!
+ * Cobalt {ver} — 单文件构建
+ * https://github.com/521tnt/cobalt
+ *
+ * 本文件由 cobalt.py build 自动生成，不要手动编辑。
+ * 改样式请改 components.css，改 token 请改 tokens.json。
+ *
+ * 内容顺序：tokens（变量 + 元素级重置）→ components（组件）
+ */
+
+"""
+    tokens = TOKENS_CSS.read_text(encoding="utf-8")
+    comps = (ROOT / "components.css").read_text(encoding="utf-8")
+    return header + tokens.rstrip() + "\n\n" + comps.rstrip() + "\n"
+
+
 def cmd_build(t, custom_accent=None):
     # tokens.css 只能由一条流水线生成（extract_core.py → adapt.py）。
     # 以前这里有一份独立模板，产出的内容和 adapt.py 的不一样 ——
@@ -1046,6 +1072,12 @@ def cmd_build(t, custom_accent=None):
             },
             indent=2,
         )
+
+    # 单文件包：把 tokens.css 和 components.css 拼成一个文件。
+    # 两个 <link> 对多数项目没问题，但 CDN 引用、直接扔进 <style>、
+    # 或者给不方便管理多文件的场景，一个文件更省事。
+    bundle = gen_bundle(t)
+    outputs["cobalt.css"] = bundle
 
     for name, content in outputs.items():
         p = DIST / name
@@ -2046,6 +2078,26 @@ def cmd_test() -> int:
                 no(f"preview 内联 CSS 重新定义了 {len(leaked)} 个组件类",
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
+
+    print("\n33. dist/cobalt.css 必须是最新的单文件包")
+    # 单文件包是给「不想管两个 <link>」的人用的。它一旦过期，
+    # 用这个文件的人拿到的是旧样式 —— 而且完全没有报错。
+    _bp = DIST / "cobalt.css"
+    if not _bp.exists():
+        no("dist/cobalt.css 不存在", "运行 python cobalt.py build")
+    else:
+        _expect = gen_bundle(t)
+        _actual = _bp.read_text(encoding="utf-8")
+        if _actual != _expect:
+            _al = _actual.splitlines()
+            _el = _expect.splitlines()
+            _line = next((i for i in range(min(len(_al), len(_el)))
+                          if _al[i] != _el[i]), min(len(_al), len(_el)))
+            no("dist/cobalt.css 已过期",
+               f"第 {_line + 1} 行起不一致 —— 运行 python cobalt.py build")
+        else:
+            _kb = len(_expect.encode()) / 1024
+            ok(f"单文件包最新（{_kb:.1f} KB，tokens + components 已拼合）")
 
     print("\n32. COMPONENTS.md 里的数值必须和 components.css 一致")
     # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
