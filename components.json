@@ -1,8 +1,8 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.17.1",
+  "version": "2.18.0",
   "counts": {
-    "baseClasses": 141,
+    "baseClasses": 142,
     "variants": 58
   },
   "components": {
@@ -304,13 +304,15 @@
         "cb-datagrid",
         "cb-mono",
         "cb-num",
-        "cb-sort"
+        "cb-sort",
+        "cb-sort-btn"
       ],
       "states": [
+        "focus",
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th>服务 <span class=\"cb-sort\">&#xE70D;</span></th>\n        <th>修订</th>\n        <!-- … -->"
+      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th aria-sort=\"ascending\" data-col=\"1\">\n          <button class=\"cb-sort-btn\" type=\"button\">服务<span class=\"cb-sort\">&#xE70D;</span></button></th>\n        <!-- … -->"
     },
     "cb-datepicker": {
       "group": "输入",
@@ -669,7 +671,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<th class=\"cb-num\">耗时</th>"
+      "example": "<th class=\"cb-num\" aria-sort=\"none\" data-col=\"5\">\n  <button class=\"cb-sort-btn\" type=\"button\">耗时<span class=\"cb-sort\">&#xE70D;</span></button></th>"
     },
     "cb-numberbox": {
       "group": "输入",
@@ -973,6 +975,16 @@
       "descendants": [],
       "states": [],
       "example": "<span class=\"cb-sort\">&#xE70D;</span>"
+    },
+    "cb-sort-btn": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-sort-btn\" type=\"button\">服务<span class=\"cb-sort\">&#xE70D;</span></button>"
     },
     "cb-spacer": {
       "group": "通用子元素",

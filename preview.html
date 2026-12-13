@@ -552,9 +552,11 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <thead>
             <tr>
               <th style="width:32px"><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px;position:relative"></th>
-              <th>服务 <span class="cb-sort">&#xE70D;</span></th>
+              <th aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
               <th>修订</th><th>状态</th><th>提交</th>
-              <th class="cb-num">耗时</th><th class="cb-num">请求</th><th class="cb-num">错误率</th>
+              <th class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button></th>
+              <th class="cb-num" aria-sort="none" data-col="6"><button class="cb-sort-btn" type="button">请求<span class="cb-sort">&#xE70D;</span></button></th>
+              <th class="cb-num" aria-sort="none" data-col="7"><button class="cb-sort-btn" type="button">错误率<span class="cb-sort">&#xE70D;</span></button></th>
             </tr>
           </thead>
           <tbody>
@@ -1210,6 +1212,64 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       a: makeFlyout(document.getElementById('flyoutBtn'), document.getElementById('flyout')),
       b: makeFlyout(document.getElementById('flyoutEndBtn'), document.getElementById('flyoutEnd')),
     };
+  })();
+
+  // DataGrid 排序 —— 和 REFERENCE.md「表格排序」配方一致
+  (() => {
+    const grid = document.querySelector('.cb-datagrid table');
+    if (!grid) return;
+    const tbody = grid.tBodies[0];
+
+    // 把显示文本转成可比较的值：
+    //   "—"        → null（永远排最后）
+    //   "0.02%"    → 0.0002
+    //   "1.24s"    → 1.24
+    //   "1,284,930"→ 1284930
+    //   其它       → 小写字符串
+    function valueOf(td) {
+      const t = td.textContent.trim();
+      if (t === '' || t === '—') return null;
+      if (t.endsWith('%')) return parseFloat(t) / 100;
+      if (t.endsWith('s')) return parseFloat(t);
+      const n = Number(t.replace(/,/g, ''));
+      return Number.isNaN(n) ? t.toLowerCase() : n;
+    }
+
+    function sortBy(col, dir) {
+      const rows = [...tbody.rows];
+      const sign = dir === 'descending' ? -1 : 1;
+      rows.sort((a, b) => {
+        const va = valueOf(a.cells[col]);
+        const vb = valueOf(b.cells[col]);
+        // 空值永远沉底，不参与正反序
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sign;
+        return String(va).localeCompare(String(vb)) * sign;
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+    }
+
+    grid.querySelectorAll('th[data-col]').forEach((th) => {
+      const btn = th.querySelector('.cb-sort-btn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        // 三态：none → ascending → descending → ascending …
+        const cur = th.getAttribute('aria-sort');
+        const next = cur === 'ascending' ? 'descending' : 'ascending';
+        // 同一时刻只有一列有排序状态
+        grid.querySelectorAll('th[data-col]').forEach((o) => {
+          if (o !== th) o.setAttribute('aria-sort', 'none');
+        });
+        th.setAttribute('aria-sort', next);
+        sortBy(Number(th.dataset.col), next);
+      });
+    });
+
+    // 初始状态：按服务名升序排一次，保证 DOM 顺序和 aria-sort 说的是同一件事
+    sortBy(1, 'ascending');
+    window.__cobaltGrid = { sortBy, valueOf };
   })();
 
   // Toast —— 和 RECIPES.md「模板 E · Toast」一致

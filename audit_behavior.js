@@ -409,6 +409,67 @@
     }
   }
 
+  // ---------- 9. 表格排序 ----------
+  {
+    const table = document.querySelector('.cb-datagrid table');
+    if (!table) bad('表格存在');
+    else {
+      ok();
+      const tbody = table.tBodies[0];
+      const col = (i) => [...tbody.rows].map((r) => r.cells[i].textContent.trim());
+      const th = (i) => table.querySelector(`th[data-col="${i}"]`);
+
+      // 表头必须是按钮 —— 裸 th 键盘不可达
+      const thBtn = th(5) && th(5).querySelector('.cb-sort-btn');
+      eq('表头是 button（键盘可达）', thBtn && thBtn.tagName, 'BUTTON');
+      eq('按钮可 Tab 到达', thBtn && thBtn.tabIndex >= 0, true);
+
+      // 初始状态：按服务名升序，且 DOM 顺序与 aria-sort 一致
+      eq('初始 aria-sort', th(1).getAttribute('aria-sort'), 'ascending');
+      const names = col(1);
+      eq('初始顺序已按名称升序', names.join(',') === [...names].sort().join(','), true);
+
+      // 数字列升序：空值沉底
+      thBtn.click();
+      await Promise.resolve();
+      eq('点击后变升序', th(5).getAttribute('aria-sort'), 'ascending');
+      const asc = col(5);
+      eq('升序第一个是 1.24s', asc[0], '1.24s');
+      eq('升序空值沉底', asc[asc.length - 1], '—');
+
+      // 再点变降序，空值仍沉淀
+      thBtn.click();
+      await Promise.resolve();
+      eq('再点变降序', th(5).getAttribute('aria-sort'), 'descending');
+      const desc = col(5);
+      eq('降序第一个是 12.40s', desc[0], '12.40s');
+      eq('降序空值仍然沉底', desc[desc.length - 1], '—');
+
+      // 同一时刻只有一列处于排序状态
+      eq('只有一列有排序状态',
+        [...table.querySelectorAll('th[data-col]')]
+          .filter((x) => x.getAttribute('aria-sort') !== 'none').length, 1);
+      eq('服务列的 aria-sort 已被复位', th(1).getAttribute('aria-sort'), 'none');
+
+      // 百分比与千分位都要解析对，否则排序会把 100% 排在 0.02% 前面
+      th(7).querySelector('.cb-sort-btn').click();
+      await Promise.resolve();
+      eq('百分号列升序', col(7)[0], '0.02%');
+      th(7).querySelector('.cb-sort-btn').click();
+      await Promise.resolve();
+      eq('百分号列降序', col(7)[0], '100%');
+
+      th(6).querySelector('.cb-sort-btn').click();
+      await Promise.resolve();
+      const reqAsc = col(6);
+      eq('千分位升序第一个是 0', reqAsc[0], '0');
+
+      // 收尾：恢复按名称升序，免得影响后续手动检查
+      th(1).querySelector('.cb-sort-btn').click();
+      await Promise.resolve();
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;

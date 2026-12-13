@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **141** 个基础类，**58** 个变体。
+共 **142** 个基础类，**58** 个变体。
 
 ## 按钮
 
@@ -394,8 +394,8 @@
 
 ### `.cb-datagrid`
 
-子元素：`.cb-datagrid` `.cb-mono` `.cb-num` `.cb-sort`
-状态：hover / selected
+子元素：`.cb-datagrid` `.cb-mono` `.cb-num` `.cb-sort` `.cb-sort-btn`
+状态：focus / hover / selected
 
 ```html
 <div class="cb-datagrid">
@@ -410,8 +410,8 @@
       <tr>
         <th>
           <input type="checkbox" checked></th>
-        <th>服务 <span class="cb-sort">&#xE70D;</span></th>
-        <th>修订</th>
+        <th aria-sort="ascending" data-col="1">
+          <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
         <!-- … -->
 ```
 
@@ -1394,7 +1394,8 @@
 ### `.cb-num`
 
 ```html
-<th class="cb-num">耗时</th>
+<th class="cb-num" aria-sort="none" data-col="5">
+  <button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button></th>
 ```
 
 ### `.cb-search`
@@ -1411,6 +1412,14 @@
 
 ```html
 <span class="cb-sort">&#xE70D;</span>
+```
+
+### `.cb-sort-btn`
+
+状态：focus / hover
+
+```html
+<button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button>
 ```
 
 ### `.cb-spacer`
@@ -1879,5 +1888,93 @@ function makeModal(openBtn, scrim) {
 
 makeModal(document.getElementById('openDlg'), document.getElementById('dlg'));
 makeModal(document.getElementById('openDrawer'), document.getElementById('drawer'));
+```
+
+### 表格排序
+
+**什么时候用**：任何带数字列或时间列的表格 —— 用户第一反应就是点表头
+
+用到：`.cb-datagrid` `.cb-sort` `.cb-sort-btn` `.cb-num`
+
+- 表头里放 `<button class="cb-sort-btn">` —— 裸 `<th>` 键盘不可达，鼠标能点、Tab 键够不着，这是最常见的「假可排序」
+- `aria-sort` 只写在**可排序**的列上，值只能是 `ascending` / `descending` / `none`。不可排序的列别写，否则读屏软件会把它念成可排序
+- **必须把显示文本转成可比较的值**：字符串比较会让 `"12.40s" < "3.81s"`，`"1,284,930"` 也会排错
+- **空值永远沉底**，正序反序都不该把「暂无数据」顶到最上面
+- 同一时刻只能有一列是 `ascending`/`descending`，否则读屏软件会念出两个排序列
+- 初始排序必须和 `aria-sort` 声明的状态一致 —— 否则第一次点击的行为会反直觉
+- 数字列记得加 `cb-num`（右对齐），否则小数点对不齐
+
+```html
+<div class="cb-datagrid">
+  <table>
+    <thead>
+      <tr>
+        <th aria-sort="ascending" data-col="1">
+          <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button>
+        </th>
+        <th>状态</th>
+        <th class="cb-num" aria-sort="none" data-col="3">
+          <button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>api-gateway</td><td>运行中</td><td class="cb-num">1.24s</td></tr>
+      <tr><td>billing-worker</td><td>降级</td><td class="cb-num">3.81s</td></tr>
+      <tr><td>auth-service</td><td>部署中</td><td class="cb-num">—</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+交互：
+
+```js
+const grid = document.querySelector('.cb-datagrid table');
+const tbody = grid.tBodies[0];
+
+// 把显示文本转成可比较的值。
+// 不这么做的话 "12.40s" < "3.81s"（字符串比较），"1,284,930" 也排不对。
+function valueOf(td) {
+  const t = td.textContent.trim();
+  if (t === '' || t === '—') return null;      // 空值单独处理
+  if (t.endsWith('%')) return parseFloat(t) / 100;
+  if (t.endsWith('s')) return parseFloat(t);
+  const n = Number(t.replace(/,/g, ''));        // 去掉千分位
+  return Number.isNaN(n) ? t.toLowerCase() : n; // 纯文本按下标比较
+}
+
+function sortBy(col, dir) {
+  const rows = [...tbody.rows];
+  const sign = dir === 'descending' ? -1 : 1;
+  rows.sort((a, b) => {
+    const va = valueOf(a.cells[col]);
+    const vb = valueOf(b.cells[col]);
+    // 空值永远沉底 —— 正序反序都不该把「暂无数据」顶到最上面
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sign;
+    return String(va).localeCompare(String(vb)) * sign;
+  });
+  rows.forEach((r) => tbody.appendChild(r));
+}
+
+grid.querySelectorAll('th[data-col]').forEach((th) => {
+  th.querySelector('.cb-sort-btn').addEventListener('click', () => {
+    // 三态：none → ascending → descending → ascending …
+    const cur = th.getAttribute('aria-sort');
+    const next = cur === 'ascending' ? 'descending' : 'ascending';
+    // 同一时刻只有一列有排序状态，否则读屏软件会念出两个排序列
+    grid.querySelectorAll('th[data-col]').forEach((o) => {
+      if (o !== th) o.setAttribute('aria-sort', 'none');
+    });
+    th.setAttribute('aria-sort', next);
+    sortBy(Number(th.dataset.col), next);
+  });
+});
+
+// 初始排序要和 aria-sort 声明的状态一致，否则第一次点击的行为会反直觉
+sortBy(1, 'ascending');
 ```
 

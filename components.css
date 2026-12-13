@@ -633,6 +633,45 @@ background: var(--accent-fill-subtle);
   box-shadow: inset 3px 0 0 var(--accent-fill-default);
 }
 
+/* ==========================================================================
+   可排序表头
+   --------------------------------------------------------------------------
+   之前表头只有一个 <span class="cb-sort"> 图标：既不能点，也键盘不可达，
+   而且没有升序/降序状态 —— 箭头永远是同一个方向。
+
+   用法（按钮包在里面，键盘 Tab 和 Enter 都能用）：
+     <th aria-sort="ascending">
+       <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button>
+     </th>
+
+   aria-sort 只该出现在可排序的列上，值是 ascending / descending / none。
+   不可排序的列不要写这个属性 —— 读屏软件会把它念成可排序。
+   ========================================================================== */
+
+.cb-datagrid thead th .cb-sort-btn {
+display: inline-flex; align-items: center; gap: var(--space-1);
+  width: 100%; height: 100%; padding: 0;
+  font: inherit; color: inherit; text-align: inherit;
+  background: none; border: 0; border-radius: var(--corner-control); cursor: pointer;
+}
+
+.cb-datagrid thead th .cb-sort-btn:hover { color: var(--text-fill-primary); }
+
+.cb-datagrid thead th .cb-sort-btn:focus-visible {
+outline: none; box-shadow: var(--focus-ring);
+}
+
+/* 未排序：箭头压暗，表示「可以排但还没排」 */
+.cb-datagrid thead th[aria-sort="none"] .cb-sort { opacity: .45; }
+
+/* 升序 / 降序：箭头高亮，降序翻转 */
+.cb-datagrid thead th[aria-sort="ascending"] .cb-sort,
+.cb-datagrid thead th[aria-sort="descending"] .cb-sort {
+opacity: 1; color: var(--accent-text-primary);
+}
+
+.cb-datagrid thead th[aria-sort="descending"] .cb-sort { transform: rotate(180deg); }
+
 .cb-datagrid td.cb-num, .cb-datagrid th.cb-num {
 text-align: right;
 }
