@@ -2511,11 +2511,51 @@ def cmd_test(argv=None) -> int:
     elif _fly7 != _want_fly7:
         _bad7.append(f"SPEC 圆角 · 浮层：文档 {_fly7}，token {_want_fly7}")
 
-    if _bad6 or _bad7:
-        _all7 = _bad6 + _bad7
+    # ---- SPEC.md §3.3 密度表：三档 × 十个 token ----
+    _sec9 = re.search(r"(?s)## 3\.3 密度模式.*?(?=\n## )", _spec6)
+    _rowmap9 = {
+        "control-height": "controlHeight",
+        "control-height-sm": "controlHeightSm",
+        "control-height-lg": "controlHeightLg",
+        "list-item-height": "listItemHeight",
+        "navigation-item-height": "navigationItemHeight",
+        "density-padding-x": "paddingX",
+        "density-font-size": "fontSize",
+        "density-page-padding": "pagePadding",
+        "density-card-padding": "cardPadding",
+        "density-gap": "gap",
+    }
+    _bad9 = []
+    _n9 = 0
+    if not _sec9:
+        _bad9.append("SPEC 里找不到 §3.3 密度模式")
+    else:
+        for _ln9 in _sec9.group(0).splitlines():
+            _m9 = re.match(r"\|\s*`--([\w-]+)`\s*\|(.*)\|\s*$", _ln9)
+            if not _m9:
+                continue
+            _var9 = _m9.group(1)
+            _key9 = _rowmap9.get(_var9)
+            if not _key9:
+                _bad9.append(f"SPEC --{_var9}：检查里没有登记这个变量的对应 token")
+                continue
+            _nums9 = [int(x) for x in re.findall(r"\d+", _m9.group(2))]
+            if len(_nums9) != 3:
+                _bad9.append(f"SPEC --{_var9}：这一行不是三个数")
+                continue
+            for _mode9, _got9 in zip(("compact", "default", "spacious"), _nums9):
+                _n9 += 1
+                _want9 = int(str(t["density"][_mode9][_key9]).replace("px", ""))
+                if _got9 != _want9:
+                    _bad9.append(
+                        f"SPEC --{_var9}/{_mode9}：文档 {_got9}，token {_want9}")
+
+    if _bad6 or _bad7 or _bad9:
+        _all7 = _bad6 + _bad7 + _bad9
         no(f"{len(_all7)} 处文档与实现不一致", "; ".join(_all7[:4]))
     else:
-        ok(f"{len(_pairs6)} 个关键数值 + SPEC §3.1 的 {len(_pairs7) + 1} 项尺寸基线，全部一致")
+        ok(f"{len(_pairs6)} 个关键数值 + SPEC §3.1 的 {len(_pairs7) + 1} 项"
+           f" + §3.3 的 {_n9} 个密度值，全部一致")
 
     _section("31. 每处 outline: none 都必须有焦点兜底")
     # 这是第 16 轮发现的那个 bug：.cb-searchbox input 和 .cb-taginput input 写了

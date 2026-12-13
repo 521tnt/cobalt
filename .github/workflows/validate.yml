@@ -60,6 +60,17 @@ jobs:
       - name: 全套自检
         run: python cobalt.py test
 
+      - name: Node 版交叉验证（独立实现）
+        # test.mjs 是 Python 自检的独立实现，用来交叉验证「两套实现是否得出同一结论」。
+        # 之前只在本地手动跑过 —— CI 里一直没这一步，等于这份保障不存在。
+        run: |
+          if ! command -v node >/dev/null 2>&1; then
+            echo "::warning::这个 runner 没有 node，跳过交叉验证"
+            exit 0
+          fi
+          node --version
+          node test.mjs
+
       - name: 产物必须与源同步
         run: |
           python extract_core.py

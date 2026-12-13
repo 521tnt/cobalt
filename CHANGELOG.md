@@ -13,6 +13,68 @@
 
 ---
 
+## [2.31.0] — 2026-12-14
+
+### CI 里漏了一整个测试套件
+
+`test.mjs` 是 Python 自检的**独立实现**，17 项，用来交叉验证
+「两套实现是否得出同一结论」。它一直在本地手动跑。
+
+CI 里从来没这一步。工作流里甚至有一行注释：「无 node，会跳过 Node 版交叉验证」——
+**但根本没有那个步骤**，所以永远是「跳过」状态。
+
+> 注释描述了一个不存在的东西，比没有注释更糟。
+
+现在加上了：
+
+```yaml
+- name: Node 版交叉验证（独立实现）
+  run: |
+    if ! command -v node >/dev/null 2>&1; then
+      echo "::warning::这个 runner 没有 node，跳过交叉验证"
+      exit 0
+    fi
+    node test.mjs
+```
+
+五个矩阵任务都会跑（3 平台 × 3.11 + 2 个 3.12）。
+
+### 检查 32 扩到 51 个数值
+
+之前管 21 个（COMPONENTS.md 的 12 个 + SPEC §3.1 的 9 个）。这版加入
+**SPEC §3.3 密度表**：10 个变量 × 3 档密度 = 30 个值。
+
+```
+--control-height          24 | 32 | 40
+--control-height-sm       20 | 24 | 32
+--control-height-lg       32 | 40 | 48
+--list-item-height        28 | 40 | 48
+--navigation-item-height  28 | 36 | 44
+--density-padding-x        8 | 12 | 16
+--density-font-size       12 | 14 | 14
+--density-page-padding    16 | 24 | 32
+--density-card-padding     8 | 12 | 16
+--density-gap              6 |  8 | 12
+```
+
+做法同上：从 markdown 表格里解析，和 `tokens.json` 比。变量名到 token 键的映射
+是显式的（`--density-padding-x` → `paddingX`，不是机械转换）。
+
+验证：把 spacious 的 `--density-gap` 从 12 改成 14 →
+`SPEC --density-gap/spacious：文档 14，token 12` → 还原。
+
+### 现在的文档校验覆盖面
+
+```
+COMPONENTS.md    12 个组件尺寸
+SPEC §3.1         9 个尺寸基线
+SPEC §3.3        30 个密度值
+                 ─────────────
+                 51 个数值
+```
+
+---
+
 ## [2.30.0] — 2026-12-14
 
 ### REFERENCE.md 有 2130 行，没有目录
