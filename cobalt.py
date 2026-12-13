@@ -940,8 +940,16 @@ def load_rules(root: Path):
     rules = {r["id"]: r for r in base.get("rules", [])}
     disabled = set()
 
-    local_path = root / "cobalt-local" / "rules.json"
-    if local_path.exists():
+    # 本地覆盖层可能有两个位置（直接复制 / submodule），用 local_overlay 统一查找
+    local_path = None
+    try:
+        from local_overlay import find_local_dir
+        d = find_local_dir(root)
+        if d is not None:
+            local_path = d / "rules.json"
+    except ImportError:
+        local_path = root / "cobalt-local" / "rules.json"
+    if local_path is not None and local_path.exists():
         try:
             local = json.loads(local_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
@@ -1305,8 +1313,15 @@ def cmd_rules(args) -> int:
         return 0
 
     # 否则列出全部规则
-    local_path = root / "cobalt-local" / "rules.json"
-    has_local = local_path.exists()
+    local_path = None
+    try:
+        from local_overlay import find_local_dir
+        d = find_local_dir(root)
+        if d is not None:
+            local_path = d / "rules.json"
+    except ImportError:
+        local_path = root / "cobalt-local" / "rules.json"
+    has_local = local_path is not None and local_path.exists()
 
     print(f"\nCobalt lint 规则（{len(rules)} 条）")
     if has_local:

@@ -1,10 +1,17 @@
 """Cobalt 本地覆盖层（cobalt-local/）支持。
 
-问题：项目拷走 cobalt/ 后，本地必要的调整（换强调色、加一条项目专属 lint 规则）
+问题：项目引用 cobalt/ 后，本地必要的调整（换强调色、加项目专属 lint 规则）
 会和上游更新冲突——每次更新都要手工重做。
 
-解法：cobalt-local/ 永远不被上游覆盖。cobalt.py / adapt.py / extract_core.py
-都从这里读覆盖，然后叠加到基线之上。
+解法：cobalt-local/ 永远不被上游覆盖。工具链从这里读覆盖，叠加到基线之上。
+
+查找顺序（两处都支持，先找到先用）：
+  1. <cobalt>/cobalt-local/          直接复制 cobalt/ 时用这个
+  2. <cobalt>/../cobalt-local/       submodule 时用这个 ← 关键
+
+第 2 条很重要：如果用 git submodule，cobalt/ 是别人的仓库，
+在里面放东西会在 update --remote 或重新 clone 时丢失。
+放在 submodule 外面（项目自己的目录）才安全。
 
 约定：
   cobalt-local/tokens.json   局部覆盖 tokens.json（只写要改的键，深合并）
@@ -13,6 +20,18 @@
 
 import json
 from pathlib import Path
+
+
+def find_local_dir(root: Path):
+    """返回第一个存在的 cobalt-local 目录，没有则 None。"""
+    candidates = [
+        root / "cobalt-local",              # 直接复制场景
+        root.parent / "cobalt-local",       # submodule 场景（项目自己的目录）
+    ]
+    for c in candidates:
+        if c.is_dir():
+            return c
+    return None
 
 
 def deep_merge(base, override):
@@ -33,11 +52,14 @@ def deep_merge(base, override):
 def load_tokens_with_local(root: Path) -> tuple:
     """返回 (合并后的 tokens, 是否用了本地覆盖)。"""
     base = json.loads((root / "tokens.json").read_text(encoding="utf-8"))
-    local_path = root / "cobalt-local" / "tokens.json"
-    if not local_path.exists():
+    d = find_local_dir(root)
+    if d is None:
+        return base, False
+    p = d / "tokens.json"
+    if not p.exists():
         return base, False
     try:
-        local = json.loads(local_path.read_text(encoding="utf-8"))
+        local = json.loads(p.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return base, False
     return deep_merge(base, local), True
