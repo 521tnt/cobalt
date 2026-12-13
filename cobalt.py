@@ -1432,7 +1432,6 @@ def cmd_doctor() -> int:
         pass
 
     if not htmls:
-        notes.append(("父目录没找到 HTML 文件，跳过引用检查", ""))
         print("  · 跳过（父目录没有 HTML）")
     else:
         # 只认 Cobalt 特有的名字，避免把别的项目的 CSS 变量也当成我们的
@@ -2184,6 +2183,18 @@ def cmd_test() -> int:
             else:
                 no(f"preview 与组件库有 {len(mismatch)} 处声明不一致",
                    ", ".join(mismatch[:8]) + "  —— 改了组件库要同步 preview.html")
+
+    print("\n18. doctor 在当前仓库应无阻塞问题")
+    r = subprocess.run([sys.executable, "cobalt.py", "doctor"], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    if r.returncode == 0:
+        ok("doctor 通过")
+    else:
+        # 只把「问题」当失败；提醒（warning）不算
+        bad = [ln.strip() for ln in (r.stdout or "").splitlines()
+               if ln.strip().startswith("•")]
+        no("doctor 报了阻塞问题", "；".join(bad[:3]) or (r.stdout or "")[-300:])
 
     print("\n17. 版本号一致性")
     ver_file = ROOT / "VERSION"

@@ -215,10 +215,13 @@ python adapt.py web umg   # 2. 重新生成各平台产物
 ### 方式一：Python（推荐，零依赖）
 
 ```bash
+python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑这个）
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
-python cobalt.py test       # 自检
+python cobalt.py test       # 自检（41 项）
+python cobalt.py rules      # 列出全部 lint 规则
+python cobalt.py api        # 检查公共 API 是否被改动
 ```
 
 ### 方式二：Node（仅用于 lint 交叉验证）
