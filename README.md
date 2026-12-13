@@ -138,12 +138,42 @@ curl -O <raw地址>/components.css
 
 ## 快速开始
 
+### 一条命令装进现有项目
+
+```bash
+python cobalt.py init 你的项目目录
+```
+
+会放进去这些东西，**只创建不覆盖**（已存在的文件会跳过）：
+
+```
+你的项目/
+├── cobalt.css              单文件包（tokens + components）
+├── cobalt-local/           你的本地覆盖，不会被上游更新覆盖
+│   ├── tokens.json         换强调色、圆角
+│   ├── rules.json          项目专属 lint 规则
+│   └── README.md           怎么用
+└── index.html              起手页：卡片 + 表格排序 + 对话框 + Toast
+```
+
+打开 `index.html` 就能看到效果，所有交互都是能用的（不是截图）。
+
 ### 浏览器 / Web
+
+**单文件**：
+
+```html
+<link rel="stylesheet" href="cobalt.css">
+```
+
+**分文件**（想单独替换 tokens 时用）：
 
 ```html
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 ```
+
+主题与密度：
 
 ```html
 <html data-theme="dark" data-density="compact">
@@ -252,7 +282,7 @@ python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑�
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
-python cobalt.py test       # 自检（57 项）
+python cobalt.py test       # 自检（58 项）
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
 ```
@@ -389,7 +419,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 57 项
+python cobalt.py test      # 58 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 

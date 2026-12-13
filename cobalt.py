@@ -18,6 +18,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py doctor                   # 体检：接入有没有配错
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py render                   # 浏览器审计的入口（含线上直链）
+    python cobalt.py init <目录>               # 把设计系统装进一个项目
     python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
     python cobalt.py rules                    # 列出全部 lint 规则
     python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
@@ -1116,6 +1117,227 @@ def cmd_check(t) -> int:
     return 0
 
 
+STARTER_HTML = """<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的项目</title>
+<link rel="stylesheet" href="cobalt.css">
+<style>
+  /* 这里只写「排版」：栅格、间距、页面容器。
+     按钮/卡片/表格/输入框的外观全部来自 cobalt.css，不要在这里重写。 */
+  .page { padding: var(--density-page-padding); max-width: var(--content-max);
+          margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6); }
+  .head { display: flex; align-items: center; gap: var(--space-3); }
+  .row  { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <h1 class="cb-page-title">我的项目</h1>
+    <span class="cb-spacer"></span>
+    <button class="cb-btn" id="themeBtn">切换主题</button>
+  </div>
+
+  <div class="cb-card">
+    <h3>示例卡片</h3>
+    <p>这一页只用了一个 CSS 文件。改样式请改 cobalt-local/tokens.json。</p>
+    <div class="row" style="margin-top: var(--space-4)">
+      <button class="cb-btn cb-btn--accent" id="openDlg">打开对话框</button>
+      <button class="cb-btn" id="toastBtn">弹一条提示</button>
+      <span class="cb-status cb-status--ok">运行中</span>
+    </div>
+  </div>
+
+  <div class="cb-datagrid">
+    <table>
+      <thead>
+        <tr>
+          <th aria-sort="ascending" data-col="0">
+            <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button>
+          </th>
+          <th>状态</th>
+          <th class="cb-num">请求</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>api-gateway</td><td><span class="cb-status cb-status--ok">运行中</span></td><td class="cb-num">1,284,930</td></tr>
+        <tr><td>billing-worker</td><td><span class="cb-status cb-status--warn">降级</span></td><td class="cb-num">94,201</td></tr>
+        <tr><td>search-indexer</td><td><span class="cb-status cb-status--err">失败</span></td><td class="cb-num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cb-scrim" id="dlg" hidden>
+    <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <h3 id="dlgTitle">确认操作</h3>
+      <p>这里演示对话框。Esc 关闭，焦点锁在框内，关闭后焦点回到打开它的按钮。</p>
+      <div class="cb-actions">
+        <button class="cb-btn" data-close>取消</button>
+        <button class="cb-btn cb-btn--accent" data-close>确定</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 主题切换
+const root = document.documentElement;
+const order = [null, 'light', 'dark'];
+let themeIdx = 0;
+document.getElementById('themeBtn').addEventListener('click', () => {
+  themeIdx = (themeIdx + 1) % order.length;
+  if (order[themeIdx]) root.setAttribute('data-theme', order[themeIdx]);
+  else root.removeAttribute('data-theme');
+});
+
+// 对话框：Esc + 焦点陷阱 + 关闭后焦点归位
+(() => {
+  const scrim = document.getElementById('dlg');
+  const openBtn = document.getElementById('openDlg');
+  const F = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const panel = scrim.querySelector('[role="dialog"]');
+  const items = () => [...panel.querySelectorAll(F)].filter((e) => e.offsetParent !== null);
+  let last = null;
+
+  function close() {
+    scrim.hidden = true;
+    document.removeEventListener('keydown', onKey);
+    if (last) last.focus();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const list = items();
+    if (!list.length) return;
+    const first = list[0], lastEl = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  }
+  openBtn.addEventListener('click', () => {
+    last = document.activeElement === document.body ? openBtn : document.activeElement;
+    scrim.hidden = false;
+    document.addEventListener('keydown', onKey);
+    const list = items();
+    if (list.length) list[0].focus();
+  });
+  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+  scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+})();
+
+// Toast
+document.getElementById('toastBtn').addEventListener('click', () => {
+  let host = document.querySelector('.cb-toast-host');
+  if (!host || !host.isConnected) {
+    host = document.createElement('div');
+    host.className = 'cb-toast-host';
+    document.body.appendChild(host);
+  }
+  const el = document.createElement('div');
+  el.className = 'cb-toast cb-toast--ok';
+  const body = document.createElement('div');
+  body.className = 'cb-body';
+  const t = document.createElement('div');
+  t.className = 'cb-title';
+  t.textContent = '这是一条提示';
+  body.appendChild(t);
+  el.appendChild(body);
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+});
+
+// 表格排序
+(() => {
+  const table = document.querySelector('.cb-datagrid table');
+  const tbody = table.tBodies[0];
+  const val = (td) => {
+    const s = td.textContent.trim();
+    if (!s || s === '\u2014') return null;
+    const n = Number(s.replace(/,/g, ''));
+    return Number.isNaN(n) ? s.toLowerCase() : n;
+  };
+  table.querySelectorAll('th[data-col]').forEach((th) => {
+    th.querySelector('.cb-sort-btn').addEventListener('click', () => {
+      const next = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      const sign = next === 'descending' ? -1 : 1;
+      table.querySelectorAll('th[data-col]').forEach((o) => { if (o !== th) o.setAttribute('aria-sort', 'none'); });
+      th.setAttribute('aria-sort', next);
+      [...tbody.rows].sort((a, b) => {
+        const va = val(a.cells[0]), vb = val(b.cells[0]);
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * sign;
+      }).forEach((r) => tbody.appendChild(r));
+    });
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def cmd_init(args) -> int:
+    """把设计系统装进一个项目目录。
+
+    只做三件事：放 CSS、放 overlay 模板、放一个能直接打开的起手页。
+    不碰 git，不装依赖，不假设你用哪个框架。
+    """
+    # args 里第一个是命令名自己（main() 传的是 sys.argv[1:]）
+    rest = args[1:]
+    if not rest:
+        print("用法：python cobalt.py init <目标目录>")
+        return 1
+    target = Path(rest[0]).expanduser()
+    if not target.is_dir():
+        print(f"✗ 目标目录不存在：{target}")
+        return 1
+
+    bundle = DIST / "cobalt.css"
+    if not bundle.exists():
+        print("✗ dist/cobalt.css 不存在，先跑 python cobalt.py build")
+        return 1
+
+    made, skipped = [], []
+
+    def put(rel, content: str):
+        p = target / rel
+        if p.exists():
+            skipped.append(rel)
+            return
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8", newline="\n")
+        made.append(rel)
+
+    put("cobalt.css", bundle.read_text(encoding="utf-8"))
+
+    for name in ("tokens.json", "rules.json", "README.md"):
+        srcf = ROOT / "local-template" / name
+        if srcf.exists():
+            put(f"cobalt-local/{name}", srcf.read_text(encoding="utf-8"))
+
+    put("index.html", STARTER_HTML)
+
+    print(f"目标：{target}")
+    for m in made:
+        print(f"  + {m}")
+    for s in skipped:
+        print(f"  · {s}（已存在，跳过）")
+    print()
+    print("下一步：")
+    print("  1. 打开 index.html 看看效果")
+    print("  2. 改 cobalt-local/tokens.json 换强调色、圆角、密度")
+    print("  3. 把 <link rel=\"stylesheet\" href=\"cobalt.css\"> 加进你的页面")
+    print("  4. 查组件用法：REFERENCE.md（每个类都有 HTML 示例）")
+    print()
+    print("  ⚠ cobalt.css 是生成产物；要升级就重新跑 python cobalt.py build 再复制一次。")
+    return 0
+
+
 def cmd_render(args) -> int:
     """浏览器审计的入口提示。
 
@@ -2079,6 +2301,25 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n34. cobalt.py init 的起手页只能引用真实存在的类")
+    # 起手页是用户第一次接触这个库时看到的东西。它引用了不存在的类，
+    # 用户就会以为「这库坏了」—— 而实际上是他抄到了一个过期的模板。
+    _self6 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
+    _m6 = re.search(r'STARTER_HTML = """(.*?)"""', _self6, re.S)
+    _starter = _m6.group(1) if _m6 else None
+
+    if not _starter:
+        no("找不到 STARTER_HTML 模板")
+    else:
+        _lib6 = {m.group(1) for m in
+                 re.finditer(r"\.(cb-[\w-]+)", (ROOT / "components.css").read_text(encoding="utf-8"))}
+        _used6 = set(re.findall(r"\b(cb-[a-z][\w-]*)\b", _starter))
+        _miss6 = sorted(_used6 - _lib6)
+        if _miss6:
+            no(f"起手页引用了 {len(_miss6)} 个不存在的类", ", ".join(_miss6[:5]))
+        else:
+            ok(f"起手页引用的 {len(_used6)} 个类全部存在")
+
     print("\n33. dist/cobalt.css 必须是最新的单文件包")
     # 单文件包是给「不想管两个 <link>」的人用的。它一旦过期，
     # 用这个文件的人拿到的是旧样式 —— 而且完全没有报错。
@@ -2758,6 +2999,9 @@ def main():
 
     if cmd == "render":
         return cmd_render(args)
+
+    if cmd == "init":
+        return cmd_init(args)
 
     if cmd == "check":
         return cmd_check(t)
