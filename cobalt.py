@@ -1637,6 +1637,7 @@ def cmd_lint(args) -> int:
 def cmd_test() -> int:
     t = load_tokens()
     passed = failed = 0
+    failed_names = []
 
     def ok(n):
         nonlocal passed
@@ -1646,6 +1647,7 @@ def cmd_test() -> int:
     def no(n, d=""):
         nonlocal failed
         failed += 1
+        failed_names.append(n)
         print(f"  \033[31m✗\033[0m {n}")
         if d:
             print(f"    \033[2m{d}\033[0m")
@@ -2340,7 +2342,11 @@ def cmd_test() -> int:
     if failed == 0:
         print(f"\033[32m✓ 全部通过\033[0m  ({passed} 项)\n")
         return 0
-    print(f"\033[31m✗ {failed} 项失败\033[0m  (通过 {passed} 项)\n")
+    # 失败时把名字集中列一遍 —— 输出很长，散在中间容易漏看
+    print(f"\033[31m✗ {failed} 项失败\033[0m  (通过 {passed} 项)")
+    for n in failed_names:
+        print(f"    · {n}")
+    print()
     return 1
 
 

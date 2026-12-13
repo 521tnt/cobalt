@@ -1,0 +1,38 @@
+#!/bin/sh
+# 提交前必须自检通过。
+#
+# 起因：有一次自检报了 1 项失败，我还是提交并推送了 —— 因为输出太长，
+# 失败信息滚过去了。门禁要挡在动作前面，不能靠自觉。
+#
+# 安装：git config core.hooksPath .githooks
+# 跳过（确实需要时）：git commit --no-verify
+
+set -e
+
+# 找到 python
+PY=""
+for cand in python python3 py; do
+    if command -v "$cand" >/dev/null 2>&1; then
+        PY="$cand"
+        break
+    fi
+done
+
+if [ -z "$PY" ]; then
+    echo "! 没找到 python，跳过自检（建议装 Python 后重试）" >&2
+    exit 0
+fi
+
+echo "提交前自检..."
+if ! "$PY" cobalt.py test > /tmp/cobalt_test.log 2>&1; then
+    echo "" >&2
+    echo "✗ 自检没通过，提交已阻止。" >&2
+    echo "" >&2
+    tail -n 20 /tmp/cobalt_test.log >&2
+    echo "" >&2
+    echo "完整输出：python cobalt.py test" >&2
+    echo "确实要跳过：git commit --no-verify" >&2
+    exit 1
+fi
+
+echo "✓ 自检通过"
