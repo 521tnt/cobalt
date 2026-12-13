@@ -3096,6 +3096,151 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("40. SPEC.md 海拔表引用的 token 必须存在，阴影必须是两段式")
+    # §6.1 那张表里写的是 token 名字（不带 --），例如 shadow-card。
+    # 检查 7 只认 var(--x) 的写法，管不到这种 —— 所以单独查一遍。
+    _tc40 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    _vars40 = set(re.findall(r"(--[\w-]+)\s*:", _tc40))
+
+    _m61 = re.search(r"(?s)## 6\.1 海拔阶梯.*?(?=\n## |\Z)", _spec6)
+    _bad40 = []
+    _n40 = 0
+    _shadows40 = set()
+    if not _m61:
+        _bad40.append("6.1 海拔阶梯：SPEC 里找不到这一节")
+    else:
+        _levels = 0
+        for _ln in _m61.group(0).splitlines():
+            _ln = _ln.strip()
+            if not _ln.startswith("|"):
+                continue
+            _c = [x.strip() for x in _ln.strip("|").split("|")]
+            if len(_c) < 4 or _c[0] in ("级别",) or set(_c[0]) <= set("-: "):
+                continue
+            _levels += 1
+            for _slot, _cell in (("背景", _c[1]), ("描边", _c[2]), ("阴影", _c[3])):
+                _tok = _cell.strip().strip("`").strip()
+                if _tok in ("—", "-", "none", ""):
+                    continue
+                _n40 += 1
+                _var = "--" + _tok
+                if _var not in _vars40:
+                    _bad40.append(f"e{_levels - 1} {_slot}：tokens.css 里没有 {_var}")
+                if _slot == "阴影":
+                    _shadows40.add(_var)
+        if _levels != 8:
+            _bad40.append(f"6.1 海拔：应该有 e0–e7 八级，实际 {_levels} 级")
+
+    # 「阴影永远是两段式」—— 表里引用到的每个 shadow token 都要真的是两段
+    for _sv in sorted(_shadows40):
+        _mm = re.search(re.escape(_sv) + r":\s*([^;]+);", _tc40)
+        if not _mm:
+            continue
+        _val = _mm.group(1).strip()
+        _n40 += 1
+        if len(re.split(r",(?![^(]*\))", _val)) < 2:
+            _bad40.append(f"{_sv} 只有一段：{_val[:50]}")
+
+    if _bad40:
+        no(f"{len(_bad40)} 处对不上", "; ".join(_bad40[:4]))
+    else:
+        ok(f"§6.1 八级海拔引用的 {_n40} 个 token 全部存在，"
+           f"{len(_shadows40)} 个阴影都是两段式")
+
+    _section("39. SPEC.md 的字号 / 时长 / 曲线必须和 tokens.css 一致")
+    # 这三组都是「文档列一个表、CSS 里一组变量」的形态，最适合机器核对。
+    # 自带一份 tokens.css 解析 —— 不去蹭检查 38 的局部变量，
+    # 否则两节调换顺序就会 NameError（这种依赖关系没有任何提示）。
+    _tc39 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    _i39 = _tc39.find(":root {")
+    _j39 = _tc39.find("}", _i39)
+    _vars39 = {}
+    for _m39 in re.finditer(r"(--[\w-]+)\s*:\s*([^;]+);", _tc39[_i39:_j39]):
+        _vars39[_m39.group(1)] = _m39.group(2).strip()
+
+    _bad39 = []
+    _n39 = 0
+
+    def _kebab39(s):
+        return re.sub(r"\s+", "-", s.strip().lower())
+
+    # ---- §2.2 字号阶梯：| Caption | 12 / 16 | 400 | 用途 | ----
+    _m22 = re.search(r"(?s)## 2\.2 字号阶梯.*?(?=\n## |\Z)", _spec6)
+    if not _m22:
+        _bad39.append("2.2 字号阶梯：SPEC 里找不到这一节")
+    else:
+        _cnt22 = 0
+        for _ln in _m22.group(0).splitlines():
+            _ln = _ln.strip()
+            if not _ln.startswith("|"):
+                continue
+            _c = [x.strip() for x in _ln.strip("|").split("|")]
+            if len(_c) < 3 or _c[0] == "名称" or set(_c[0]) <= set("-: "):
+                continue
+            _mnum = re.match(r"^(\d+)\s*/\s*(\d+)$", _c[1].replace("**", ""))
+            if not _mnum:
+                _bad39.append(f"2.2 {_c[0]}：字号/行高这一格不是「N / N」")
+                continue
+            _cnt22 += 1
+            _k = _kebab39(_c[0])
+            for _var, _want in (("--font-size-" + _k, int(_mnum.group(1))),
+                                ("--line-height-" + _k, int(_mnum.group(2)))):
+                _n39 += 1
+                if _var not in _vars39:
+                    _bad39.append(f"2.2 {_var}：tokens.css 里没有这个变量")
+                    continue
+                _got = re.match(r"^(\d+)px$", _vars39[_var])
+                if not _got:
+                    _bad39.append(f"2.2 {_var}：值是 {_vars39[_var]}，不是 px")
+                elif int(_got.group(1)) != _want:
+                    _bad39.append(f"2.2 {_var}：文档 {_want}px，实际 {_vars39[_var]}")
+        if _cnt22 != 8:
+            _bad39.append(f"2.2 字号阶梯：应该有 8 行，实际 {_cnt22} 行")
+
+    # ---- §5.1 时长与曲线 ----
+    _m51 = re.search(r"(?s)## 5\.1 时长与曲线.*?(?=\n## |\Z)", _spec6)
+    if not _m51:
+        _bad39.append("5.1 时长与曲线：SPEC 里找不到这一节")
+    else:
+        _cnt51 = {"dur": 0, "curve": 0}
+        for _ln in _m51.group(0).splitlines():
+            _ln = _ln.strip()
+            if not _ln.startswith("|"):
+                continue
+            _c = [x.strip() for x in _ln.strip("|").split("|")]
+            if len(_c) < 2:
+                continue
+            _nm = re.search(r"`([^`]+)`", _c[0])
+            if not _nm:
+                continue
+            _name = _nm.group(1)
+            _val = _c[1].strip().strip("`")
+            if re.match(r"^\d+ms$", _val):
+                _var = "--duration-" + _name
+                _cnt51["dur"] += 1
+            elif _val.startswith("cubic-bezier"):
+                _var = "--curve-" + _name
+                _cnt51["curve"] += 1
+            else:
+                continue
+            _n39 += 1
+            if _var not in _vars39:
+                _bad39.append(f"5.1 {_var}：tokens.css 里没有这个变量")
+            else:
+                _a = re.sub(r"\s+", "", _val).lower()
+                _b = re.sub(r"\s+", "", _vars39[_var]).lower()
+                if _a != _b:
+                    _bad39.append(f"5.1 {_var}：文档 {_val}，实际 {_vars39[_var]}")
+        if _cnt51["dur"] != 7:
+            _bad39.append(f"5.1 时长：应该有 7 条，实际 {_cnt51['dur']} 条")
+        if _cnt51["curve"] != 8:
+            _bad39.append(f"5.1 曲线：应该有 8 条，实际 {_cnt51['curve']} 条")
+
+    if _bad39:
+        no(f"{len(_bad39)} 处对不上", "; ".join(_bad39[:4]))
+    else:
+        ok(f"§2.2 的 16 个字号/行高 + §5.1 的 15 条时长/曲线，全部一致（共 {_n39} 项）")
+
     _section("38. SPEC.md 的颜色表必须和 tokens.css 一致")
     # 颜色写错最要命：文档说 #005FB8，实际产出 #0078D4，肉眼几乎分不出，
     # 但品牌色就偏了。而且这里核对的是 tokens.css（用户真正拿到的东西），
