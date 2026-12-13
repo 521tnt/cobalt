@@ -1943,6 +1943,23 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n26. 每个组件都必须有自己的文档小节")
+    # 第一版写成「类名在 REFERENCE.md 里出现过」，结果把 cb-rating-star 那节删掉
+    # 它照样通过 —— 因为这个名字在 cb-rating 的子元素列表里也出现了。
+    # 检查必须精确到「有自己的 ### .cb-xxx 小节」，不能只看「文中提没提到」。
+    _ref = ROOT / "REFERENCE.md"
+    _man = ROOT / "components.json"
+    if not _ref.exists() or not _man.exists():
+        no("REFERENCE.md 或 components.json 不存在", "python cobalt.py ref")
+    else:
+        _m = json.loads(_man.read_text(encoding="utf-8-sig"))
+        _heads = set(re.findall(r"^### `\.(cb-[\w-]+)`", _ref.read_text(encoding="utf-8"), re.M))
+        _missing = sorted(set(_m["components"]) - _heads)
+        if _missing:
+            no(f"{len(_missing)} 个组件没有自己的文档小节", ", ".join(_missing[:8]))
+        else:
+            ok(f"{len(_m['components'])} 个组件都有自己的文档小节")
+
     print("\n25. 组合配方必须合法")
     _rp = ROOT / "recipes.json"
     if not _rp.exists():

@@ -476,6 +476,35 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       </div>
     </section>
 
+    <!-- 评分 -->
+    <section class="group">
+      <h2>Rating</h2>
+      <p class="desc">实心星 = 已选中（强调色）· 空心星 = 未选中（三级文字）· 只读模式不可点</p>
+      <div class="cb-card">
+        <div class="cb-row mb-5">
+          <div class="cb-rating">
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star" type="button" aria-label="5 星"><span class="fluent-icon">&#xE734;</span></button>
+            <span class="cb-rating-value">4.0</span>
+          </div>
+        </div>
+        <div class="cb-row mb-5">
+          <span class="cb-lbl" style="margin-right:var(--space-2)">只读</span>
+          <div class="cb-rating cb-rating--readonly">
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="1 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="2 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="3 星"><span class="fluent-icon">&#xE735;</span></button>
+            <button class="cb-rating-star" type="button" disabled aria-label="4 星"><span class="fluent-icon">&#xE734;</span></button>
+            <button class="cb-rating-star" type="button" disabled aria-label="5 星"><span class="fluent-icon">&#xE734;</span></button>
+            <span class="cb-rating-value">3.0 · 128 人评分</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- DataGrid -->
     <section class="group">
       <h2>DataGrid</h2>

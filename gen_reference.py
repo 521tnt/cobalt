@@ -36,7 +36,7 @@ GROUPS = [
     ("展示", ["badge", "chip", "tag", "avatar", "avatar-group", "status", "stat",
               "empty", "skeleton", "skel-row", "skel-av", "skel-l1", "skel-l2",
               "skel-lines", "progressbar", "ring", "timeline", "tl-item",
-              "steps", "step", "delta", "unit", "val", "lbl", "dot",
+              "steps", "step", "delta", "unit", "val", "lbl", "dot", "rating",
               "chart-head", "chart-label", "count"]),
     ("导航", ["navview", "nav-item", "nav-group", "nav-header", "nav-sep",
               "tabs", "tab", "palette", "palette-group", "palette-item",

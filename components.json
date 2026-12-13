@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "counts": {
-    "baseClasses": 135,
-    "variants": 49
+    "baseClasses": 138,
+    "variants": 51
   },
   "components": {
     "cb-accelerator": {
@@ -794,6 +794,35 @@
         "focus"
       ],
       "example": "<label class=\"cb-radio\">\n  <input type=\"radio\" name=\"r1\" checked> 选项 A</label>"
+    },
+    "cb-rating": {
+      "group": "展示",
+      "variants": [
+        "cb-rating--readonly"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-rating\">\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"1 星\">\n    <span class=\"fluent-icon\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"2 星\">\n    <span class=\"fluent-icon\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"3 星\">\n    <span class=\"fluent-icon\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"4 星\">\n    <span class=\"fluent-icon\">&#xE735;</span></button>\n  <button class=\"cb-rating-star\" type=\"button\" aria-label=\"5 星\">\n    <span class=\"fluent-icon\">&#xE734;</span></button>\n  <span class=\"cb-rating-value\">4.0</span></div>"
+    },
+    "cb-rating-star": {
+      "group": "展示",
+      "variants": [
+        "cb-rating-star--on"
+      ],
+      "descendants": [],
+      "states": [
+        "disabled",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"1 星\">\n  <span class=\"fluent-icon\">&#xE735;</span></button>"
+    },
+    "cb-rating-value": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-rating-value\">4.0</span>"
     },
     "cb-ring": {
       "group": "展示",

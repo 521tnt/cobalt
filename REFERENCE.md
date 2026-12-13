@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **135** 个基础类，**49** 个变体。
+共 **138** 个基础类，**51** 个变体。
 
 ## 按钮
 
@@ -586,6 +586,41 @@
 ```html
 <div class="cb-progressbar">
   <div class="cb-fill"></div></div>
+```
+
+### `.cb-rating`
+
+变体：`.cb-rating--readonly`
+
+```html
+<div class="cb-rating">
+  <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星">
+    <span class="fluent-icon">&#xE735;</span></button>
+  <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星">
+    <span class="fluent-icon">&#xE735;</span></button>
+  <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星">
+    <span class="fluent-icon">&#xE735;</span></button>
+  <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星">
+    <span class="fluent-icon">&#xE735;</span></button>
+  <button class="cb-rating-star" type="button" aria-label="5 星">
+    <span class="fluent-icon">&#xE734;</span></button>
+  <span class="cb-rating-value">4.0</span></div>
+```
+
+### `.cb-rating-star`
+
+变体：`.cb-rating-star--on`
+状态：disabled / focus / hover
+
+```html
+<button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星">
+  <span class="fluent-icon">&#xE735;</span></button>
+```
+
+### `.cb-rating-value`
+
+```html
+<span class="cb-rating-value">4.0</span>
 ```
 
 ### `.cb-ring`

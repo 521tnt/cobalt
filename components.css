@@ -896,6 +896,30 @@ color: var(--system-critical);
 color: var(--text-fill-secondary);
 }
 
+/* ---- 评分 Rating ---- */
+.cb-rating {
+display: inline-flex; align-items: center; gap: 2px;
+}
+.cb-rating-star {
+width: 24px; height: 24px; padding: 0; flex: none;
+display: inline-flex; align-items: center; justify-content: center;
+background: transparent; border: 0; border-radius: var(--corner-control);
+color: var(--text-fill-tertiary); font-size: 18px; line-height: 1;
+cursor: pointer;
+transition: color var(--duration-ultra-fast) var(--curve-easy-ease);
+}
+.cb-rating-star:hover { color: var(--accent-text-primary); }
+.cb-rating-star:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-rating-star--on { color: var(--accent-text-primary); }
+.cb-rating-star[disabled] { cursor: default; }
+.cb-rating--readonly .cb-rating-star { cursor: default; }
+.cb-rating--readonly .cb-rating-star:hover { color: var(--text-fill-tertiary); }
+.cb-rating--readonly .cb-rating-star--on:hover { color: var(--accent-text-primary); }
+.cb-rating-value {
+margin-left: var(--space-2); font-size: var(--font-size-caption);
+color: var(--text-fill-secondary); font-variant-numeric: tabular-nums;
+}
+
 /* ==========================================================================
    反馈 Feedback
    ========================================================================== */
