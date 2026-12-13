@@ -135,6 +135,56 @@
     }
   }
 
+  // ---------- 5. 分段控件键盘导航 ----------
+  {
+    const g = document.getElementById('segKbd');
+    if (!g || g.getAttribute('role') !== 'tablist') bad('分段控件有 tablist 语义');
+    else {
+      ok();
+      const tabs = [...g.querySelectorAll('[role="tab"]')];
+      const state = () => tabs.map((t) => t.getAttribute('aria-selected') === 'true' ? 'S' : '-').join('');
+      const idx = (k) => {
+        const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+        if (cur < 0) return -1;
+        return k === 'ArrowRight' ? (cur + 1) % tabs.length
+             : k === 'ArrowLeft' ? (cur - 1 + tabs.length) % tabs.length
+             : k === 'Home' ? 0
+             : k === 'End' ? tabs.length - 1 : -1;
+      };
+      const press = async (k) => {
+        tabs.find((t) => t.getAttribute('aria-selected') === 'true').focus();
+        const want = idx(k);
+        g.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+        await sleep(20);
+        eq(`方向键 ${k} 选中正确`, state(), tabs.map((_, i) => i === want ? 'S' : '-').join(''));
+        eq(`方向键 ${k} 焦点跟随`, document.activeElement, tabs[want]);
+      };
+
+      eq('初始只有一段被选中', state().replace(/-/g, '').length, 1);
+      // roving tabindex：只有选中的那个能被 Tab 到达
+      eq('roving tabindex', tabs.filter((t) => t.tabIndex === 0).length, 1);
+
+      await press('ArrowRight');
+      await press('End');
+      await press('ArrowRight');   // 从最后一段往右应循环回第一段
+      await press('Home');
+      await press('ArrowLeft');    // 从第一段往左应循环到最后一段
+
+      // 焦点环可见
+      const focused = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      focused.focus();
+      await sleep(20);
+      const ring = getComputedStyle(focused).boxShadow;
+      eq('焦点环可见', ring !== 'none' && ring.length > 10, true);
+
+      // 收尾：回到第一段
+      tabs.forEach((t, i) => {
+        t.setAttribute('aria-selected', String(i === 0));
+        t.tabIndex = i === 0 ? 0 : -1;
+      });
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;

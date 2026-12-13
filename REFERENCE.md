@@ -941,7 +941,7 @@
 ### `.cb-segmented`
 
 变体：`.cb-segmented--block` `.cb-segmented--icons` `.cb-segmented--sm`
-状态：disabled / selected
+状态：disabled / focus / selected
 
 ```html
 <div class="cb-segmented">
@@ -1661,5 +1661,65 @@ list.addEventListener('dragover', (e) => {
   const after = e.clientY > rect.top + rect.height / 2;
   list.insertBefore(dragging, after ? over.nextSibling : over);
 });
+```
+
+### 分段控件的键盘导航
+
+**什么时候用**：任何用 .cb-segmented 做的视图切换或筛选
+
+用到：`.cb-segmented`
+
+- 容器加 `role="tablist"`，每一段加 `role="tab"` —— 否则读屏软件只念一串按钮，不知道它们在互斥
+- **roving tabindex**：只有选中的段 `tabindex="0"`，其余 `-1`。否则用户要按 4 次 Tab 才能跳过这个控件
+- 方向键循环切换，`Home` / `End` 跳到首尾 —— 这是 tablist 的标准键盘行为
+- `keydown` 里必须 `preventDefault()`，否则方向键会滚动页面
+- 点击切换时不要抢焦点（`select(tab, false)`）—— 鼠标用户点了之后焦点该留在原处
+- 禁用的段要从 `tabs` 数组里排除，否则方向键会跳到一个按不动的段上
+
+```html
+<div class="cb-segmented" role="tablist" aria-label="视图切换">
+  <button role="tab" aria-selected="true" tabindex="0">列表</button>
+  <button role="tab" aria-selected="false" tabindex="-1">网格</button>
+  <button role="tab" aria-selected="false" tabindex="-1">时间线</button>
+</div>
+```
+
+交互：
+
+```js
+const group = document.querySelector('.cb-segmented[role="tablist"]');
+// 禁用的段不参与键盘循环
+const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
+
+function select(tab, moveFocus) {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    // roving tabindex：只有选中的那一段能被 Tab 键到达，
+    // 否则用户要按 4 次 Tab 才是「跳过这个控件」
+    t.tabIndex = on ? 0 : -1;
+  });
+  if (moveFocus) tab.focus();
+}
+
+group.addEventListener('keydown', (e) => {
+  const i = tabs.indexOf(document.activeElement);
+  if (i === -1) return;
+  let next = null;
+  if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+  else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+  else if (e.key === 'Home') next = tabs[0];
+  else if (e.key === 'End') next = tabs[tabs.length - 1];
+  if (!next) return;
+  e.preventDefault();   // 否则方向键会滚动页面
+  select(next, true);
+});
+
+group.addEventListener('click', (e) => {
+  const tab = e.target.closest('[role="tab"]');
+  if (tab && tabs.includes(tab)) select(tab, false);
+});
+
+select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
 ```
 

@@ -249,10 +249,10 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon">&#xE713;</span></button>
         </div>
         <div class="cb-row" style="margin-top: var(--space-3); gap: var(--space-4)">
-          <div class="cb-segmented">
-            <button aria-selected="true">列表</button>
-            <button>网格</button>
-            <button>时间线</button>
+          <div class="cb-segmented" id="segKbd" role="tablist" aria-label="视图切换">
+            <button role="tab" aria-selected="true" tabindex="0">列表</button>
+            <button role="tab" aria-selected="false" tabindex="-1">网格</button>
+            <button role="tab" aria-selected="false" tabindex="-1">时间线</button>
           </div>
           <div class="cb-segmented cb-segmented--sm">
             <button aria-selected="true">全部</button>
@@ -1091,6 +1091,38 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       const after = e.clientY > rect.top + rect.height / 2;
       list.insertBefore(dragging, after ? over.nextSibling : over);
     });
+  })();
+
+  // 分段控件键盘导航 —— 和 REFERENCE.md「分段控件的键盘导航」配方一致
+  (() => {
+    const group = document.getElementById('segKbd');
+    if (!group) return;
+    const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
+    const select = (tab, moveFocus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;   // roving tabindex
+      });
+      if (moveFocus) tab.focus();
+    };
+    group.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i === -1) return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      select(next, true);
+    });
+    group.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab && tabs.includes(tab)) select(tab, false);
+    });
+    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
   })();
 </script>
 </body>

@@ -1230,6 +1230,14 @@ background: var(--solid-background-quarternary); color: var(--text-fill-primary)
   box-shadow: var(--shadow-card);
 }
 
+/* 键盘焦点：之前完全没有 —— 键盘用户看不到焦点落在哪一段上。
+   选中态本来有 shadow-card，这里用焦点环覆盖它：可见性优先于层次感。
+   z-index 让焦点环不被相邻段压住（段之间只有 2px 间隙）。 */
+.cb-segmented button:focus-visible {
+outline: none; box-shadow: var(--focus-ring);
+  position: relative; z-index: 1;
+}
+
 .cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; }
 
 .cb-taginput {

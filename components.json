@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "counts": {
     "baseClasses": 138,
     "variants": 54
@@ -868,6 +868,7 @@
       "descendants": [],
       "states": [
         "disabled",
+        "focus",
         "selected"
       ],
       "example": "<div class=\"cb-segmented\">\n  <button aria-selected=\"true\">列表</button>\n  <button>网格</button>\n  <button>时间线</button></div>"
