@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **138** 个基础类，**51** 个变体。
+共 **138** 个基础类，**54** 个变体。
 
 ## 按钮
 
@@ -940,7 +940,8 @@
 
 ### `.cb-segmented`
 
-状态：selected
+变体：`.cb-segmented--block` `.cb-segmented--icons` `.cb-segmented--sm`
+状态：disabled / selected
 
 ```html
 <div class="cb-segmented">

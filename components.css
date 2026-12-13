@@ -231,7 +231,7 @@ background: var(--subtle-fill-secondary);
 }
 
 .cb-numberbox .cb-val {
-flex: 1; display: flex; align-items: center; justify-content: center; gap: 3px;
+flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px;
   font-size: var(--density-font-size); font-variant-numeric: tabular-nums;
   border-left: 1px solid var(--control-stroke-default);
   border-right: 1px solid var(--control-stroke-default);
@@ -734,7 +734,7 @@ margin-left: 0;
 
 .cb-badge {
 display: inline-flex; align-items: center; justify-content: center;
-  min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
   background: var(--accent-fill-default); color: var(--text-on-accent-primary);
   font-size: 11px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
 }
@@ -1202,15 +1202,35 @@ display: inline-flex; gap: 2px; padding: 2px;
 }
 
 .cb-segmented button {
-height: calc(var(--control-height) - 4px); padding: 0 12px;
+height: calc(var(--control-height) - 4px); padding: 0 var(--space-3);
   font-family: inherit; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 3px; cursor: pointer;
+}
+
+/* 小尺寸：跟随 --control-height-sm，用于工具条等紧凑位置 */
+.cb-segmented--sm button {
+height: calc(var(--control-height-sm) - 4px); padding: 0 var(--space-2);
+font-size: var(--font-size-caption);
+}
+
+/* 等分整行：按钮平分宽度。用于「列表 / 网格 / 时间线」这类互斥视图切换 */
+.cb-segmented--block { display: flex; width: 100%; }
+.cb-segmented--block button { flex: 1; }
+
+/* 纯图标：方形按钮，宽度等于高度 */
+.cb-segmented--icons button {
+width: calc(var(--control-height) - 4px); padding: 0;
+}
+.cb-segmented--icons.cb-segmented--sm button {
+width: calc(var(--control-height-sm) - 4px);
 }
 
 .cb-segmented button[aria-selected="true"] {
 background: var(--solid-background-quarternary); color: var(--text-fill-primary);
   box-shadow: var(--shadow-card);
 }
+
+.cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; }
 
 .cb-taginput {
 display: flex; flex-wrap: wrap; gap: 4px; align-items: center;

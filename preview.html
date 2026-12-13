@@ -248,6 +248,29 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <button class="cb-btn cb-btn--lg">大 40</button>
           <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon">&#xE713;</span></button>
         </div>
+        <div class="cb-row" style="margin-top: var(--space-3); gap: var(--space-4)">
+          <div class="cb-segmented">
+            <button aria-selected="true">列表</button>
+            <button>网格</button>
+            <button>时间线</button>
+          </div>
+          <div class="cb-segmented cb-segmented--sm">
+            <button aria-selected="true">全部</button>
+            <button>运行中</button>
+            <button>已停止</button>
+          </div>
+          <div class="cb-segmented cb-segmented--icons">
+            <button aria-selected="true" aria-label="列表"><span class="fluent-icon">&#xE8FD;</span></button>
+            <button aria-label="网格"><span class="fluent-icon">&#xE80A;</span></button>
+            <button aria-label="时间线" disabled><span class="fluent-icon">&#xE823;</span></button>
+          </div>
+        </div>
+        <div class="cb-segmented cb-segmented--block" style="margin-top: var(--space-3)">
+          <button aria-selected="true">概览</button>
+          <button>指标</button>
+          <button>日志</button>
+          <button>设置</button>
+        </div>
       </div>
     </section>
 

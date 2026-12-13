@@ -2006,6 +2006,44 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n30. 组件内边距只能落在 4 或 2 的网格上")
+    # SPEC §3.2 写了：页面级用 4 的阶梯，组件内部允许 2 的网格（2/6/10/14），
+    # 但不许出现 3/5/7/9/11/13/15 —— 那些是随手写的，不是任何一套网格。
+    # 规则写进文档不执行等于没写，所以这里查。
+    _c4 = (ROOT / "components.css").read_text(encoding="utf-8")
+    _nc4 = re.sub(r"/\*.*?\*/", "", _c4, flags=re.S)
+    _off = []
+    _i4, _n4 = 0, len(_nc4)
+    while _i4 < _n4:
+        _b4 = _nc4.find("{", _i4)
+        if _b4 == -1:
+            break
+        _sel4 = _nc4[_i4:_b4].strip()
+        _d4, _j4 = 1, _b4 + 1
+        while _j4 < _n4 and _d4:
+            if _nc4[_j4] == "{":
+                _d4 += 1
+            elif _nc4[_j4] == "}":
+                _d4 -= 1
+            _j4 += 1
+        _body4 = _nc4[_b4 + 1:_j4 - 1]
+        for _part in _body4.split(";"):
+            if ":" not in _part:
+                continue
+            _k4, _v4 = _part.split(":", 1)
+            if _k4.strip().lower() not in ("padding", "gap", "margin"):
+                continue
+            for _num in re.findall(r"(?<![\w-])(\d+)px", _v4):
+                if int(_num) in (3, 5, 7, 9, 11, 13, 15, 17, 19):
+                    # 老规矩：f-string 花括号里不能写反斜杠（3.11 会 SyntaxError）
+                    _clean4 = re.sub(r"\s+", " ", _sel4)[:32]
+                    _off.append(f"{_clean4} {_k4.strip()}={_v4.strip()}")
+        _i4 = _j4
+    if _off:
+        no(f"{len(_off)} 处间距不在 2/4 网格上", "; ".join(_off[:4]))
+    else:
+        ok("所有 padding/gap/margin 都在 4 或 2 的网格上")
+
     print("\n29. 必须能在更老的 Python 上解析（跨版本语法）")
     # 起因：用 f-string 时在花括号里写了反斜杠（`f"{re.sub(r'\\s+', ...)}"`）。
     # 本地 Python 3.12（PEP 701）允许，CI 的 3.11 直接 SyntaxError ——
