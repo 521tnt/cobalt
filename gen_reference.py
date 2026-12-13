@@ -270,7 +270,6 @@ def main():
 
     info = parse_classes(css)
     states = parse_states(css)
-
     manifest = {
         "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
         "version": json.loads((ROOT / "tokens.json").read_text(encoding="utf-8-sig"))["$version"],
@@ -302,8 +301,7 @@ def main():
         manifest["components"][base] = entry
 
     out_json = ROOT / "components.json"
-    out_json.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-                        encoding="utf-8", newline="\n")
+    json_text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
 
     # ---- 生成 REFERENCE.md ----
     by_group = {}
@@ -345,8 +343,31 @@ def main():
                 md.append("```")
                 md.append("")
 
-    (ROOT / "REFERENCE.md").write_text("\n".join(md) + "\n",
-                                       encoding="utf-8", newline="\n")
+    md_text = "\n".join(md) + "\n"
+
+    # ---- --check 模式：只比对，不写 ----
+    # 自检会调用这个模式。它绝不能有副作用：如果源码本身是坏的，
+    # 写模式会把生成物也一起写坏，然后你还得再生成一次才能恢复。
+    import sys as _sys
+    if "--check" in _sys.argv:
+        md_path = ROOT / "REFERENCE.md"
+        json_path = ROOT / "components.json"
+        stale = []
+        if not md_path.exists() or md_path.read_text(encoding="utf-8") != md_text:
+            stale.append("REFERENCE.md")
+        if not json_path.exists() or json_path.read_text(encoding="utf-8") != json_text:
+            stale.append("components.json")
+        noex = [b for b, e in manifest["components"].items() if "example" not in e]
+        if noex:
+            print(f"没有用法示例的组件（{len(noex)}）: {', '.join(noex)}")
+        if stale:
+            print(f"过期: {', '.join(stale)}")
+            return 1
+        print(f"最新（{len(manifest['components'])} 个组件）")
+        return 0
+
+    out_json.write_text(json_text, encoding="utf-8", newline="\n")
+    (ROOT / "REFERENCE.md").write_text(md_text, encoding="utf-8", newline="\n")
 
     covered = sum(1 for e in manifest["components"].values() if "example" in e)
     print(f"components.json: {len(manifest['components'])} 个基础类")
@@ -360,4 +381,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.exit(main())

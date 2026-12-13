@@ -2189,29 +2189,29 @@ def cmd_test() -> int:
     print("\n19. 组件参考文档必须是最新的")
     # REFERENCE.md / components.json 由 gen_reference.py 从源码生成。
     # 生成物一旦过期，用户/AI 看到的用法就是错的 —— 所以必须比对。
+    #
+    # 注意：这里用 --check 模式，它只比对不写文件。
+    # 之前这里跑的是写模式，结果源码坏掉时会把生成物也一起写坏 ——
+    # 测试不该有副作用，一个坏输入不该污染别的文件。
     ref_md = ROOT / "REFERENCE.md"
     comp_json = ROOT / "components.json"
     if not ref_md.exists() or not comp_json.exists():
         no("REFERENCE.md 或 components.json 不存在", "python cobalt.py ref")
     else:
-        before = (ref_md.read_text(encoding="utf-8"),
-                  comp_json.read_text(encoding="utf-8"))
-        r = subprocess.run([sys.executable, "gen_reference.py"], cwd=ROOT,
-                           capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
-        after = (ref_md.read_text(encoding="utf-8"),
-                 comp_json.read_text(encoding="utf-8"))
+        r = subprocess.run([sys.executable, "gen_reference.py", "--check"],
+                           cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        out = (r.stdout or "").strip()
         if r.returncode != 0:
-            no("生成组件参考失败", (r.stderr or "")[-300:])
-        elif before != after:
-            no("组件参考已过期（源码改了但没重新生成）", "python cobalt.py ref")
+            no("组件参考已过期（源码改了但没重新生成）",
+               (out or (r.stderr or "")[-200:]) + "  → python cobalt.py ref")
         else:
-            man = json.loads(after[1])
+            man = json.loads(comp_json.read_text(encoding="utf-8-sig"))
             ok(f"组件参考最新（{len(man['components'])} 个组件，"
                f"{man['counts']['variants']} 个变体）")
 
         # 每个组件都要有用法示例，否则文档等于没说
-        man = json.loads(after[1])
+        man = json.loads(comp_json.read_text(encoding="utf-8-sig"))
         noex = [b for b, e in man["components"].items() if not e.get("example")]
         if noex:
             no(f"{len(noex)} 个组件没有用法示例", ", ".join(noex[:8]))

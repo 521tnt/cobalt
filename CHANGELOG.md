@@ -60,6 +60,12 @@
 
 ### 同时修复
 
+- cobalt.py test 有副作用：检查 19 原来用写模式跑 gen_reference.py，
+  源码本身坏掉时会把 REFERENCE.md / components.json 也写坏
+  → 改成 --check 模式，只比对不写。**测试不该有副作用。**
+- cobalt.py test 失败时不列出是哪几项 → 现在结尾集中列一遍
+- 加了 pre-commit 钩子（.githooks/）：自检红就不让提交
+
 - `.cb-row` 缺少 `flex-wrap: wrap`（预览页有，组件库漏了）
 - `.cb-page-title` 缺少显式 `color`
 - `preview.html` 与 `components.css` 的 82 个同名类声明现已逐条一致
