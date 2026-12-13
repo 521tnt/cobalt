@@ -19,6 +19,7 @@
     "core.json",
     "names.json",
     "rules.json",
+    "recipes.json",
     "api.snapshot.json",
     "repo-layout.json",
     "package.json",

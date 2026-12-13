@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "counts": {
-    "baseClasses": 128,
-    "variants": 45
+    "baseClasses": 135,
+    "variants": 49
   },
   "components": {
     "cb-accelerator": {
@@ -354,6 +354,17 @@
       "states": [],
       "example": "<span class=\"cb-dot\"></span>"
     },
+    "cb-drag-handle": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "active",
+        "focus",
+        "hover"
+      ],
+      "example": "<button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n  <span class=\"fluent-icon\">&#xE700;</span></button>"
+    },
     "cb-drawer": {
       "group": "容器",
       "variants": [],
@@ -365,6 +376,46 @@
       ],
       "states": [],
       "example": "<div class=\"cb-drawer\">\n  <div class=\"cb-head\">环境变量 <button class=\"cb-close\">&#xE711;</button></div>\n  <div class=\"cb-body\"> 环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。 </div>\n  <div class=\"cb-foot\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--accent\">保存</button></div></div>"
+    },
+    "cb-dropzone": {
+      "group": "列表与表格",
+      "variants": [
+        "cb-dropzone--active",
+        "cb-dropzone--disabled"
+      ],
+      "descendants": [],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-dropzone\">\n  <span class=\"fluent-icon cb-dropzone-icon\">&#xE898;</span>\n  <div class=\"cb-dropzone-title\">把文件拖到这里</div>\n  <div class=\"cb-dropzone-hint\">支持 .zip .tar.gz，单个不超过 200 MB</div>\n  <div class=\"cb-dropzone-actions\">\n    <button class=\"cb-btn cb-btn--sm\">选择文件</button></div></div>"
+    },
+    "cb-dropzone-actions": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-dropzone-actions\">\n  <button class=\"cb-btn cb-btn--sm\">选择文件</button></div>"
+    },
+    "cb-dropzone-hint": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-dropzone-hint\">支持 .zip .tar.gz，单个不超过 200 MB</div>"
+    },
+    "cb-dropzone-icon": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"fluent-icon cb-dropzone-icon\">&#xE898;</span>"
+    },
+    "cb-dropzone-title": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-dropzone-title\">把文件拖到这里</div>"
     },
     "cb-empty": {
       "group": "展示",
@@ -400,6 +451,15 @@
       ],
       "states": [],
       "example": "<div class=\"cb-field\">\n  <label>默认</label>\n  <input class=\"cb-textbox\" placeholder=\"请输入名称\"></div>"
+    },
+    "cb-file-item": {
+      "group": "列表与表格",
+      "variants": [],
+      "descendants": [
+        "cb-meta"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-file-item\">\n  <span class=\"fluent-icon\">&#xE7C3;</span>\n  <span>release-2.3.0.zip</span>\n  <span class=\"cb-meta\">18.4 MB</span></div>"
     },
     "cb-fill": {
       "group": "通用子元素",
@@ -481,7 +541,10 @@
     },
     "cb-list-item": {
       "group": "列表与表格",
-      "variants": [],
+      "variants": [
+        "cb-list-item--dragging",
+        "cb-list-item--placeholder"
+      ],
       "descendants": [
         "cb-meta",
         "cb-name"

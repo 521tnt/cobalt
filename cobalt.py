@@ -1943,6 +1943,35 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n25. 组合配方必须合法")
+    _rp = ROOT / "recipes.json"
+    if not _rp.exists():
+        no("recipes.json 不存在")
+    else:
+        _rec = json.loads(_rp.read_text(encoding="utf-8-sig"))
+        _list = _rec.get("recipes", [])
+        _cc2 = (ROOT / "components.css").read_text(encoding="utf-8")
+        _lib2 = set(re.findall(r"\.(cb-[\w-]+)", _cc2))
+        _bad = []
+        for _r in _list:
+            for _k in ("id", "title", "when", "html"):
+                if not _r.get(_k):
+                    _bad.append(f"{_r.get('id', '?')}: 缺 {_k}")
+            for _u in _r.get("uses", []):
+                if _u not in _lib2:
+                    _bad.append(f"{_r.get('id', '?')}: 用了不存在的 .{_u}")
+            if not _r.get("notes"):
+                _bad.append(f"{_r.get('id', '?')}: 没有 notes（配方不给规则等于没写）")
+            # html 里的类名也必须存在
+            for _m in re.findall(r'class="([^"]*)"', _r.get("html", "")):
+                for _tok in _m.split():
+                    if _tok.startswith("cb-") and _tok not in _lib2:
+                        _bad.append(f"{_r.get('id', '?')}: html 里用了不存在的 .{_tok}")
+        if _bad:
+            no(f"配方有 {len(_bad)} 处问题", "; ".join(_bad[:5]))
+        else:
+            ok(f"{len(_list)} 个配方合法（类名都存在、都有规则说明）")
+
     print("\n24. 文档里提到的类名必须真实存在")
     # RECIPES.md 曾经有 32 个类名在组件库里根本不存在 ——
     # 它是「直接抄」的模板，抄过去样式是空的，而且没人会发现。

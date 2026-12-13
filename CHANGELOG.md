@@ -13,6 +13,55 @@
 
 ---
 
+## [2.4.0] — 2026-12-13
+
+### 新增组件
+
+**文件拖放区**
+
+| 类 | 说明 |
+|---|---|
+| `.cb-dropzone` | 虚线边框容器，悬停加深 |
+| `.cb-dropzone--active` | 拖入时：虚线变实线、染成强调色 |
+| `.cb-dropzone--disabled` | 禁用 |
+| `.cb-dropzone-icon` / `-title` / `-hint` / `-actions` | 图标 / 标题 / 限制说明 / 按钮区 |
+| `.cb-file-item` | 已上传文件条目（名称 + 右侧大小） |
+
+**拖拽排序**
+
+| 类 | 说明 |
+|---|---|
+| `.cb-drag-handle` | 抓取手柄，`grab` / `grabbing` 光标 |
+| `.cb-list-item--dragging` | 拖动中的项：抬起（阴影 + 微透明） |
+| `.cb-list-item--placeholder` | 落点占位：虚线强调色框 |
+
+### 新增：组合配方
+
+`recipes.json` + `REFERENCE.md` 的「组合配方」一节。5 个高频组合：
+
+- 列表页全貌（page + toolbar + datagrid + bulkbar + pagination）
+- 危险操作确认（dialog + confirm-input，必须手输资源名）
+- 空状态
+- 加载骨架
+- 文件上传
+
+配方不只给 HTML，还写**规则** —— 比如「bulkbar 放在表格上方、只在有选中项时渲染」，
+「空状态不是错误，不要用红色」。单个组件好抄，难的是知道怎么拼。
+
+### 新增检查
+
+- 25. 配方必须合法：`uses` 和 `html` 里的类名都要真实存在，每个配方必须有 `notes`
+
+### 命名修正
+
+新增时先写成了 `.cb-sortable--dragging`，但那只有修饰符、没有基础类
+`.cb-sortable` —— 违反本仓库自己的命名体系。
+改成 `.cb-list-item--dragging / --placeholder`，挂在已有的列表项上。
+
+组件库现在 **1586 行 / 338 条规则 / 184 个类 / 48.9 KB**。
+
+---
+
 ## [2.3.0] — 2026-12-13
 
 ### 新增组件

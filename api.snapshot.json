@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -213,11 +213,18 @@
     "cb-delta",
     "cb-dialog",
     "cb-dot",
+    "cb-drag-handle",
     "cb-drawer",
+    "cb-dropzone",
+    "cb-dropzone-actions",
+    "cb-dropzone-hint",
+    "cb-dropzone-icon",
+    "cb-dropzone-title",
     "cb-empty",
     "cb-err",
     "cb-fg",
     "cb-field",
+    "cb-file-item",
     "cb-fill",
     "cb-flyout",
     "cb-foot",
@@ -321,12 +328,16 @@
     "cb-delta--down",
     "cb-delta--flat",
     "cb-delta--up",
+    "cb-dropzone--active",
+    "cb-dropzone--disabled",
     "cb-grid--narrow",
     "cb-grid--wide",
     "cb-infobar--err",
     "cb-infobar--info",
     "cb-infobar--ok",
     "cb-infobar--warn",
+    "cb-list-item--dragging",
+    "cb-list-item--placeholder",
     "cb-page-btn--current",
     "cb-progressbar--ind",
     "cb-row--between",
@@ -356,7 +367,7 @@
   ],
   "counts": {
     "cssVariables": 170,
-    "baseClasses": 128,
-    "variants": 45
+    "baseClasses": 135,
+    "variants": 49
   }
 }

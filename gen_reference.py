@@ -32,7 +32,7 @@ GROUPS = [
               "datepicker", "calendar"]),
     ("容器", ["card", "chart-card", "dialog", "drawer", "flyout", "tooltip"]),
     ("列表与表格", ["listview", "list-item", "datagrid", "bulkbar",
-              "pagination", "page-btn"]),
+              "pagination", "page-btn", "drag-handle", "sortable", "dropzone", "file-item"]),
     ("展示", ["badge", "chip", "tag", "avatar", "avatar-group", "status", "stat",
               "empty", "skeleton", "skel-row", "skel-av", "skel-l1", "skel-l2",
               "skel-lines", "progressbar", "ring", "timeline", "tl-item",
@@ -350,6 +350,36 @@ def main():
                 md.append("```")
                 md.append("")
 
+    # ---- 组合配方 ----
+    rec_path = ROOT / "recipes.json"
+    recipe_missing = []
+    if rec_path.exists():
+        rec = json.loads(rec_path.read_text(encoding="utf-8-sig"))
+        md.append("## 组合配方")
+        md.append("")
+        md.append("> 单个组件好抄，难的是知道怎么拼。下面是高频组合，")
+        md.append("> 以及那些「不写下来就一定会做错」的规则。")
+        md.append("")
+        for r in rec.get("recipes", []):
+            md.append(f"### {r['title']}")
+            md.append("")
+            md.append(f"**什么时候用**：{r['when']}")
+            md.append("")
+            if r.get("uses"):
+                md.append("用到：" + " ".join(f"`.{u}`" for u in r["uses"]))
+                md.append("")
+                for u in r["uses"]:
+                    if u not in library:   # library 里存的是不带点号的类名
+                        recipe_missing.append((r["id"], u))
+            for n in r.get("notes", []):
+                md.append(f"- {n}")
+            md.append("")
+            md.append("```html")
+            md.append(r["html"])
+            md.append("```")
+            md.append("")
+        manifest["recipes"] = [r["id"] for r in rec.get("recipes", [])]
+
     md_text = "\n".join(md) + "\n"
 
     # ---- --check 模式：只比对，不写 ----
@@ -385,6 +415,10 @@ def main():
     noex = [b for b, e in manifest["components"].items() if "example" not in e]
     if noex:
         print(f"无示例（{len(noex)}）: {', '.join(noex)}")
+    if recipe_missing:
+        print("配方引用了不存在的类:")
+        for rid, u in recipe_missing:
+            print(f"  {rid}: {u}")
 
 
 if __name__ == "__main__":

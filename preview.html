@@ -419,6 +419,63 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       </div>
     </section>
 
+    <!-- 拖拽排序 -->
+    <section class="group">
+      <h2>Sortable / Drag handle</h2>
+      <p class="desc">手柄默认三级文字 · 拖动中的项抬起（阴影 + 微透明）· 落点是虚线强调色框</p>
+      <div class="cb-card">
+        <div class="cb-listview">
+          <div class="cb-list-item">
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <span class="cb-name">api-gateway</span>
+            <span class="cb-meta">第 1 位</span>
+          </div>
+          <div class="cb-list-item cb-list-item--dragging">
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <span class="cb-name">auth-service</span>
+            <span class="cb-meta">拖动中</span>
+          </div>
+          <div class="cb-list-item--placeholder" style="height:44px;margin:2px 0"></div>
+          <div class="cb-list-item">
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <span class="cb-name">billing-worker</span>
+            <span class="cb-meta">第 3 位</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 文件上传 -->
+    <section class="group">
+      <h2>Dropzone</h2>
+      <p class="desc">默认虚线边框 · 拖入时变实线强调色 · 禁用态降透明度</p>
+      <div class="cb-card">
+        <div class="cb-dropzone">
+          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <div class="cb-dropzone-title">把文件拖到这里</div>
+          <div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
+          <div class="cb-dropzone-actions"><button class="cb-btn cb-btn--sm">选择文件</button></div>
+        </div>
+        <div class="cb-dropzone cb-dropzone--active" style="margin-top: var(--space-3)">
+          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <div class="cb-dropzone-title">松手即可上传</div>
+          <div class="cb-dropzone-hint">release-2.3.0.zip · 18.4 MB</div>
+        </div>
+        <div class="cb-dropzone cb-dropzone--disabled" style="margin-top: var(--space-3)">
+          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <div class="cb-dropzone-title">当前环境不允许上传</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3)">
+          <div class="cb-file-item">
+            <span class="fluent-icon">&#xE7C3;</span><span>release-2.3.0.zip</span><span class="cb-meta">18.4 MB</span>
+          </div>
+          <div class="cb-file-item">
+            <span class="fluent-icon">&#xE7C3;</span><span>checksums.txt</span><span class="cb-meta">1.2 KB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- DataGrid -->
     <section class="group">
       <h2>DataGrid</h2>

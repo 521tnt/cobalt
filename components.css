@@ -488,6 +488,58 @@ font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
+/* ---- 文件拖放区 Dropzone ---- */
+.cb-dropzone {
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+gap: var(--space-2); padding: var(--space-8) var(--space-6);
+background: var(--control-fill-default);
+border: 1px dashed var(--control-stroke-default);
+border-radius: var(--corner-overlay);
+color: var(--text-fill-secondary); text-align: center;
+transition: background-color var(--duration-faster) var(--curve-easy-ease),
+            border-color var(--duration-faster) var(--curve-easy-ease);
+}
+.cb-dropzone:hover {
+background: var(--control-fill-secondary);
+border-color: var(--control-stroke-secondary);
+}
+.cb-dropzone--active {
+background: var(--accent-fill-subtle);
+border-color: var(--accent-fill-default);
+border-style: solid;
+color: var(--text-fill-primary);
+}
+.cb-dropzone--disabled {
+background: var(--control-fill-disabled);
+border-color: var(--control-stroke-default);
+color: var(--text-fill-disabled);
+cursor: default;
+}
+.cb-dropzone-icon {
+font-size: 28px; color: var(--accent-text-primary); line-height: 1;
+}
+.cb-dropzone--disabled .cb-dropzone-icon { color: var(--text-fill-disabled); }
+.cb-dropzone-title {
+font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+color: var(--text-fill-primary);
+}
+.cb-dropzone--disabled .cb-dropzone-title { color: var(--text-fill-disabled); }
+.cb-dropzone-hint {
+font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+}
+.cb-dropzone-actions { margin-top: var(--space-2); }
+
+/* 已上传文件条目 */
+.cb-file-item {
+display: flex; align-items: center; gap: var(--space-2);
+padding: var(--space-2) var(--space-3);
+background: var(--control-fill-default);
+border: 1px solid var(--control-stroke-default);
+border-radius: var(--corner-control);
+font-size: var(--font-size-body);
+}
+.cb-file-item .cb-meta { margin-left: auto; color: var(--text-fill-secondary); font-size: var(--font-size-caption); }
+
 /* ==========================================================================
    列表 List
    ========================================================================== */
@@ -614,6 +666,31 @@ font-weight: var(--font-weight-semibold); cursor: default;
 .cb-page-btn--current:hover { background: var(--accent-fill-default); }
 .cb-page-btn[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
 .cb-pagination-ellipsis { padding: 0 var(--space-1); color: var(--text-fill-tertiary); }
+
+/* ---- 拖拽排序 ---- */
+.cb-drag-handle {
+display: inline-flex; align-items: center; justify-content: center;
+width: var(--control-height-sm); height: var(--control-height-sm); flex: none;
+background: transparent; border: 0; border-radius: var(--corner-control);
+color: var(--text-fill-tertiary); cursor: grab;
+}
+.cb-drag-handle:hover { background: var(--subtle-fill-secondary); color: var(--text-fill-secondary); }
+.cb-drag-handle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-drag-handle:active { cursor: grabbing; }
+
+/* 拖动中的项：抬起 */
+.cb-list-item--dragging {
+background: var(--card-background-secondary);
+box-shadow: var(--shadow-card);
+border-radius: var(--corner-control);
+opacity: 0.9;
+}
+/* 落点占位：虚线框告诉用户会插到哪 */
+.cb-list-item--placeholder {
+background: var(--accent-fill-subtle);
+border: 1px dashed var(--accent-fill-default);
+border-radius: var(--corner-control);
+}
 
 /* ==========================================================================
    展示 Display

@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **128** 个基础类，**45** 个变体。
+共 **135** 个基础类，**49** 个变体。
 
 ## 按钮
 
@@ -358,8 +358,68 @@
         <!-- … -->
 ```
 
+### `.cb-drag-handle`
+
+状态：active / focus / hover
+
+```html
+<button class="cb-drag-handle" type="button" aria-label="拖动排序">
+  <span class="fluent-icon">&#xE700;</span></button>
+```
+
+### `.cb-dropzone`
+
+变体：`.cb-dropzone--active` `.cb-dropzone--disabled`
+状态：hover
+
+```html
+<div class="cb-dropzone">
+  <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+  <div class="cb-dropzone-title">把文件拖到这里</div>
+  <div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
+  <div class="cb-dropzone-actions">
+    <button class="cb-btn cb-btn--sm">选择文件</button></div></div>
+```
+
+### `.cb-dropzone-actions`
+
+```html
+<div class="cb-dropzone-actions">
+  <button class="cb-btn cb-btn--sm">选择文件</button></div>
+```
+
+### `.cb-dropzone-hint`
+
+```html
+<div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
+```
+
+### `.cb-dropzone-icon`
+
+```html
+<span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+```
+
+### `.cb-dropzone-title`
+
+```html
+<div class="cb-dropzone-title">把文件拖到这里</div>
+```
+
+### `.cb-file-item`
+
+子元素：`.cb-meta`
+
+```html
+<div class="cb-file-item">
+  <span class="fluent-icon">&#xE7C3;</span>
+  <span>release-2.3.0.zip</span>
+  <span class="cb-meta">18.4 MB</span></div>
+```
+
 ### `.cb-list-item`
 
+变体：`.cb-list-item--dragging` `.cb-list-item--placeholder`
 子元素：`.cb-meta` `.cb-name`
 状态：hover / selected
 
@@ -1279,5 +1339,151 @@
 
 ```html
 <div class="cb-track"></div>
+```
+
+## 组合配方
+
+> 单个组件好抄，难的是知道怎么拼。下面是高频组合，
+> 以及那些「不写下来就一定会做错」的规则。
+
+### 列表页全貌
+
+**什么时候用**：表格页需要标题、工具条、多选批量操作、翻页
+
+用到：`.cb-page` `.cb-page-head` `.cb-page-title` `.cb-page-desc` `.cb-page-actions` `.cb-toolbar` `.cb-toolbar-spacer` `.cb-datagrid` `.cb-bulkbar` `.cb-spacer` `.cb-pagination` `.cb-pagination-total` `.cb-page-btn` `.cb-btn` `.cb-num` `.cb-mono`
+
+- bulkbar 放在表格**上方**、表格容器内，只在有选中项时渲染
+- 分页放在表格**下方**，与表格同宽，`cb-pagination-total` 在最左
+- 数字列用 `cb-num`（等宽数字），标识符用 `cb-mono`（等宽字体）
+- 工具条里的 `cb-toolbar-spacer` 把右侧按钮推到边上
+
+```html
+<div class="cb-page">
+  <div class="cb-page-head">
+    <h1 class="cb-page-title">部署记录</h1>
+    <p class="cb-page-desc">最近 30 天共 248 次部署</p>
+    <div class="cb-page-actions">
+      <button class="cb-btn cb-btn--accent">新建部署</button>
+    </div>
+  </div>
+
+  <div class="cb-toolbar">
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">筛选</button>
+    <span class="cb-toolbar-spacer"></span>
+    <span class="cb-lbl">按时间倒序</span>
+  </div>
+
+  <div class="cb-datagrid">
+    <div class="cb-bulkbar">
+      <span>已选 2 项</span>
+      <span class="cb-spacer"></span>
+      <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
+      <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
+    </div>
+    <table>
+      <thead><tr><th>服务</th><th>版本</th><th class="cb-num">耗时</th></tr></thead>
+      <tbody>
+        <tr><td>api-gateway</td><td class="cb-mono">rev_8f3a91</td><td class="cb-num">1.24s</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cb-pagination" style="margin-top: var(--space-3)">
+    <span class="cb-pagination-total">共 248 条</span>
+    <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+    <button class="cb-page-btn" type="button">2</button>
+    <button class="cb-page-btn" type="button">3</button>
+  </div>
+</div>
+```
+
+### 危险操作确认
+
+**什么时候用**：删除、回滚、覆盖这类不可撤销的操作
+
+用到：`.cb-dialog` `.cb-title` `.cb-caption` `.cb-confirm-input` `.cb-field` `.cb-textbox` `.cb-code` `.cb-actions` `.cb-btn`
+
+- **必须让用户手动输入资源名才能确认**，不能只点一下按钮 —— 这是防误触的唯一可靠办法
+- 确认按钮用 `cb-btn--danger`，并且默认 `disabled`，输对了才启用
+- 取消按钮在左、危险按钮在右（`cb-actions` 已按此排序）
+- 文案要写清**具体会失去什么**：「24 个部署记录、3 个环境变量」，不是「此操作不可撤销」
+
+```html
+<div class="cb-dialog">
+  <h3 class="cb-title">删除项目 api-gateway？</h3>
+  <p class="cb-caption">这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。</p>
+  <div class="cb-confirm-input cb-field">
+    <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+    <input class="cb-textbox" placeholder="api-gateway">
+  </div>
+  <div class="cb-actions">
+    <button class="cb-btn">取消</button>
+    <button class="cb-btn cb-btn--danger" disabled>删除项目</button>
+  </div>
+</div>
+```
+
+### 空状态
+
+**什么时候用**：列表、表格、搜索结果为空
+
+用到：`.cb-empty` `.cb-title` `.cb-caption` `.cb-btn`
+
+- 空状态不是错误 —— 不要用红色，也不要用 `cb-infobar`
+- 说明文字要告诉用户**下一步做什么**，不是「暂无数据」
+- 最多一个主按钮。多个操作会让人犹豫
+
+```html
+<div class="cb-empty">
+  <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
+  <div class="cb-title">还没有部署记录</div>
+  <div class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
+  <button class="cb-btn cb-btn--accent">连接仓库</button>
+</div>
+```
+
+### 加载中的骨架屏
+
+**什么时候用**：首次加载、切换页面，且能预知大概布局
+
+用到：`.cb-skeleton` `.cb-skel-row` `.cb-skel-av` `.cb-skel-lines` `.cb-skel-l1` `.cb-skel-l2`
+
+- 骨架的形状要**贴近真实内容**。布局对不上比不显示还难受
+- 超过 3 条时只画 3 条 + 一个 `cb-skel-row`，不要画满整屏
+- 已经加载过的区域改用局部 loading，不要整块换成骨架
+
+```html
+<div class="cb-skel-row">
+  <div class="cb-skeleton cb-skel-av"></div>
+  <div class="cb-skel-lines">
+    <div class="cb-skeleton cb-skel-l1"></div>
+    <div class="cb-skeleton cb-skel-l2"></div>
+  </div>
+</div>
+```
+
+### 文件上传
+
+**什么时候用**：拖放上传、附件、导入
+
+用到：`.cb-dropzone` `.cb-dropzone-icon` `.cb-dropzone-title` `.cb-dropzone-hint` `.cb-dropzone-actions` `.cb-file-item` `.cb-meta` `.cb-btn`
+
+- 拖入时加 `cb-dropzone--active`，边框从虚线变实线并染成强调色 —— 这是唯一的放置反馈
+- 限制条件写在 `cb-dropzone-hint` 里（格式、大小），不要等用户传错了才说
+- 已上传的文件用 `cb-file-item` 列在下面，大小放右侧 `cb-meta`
+- 不支持时用 `--disabled`，并说明原因（「当前环境不允许上传」），不要只是变灰
+
+```html
+<div class="cb-dropzone">
+  <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+  <div class="cb-dropzone-title">把文件拖到这里</div>
+  <div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
+  <div class="cb-dropzone-actions">
+    <button class="cb-btn cb-btn--sm">选择文件</button>
+  </div>
+</div>
+<div class="cb-file-item" style="margin-top: var(--space-2)">
+  <span class="fluent-icon">&#xE7C3;</span><span>release-2.3.0.zip</span><span class="cb-meta">18.4 MB</span>
+</div>
 ```
 
