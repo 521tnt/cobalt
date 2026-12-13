@@ -37,7 +37,8 @@
     "REFERENCE.md",
     "components.json",
     "gen_reference.py",
-    "contrast.py"
+    "contrast.py",
+    "audit_render.js"
   ],
   "allowedDirs": [
     "dist",
