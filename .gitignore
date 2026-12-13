@@ -1,0 +1,19 @@
+# Python 运行时缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 测试残留
+_t*.css
+_t*.html
+_out.txt
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 注意：以下都不要忽略 —— 它们是产物，必须进版本库
+#   tokens.css / components.css / core.json / dist/  (用户直接引用，不能要求他们跑构建)
+#   cobalt-local/                                     (下游项目自己的覆盖层，应该被提交)

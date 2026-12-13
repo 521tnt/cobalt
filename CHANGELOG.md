@@ -1,0 +1,74 @@
+# Changelog
+
+本文件记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+**版本规则**
+
+| 类型 | 何时 | 例子 |
+|---|---|---|
+| **MAJOR** | 重命名/删除 `cb-*` 类、`--*` 变量，或改变必需的 HTML 结构 | `.cb-input` → `.cb-textbox` |
+| **MINOR** | 新增组件、新增变体、新增 token、新增平台 | 新增 `cb-timeline` |
+| **PATCH** | 修视觉 bug、调整值、改文档 | 修复危险按钮悬停不可见 |
+
+---
+
+## [1.0.0] — 2026-12-13
+
+首个可用版本。
+
+### 新增
+
+**组件库（这是本版本的核心）**
+- `components.css`：1371 行 / 277 条规则 / 153 个类
+  - 按钮：`cb-btn` + accent / subtle / danger / icon 变体，五态齐全
+  - 输入：`cb-textbox`、`cb-searchbox`、`cb-combobox`、`cb-numberbox`、`cb-checkbox`、`cb-radio`、`cb-toggle`
+  - 容器：`cb-card`、`cb-chart-card`
+  - 列表：`cb-listview`、`cb-list-item`、`cb-datagrid`、`cb-bulkbar`
+  - 展示：`cb-badge`、`cb-chip`、`cb-tag`、`cb-avatar`、`cb-status`、`cb-stat`、`cb-empty`、`cb-skeleton`、`cb-progressbar`、`cb-ring`
+  - 反馈：`cb-infobar`、`cb-toast`、`cb-tooltip`
+  - 浮层：`cb-dialog`、`cb-drawer`、`cb-flyout`、`cb-menu-item`
+  - 导航：`cb-navview`、`cb-nav-item`、`cb-tabs`、`cb-breadcrumb`、`cb-palette`
+  - 布局原语：`cb-page`、`cb-page-head`、`cb-toolbar`、`cb-stack`、`cb-row`、`cb-grid`
+
+**设计变量**
+- `tokens.css`：170 个 CSS 变量
+- 亮/暗双主题、三档密度（compact / default / spacious）
+- 高对比度与减弱动效支持
+
+**工具链**
+- `cobalt.py`：零依赖 Python 工具（test / lint / build / check / api / rules）
+- `smoke.py`：运行时体检（资源可达、类名存在、组件引用一致性）
+- `api_snapshot.py`：公共 API 契约快照
+- `lint.mjs` / `test.mjs`：Node 版独立实现（用于交叉验证）
+
+**跨平台**
+- `platform/web.json`、`platform/umg.json`（UE5）
+- 声明式降级规则，每项都带理由
+
+**AI 协作**
+- `AI-CONTRACT.md`：给 AI 的硬约束（不占用下游项目的 `AGENTS.md`）
+- `integrations/ai-snippet.md`：粘到项目 AI 配置里的几行
+- `local-template/`：`cobalt-local/` 覆盖层模板 —— 项目级调整永不被上游覆盖
+
+### 修复
+
+开发过程中发现并修复的问题（记录在此以便不再重犯）：
+
+- 危险按钮在暗色/亮色下悬停时背景被 `.cb-btn:hover` 覆盖，配浅色文字导致几乎不可见
+  → 补齐 `--system-critical-hover` / `--system-critical-active`，并显式定义 hover/active
+- `--system-solid-neutral` 被使用但从未定义（idle 状态点实际透明）
+  → 补入 tokens（亮 `#8A8A8A` / 暗 `#9D9D9D`）
+- `RECIPES.md` 中有 545 行重复的组件 CSS，且用了另一套命名（`cb-input` vs `cb-textbox`）
+  → 全部删除，组件样式只保留在 `components.css`
+- Node 与 Python 两套生成器各自维护命名映射，产物漂移
+  → 删除 Node 生成器，`names.json` 成为唯一命名来源
+- Windows 下 Python 写文件产生 CRLF，与 Node 产物不一致
+  → 统一 LF
+
+### 已知限制
+
+- **Mica 无法跨平台**：需要 Windows 桌面窗口合成器，Web/UE/Qt 都没有，已按声明式规则降级为实色
+- **亚克力在 Web 是近似**：用 `backdrop-filter` 模拟，不是系统级材质
+- **UMG 不支持阴影**：降级为 1px 描边保层级语义
+- **组件库的视觉验证依赖人工**：`preview.html` 和 `examples/` 需要人眼确认

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务监控</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* ------------------------------------------------------------------
+     这里只有「排版」——栅格、间距、页面容器。
+     所有组件的外观（按钮/卡片/表格/状态/输入框…）全部来自 components.css，
+     本页没有重写任何一个组件的颜色、圆角、阴影、字号。
+     ------------------------------------------------------------------ */
+  .page {
+    padding: var(--density-page-padding);
+    max-width: var(--content-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+  }
+  .stack-2 { display: flex; flex-direction: column; gap: var(--space-3); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- 页面头：用 h1 + 按钮，按钮全部来自组件库 -->
+  <header class="page-head">
+    <div class="stack-2">
+      <div class="cb-card-title" style="font-size: var(--font-size-title); line-height: var(--line-height-title)">服务监控</div>
+      <div class="cb-lbl">实时查看所有服务的健康状态与流量指标。</div>
+    </div>
+    <button class="cb-btn cb-btn--accent" type="button">
+      <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>刷新
+    </button>
+  </header>
+
+  <!-- 指标卡：cb-card 包 cb-stat -->
+  <section class="stat-grid" aria-label="关键指标">
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">在线服务</div>
+        <div class="cb-val">11<span class="cb-unit">/ 12</span></div>
+        <div class="cb-delta cb-delta--flat">1 个异常</div>
+      </div>
+    </div>
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">请求速率</div>
+        <div class="cb-val">1,284<span class="cb-unit">req/s</span></div>
+        <div class="cb-delta cb-delta--up">▲ 12.4% 较昨日</div>
+      </div>
+    </div>
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">平均延迟</div>
+        <div class="cb-val">248<span class="cb-unit">ms</span></div>
+        <div class="cb-delta cb-delta--up">▼ 8.1% 较昨日</div>
+      </div>
+    </div>
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">错误率</div>
+        <div class="cb-val">0.02<span class="cb-unit">%</span></div>
+        <div class="cb-delta cb-delta--up">▼ 0.03pp 较昨日</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 提示条：cb-infobar -->
+  <div class="cb-infobar cb-infobar--warn" role="status">
+    <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
+    <div class="cb-body">
+      <strong>1 个服务异常</strong>
+      <div>search-indexer 已连续 12 分钟无法建立索引连接。</div>
+    </div>
+    <button class="cb-close" type="button" aria-label="关闭提示">
+      <span class="fluent-icon" aria-hidden="true">&#xE711;</span>
+    </button>
+  </div>
+
+  <!-- 服务表格：cb-datagrid -->
+  <div class="cb-datagrid">
+    <table>
+      <caption class="sr-only">服务健康状态</caption>
+      <thead>
+        <tr>
+          <th scope="col">服务</th>
+          <th scope="col">状态</th>
+          <th scope="col">版本</th>
+          <th scope="col" class="cb-num">请求数</th>
+          <th scope="col" class="cb-num">错误率</th>
+          <th scope="col" class="cb-num">延迟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>api-gateway</td>
+          <td><span class="cb-status cb-status--ok">运行中</span></td>
+          <td class="cb-mono">rev_8f3a91</td>
+          <td class="cb-num">1,284,930</td>
+          <td class="cb-num">0.02%</td>
+          <td class="cb-num">124 ms</td>
+        </tr>
+        <tr>
+          <td>auth-service</td>
+          <td><span class="cb-status cb-status--ok">运行中</span></td>
+          <td class="cb-mono">rev_8f3a8c</td>
+          <td class="cb-num">482,104</td>
+          <td class="cb-num">0.01%</td>
+          <td class="cb-num">86 ms</td>
+        </tr>
+        <tr>
+          <td>billing-worker</td>
+          <td><span class="cb-status cb-status--warn">降级</span></td>
+          <td class="cb-mono">rev_8f3a7f</td>
+          <td class="cb-num">94,201</td>
+          <td class="cb-num">1.87%</td>
+          <td class="cb-num">3,810 ms</td>
+        </tr>
+        <tr aria-selected="true">
+          <td>search-indexer</td>
+          <td><span class="cb-status cb-status--err">失败</span></td>
+          <td class="cb-mono">rev_8f3a71</td>
+          <td class="cb-num">0</td>
+          <td class="cb-num">100%</td>
+          <td class="cb-num">—</td>
+        </tr>
+        <tr>
+          <td>notification-svc</td>
+          <td><span class="cb-status cb-status--ok">运行中</span></td>
+          <td class="cb-mono">rev_8f3a55</td>
+          <td class="cb-num">231,887</td>
+          <td class="cb-num">0.04%</td>
+          <td class="cb-num">67 ms</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 底部操作：三种按钮变体 -->
+  <div style="display: flex; gap: var(--space-2); justify-content: flex-end">
+    <button class="cb-btn" type="button">查看日志</button>
+    <button class="cb-btn cb-btn--subtle" type="button">稍后处理</button>
+    <button class="cb-btn cb-btn--danger" type="button">回滚</button>
+  </div>
+
+</div>
+
+</body>
+</html>

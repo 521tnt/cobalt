@@ -1,0 +1,61 @@
+name: Validate
+
+# 任何提交/PR 都必须过这套检查。
+# 这是「AI 可以改并合并回去」的前提：门禁在 CI 里，不靠自觉。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 全套自检
+        run: python cobalt.py test
+
+      - name: 产物必须与源同步
+        run: |
+          python extract_core.py
+          python adapt.py web
+          if ! git diff --quiet --exit-code tokens.css core.json; then
+            echo "::error::产物未更新 —— 改了 tokens.json 却没重新生成"
+            git diff --stat
+            exit 1
+          fi
+
+      - name: 公共 API 必须是快照里的样子
+        run: python cobalt.py api
+
+      - name: 组件库必须 lint-clean
+        run: python cobalt.py lint components.css examples/
+
+      - name: 版本号必须与 CHANGELOG 一致
+        run: |
+          V=$(cat VERSION | tr -d '[:space:]')
+          J=$(python -c "import json;print(json.load(open('tokens.json'))['\$version'])")
+          if [ "$V" != "$J" ]; then
+            echo "::error::VERSION ($V) 与 tokens.json \$version ($J) 不一致"
+            exit 1
+          fi
+          if ! grep -q "## \[$V\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md 里没有 $V 这一节"
+            exit 1
+          fi
+          echo "版本 $V 一致"
+
+      - name: 文件必须是 LF 换行
+        run: |
+          if git ls-files --eol | grep -v 'w/lf' | grep -E '\.(css|py|json|md|mjs)$'; then
+            echo "::error::上面的文件不是 LF 换行（Windows 上编辑过？）"
+            exit 1
+          fi
+          echo "全部 LF"

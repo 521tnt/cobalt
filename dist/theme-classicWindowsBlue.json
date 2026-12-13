@@ -1,0 +1,31 @@
+{
+  "$name": "classicWindowsBlue",
+  "seed": {
+    "light": "#0078D4",
+    "dark": "#4CC2FF"
+  },
+  "light": {
+    "default": "#0078D4",
+    "secondary": "rgba(0,120,212,0.9)",
+    "tertiary": "rgba(0,120,212,0.8)",
+    "subtle": "rgba(0,120,212,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#00508D",
+    "textSecondary": "#002D4F",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#61DEFF",
+    "secondary": "rgba(97,222,255,0.9)",
+    "tertiary": "rgba(97,222,255,0.8)",
+    "subtle": "rgba(97,222,255,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#C2F2FF",
+    "textSecondary": "#C2F2FF",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

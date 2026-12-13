@@ -1,0 +1,509 @@
+# Cobalt · 结构与交互模板
+
+> **组件长什么样，全在 `components.css` 里，本文不定义任何样式。**
+>
+> 本文只讲**三件组件库管不了的事**：
+> 1. 页面该有哪些区块、HTML 怎么组织
+> 2. 状态怎么切（加载/空/错误/数据）
+> 3. 交互逻辑（校验时机、破坏性操作分级、Toast、撤销）
+>
+> 需要样式时 → 查 `components.css` 的类名，**不要在这里找 CSS**。
+
+用法：找到最接近你任务的模板 → 复制 HTML 结构 → 套上组件类 → 接上 JS → 改业务逻辑。
+
+引入方式（任何技术栈都一样）：
+
+```html
+<link rel="stylesheet" href="/cobalt/tokens.css">
+<link rel="stylesheet" href="/cobalt/components.css">
+```
+
+**这就是全部。** 这两个文件已经包含所有组件的完整外观。
+
+---
+
+## 状态管理：四态是硬要求
+
+AI 最常只写「数据态」。任何列表页都必须实现四种状态，且**尺寸一致**
+（否则切换时会跳版）：
+
+| 状态 | 用什么组件 | 要点 |
+|---|---|---|
+| 加载 | `.cb-skeleton` + 骨架行 | 尺寸必须与真实内容一致 |
+| 空 | `.cb-empty` | 文案区分「还没数据」和「筛选无结果」 |
+| 错误 | `.cb-empty` + 错误图标 | 必须含「原因 + 怎么办」 |
+| 数据 | `.cb-listview` / `.cb-datagrid` | — |
+
+切换逻辑见下方「状态切换 JS」。
+
+---
+
+## 页面骨架（所有页面都从这里开始）
+
+```html
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面标题</title>
+<link rel="stylesheet" href="/cobalt/tokens.css">
+<link rel="stylesheet" href="/cobalt/components.css">
+<script>
+  // 防闪烁：必须在 CSS 之后、body 之前执行。
+  // 服务端渲染时直接输出属性，不需要这段脚本。
+  (function () {
+    var t = localStorage.getItem('cobalt-theme') || 'system';
+    var d = localStorage.getItem('cobalt-density') || 'default';
+    if (t !== 'system') document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-density', d);
+  })();
+</script>
+</head>
+<body>
+  <!-- 内容 -->
+</body>
+</html>
+```
+
+### 标准内容结构
+
+```html
+<main class="cb-page">
+
+  <!-- 1. 页面头：标题 + 主操作 -->
+  <header class="cb-page-head">
+    <div>
+      <h1 class="cb-page-title">部署记录</h1>
+      <p class="cb-page-desc">查看和管理所有服务的部署历史。</p>
+    </div>
+    <div class="cb-page-actions">
+      <button class="cb-btn cb-btn--accent">
+        <span class="fluent-icon">&#xE710;</span>新建部署
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. 工具栏：搜索 + 筛选 + 视图切换 -->
+  <div class="cb-toolbar">
+    <div class="cb-searchbox">
+      <span class="fluent-icon">&#xE721;</span>
+      <input placeholder="搜索服务…" aria-label="搜索服务">
+    </div>
+    <button class="cb-chip" aria-pressed="true">生产环境</button>
+    <button class="cb-chip">预发环境</button>
+    <span class="cb-toolbar-spacer"></span>
+    <div class="cb-segmented" role="tablist">
+      <button role="tab" aria-selected="true">列表</button>
+      <button role="tab">网格</button>
+    </div>
+  </div>
+
+  <!-- 3. 主体：按状态切换 -->
+  <section class="cb-body" aria-busy="false">
+    <!-- 加载 / 空 / 错误 / 数据 四选一 -->
+  </section>
+
+</main>
+```
+
+---
+
+## 模板 A · CRUD 列表页（最常用）
+
+四态齐全：**加载 / 空 / 错误 / 数据**。这是 AI 最常漏的地方。
+
+```html
+<section class="cb-body">
+
+  <!-- 加载态：骨架屏，尺寸必须与真实内容一致 -->
+  <div class="cb-listview" data-state="loading" hidden>
+    <div class="cb-skeleton-row">
+      <div class="cobalt-skeleton cb-sk-avatar"></div>
+      <div class="cb-sk-lines">
+        <div class="cobalt-skeleton cb-sk-l1"></div>
+        <div class="cobalt-skeleton cb-sk-l2"></div>
+      </div>
+    </div>
+    <!-- 重复 5 行 -->
+  </div>
+
+  <!-- 空态：文案必须区分类型 -->
+  <div class="cb-empty" data-state="empty" hidden>
+    <span class="fluent-icon">&#xE8FD;</span>
+    <p class="cb-empty-title">还没有部署记录</p>
+    <p class="cb-empty-desc">连接你的代码仓库后，每次推送都会自动触发一次部署。</p>
+    <button class="cb-btn cb-btn--accent">连接仓库</button>
+  </div>
+
+  <!-- 错误态 -->
+  <div class="cb-empty" data-state="error" hidden>
+    <span class="fluent-icon">&#xE783;</span>
+    <p class="cb-empty-title">无法加载部署记录</p>
+    <p class="cb-empty-desc">服务器返回 503。请稍后重试，若持续失败请联系管理员。</p>
+    <button class="cb-btn">重试</button>
+  </div>
+
+  <!-- 数据态 -->
+  <div class="cb-listview" data-state="ready" hidden>
+    <div class="cb-list-item" tabindex="0">
+      <span class="fluent-icon">&#xE8A5;</span>
+      <span class="cb-li-name">api-gateway</span>
+      <span class="cb-li-meta">rev_8f3a91</span>
+      <span class="cb-status cb-status--ok">运行中</span>
+      <button class="cb-btn cb-btn--subtle cb-btn--icon" aria-label="更多操作">
+        <span class="fluent-icon">&#xE712;</span>
+      </button>
+    </div>
+  </div>
+
+</section>
+```
+
+### 状态切换的 JS（照抄）
+
+```js
+const STATES = ['loading', 'empty', 'error', 'ready'];
+
+function setState(state) {
+  document.querySelectorAll('[data-state]').forEach(el => {
+    el.hidden = el.dataset.state !== state;
+  });
+  const body = document.querySelector('.cb-body');
+  if (body) body.setAttribute('aria-busy', state === 'loading');
+}
+
+// 关键：加载指示器延迟 300ms，避免闪烁
+async function load() {
+  const timer = setTimeout(() => setState('loading'), 300);
+  try {
+    const res = await fetch('/api/deployments');
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    clearTimeout(timer);
+    setState(data.length ? 'ready' : 'empty');
+  } catch (err) {
+    clearTimeout(timer);
+    setState('error');
+  }
+}
+```
+
+---
+
+## 模板 B · 表单页
+
+```html
+<form class="cb-form" novalidate>
+
+  <div class="cb-field">
+    <label for="name">服务名 <span class="cb-required" aria-hidden="true">*</span></label>
+    <input id="name" class="cb-input" name="name" required
+           aria-describedby="name-help" aria-invalid="false">
+    <p id="name-help" class="cb-help">仅允许小写字母与连字符</p>
+    <!-- 错误信息放在这里，初始隐藏 -->
+    <p class="cb-error" hidden>
+      <span class="fluent-icon">&#xE783;</span><span class="cb-error-text"></span>
+    </p>
+  </div>
+
+  <div class="cb-field">
+    <label for="port">端口</label>
+    <input id="port" class="cb-input" name="port" type="number"
+           inputmode="numeric" placeholder="8080">
+  </div>
+
+  <div class="cb-field">
+    <label for="env">环境</label>
+    <select id="env" class="cb-input" name="env">
+      <option value="prod">生产环境</option>
+      <option value="stage">预发环境</option>
+    </select>
+  </div>
+
+  <div class="cb-form-actions">
+    <button type="button" class="cb-btn">取消</button>
+    <button type="submit" class="cb-btn cb-btn--accent">保存</button>
+  </div>
+
+</form>
+```
+
+### 校验逻辑（照抄，注意时机）
+
+```js
+const form = document.querySelector('.cb-form');
+
+// 只在失焦时校验 —— 不要边打字边报错
+form.querySelectorAll('.cb-input').forEach(input => {
+  input.addEventListener('blur', () => validateField(input));
+  // 修正后立即清除错误，不等再次失焦
+  input.addEventListener('input', () => {
+    if (input.getAttribute('aria-invalid') === 'true') validateField(input);
+  });
+});
+
+function validateField(input) {
+  const field = input.closest('.cb-field');
+  const errEl = field.querySelector('.cb-error');
+  const errText = field.querySelector('.cb-error-text');
+
+  let msg = '';
+  if (input.required && !input.value.trim()) {
+    msg = '这一项是必填的';
+  } else if (input.name === 'port' && input.value) {
+    const n = Number(input.value);
+    if (!Number.isInteger(n) || n < 1024 || n > 65535) {
+      msg = '端口必须是 1024–65535 之间的数字';
+    }
+  }
+
+  if (msg) {
+    errText.textContent = msg;
+    errEl.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+    input.classList.add('cb-input--error');
+  } else {
+    errEl.hidden = true;
+    input.setAttribute('aria-invalid', 'false');
+    input.classList.remove('cb-input--error');
+  }
+  return !msg;
+}
+
+// 提交时校验全部，滚动到第一个错误
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const inputs = [...form.querySelectorAll('.cb-input')];
+  const invalid = inputs.filter(i => !validateField(i));
+  if (invalid.length) {
+    invalid[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    invalid[0].focus();
+    return;
+  }
+
+  const btn = form.querySelector('[type="submit"]');
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+
+  try {
+    const res = await fetch('/api/deployments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!res.ok) throw new Error(await res.text());
+    window.Cobalt.toast({ variant: 'success', title: '部署已创建' });
+  } catch (err) {
+    window.Cobalt.toast({
+      variant: 'error',
+      title: '创建失败',
+      message: err.message,
+      action: { label: '重试', onClick: () => form.requestSubmit() }
+    });
+  } finally {
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+  }
+});
+```
+
+---
+
+## 模板 C · 破坏性操作对话框
+
+三级判定，**不要一律用「确定要删除吗？」**：
+
+| 级别 | 场景 | 做法 |
+|---|---|---|
+| L1 可撤销 | 删除单条 | 直接执行 + Toast 带「撤销」（5s） |
+| L2 需确认 | 批量删除 | 二次确认对话框 |
+| L3 输入确认 | 删项目 / 清空数据 | 要求输入资源名 |
+
+```html
+<div class="cb-dialog-backdrop" role="presentation">
+  <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title" class="cb-dialog-title">删除项目 “api-gateway”？</h2>
+    <p class="cb-dialog-body">
+      这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。
+    </p>
+
+    <!-- L3：输入确认 -->
+    <div class="cb-field cb-dialog-confirm">
+      <label for="confirm">请输入 <code class="cobalt-mono">api-gateway</code> 以确认</label>
+      <input id="confirm" class="cb-input" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="cb-dialog-actions">
+      <button class="cb-btn" data-action="cancel">取消</button>
+      <button class="cb-btn cb-btn--danger" data-action="confirm" disabled>删除项目</button>
+    </div>
+  </div>
+</div>
+```
+
+---
+
+## 模板 D · 数据表格
+
+```html
+<div class="cb-datagrid">
+  <!-- 批量操作条：选中后替换表头，不叠加 -->
+  <div class="cb-bulkbar" hidden>
+    <span class="cb-bulkbar-count">已选 2 项</span>
+    <span class="cb-toolbar-spacer"></span>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
+  </div>
+
+  <table>
+    <caption class="cb-sr-only">部署记录</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="cb-col-check">
+          <input type="checkbox" aria-label="全选">
+        </th>
+        <th scope="col" aria-sort="descending">
+          服务 <span class="fluent-icon cb-sort-icon">&#xE70D;</span>
+        </th>
+        <th scope="col">状态</th>
+        <th scope="col" class="cb-num">请求数</th>
+        <th scope="col" class="cb-num">错误率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr aria-selected="true">
+        <td><input type="checkbox" checked aria-label="选择 api-gateway"></td>
+        <td>api-gateway</td>
+        <td><span class="cb-status cb-status--ok">运行中</span></td>
+        <td class="cb-num">1,284,930</td>
+        <td class="cb-num">0.02%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+---
+
+## 模板 E · Toast（瞬时反馈）
+
+```js
+window.Cobalt = window.Cobalt || {};
+
+Cobalt.toast = function ({ variant = 'info', title, message, action, duration }) {
+  const host = Cobalt._toastHost || (() => {
+    const el = document.createElement('div');
+    el.className = 'cb-toast-host';
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', '通知');
+    document.body.appendChild(el);
+    return (Cobalt._toastHost = el);
+  })();
+
+  const el = document.createElement('div');
+  el.className = `cb-toast cb-toast--${variant}`;
+  el.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+  el.setAttribute('aria-live', variant === 'error' ? 'assertive' : 'polite');
+
+  const body = document.createElement('div');
+  body.className = 'cb-toast-body';
+  if (title) {
+    const t = document.createElement('p');
+    t.className = 'cb-toast-title';
+    t.textContent = title;
+    body.appendChild(t);
+  }
+  if (message) {
+    const m = document.createElement('p');
+    m.className = 'cb-toast-message';
+    m.textContent = message;
+    body.appendChild(m);
+  }
+  if (action) {
+    const a = document.createElement('button');
+    a.className = 'cb-toast-action';
+    a.type = 'button';
+    a.textContent = action.label;
+    a.addEventListener('click', () => { action.onClick(); dismiss(); });
+    body.appendChild(a);
+  }
+  el.appendChild(body);
+
+  const close = document.createElement('button');
+  close.className = 'cb-toast-close';
+  close.type = 'button';
+  close.setAttribute('aria-label', '关闭通知');
+  close.innerHTML = '<span class="fluent-icon">&#xE711;</span>';
+  close.addEventListener('click', () => dismiss());
+  el.appendChild(close);
+
+  host.appendChild(el);
+
+  // 最多同时 3 条
+  while (host.children.length > 3) host.firstElementChild.remove();
+
+  // 有操作按钮时停留更久；悬停暂停
+  let remaining = duration ?? (action ? 8000 : 4000);
+  let timer = setTimeout(dismiss, remaining);
+  el.addEventListener('mouseenter', () => { clearTimeout(timer); });
+  el.addEventListener('mouseleave', () => { timer = setTimeout(dismiss, remaining); });
+
+  function dismiss() {
+    clearTimeout(timer);
+    if (!el.isConnected) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.remove();
+      return;
+    }
+    el.style.transition = 'opacity var(--duration-fast) var(--curve-accelerate-min),' +
+                          'transform var(--duration-fast) var(--curve-accelerate-min)';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(8px)';
+    el.addEventListener('transitionend', () => el.remove(), { once: true });
+  }
+
+  return { dismiss };
+};
+```
+
+---
+
+## 组件 CSS（一次写好，全局复用）
+
+上面各模板引用到的按钮、输入框、状态点等基础类，集中在这里：
+
+---
+
+## 自检清单（交付前逐项过）
+
+```
+[ ] python cobalt.py lint <你的目录>    → 0 error
+    （没有 Python 就人工过 AI-CONTRACT.md §6 的清单）
+[ ] Tab 键走一遍，焦点环处处可见
+[ ] 切 data-density="compact" 不破版
+[ ] 切 data-theme="dark" 正常
+[ ] 缩放到 200% 不破版
+[ ] 空 / 加载 / 错误三态都实现且尺寸一致
+[ ] 所有数字右对齐 + tabular-nums
+[ ] 按钮用动词，没有「确定」
+[ ] 错误信息含「原因 + 怎么办」
+[ ] 图标按钮都有 aria-label
+```
+
+---
+
+## 常见错误对照
+
+| AI 的默认输出 | Cobalt 的正确写法 |
+|---|---|
+| `background: #3b82f6` | `background: var(--accent-fill-default)` |
+| `font-semibold` on button | `font-weight: var(--font-weight-regular)`（400） |
+| `border-radius: 8px` on button | `var(--corner-control)`（4px） |
+| `transition: all .2s` | `transition: background-color var(--duration-faster) var(--curve-easy-ease)` |
+| `input:focus { outline: none; border-color: blue }` | `input:focus { outline: none; border-bottom-color: var(--accent-fill-default); background: var(--control-fill-input-active) }` |
+| `box-shadow: 0 1px 2px rgba(0,0,0,.1)` | `var(--shadow-card)`（两段式） |
+| `height: 32px` | `height: var(--control-height)` |
+| `<button>确定</button>` | `<button>保存</button>` |
+| 选中项 `background: #e5f0ff` | `var(--subtle-fill-secondary)` + 左侧 3×16 强调色胶囊 |
+| 状态用彩色胶囊标签 | 8px 方块色点 + 文字 |

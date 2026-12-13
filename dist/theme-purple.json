@@ -1,0 +1,31 @@
+{
+  "$name": "purple",
+  "seed": {
+    "light": "#6B2FA0",
+    "dark": "#C99BF0"
+  },
+  "light": {
+    "default": "#6B2FA0",
+    "secondary": "rgba(107,47,160,0.9)",
+    "tertiary": "rgba(107,47,160,0.8)",
+    "subtle": "rgba(107,47,160,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#461C6C",
+    "textSecondary": "#270F3C",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#A576EA",
+    "secondary": "rgba(165,118,234,0.9)",
+    "tertiary": "rgba(165,118,234,0.8)",
+    "subtle": "rgba(165,118,234,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#DCC7FA",
+    "textSecondary": "#DCC7FA",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

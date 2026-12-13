@@ -1,0 +1,31 @@
+{
+  "$name": "steel",
+  "seed": {
+    "light": "#106EBE",
+    "dark": "#3FA0E8"
+  },
+  "light": {
+    "default": "#106EBE",
+    "secondary": "rgba(16,110,190,0.9)",
+    "tertiary": "rgba(16,110,190,0.8)",
+    "subtle": "rgba(16,110,190,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#08487F",
+    "textSecondary": "#032746",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#72CAEE",
+    "secondary": "rgba(114,202,238,0.9)",
+    "tertiary": "rgba(114,202,238,0.8)",
+    "subtle": "rgba(114,202,238,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#C5ECFC",
+    "textSecondary": "#C5ECFC",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

@@ -1,0 +1,10 @@
+# 强制 LF。Windows 上编辑过的文件如果变成 CRLF，
+# 会和已发布的产物产生全文 diff，也会让哈希校验失败。
+* text=auto eol=lf
+
+# 明确二进制
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.woff binary
+*.woff2 binary

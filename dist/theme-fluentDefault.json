@@ -1,0 +1,31 @@
+{
+  "$name": "fluentDefault",
+  "seed": {
+    "light": "#005FB8",
+    "dark": "#60CDFF"
+  },
+  "light": {
+    "default": "#005FB8",
+    "secondary": "rgba(0,95,184,0.9)",
+    "tertiary": "rgba(0,95,184,0.8)",
+    "subtle": "rgba(0,95,184,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#003A71",
+    "textSecondary": "#001B33",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#61E2FF",
+    "secondary": "rgba(97,226,255,0.9)",
+    "tertiary": "rgba(97,226,255,0.8)",
+    "subtle": "rgba(97,226,255,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#C2F4FF",
+    "textSecondary": "#C2F4FF",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

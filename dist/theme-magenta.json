@@ -1,0 +1,31 @@
+{
+  "$name": "magenta",
+  "seed": {
+    "light": "#B33A8C",
+    "dark": "#F5A3D0"
+  },
+  "light": {
+    "default": "#B33A8C",
+    "secondary": "rgba(179,58,140,0.9)",
+    "tertiary": "rgba(179,58,140,0.8)",
+    "subtle": "rgba(179,58,140,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#802563",
+    "textSecondary": "#52163F",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#F070C7",
+    "secondary": "rgba(240,112,199,0.9)",
+    "tertiary": "rgba(240,112,199,0.8)",
+    "subtle": "rgba(240,112,199,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#FCC5EA",
+    "textSecondary": "#FCC5EA",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

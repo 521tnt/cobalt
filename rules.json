@@ -1,0 +1,192 @@
+{
+  "$schema": "cobalt-rules/1",
+  "$description": "Cobalt lint 规则（数据驱动）。项目可在 cobalt-local/rules.json 里追加或覆盖，无需改 Python 代码。",
+  "$ruleFormat": {
+    "id": "规则名，用于 cobalt-ignore 引用",
+    "severity": "error | warning | info",
+    "message": "给人看的一句话",
+    "hint": "怎么改。指向规范章节",
+    "scope": "line（默认，逐行）| file（整文件）",
+    "pattern": "scope=line 时：要匹配的正则",
+    "capture": "若做数值比较，取第几个捕获组（1 开始）",
+    "compare": "{op: gt|lt|gte|lte|eq, value: 数字}",
+    "unlessMatch": [
+      "本行若也命中这些正则则跳过"
+    ],
+    "unlessFile": [
+      "文件名命中这些正则则整个文件跳过"
+    ],
+    "unlessSelector": [
+      "所在 CSS 选择器命中则跳过（如 chip 允许全圆角）"
+    ],
+    "contextLines": "命中后还需再看后续 N 行（如 focus 环查找）",
+    "contextRequire": "后续 N 行里必须出现这个正则，否则才报",
+    "when": "scope=file 时：文件命中此正则才检查",
+    "require": "scope=file 时：文件里必须出现这个正则，缺失则报",
+    "minLength": "scope=file 时，文件小于此字节数则跳过（避免误报小文件）"
+  },
+  "rules": [
+    {
+      "id": "no-hardcoded-color",
+      "severity": "error",
+      "message": "硬编码颜色，应改用 token",
+      "hint": "例如 var(--accent-fill-default) / var(--text-fill-primary)。见硬约束 1",
+      "pattern": "#[0-9a-fA-F]{3,8}\\b|rgba?\\([^)]*\\)|hsla?\\([^)]*\\)",
+      "unlessMatch": [
+        "url\\(",
+        "^\\s*--[\\w-]+\\s*:",
+        "rgba?\\(\\s*(0\\s*,\\s*0\\s*,\\s*0|255\\s*,\\s*255\\s*,\\s*255)\\s*[,)]"
+      ],
+      "unlessFile": [
+        "tokens\\.css$",
+        "theme-.*\\.json$",
+        "verify\\.html$",
+        "cobalt\\.py$",
+        "(build|lint|test)\\.mjs$"
+      ]
+    },
+    {
+      "id": "no-inline-color-style",
+      "severity": "error",
+      "message": "行内 style 设置颜色",
+      "hint": "改用 class + token。见禁止清单",
+      "pattern": "style\\s*=\\s*[\"'][^\"']*(?:color|background)\\s*:",
+      "unlessMatch": [
+        "var\\(",
+        "gradient"
+      ]
+    },
+    {
+      "id": "no-transition-all",
+      "severity": "error",
+      "message": "禁止 transition: all",
+      "hint": "明确列出属性，例如 transition: background-color var(--duration-faster) var(--curve-easy-ease)。见硬约束 2",
+      "pattern": "transition\\s*:\\s*all\\b"
+    },
+    {
+      "id": "no-transition-all-tailwind",
+      "severity": "error",
+      "message": "禁止 Tailwind 的 transition-all",
+      "hint": "用 transition-colors / transition-transform",
+      "pattern": "\\btransition-all\\b"
+    },
+    {
+      "id": "no-font-weight-500-700",
+      "severity": "error",
+      "message": "字重只能是 400 或 600",
+      "hint": "Cobalt 没有 500 和 700。见硬约束 3",
+      "pattern": "font-weight\\s*:\\s*(500|700|800|900|bold|bolder)\\b"
+    },
+    {
+      "id": "no-font-weight-500-700-tailwind",
+      "severity": "error",
+      "message": "Tailwind 字重类只能是 font-normal 或 font-semibold",
+      "hint": "不用 font-medium / font-bold",
+      "pattern": "\\bfont-(medium|bold|extrabold|black|light|thin)\\b"
+    },
+    {
+      "id": "no-outline-none-without-focus-ring",
+      "severity": "error",
+      "message": "outline: none 必须配 box-shadow 焦点环",
+      "hint": "写成 outline: none; box-shadow: var(--focus-ring)。见硬约束 4",
+      "pattern": "outline\\s*:\\s*(none|0)\\b",
+      "contextLines": 4,
+      "contextRequire": "box-shadow"
+    },
+    {
+      "id": "no-focus-visible-removed-tailwind",
+      "severity": "error",
+      "message": "禁止移除焦点环的 Tailwind 类",
+      "hint": "用 focus-visible:ring-2",
+      "pattern": "\\bfocus(-visible)?:outline-none\\b"
+    },
+    {
+      "id": "no-radius-over-8",
+      "severity": "error",
+      "message": "圆角不得超过 8px",
+      "hint": "控件用 var(--corner-control)（4px），浮层用 var(--corner-overlay)（8px）。见硬约束 5",
+      "pattern": "border-radius\\s*:\\s*(\\d+(?:\\.\\d+)?)px",
+      "capture": 1,
+      "compare": {
+        "op": "gt",
+        "value": 8,
+        "butLessThan": 999
+      },
+      "unlessSelector": [
+        "chip",
+        "avatar",
+        "badge",
+        "pill",
+        "toggle",
+        "switch",
+        "dot",
+        "ring",
+        "radio"
+      ]
+    },
+    {
+      "id": "no-radius-over-8-tailwind",
+      "severity": "error",
+      "message": "Tailwind 圆角类不得超过 rounded-lg",
+      "hint": "rounded-sm / rounded（4px）/ rounded-lg（8px）",
+      "pattern": "\\brounded-(xl|2xl|3xl)\\b"
+    },
+    {
+      "id": "no-hardcoded-control-height",
+      "severity": "warning",
+      "message": "控件高度写死，密度切换会失效",
+      "hint": "用 var(--control-height) / var(--control-height-sm)。见第四节",
+      "pattern": "(?<!min-)(?<!max-)height\\s*:\\s*(20|24|28|32|40)px",
+      "unlessMatch": [
+        "width\\s*:\\s*\\d+px"
+      ]
+    },
+    {
+      "id": "no-hardcoded-icon-color",
+      "severity": "warning",
+      "message": "图标颜色应跟随 currentColor",
+      "hint": "不要给 svg/icon 写死 color，让它继承父级",
+      "pattern": "(?:^|\\s)(?:fill|stroke)\\s*:\\s*#[0-9a-fA-F]{3,8}",
+      "unlessMatch": [
+        "currentColor"
+      ]
+    },
+    {
+      "id": "interactive-needs-focus",
+      "scope": "file",
+      "severity": "warning",
+      "message": "交互元素缺少焦点样式",
+      "hint": "五态齐全：Rest / Hover / Pressed / Focus / Disabled。见硬约束 10",
+      "when": "\\.(btn|button)[\\w-]*\\s*\\{",
+      "require": ":focus"
+    },
+    {
+      "id": "interactive-needs-disabled",
+      "scope": "file",
+      "severity": "warning",
+      "message": "交互元素缺少禁用态",
+      "hint": "五态齐全：Rest / Hover / Pressed / Focus / Disabled。见硬约束 10",
+      "when": "\\.(btn|button)[\\w-]*\\s*\\{",
+      "require": ":disabled|\\[disabled\\]|\\[aria-disabled"
+    },
+    {
+      "id": "table-numeric-alignment",
+      "scope": "file",
+      "severity": "warning",
+      "message": "表格建议显式声明数字列对齐",
+      "hint": "数字列右对齐 + font-variant-numeric: tabular-nums。见硬约束 9",
+      "when": "<table|<thead|<td|\\.datagrid|\\.table",
+      "require": "tabular-nums"
+    },
+    {
+      "id": "page-uses-density-tokens",
+      "scope": "file",
+      "severity": "warning",
+      "message": "页面未使用密度 token",
+      "hint": "页面内边距用 var(--density-page-padding)，字号用 var(--density-font-size)",
+      "whenFile": "\\.(html|vue|svelte|jsx|tsx|erb|twig|jinja|j2|tmpl|gohtml)$",
+      "require": "--density-",
+      "minLength": 2000
+    }
+  ]
+}

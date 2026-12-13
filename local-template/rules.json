@@ -1,0 +1,28 @@
+{
+  "$note": [
+    "项目专属的 lint 规则。本文件不会被上游更新覆盖。",
+    "格式与 cobalt/rules.json 完全一致，见其中 $ruleFormat。",
+    "改完跑：python cobalt/cobalt.py lint <你的目录>"
+  ],
+  "disable": [
+    "page-uses-density-tokens"
+  ],
+  "rules": [
+    {
+      "id": "no-raw-px-in-spacing",
+      "severity": "warning",
+      "message": "本项目不允许写死间距，必须用 var(--space-N)",
+      "hint": "例如 var(--space-4)",
+      "pattern": "\\b(?:margin|padding)\\s*:\\s*\\d+px"
+    },
+    {
+      "id": "no-danger-button-without-hover",
+      "severity": "error",
+      "message": "危险按钮必须显式定义 :hover（否则 .btn:hover 会覆盖背景色）",
+      "hint": "补 .btn--danger:hover { background: var(--system-critical-hover) }",
+      "pattern": "btn--danger\\s*\\{",
+      "contextLines": 8,
+      "contextRequire": "danger:hover|danger:active"
+    }
+  ]
+}

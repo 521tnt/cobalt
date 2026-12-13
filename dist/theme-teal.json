@@ -1,0 +1,31 @@
+{
+  "$name": "teal",
+  "seed": {
+    "light": "#0B6A6A",
+    "dark": "#4FD1C5"
+  },
+  "light": {
+    "default": "#0B6A6A",
+    "secondary": "rgba(11,106,106,0.9)",
+    "tertiary": "rgba(11,106,106,0.8)",
+    "subtle": "rgba(11,106,106,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#032A2A",
+    "textSecondary": "#000000",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#81DFCA",
+    "secondary": "rgba(129,223,202,0.9)",
+    "tertiary": "rgba(129,223,202,0.8)",
+    "subtle": "rgba(129,223,202,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#CBF6EC",
+    "textSecondary": "#CBF6EC",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}

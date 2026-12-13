@@ -1,0 +1,527 @@
+/* ==========================================================================
+   Cobalt Design Language — Web 产物
+   --------------------------------------------------------------------------
+   由 core.json + platform/web.json 生成，请勿手改。
+   重新生成：python adapt.py web
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 字体 ---- */
+  --font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, "PingFang SC", "Microsoft YaHei UI";
+  --font-family-display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui;
+  --font-family-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --font-family-icon: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+
+  /* ---- 字号阶梯 ---- */
+  --font-size-caption: 12px;
+  --line-height-caption: 16px;
+  --font-size-body: 14px;
+  --line-height-body: 20px;
+  --font-size-body-strong: 14px;
+  --line-height-body-strong: 20px;
+  --font-size-body-large: 18px;
+  --line-height-body-large: 24px;
+  --font-size-subtitle: 20px;
+  --line-height-subtitle: 28px;
+  --font-size-title: 28px;
+  --line-height-title: 36px;
+  --font-size-title-large: 40px;
+  --line-height-title-large: 52px;
+  --font-size-display: 68px;
+  --line-height-display: 92px;
+
+  /* ---- 间距 ---- */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---- 圆角 ---- */
+  --corner-control: 4px;
+  --corner-overlay: 8px;
+  --corner-window: 8px;
+  --corner-circle: 999px;
+
+  /* ---- 描边 ---- */
+  --stroke-thickness: 1px;
+  --focus-outer-thickness: 2px;
+  --focus-inner-thickness: 1px;
+
+  /* ---- 尺寸 ---- */
+  --control-height-sm: 24px;
+  --control-height: 32px;
+  --control-height-lg: 40px;
+  --chip-height: 28px;
+  --list-item-height: 40px;
+  --list-item-height-dense: 32px;
+  --navigation-item-height: 36px;
+  --navigation-pane-width: 320px;
+  --navigation-pane-compact: 48px;
+  --stroke-thickness: 1px;
+  --focus-outer-thickness: 2px;
+  --focus-inner-thickness: 1px;
+
+  /* ---- 密度（默认） ---- */
+  --control-height-sm: 24px;
+  --control-height: 32px;
+  --control-height-lg: 40px;
+  --chip-height: 28px;
+  --list-item-height-dense: 32px;
+  --list-item-height: 40px;
+  --navigation-item-height: 36px;
+  --density-padding-x: 12px;
+  --density-font-size: 14px;
+  --density-page-padding: 24px;
+  --density-card-padding: 12px;
+  --density-gap: 8px;
+
+  /* ---- 阴影 ---- */
+  --shadow-card: 0 2px 4px rgba(0,0,0,0.04), 0 0 2px rgba(0,0,0,0.06);
+  --shadow-flyout: 0 8px 16px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+  --shadow-dialog: 0 32px 64px rgba(0,0,0,0.24), 0 2px 21px rgba(0,0,0,0.14);
+  --shadow-tooltip: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+  --shadow-drawer: -8px 0 32px rgba(0,0,0,0.18), -2px 0 4px rgba(0,0,0,0.08);
+  --shadow-sticky: 0 2px 8px rgba(0,0,0,0.08);
+
+  /* ---- 动效 ---- */
+  --duration-ultra-fast: 50ms;
+  --duration-faster: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-gentle: 250ms;
+  --duration-slow: 300ms;
+  --duration-slower: 400ms;
+
+  --curve-accelerate-max: cubic-bezier(1, 0, 1, 1);
+  --curve-accelerate-mid: cubic-bezier(0.7, 0, 1, 0.5);
+  --curve-accelerate-min: cubic-bezier(0.8, 0, 1, 1);
+  --curve-decelerate-max: cubic-bezier(0, 0, 0, 1);
+  --curve-decelerate-mid: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --curve-decelerate-min: cubic-bezier(0.33, 0, 0.1, 1);
+  --curve-easy-ease: cubic-bezier(0.33, 0, 0.67, 1);
+  --curve-linear: cubic-bezier(0, 0, 1, 1);
+
+  /* ---- 图表 ---- */
+  --chart-1: #005FB8;
+  --chart-2: #C42B1C;
+  --chart-3: #0F7B0F;
+  --chart-4: #9D5D00;
+  --chart-5: #6B2FA0;
+  --chart-6: #0B6A6A;
+  --chart-7: #B33A8C;
+  --chart-8: #5A6B1F;
+  --chart-9: #2F3FA0;
+  --chart-10: #7A4A21;
+  --chart-sequential-0: #EBF3FB;
+  --chart-sequential-1: #C3DDF5;
+  --chart-sequential-2: #8CBEE8;
+  --chart-sequential-3: #4E96D6;
+  --chart-sequential-4: #1A6FBF;
+  --chart-sequential-5: #005FB8;
+
+  /* ---- 层级 ---- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-overlay: 200;
+  --z-drawer: 250;
+  --z-dialog: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+  --z-palette: 600;
+
+  /* ---- 焦点环（Web 支持双圈） ---- */
+  --focus-ring: 0 0 0 var(--focus-inner-thickness) var(--focus-stroke-inner),
+                0 0 0 calc(var(--focus-inner-thickness) + var(--focus-outer-thickness)) var(--focus-stroke-outer);
+  --acrylic-blur: blur(30px) saturate(125%);
+
+  /* ---- 布局 ---- */
+  --grid-columns: 12;
+  --grid-gutter: 16px;
+  --grid-margin: 24px;
+  --content-max: 1440px;
+  --content-reading: 720px;
+  --pane-min: 240px;
+  --pane-max: 480px;
+
+  /* ---- 主题：亮色 ---- */
+  --accent-fill-default: #005FB8;
+  --accent-fill-secondary: rgba(0,95,184,0.9);
+  --accent-fill-tertiary: rgba(0,95,184,0.8);
+  --accent-fill-disabled: rgba(0,0,0,0.2161);
+  --accent-fill-subtle: rgba(0,95,184,0.08);
+  --accent-text-primary: #003E92;
+  --accent-text-secondary: #001A68;
+  --text-on-accent-primary: #FFFFFF;
+  --text-on-accent-secondary: rgba(255,255,255,0.7);
+  --text-on-accent-disabled: rgba(255,255,255,0.5302);
+  --control-stroke-on-accent-default: rgba(255,255,255,0.08);
+  --control-stroke-on-accent-secondary: rgba(0,0,0,0.4);
+  --control-stroke-on-accent-tertiary: rgba(0,0,0,0.2161);
+  --control-stroke-on-accent-disabled: rgba(0,0,0,0.0578);
+  --text-fill-primary: rgba(0,0,0,0.8956);
+  --text-fill-secondary: rgba(0,0,0,0.6063);
+  --text-fill-tertiary: rgba(0,0,0,0.4458);
+  --text-fill-disabled: rgba(0,0,0,0.3614);
+  --text-fill-on-image: #FFFFFF;
+  --control-fill-default: rgba(255,255,255,0.7);
+  --control-fill-secondary: rgba(249,249,249,0.5);
+  --control-fill-tertiary: rgba(249,249,249,0.3);
+  --control-fill-disabled: rgba(249,249,249,0.3);
+  --control-fill-transparent: rgba(0,0,0,0.0);
+  --control-fill-input-active: #FFFFFF;
+  --control-stroke-default: rgba(0,0,0,0.0578);
+  --control-stroke-secondary: rgba(0,0,0,0.1622);
+  --card-background-default: rgba(255,255,255,0.7);
+  --card-background-secondary: rgba(246,246,246,0.5);
+  --card-stroke-default: rgba(0,0,0,0.0578);
+  --solid-background-base: #F3F3F3;
+  --solid-background-secondary: #EEEEEE;
+  --solid-background-tertiary: #F9F9F9;
+  --solid-background-quarternary: #FFFFFF;
+  --solid-background-base-alt: #DADADA;
+  --layer-fill-default: rgba(255,255,255,0.5);
+  --layer-on-acrylic-fill-default: rgba(255,255,255,0.4);
+  --layer-alt-fill-default: rgba(0,0,0,0.0241);
+  --layer-on-mica-base-alt-default: rgba(255,255,255,0.7);
+  --subtle-fill-transparent: rgba(0,0,0,0.0);
+  --subtle-fill-secondary: rgba(0,0,0,0.0373);
+  --subtle-fill-tertiary: rgba(0,0,0,0.0241);
+  --divider-stroke-default: rgba(0,0,0,0.0803);
+  --system-success: #0F7B0F;
+  --system-caution: #9D5D00;
+  --system-critical: #C42B1C;
+  --system-critical-hover: #A82215;
+  --system-critical-active: #8C1C11;
+  --system-neutral: rgba(0,0,0,0.6063);
+  --system-attention: #005FB8;
+  --system-success-background: #DFF6DD;
+  --system-caution-background: #FFF4CE;
+  --system-critical-background: #FDE7E9;
+  --system-neutral-background: rgba(0,0,0,0.0605);
+  --system-solid-neutral: #8A8A8A;
+  --system-solid-neutral-background: #F3F3F3;
+  --focus-stroke-outer: rgba(0,0,0,0.8956);
+  --focus-stroke-inner: rgb(255,255,255);
+  --acrylic-background-default: rgba(252,252,252,0.85);
+  --acrylic-background-base: rgba(243,243,243,0.9);
+  --smoke-fill-default: rgba(0,0,0,0.3);
+}
+
+/* ==========================================================================
+   密度模式
+   ========================================================================== */
+
+[data-density="compact"] {
+  --control-height-sm: 20px;
+  --control-height: 24px;
+  --control-height-lg: 32px;
+  --chip-height: 24px;
+  --list-item-height-dense: 24px;
+  --list-item-height: 28px;
+  --navigation-item-height: 28px;
+  --density-padding-x: 8px;
+  --density-font-size: 12px;
+  --density-page-padding: 16px;
+  --density-card-padding: 8px;
+  --density-gap: 6px;
+}
+
+[data-density="spacious"] {
+  --control-height-sm: 32px;
+  --control-height: 40px;
+  --control-height-lg: 48px;
+  --chip-height: 32px;
+  --list-item-height-dense: 40px;
+  --list-item-height: 48px;
+  --navigation-item-height: 44px;
+  --density-padding-x: 16px;
+  --density-font-size: 14px;
+  --density-page-padding: 32px;
+  --density-card-padding: 16px;
+  --density-gap: 12px;
+}
+
+/* ==========================================================================
+   暗色主题
+   ========================================================================== */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --accent-fill-default: #60CDFF;
+  --accent-fill-secondary: rgba(96,205,255,0.9);
+  --accent-fill-tertiary: rgba(96,205,255,0.8);
+  --accent-fill-disabled: rgba(255,255,255,0.1581);
+  --accent-fill-subtle: rgba(96,205,255,0.1);
+  --accent-text-primary: #99EBFF;
+  --accent-text-secondary: #99EBFF;
+  --text-on-accent-primary: #000000;
+  --text-on-accent-secondary: rgba(0,0,0,0.5);
+  --text-on-accent-disabled: rgba(255,255,255,0.5302);
+  --control-stroke-on-accent-default: rgba(255,255,255,0.08);
+  --control-stroke-on-accent-secondary: rgba(0,0,0,0.14);
+  --control-stroke-on-accent-tertiary: rgba(0,0,0,0.2161);
+  --control-stroke-on-accent-disabled: rgba(0,0,0,0.0578);
+  --text-fill-primary: rgb(255,255,255);
+  --text-fill-secondary: rgba(255,255,255,0.786);
+  --text-fill-tertiary: rgba(255,255,255,0.5442);
+  --text-fill-disabled: rgba(255,255,255,0.3628);
+  --text-fill-on-image: #FFFFFF;
+  --control-fill-default: rgba(255,255,255,0.0605);
+  --control-fill-secondary: rgba(255,255,255,0.0837);
+  --control-fill-tertiary: rgba(255,255,255,0.0326);
+  --control-fill-disabled: rgba(255,255,255,0.0419);
+  --control-fill-transparent: rgba(0,0,0,0.0);
+  --control-fill-input-active: #1E1E1E;
+  --control-stroke-default: rgba(255,255,255,0.0698);
+  --control-stroke-secondary: rgba(255,255,255,0.0698);
+  --card-background-default: rgba(255,255,255,0.0512);
+  --card-background-secondary: rgba(255,255,255,0.0326);
+  --card-stroke-default: rgba(0,0,0,0.1);
+  --solid-background-base: #202020;
+  --solid-background-secondary: #1C1C1C;
+  --solid-background-tertiary: #282828;
+  --solid-background-quarternary: #2C2C2C;
+  --solid-background-base-alt: #0A0A0A;
+  --layer-fill-default: rgba(58,58,58,0.3);
+  --layer-on-acrylic-fill-default: rgba(255,255,255,0.0);
+  --layer-alt-fill-default: rgba(255,255,255,0.0);
+  --layer-on-mica-base-alt-default: rgba(58,58,58,0.3);
+  --subtle-fill-transparent: rgba(0,0,0,0.0);
+  --subtle-fill-secondary: rgba(255,255,255,0.0605);
+  --subtle-fill-tertiary: rgba(255,255,255,0.0419);
+  --divider-stroke-default: rgba(255,255,255,0.0837);
+  --system-success: #6CCB5F;
+  --system-caution: #FCE100;
+  --system-critical: #FF99A4;
+  --system-critical-hover: #FFB3BB;
+  --system-critical-active: #FFC9CF;
+  --system-neutral: rgba(255,255,255,0.786);
+  --system-attention: #60CDFF;
+  --system-success-background: #393D1B;
+  --system-caution-background: #433519;
+  --system-critical-background: #442726;
+  --system-neutral-background: rgba(255,255,255,0.0605);
+  --system-solid-neutral: #9D9D9D;
+  --system-solid-neutral-background: #2E2E2E;
+  --focus-stroke-outer: rgb(255,255,255);
+  --focus-stroke-inner: rgba(0,0,0,0.8956);
+  --acrylic-background-default: rgba(44,44,44,0.85);
+  --acrylic-background-base: rgba(32,32,32,0.9);
+  --smoke-fill-default: rgba(0,0,0,0.3);
+
+  --shadow-card: 0 2px 4px rgba(0,0,0,0.24), 0 0 2px rgba(0,0,0,0.28);
+  --shadow-flyout: 0 8px 16px rgba(0,0,0,0.42), 0 0 2px rgba(0,0,0,0.36);
+  --shadow-dialog: 0 32px 64px rgba(0,0,0,0.56), 0 2px 21px rgba(0,0,0,0.42);
+  --shadow-tooltip: 0 4px 8px rgba(0,0,0,0.42), 0 0 2px rgba(0,0,0,0.36);
+  --shadow-drawer: -8px 0 32px rgba(0,0,0,0.48), -2px 0 4px rgba(0,0,0,0.32);
+  --shadow-sticky: 0 2px 8px rgba(0,0,0,0.32);
+
+  --chart-1: #60CDFF;
+  --chart-2: #FF99A4;
+  --chart-3: #6CCB5F;
+  --chart-4: #FCE100;
+  --chart-5: #C99BF0;
+  --chart-6: #4FD1C5;
+  --chart-7: #F5A3D0;
+  --chart-8: #B8CC6A;
+  --chart-9: #9BA6F0;
+  --chart-10: #D9A87A;
+  --chart-sequential-0: #0A1F33;
+  --chart-sequential-1: #0E3251;
+  --chart-sequential-2: #14486F;
+  --chart-sequential-3: #1C6191;
+  --chart-sequential-4: #3E93C4;
+  --chart-sequential-5: #60CDFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --accent-fill-default: #60CDFF;
+    --accent-fill-secondary: rgba(96,205,255,0.9);
+    --accent-fill-tertiary: rgba(96,205,255,0.8);
+    --accent-fill-disabled: rgba(255,255,255,0.1581);
+    --accent-fill-subtle: rgba(96,205,255,0.1);
+    --accent-text-primary: #99EBFF;
+    --accent-text-secondary: #99EBFF;
+    --text-on-accent-primary: #000000;
+    --text-on-accent-secondary: rgba(0,0,0,0.5);
+    --text-on-accent-disabled: rgba(255,255,255,0.5302);
+    --control-stroke-on-accent-default: rgba(255,255,255,0.08);
+    --control-stroke-on-accent-secondary: rgba(0,0,0,0.14);
+    --control-stroke-on-accent-tertiary: rgba(0,0,0,0.2161);
+    --control-stroke-on-accent-disabled: rgba(0,0,0,0.0578);
+    --text-fill-primary: rgb(255,255,255);
+    --text-fill-secondary: rgba(255,255,255,0.786);
+    --text-fill-tertiary: rgba(255,255,255,0.5442);
+    --text-fill-disabled: rgba(255,255,255,0.3628);
+    --text-fill-on-image: #FFFFFF;
+    --control-fill-default: rgba(255,255,255,0.0605);
+    --control-fill-secondary: rgba(255,255,255,0.0837);
+    --control-fill-tertiary: rgba(255,255,255,0.0326);
+    --control-fill-disabled: rgba(255,255,255,0.0419);
+    --control-fill-transparent: rgba(0,0,0,0.0);
+    --control-fill-input-active: #1E1E1E;
+    --control-stroke-default: rgba(255,255,255,0.0698);
+    --control-stroke-secondary: rgba(255,255,255,0.0698);
+    --card-background-default: rgba(255,255,255,0.0512);
+    --card-background-secondary: rgba(255,255,255,0.0326);
+    --card-stroke-default: rgba(0,0,0,0.1);
+    --solid-background-base: #202020;
+    --solid-background-secondary: #1C1C1C;
+    --solid-background-tertiary: #282828;
+    --solid-background-quarternary: #2C2C2C;
+    --solid-background-base-alt: #0A0A0A;
+    --layer-fill-default: rgba(58,58,58,0.3);
+    --layer-on-acrylic-fill-default: rgba(255,255,255,0.0);
+    --layer-alt-fill-default: rgba(255,255,255,0.0);
+    --layer-on-mica-base-alt-default: rgba(58,58,58,0.3);
+    --subtle-fill-transparent: rgba(0,0,0,0.0);
+    --subtle-fill-secondary: rgba(255,255,255,0.0605);
+    --subtle-fill-tertiary: rgba(255,255,255,0.0419);
+    --divider-stroke-default: rgba(255,255,255,0.0837);
+    --system-success: #6CCB5F;
+    --system-caution: #FCE100;
+    --system-critical: #FF99A4;
+    --system-critical-hover: #FFB3BB;
+    --system-critical-active: #FFC9CF;
+    --system-neutral: rgba(255,255,255,0.786);
+    --system-attention: #60CDFF;
+    --system-success-background: #393D1B;
+    --system-caution-background: #433519;
+    --system-critical-background: #442726;
+    --system-neutral-background: rgba(255,255,255,0.0605);
+    --system-solid-neutral: #9D9D9D;
+    --system-solid-neutral-background: #2E2E2E;
+    --focus-stroke-outer: rgb(255,255,255);
+    --focus-stroke-inner: rgba(0,0,0,0.8956);
+    --acrylic-background-default: rgba(44,44,44,0.85);
+    --acrylic-background-base: rgba(32,32,32,0.9);
+    --smoke-fill-default: rgba(0,0,0,0.3);
+
+    --shadow-card: 0 2px 4px rgba(0,0,0,0.24), 0 0 2px rgba(0,0,0,0.28);
+    --shadow-flyout: 0 8px 16px rgba(0,0,0,0.42), 0 0 2px rgba(0,0,0,0.36);
+    --shadow-dialog: 0 32px 64px rgba(0,0,0,0.56), 0 2px 21px rgba(0,0,0,0.42);
+    --shadow-tooltip: 0 4px 8px rgba(0,0,0,0.42), 0 0 2px rgba(0,0,0,0.36);
+    --shadow-drawer: -8px 0 32px rgba(0,0,0,0.48), -2px 0 4px rgba(0,0,0,0.32);
+    --shadow-sticky: 0 2px 8px rgba(0,0,0,0.32);
+
+    --chart-1: #60CDFF;
+    --chart-2: #FF99A4;
+    --chart-3: #6CCB5F;
+    --chart-4: #FCE100;
+    --chart-5: #C99BF0;
+    --chart-6: #4FD1C5;
+    --chart-7: #F5A3D0;
+    --chart-8: #B8CC6A;
+    --chart-9: #9BA6F0;
+    --chart-10: #D9A87A;
+    --chart-sequential-0: #0A1F33;
+    --chart-sequential-1: #0E3251;
+    --chart-sequential-2: #14486F;
+    --chart-sequential-3: #1C6191;
+    --chart-sequential-4: #3E93C4;
+    --chart-sequential-5: #60CDFF;
+  }
+}
+
+/* ==========================================================================
+   高对比度
+   ========================================================================== */
+
+@media (prefers-contrast: more) {
+  :root {
+    --control-stroke-default: currentColor;
+    --control-stroke-secondary: currentColor;
+    --divider-stroke-default: currentColor;
+    --text-fill-secondary: var(--text-fill-primary);
+    --text-fill-tertiary: var(--text-fill-primary);
+    --shadow-card: none;
+    --shadow-flyout: none;
+    --shadow-tooltip: none;
+    --shadow-sticky: none;
+  }
+}
+
+/* ==========================================================================
+   基础层
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--font-family);
+  font-size: var(--density-font-size);
+  line-height: var(--line-height-body);
+  color: var(--text-fill-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background: var(--solid-background-base);
+  color: var(--text-fill-primary);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--corner-control);
+}
+
+::selection {
+  background: var(--accent-fill-default);
+  color: var(--text-on-accent-primary);
+}
+
+.fluent-icon {
+  font-family: var(--font-family-icon);
+  font-weight: 400; font-style: normal; font-size: 20px;
+  line-height: 1; display: inline-block;
+}
+
+.cobalt-num { font-variant-numeric: tabular-nums; }
+.cobalt-mono {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes cobalt-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.cobalt-skeleton {
+  background: linear-gradient(90deg,
+    var(--subtle-fill-secondary) 25%,
+    var(--subtle-fill-tertiary) 37%,
+    var(--subtle-fill-secondary) 63%);
+  background-size: 200% 100%;
+  animation: cobalt-shimmer 1.6s cubic-bezier(0, 0, 1, 1) infinite;
+  border-radius: var(--corner-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cobalt-skeleton { animation: none; }
+}

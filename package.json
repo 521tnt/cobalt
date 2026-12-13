@@ -1,0 +1,19 @@
+{
+  "name": "cobalt-design-language",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cobalt 设计语言 —— WinUI 3 / Fluent 2 基线 + 多产品扩展层。注意：使用本设计系统不需要 Node，只需要 tokens.css。本文件仅为可选的 Node 工具提供便捷入口。",
+  "scripts": {
+    "build": "python adapt.py web",
+    "check": "python cobalt.py check",
+    "lint": "node lint.mjs src",
+    "test": "node test.mjs"
+  },
+  "files": [
+    "tokens.css",
+    "tokens.json",
+    "dist"
+  ],
+  "comment": "等价的 Python 实现见 cobalt.py（零依赖，更通用）：python cobalt.py build|lint|check|test"
+}

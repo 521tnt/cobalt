@@ -1,0 +1,66 @@
+{
+  "$platform": "web",
+  "$name": "Web / 浏览器（HTML + CSS）",
+  "$description": "能力最完整的平台。所有 Cobalt 特性都可原样实现，无降级。",
+
+  "capabilities": {
+    "mica": { "value": false, "note": "需要 Windows 桌面窗口合成器，浏览器没有" },
+    "acrylic": { "value": true, "note": "用 backdrop-filter 近似，不是系统级材质" },
+    "backdropBlur": { "value": true },
+    "boxShadow": { "value": true },
+    "multiLayerShadow": { "value": true, "note": "支持两段式阴影" },
+    "innerShadow": { "value": true },
+    "doubleFocusRing": { "value": true, "note": "两层 box-shadow" },
+    "borderRadius": { "value": true },
+    "perCornerRadius": { "value": true },
+    "gradient": { "value": true },
+    "opacity": { "value": true }
+  },
+
+  "mechanisms": {
+    "cssVariables": { "value": true },
+    "mediaQueries": { "value": true },
+    "fontVariantNumeric": { "value": true, "note": "tabular-nums 对齐数字" }
+  },
+
+  "fallbacks": {
+    "mica": {
+      "$strategy": "solid",
+      "$reason": "浏览器拿不到桌面壁纸，无法合成。用 solid-background-base 平替，色值与原 Mica 基准一致。",
+      "map": {
+        "mica": "{solid-background-base}",
+        "micaAlt": "{solid-background-secondary}"
+      }
+    }
+  },
+
+  "units": {
+    "fontSize": "px",
+    "spacing": "px",
+    "radius": "px",
+    "strokeWidth": "px",
+    "duration": "ms",
+    "letterSpacing": "em"
+  },
+
+  "motion": {
+    "curveFormat": "cubic-bezier-string",
+    "$note": "由 core.json 的控制点数值拼成 cubic-bezier(a,b,c,d)"
+  },
+
+  "font": {
+    "familyFormat": "css-stack",
+    "$note": "primary + fallback 用逗号连接"
+  },
+
+  "color": {
+    "format": "css-value",
+    "$note": "hex 直接用；rgba 拼成 rgba(r,g,b,a)"
+  },
+
+  "output": {
+    "format": "css",
+    "files": ["tokens.css"],
+    "notes": "同时可生成 tailwind.config.js / tokens.d.ts / figma-variables.json"
+  }
+}

@@ -1,0 +1,414 @@
+# Cobalt · 组件库 + 设计语言
+
+WinUI 3 / Fluent 2 基线，蓝色强调色。
+
+> **这是一套可以直接用的组件库，不是一份"怎么写样式"的说明书。**
+>
+> ```html
+> <link rel="stylesheet" href="tokens.css">
+> <link rel="stylesheet" href="components.css">
+> ```
+>
+> ```html
+> <button class="cb-btn cb-btn--accent">保存</button>
+> ```
+>
+> 两个文件，一行类名。**不写任何样式** —— 颜色、圆角、阴影、悬停、焦点、禁用态
+> 都已经在 `components.css` 里了。
+
+## 为什么是组件库
+
+目标不是"有规范"，是**做出来的东西真的统一**。
+
+| 做法 | 结果 |
+|---|---|
+| 给 AI 一份规范，让它照着写 | 每个页面都手写一遍样式，每次都可能写错，只能事后靠 linter 抓 |
+| 给 AI 一个组件库，让它只用类名 | **样式不在它的控制范围内，所以也不可能写错** |
+
+实测（同一份「服务监控」页面）：
+
+| | 手写样式 | 用组件库 |
+|---|---|---|
+| 自定义 CSS 规则 | 35 条 | 4 条（只有布局） |
+| 样式声明 | 120 个 | 16 个 |
+| 手写「组件外观」 | **40 处** | **0 处** |
+
+`components.css`：**1371 行 / 277 个规则 / 153 个类**，零硬编码颜色，全部走 token。
+
+---
+
+## 三层结构
+
+```
+components.css   ← 组件外观（按钮/输入/表格/对话框…）你只用类名
+tokens.css       ← 色值/字号/间距/圆角/动效   换主题和密度靠它
+tokens.json      ← 唯一事实来源（生成上面两个 + 各平台产物）
+```
+
+**加一个新平台 = 加一个 `platform/xxx.json` + 一个生成器函数。**
+详见 [`PLATFORMS.md`](PLATFORMS.md)。
+
+---
+
+## 安装
+
+### 方式一：git submodule（推荐）
+
+能收到上游修复，而且你的本地改动不会被覆盖（放在 `cobalt-local/`）。
+
+```bash
+git submodule add <仓库地址> cobalt
+
+# 拉取上游修复（几秒钟）
+git submodule update --remote cobalt
+```
+
+### 方式二：直接复制
+
+最简单，但之后收不到更新。
+
+```bash
+cp -r <仓库地址或本地路径> 你的项目/cobalt
+```
+
+### 方式三：只要两个 CSS 文件
+
+不需要 git，不需要任何工具链。
+
+```bash
+curl -O <raw地址>/tokens.css
+curl -O <raw地址>/components.css
+```
+
+> 三种方式都**不需要** npm、不需要构建。
+
+---
+
+## 用起来
+
+```html
+<link rel="stylesheet" href="cobalt/tokens.css">
+<link rel="stylesheet" href="cobalt/components.css">
+```
+
+```html
+<html lang="zh-CN" data-density="default">
+
+<button class="cb-btn cb-btn--accent">保存</button>
+
+<div class="cb-card">
+  <div class="cb-card-head">标题</div>
+  <div class="cb-card-body">内容</div>
+</div>
+
+<div class="cb-datagrid"><table>…</table></div>
+<span class="cb-status cb-status--ok">运行中</span>
+```
+
+**没有一行样式。** 完整可跑的页面见 [`examples/monitor.html`](examples/monitor.html)。
+
+---
+
+## 快速开始
+
+### 浏览器 / Web
+
+```html
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+```
+
+```html
+<html data-theme="dark" data-density="compact">
+```
+
+### Unreal Engine 5
+
+```bash
+python adapt.py umg      # → dist/umg-tokens.json
+```
+
+导入为 DataTable，Widget 读取。
+**注意**：色值已从 sRGB 转为 Linear（UE 默认色彩空间）。直接填 sRGB 数值会整体偏暗。
+
+### 其他技术栈
+
+见 [`integrations/stacks.md`](integrations/stacks.md)——12+ 种栈的接入方式。
+共同答案都是：**把 `tokens.css` + `components.css` 放进去**，或读 `core.json` 的数值。
+
+---
+
+## 目录
+
+```
+cobalt/
+├── README.md              本文件
+├── components.css         ★ 组件库：153 个类，40+ 组件，直接用
+├── tokens.css             ★ 设计变量：色值/字号/间距/圆角/动效/阴影
+├── tokens.json            ★ 唯一事实来源（生成上面两个 + 各平台产物）
+├── AI-CONTRACT.md         ★ AI 协作约束（不占用项目的 AGENTS.md）
+├── PLATFORMS.md           多平台架构：内核/平台边界、降级阶梯、怎么加平台
+├── SPEC.md                基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标
+├── COMPONENTS.md          约 60 个组件的逐项参数
+├── PATTERNS.md            交互模式 / 键盘 / 文案术语 / 无障碍
+├── RECIPES.md             结构与交互模板（HTML + JS，无 CSS）
+├── rules.json             lint 规则（数据驱动，可被本地覆盖）
+├── names.json             命名映射（显式查表，不启发式推导）
+├── core.json              跨平台内核（生成物）
+├── platform/
+│   ├── web.json           Web 能力与降级
+│   └── umg.json           UE5 能力与降级
+├── local-template/        ★ 复制成 cobalt-local/ 来扩展，永不被上游覆盖
+│   ├── README.md          为什么要它、怎么用
+│   ├── tokens.json        token 覆盖模板
+│   └── rules.json         规则追加模板
+├── extract_core.py        提取内核
+├── adapt.py               平台适配器
+├── local_overlay.py       cobalt-local/ 的叠加逻辑
+├── cobalt.py              ★ 工具链（Python，零依赖）
+├── lint.mjs / test.mjs    Node 版检查工具（与 Python 版结论一致）
+├── integrations/
+│   ├── stacks.md          各语言/框架接入方式
+│   └── ai-snippet.md      粘到你项目 AI 配置里的几行
+├── examples/              ★ 示例：可直接参考的成品页面 + 任务简报模板
+│   ├── monitor.html       示例页面（已通过 lint + smoke）
+│   └── task-brief.md      给 AI 的任务简报，可当模板改
+├── preview.html           组件预览（全部组件可视化）
+├── verify.html            产物验证
+├── smoke.py               运行时体检（资源可达性，lint 管不到的部分）
+└── dist/                  次生产物
+```
+
+★ = 核心。
+
+> 根目录**没有** `AGENTS.md`。那属于你的项目，不属于设计系统。
+> 需要让 AI 遵守规范时，把 `integrations/ai-snippet.md` 的几行粘进你自己的配置文件。
+
+---
+
+## 三份规范文档的分工
+
+| 文档 | 回答什么问题 | 什么时候读 |
+|---|---|---|
+| `SPEC.md` | 颜色/字号/间距/圆角/阴影/动效**是什么值** | 要查 token、定布局 |
+| `COMPONENTS.md` | 每个组件**长什么样、有哪些状态** | 写某个具体组件 |
+| `PATTERNS.md` | **怎么用**：表单校验时机、批量操作、文案、键盘、无障碍 | 定交互流程 |
+| `RECIPES.md` | **直接能跑的代码** | 动手写的时候（优先抄） |
+
+---
+
+## 改 Token
+
+`tokens.json` 是唯一事实来源。改完按顺序重新生成：
+
+```bash
+python extract_core.py    # 1. 重新提取内核
+python adapt.py web umg   # 2. 重新生成各平台产物
+```
+
+### 方式一：Python（推荐，零依赖）
+
+```bash
+python cobalt.py build      # 生成 tokens.css 与 dist/
+python cobalt.py check      # 校验 + 检查产物是否同步
+python cobalt.py lint src/  # 检查代码是否符合规范
+python cobalt.py test       # 自检
+```
+
+### 方式二：Node（仅用于 lint 交叉验证）
+
+```bash
+node lint.mjs src/
+node test.mjs
+```
+
+> **注意**：Node 版 linter 的规则写死在代码里，**不会读取 `rules.json`
+> 和 `cobalt-local/rules.json`**。它只用于对同一份文件做独立交叉验证
+> （两个实现结论一致本身就是一种保证）。
+>
+> **要扩展规则、要用 `cobalt-local/`，请用 Python 版。**
+
+### 方式三：不用任何工具
+
+直接手改 `tokens.css`。`check` 会提示它与 JSON 的差异，但不影响使用。
+**如果你的项目不想引入任何工具链，这是完全正当的选择。**
+
+---
+
+## 换强调色
+
+```bash
+python cobalt.py build --accent '#0078D4'
+```
+
+给一个种子色，其余 9 个值按规则派生：
+悬停 90% alpha、按下 80%、subtle 8%、文字色亮度下压 14%、
+暗色种子色相 −8° 且亮度归一到 69%。
+
+预设：Fluent 默认 `#005FB8`、Windows 经典蓝 `#0078D4`、Steel `#106EBE`、
+Deep `#004578`、紫、青、品红。见 `SPEC.md` §1.1。
+
+---
+
+## 让 AI 遵守规范
+
+**把规范全塞给 AI 通常失败**，原因有四个：
+
+| 问题 | 表现 | 对策 |
+|---|---|---|
+| 体量 | 100KB 全塞进去，注意力被稀释，开始自由发挥 | 分层，按需读 |
+| 散文 vs 可判定 | 「要精密克制」——AI 对形容词免疫 | 只写可检查的规则 |
+| 训练分布反扑 | 默认吐出 `#3b82f6`、`font-semibold`、`transition: all` | 显式列错误对照 |
+| 没有反馈闭环 | 没人告诉它违规，下轮继续犯 | **linter** |
+
+所以是三层，缺一层都会退化：
+
+### 第一层：约束 —— `AI-CONTRACT.md`
+
+> **这个文件不占用你项目的 `AGENTS.md`。** 那是项目级配置，属于项目。
+> 需要时把 [`integrations/ai-snippet.md`](integrations/ai-snippet.md) 里的**几行**粘进去。
+
+它只有 ~8KB，是**索引**而非展开：十条可检查的硬约束 + 视觉签名 + 按任务查文档的表格。
+
+### 第二层：模板 —— `RECIPES.md`
+
+> **AI 抄代码比读散文准得多。**
+
+5 个完整可跑的模板：CRUD 列表页、表单页、破坏性操作对话框、数据表格、Toast。
+每个都带齐了 AI 最常漏的：四态齐全、加载延迟 300ms、失焦校验、焦点环、`aria-*`。
+
+### 第三层：反馈闭环 —— `lint`
+
+前两层是"告诉它怎么做"，这层是"告诉它做错了"：
+
+```
+src/Button.css
+  ✗ 8:3   字重只能是 400 或 600
+     font-weight: 700;
+     → Cobalt 没有 500 和 700。见硬约束 3
+  ✗ 12:15 硬编码颜色，应改用 token
+     background: #3b82f6;
+     → 例如 var(--accent-fill-default)。见硬约束 1
+```
+
+**每条都带规则 id、位置、原文和指向规范的提示**，AI 拿到就能自己改。
+
+13 类规则，含 Tailwind 变体（`font-bold` / `rounded-xl` / `transition-all`）。
+
+### 工作流
+
+```
+你：用 Cobalt 做一个部署记录页
+      ↓
+AI：1. 读 AI-CONTRACT.md
+    2. 按表格读 SPEC.md §3.4 + RECIPES.md 模板 A
+    3. 复制模板，改业务逻辑
+    4. cobalt lint src/        ← 自查
+    5. 有 error → 按提示改 → 重跑到 0 error
+    6. 交付
+      ↓
+你：只看结果，不用逐行审样式
+```
+
+### 逃生舱
+
+**禁止偏离 = 规范被绕过**，所以给了行内指令，且必须写明理由：
+
+```css
+/* cobalt-ignore-next-line no-hardcoded-color -- Mica 材质演示，渐变必须用实色 */
+background: linear-gradient(135deg, #1b3a5c, #0e2233);
+```
+
+同一处反复忽略同一规则 → 说明规范有缺口 → 去改 `tokens.json`，而不是到处加 ignore。
+
+---
+
+## 设计语言要点
+
+最容易做错的几处（完整见 `SPEC.md`）：
+
+1. **输入框聚焦只改底边**（2px 强调色 + 背景变亮），其余三边不动
+2. **控件底边描边比其余三边深**——Fluent 特有的下沉感
+3. **按钮字重是 400**，不是 600
+4. **字重只有 400 和 600**，没有 500/700
+5. **文本色是带 alpha 的黑/白**，不是固定灰，否则 Mica 上叠加会错
+6. **焦点环是双圈**：1px 内圈 + 2px 外圈，亮色「白内黑外」，暗色反过来
+7. **阴影两段式**：大范围柔和 + 2px 贴边
+8. **选中指示条是 3×16 胶囊**，圆角 1.5px
+9. **动效进入用 decelerate，离开用 accelerate**，不是同一条曲线
+10. **暗色下强调色变亮、其上的文字转黑**
+
+---
+
+## 自检
+
+```bash
+python cobalt.py test     # 或 node test.mjs（独立实现，用于交叉验证）
+```
+
+**37 项**，验证体系自身自洽：
+
+| # | 检查 | 防的是什么 |
+|---|---|---|
+| 1 | token 断言（字重/间距 4 倍数/圆角上限/亮暗对称） | 值写错 |
+| 2 | `tokens.css` 与 `tokens.json` 同步 | 改了源忘了生成 |
+| 3 | 组件样式只存在于 `components.css` | **两套真相漂移**（历史上真发生过） |
+| 4 | linter 能抓到故意写坏的代码 | 规则失效但没人知道 |
+| 5 | `cobalt-ignore` 行为正确（含区间） | 逃生舱坏了 |
+| 6 | 文档齐备，未占用项目级 `AGENTS.md` | 污染下游配置 |
+| 7 | 文档里每个 `var(--token)` 都真实存在 | 文档写了不存在的 token |
+| 8 | 根目录无散落产物 | 调试残留混入 |
+| 9 | 所有 HTML 引用的资源存在 | 404（页面静默无样式） |
+| 10 | `core.json` 同步、平台声明合法 | 产物过期 |
+| 11 | 非 Web 产物正确（色彩空间往返无损） | UE 里颜色偏暗 |
+| 12 | `smoke.py` 能抓坏页面且不误报 | 检查器本身坏了 |
+| 13 | 语义色 base/hover/active 成对 | **悬停对比度崩塌** |
+| 14 | 组件库结构（括号/变量/零硬编码/关键组件） | 组件库损坏 |
+| 15 | **示例页零手写组件外观** | 偷偷回到手写样式 |
+| 16 | **公共 API 与快照一致** | **AI 改名毁掉所有下游** |
+| 17 | 版本号四处一致 | 发了新版但没记录 |
+
+第 3、7、9 条防文档腐化与断链。第 13、15、16 条防的是**会重复发生**的错误
+——这几条不是理论上的风险，是这个仓库实际踩过并修过的坑。
+
+---
+
+## 贡献
+
+**这个仓库设计成 AI 也能改。** 但能改不等于随便改。
+
+请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)，它包含：
+
+- 三条铁律（API 是契约 / 组件样式单一来源 / 必须过门禁）
+- 四种改动场景的具体步骤
+- 在下游项目发现问题时该走哪条路径
+- 什么 PR 会被拒
+
+一句话版本：
+
+```bash
+python cobalt.py test        # 改之前确认基线是绿的
+# …改动…
+python cobalt.py api --update   # 如果动了公共 API（并升版本 + 写 CHANGELOG）
+python cobalt.py test        # 必须全绿
+```
+
+CI 会跑同一套检查，**红了不会合并**。
+
+---
+
+## CI
+
+仓库自带 [`.github/workflows/validate.yml`](.github/workflows/validate.yml)：
+
+```
+python cobalt.py test                     全套自检
+python extract_core.py && python adapt.py web
+git diff --exit-code tokens.css core.json 产物必须与源同步
+python cobalt.py api                      公共 API 必须是快照里的样子
+python cobalt.py lint components.css examples/
+版本号四处一致（VERSION / tokens.json / CHANGELOG / 快照）
+全部文件 LF 换行
+```
+
+最后两条防止：发了新组件却没升版本、Windows 上编辑把文件改成 CRLF。

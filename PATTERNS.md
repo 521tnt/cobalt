@@ -1,0 +1,572 @@
+# Cobalt · 模式与约定
+
+组件规格见 `COMPONENTS.md`。本文件覆盖交互模式、键盘、文案、无障碍、工程落地。
+
+---
+
+# 一、交互模式
+
+## 1.1 表单
+
+**布局**
+- 单列表单为主。两列仅用于**成对的短字段**（省/市、开始/结束时间）
+- 标签在输入框**上方**，间距 4px，字号 14
+- 必填标记：标签后跟 `*`（`system-critical`）。**不要用「(选填)」标记大部分字段**——反过来标必填更省字
+- 字段说明文字在标签下方或输入框下方，12px `text-fill-secondary`
+- 字段间距 16px；分组之间 24px + 分组标题
+
+**校验**
+| 时机 | 行为 |
+|---|---|
+| 输入中 | 不校验（异步唯一性检查除外，需 500ms 防抖） |
+| 失焦 | 校验该字段，显示错误 |
+| 提交 | 校验全部，滚动到第一个错误并聚焦 |
+| 修正后 | 立即清除错误，不等待再次失焦 |
+
+**提交按钮**
+- 主按钮在**左**（表单动作区）或右下角（对话框），全产品统一
+- 提交中：按钮进入 loading（图标换 ProgressRing 16px），禁用重复提交
+- 成功后：跳转 或 Toast，二选一
+- 失败后：按钮恢复，错误显示在**对应字段**；仅当错误不属于任何字段时用 InfoBar
+
+**草稿**
+- 超过 5 个字段的表单必须有自动保存（本地 + 服务端）
+- 保存状态显示在表单标题旁：`已保存 · 12:04` / `保存中…`
+- 离开有未保存更改时拦截并提示
+
+## 1.2 列表与筛选
+
+```
+[ 搜索框 ]  [ 筛选 Chip ]  [ 筛选 Chip ]        [ 排序 ▾ ] [ 视图切换 ] [ ⋯ ]
+────────────────────────────────────────────────────────────────────────
+N 个结果 · 已筛选 2 项                     [ 清除全部 ]
+────────────────────────────────────────────────────────────────────────
+```
+
+- 筛选变更**立即生效**，不需要「应用」按钮
+- 筛选状态写入 URL query，可分享可刷新
+- 结果计数在筛选后显示，格式：`N 个结果`
+- 无结果时用对应类型的 EmptyState（见 COMPONENTS B10）
+- 筛选条件超过 3 个时，次要筛选收进「更多筛选」Flyout
+
+## 1.3 批量操作
+
+1. 选中 ≥ 1 项后，工具栏**替换**为批量操作条（不叠加）
+2. 操作条内容：`已选 N 项` + 操作按钮 + `取消选择`
+3. 选中 0 项时恢复原工具栏
+4. 破坏性批量操作必须二次确认，且确认文案包含**数量**：`删除 12 个部署？`
+5. 跨页选择时提示 `已选 12 项（含其他页）`
+6. Esc 清除选择
+
+## 1.4 破坏性操作
+
+| 级别 | 判定 | 处理 |
+|---|---|---|
+| L1 可撤销 | 删除单条记录、取消任务 | 直接执行 + Toast 带「撤销」（5s 内） |
+| L2 需确认 | 删除多条、回滚部署 | 二次确认对话框 |
+| L3 需输入确认 | 删除项目、清空数据、转移所有权 | 要求输入资源名 |
+
+L3 对话框文案：
+
+```
+标题   删除项目 "api-gateway"？
+正文   这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。
+       此操作不可撤销。
+输入   请输入 api-gateway 以确认
+按钮   删除项目（输入匹配前禁用）
+```
+
+**不要用「确定要删除吗？」这种文案。**
+
+## 1.5 空 / 加载 / 错误 三态
+
+**三态必须同尺寸、同位置**，切换时布局不跳动。
+
+| 场景 | 加载 | 空 | 错误 |
+|---|---|---|---|
+| 首次加载 | 骨架屏（已知结构） | 首次使用空态 | 错误空态 + 重试 |
+| 刷新 | 保留旧数据 + 顶部 2px 进度条 | — | InfoBar，保留旧数据 |
+| 局部更新 | 局部骨架 | — | 局部内联提示 |
+| 提交 | 按钮 loading | — | 字段级错误 |
+| 全页跳转 | 全屏 LoadingOverlay | — | 全页错误 + 返回 |
+
+**加载显示延迟**：任何 loading 指示器延迟 **300ms** 出现。快于 300ms 的操作不显示 loading，否则会闪烁。
+
+## 1.6 搜索
+
+- 防抖 **200ms**
+- 少于 2 字符不请求
+- 结果返回 > 300ms 才显示 ProgressRing
+- 高亮匹配片段：字重 600，不改颜色
+- 保留最近 5 条搜索历史（本地存储）
+- 支持 `Ctrl/Cmd + K` 打开命令面板做全局搜索
+
+## 1.7 撤销
+
+- 可撤销操作执行后，Toast 显示「已删除 · 撤销」，停留 **5s**（比普通 Toast 长）
+- 撤销窗口内服务端标记为待删除，不真正删除
+- 超过窗口后提交删除
+- 不可撤销的操作在确认文案中明说
+
+## 1.8 实时与协作
+
+- 数据更新时**不要整块替换**，用局部更新 + 200ms 高亮闪烁（背景 `accent-fill-subtle` → 透明）
+- 他人正在编辑的字段：左侧 2px 该用户颜色条 + 右上角小头像
+- 冲突时保留双方，提供对比选择，不要静默覆盖
+- 连接断开：顶部 Banner `连接已断开，正在重连…`
+- 重连成功：Banner 变为成功态，3s 后消失
+
+## 1.9 权限
+
+- 无权限的**功能入口隐藏**，不是禁用（禁用会让用户反复尝试）
+- 但如果是**升级可获得**的功能，则禁用 + Tooltip 说明如何解锁
+- 无权限的页面直接 404，不暴露存在性
+- 操作被拒时用 InfoBar 说明原因和申请途径
+
+## 1.10 引导与首次使用
+
+- 首次使用用**空状态内的说明 + 一个主按钮**，不做多步引导弹窗
+- 需要多步的用 Checklist（可折叠，右下角，完成后自动消失）
+- 不使用全屏遮罩式引导（用户会立刻关掉）
+- 功能提示（Tooltip/气泡）最多同时一个，且每个用户只显示一次
+
+---
+
+# 二、键盘
+
+## 2.1 全局
+
+| 键 | 行为 |
+|---|---|
+| `Tab` / `Shift+Tab` | 焦点前进 / 后退 |
+| `Enter` | 激活焦点元素；在表单中提交 |
+| `Space` | 激活按钮 / 切换 CheckBox |
+| `Esc` | 关闭最上层浮层；无浮层时清除当前选择 |
+| `Ctrl/Cmd + K` | 打开命令面板 |
+| `Ctrl/Cmd + S` | 保存 |
+| `Ctrl/Cmd + Z` / `Shift+Z` | 撤销 / 重做 |
+| `Ctrl/Cmd + F` | 页内搜索 |
+| `?` | 快捷键帮助 |
+
+## 2.2 列表 / 表格
+
+| 键 | 行为 |
+|---|---|
+| `↑` `↓` | 移动选中行 |
+| `←` `→` | 移动选中列（表格） |
+| `Home` / `End` | 首 / 末行 |
+| `PageUp` / `PageDown` | 翻页 |
+| `Space` | 切换选中 |
+| `Shift + ↑/↓` | 范围选择 |
+| `Ctrl/Cmd + A` | 全选 |
+| `Enter` | 打开 / 进入编辑 |
+| `F2` | 进入编辑 |
+| `Delete` | 删除选中 |
+| `Ctrl/Cmd + C` | 复制 |
+
+## 2.3 树 / 折叠
+
+| 键 | 行为 |
+|---|---|
+| `←` | 收起当前节点，或跳到父节点 |
+| `→` | 展开当前节点，或跳到第一个子节点 |
+| `Home` / `End` | 首 / 末可见节点 |
+| `*` | 展开同级全部 |
+
+## 2.4 焦点管理规则
+
+- 弹层打开：焦点移入弹层的第一个可聚焦元素；`ContentDialog` 焦点默认落在主按钮
+- 弹层关闭：焦点返回触发它的元素
+- 弹层打开时背景 `aria-hidden="true"` 且不可 Tab 到达（焦点陷阱）
+- 元素被移除时：焦点移到逻辑上的相邻元素，不要丢到 `body`
+- 页面切换时焦点移到页面主标题（`h1`，加 `tabindex="-1"`）
+
+---
+
+# 三、文案与术语
+
+## 3.1 术语表
+
+**同一概念全产品必须同一个词。** 这是统一感最强的来源，比配色重要。
+
+| 概念 | 统一用词 | 禁止 |
+|---|---|---|
+| 用户创建的资源集合 | **项目** | 工程、空间、工作区、仓库 |
+| 一次代码变更 | **提交** | commit、版本 |
+| 一次部署动作 | **部署** | 发布、上线、release |
+| 一个部署的标识 | **修订** | 版本号、revision |
+| 可复用的配置集合 | **环境** | 阶段、stage |
+| 长时运行的任务 | **任务** | 作业、job |
+| 一次性执行记录 | **运行** | 执行、build |
+| 用户可配置的键值 | **环境变量** | 配置项、参数 |
+| 密钥类凭据 | **密钥** | secret、token（除非确指 token） |
+
+**建立术语表的时机**：写第一个组件之前。之后每加一个概念就登记。
+
+## 3.2 错误信息公式
+
+```
+[发生了什么] + [为什么] + [怎么办]
+```
+
+| ❌ | ✅ |
+|---|---|
+| 操作失败 | 部署失败：镜像 `v1.2` 在仓库中不存在。请检查标签拼写，或先推送该镜像。 |
+| 网络错误 | 无法连接到服务器。请检查网络，然后重试。 |
+| 参数错误 | 端口必须是 1024–65535 之间的数字。 |
+| 无权限 | 你没有部署权限。请联系项目管理员授予 Deployer 角色。 |
+| 系统繁忙 | 服务器当前负载过高，请求已排队。通常 30 秒内完成。 |
+
+规则：
+- 不暴露堆栈、错误码给终端用户（放日志，或折叠在「详情」里）
+- 不用「请稍后重试」这种没有信息量的话
+- 不用感叹号
+- 不用「您」
+- 中文用全角标点
+
+## 3.3 按钮文案
+
+| 场景 | 写法 |
+|---|---|
+| 保存 | `保存`（不是「提交」「确定」） |
+| 创建 | `创建项目`（动词 + 对象） |
+| 删除 | `删除`（单个）/ `删除 12 项`（批量） |
+| 危险确认 | `删除项目`（重复对象名） |
+| 取消 | `取消`（永远不要「否」「返回」） |
+| 关闭 | `关闭`（对话框）/ `完成`（流程结束） |
+
+**永远不用「确定」/「是」/「否」**——它们不传达动作。
+
+## 3.4 数字、日期、单位
+
+| 类型 | 格式 | 例子 |
+|---|---|---|
+| 计数 | 千分位 | `1,284,930` |
+| 大数（中文） | 万 / 亿 | `128.5 万` · `1.2 亿` |
+| 大数（英文/技术） | k / M / G | `1.28M` · `12.4k` |
+| 百分比 | 一位小数，除非 < 0.1% | `0.02%` · `12.4%` |
+| 耗时 | 自适应单位 | `340ms` · `1.24s` · `2m 18s` · `1h 04m` |
+| 日期 | `YYYY-MM-DD` | `2026-09-21` |
+| 时间 | `HH:mm:ss` | `14:43:44` |
+| 日期时间 | 相对优先 | `3 分钟前` · 悬停显示 `2026-09-21 14:43:44` |
+| 文件大小 | 1024 进制 | `1.2 MB` · `340 KB` |
+| 端口 | 纯数字 | `8080` |
+| 时区 | 跟随浏览器，可在设置中固定 | — |
+
+**所有数字列右对齐 + `tabular-nums`。**
+
+## 3.5 时间显示
+
+| 距今 | 显示 |
+|---|---|
+| < 1 分钟 | `刚刚` |
+| < 1 小时 | `N 分钟前` |
+| < 24 小时 | `N 小时前` |
+| < 7 天 | `N 天前` |
+| ≥ 7 天 | `2026-09-21` |
+
+悬停 Tooltip 永远显示精确时间。
+
+---
+
+# 四、无障碍
+
+## 4.1 对比度矩阵
+
+| 组合 | 亮色 | 暗色 | 要求 |
+|---|---|---|---|
+| `text-fill-primary` / `solid-background-base` | 13.6:1 | 15.3:1 | ✅ AAA |
+| `text-fill-secondary` / `solid-background-base` | 5.7:1 | 9.2:1 | ✅ AA |
+| `text-fill-tertiary` / `solid-background-base` | 3.5:1 | 5.6:1 | ⚠️ 仅大字/图标 |
+| `text-on-accent-primary` / `accent-fill-default` | 5.9:1 | 12.6:1 | ✅ AA |
+| `accent-text-primary` / `solid-background-base` | 8.9:1 | 10.4:1 | ✅ AAA |
+| `system-critical` / `system-critical-background` | 5.1:1 | 6.8:1 | ✅ AA |
+| `system-success` / `system-success-background` | 4.8:1 | 7.2:1 | ✅ AA |
+
+**`text-fill-tertiary` 不能用于正文。** 只用于图标、占位符、禁用态。
+
+## 4.2 键盘可达性清单
+
+每个组件上线前用 Tab 走查：
+
+- [ ] 可 Tab 到达
+- [ ] 焦点环可见（双圈）
+- [ ] 焦点顺序符合视觉顺序
+- [ ] `Enter` / `Space` 可激活
+- [ ] `Esc` 可退出（如适用）
+- [ ] 弹层焦点陷阱正确
+- [ ] 关闭后焦点返回触发元素
+
+## 4.3 屏幕阅读器
+
+| 组件 | 要求 |
+|---|---|
+| 图标按钮 | 必须有 `aria-label` |
+| 状态点 | 必须有文字，或 `aria-label` |
+| 表格 | `<th scope="col">`；排序状态用 `aria-sort` |
+| 树 | `role="tree"` / `treeitem` / `aria-expanded` / `aria-level` |
+| 标签页 | `role="tablist"` / `tab` / `tabpanel` / `aria-selected` |
+| 对话框 | `role="dialog"` / `aria-modal="true"` / `aria-labelledby` |
+| Toast | `role="status"` `aria-live="polite"`；错误用 `role="alert"` `assertive` |
+| 加载 | `aria-busy="true"` + `aria-live="polite"` 播报 |
+| 进度 | `role="progressbar"` + `aria-valuenow/min/max` |
+| 折叠 | `aria-expanded` |
+
+**动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。
+
+## 4.4 动效与视觉
+
+- `prefers-reduced-motion: reduce` 时禁用所有非必要动画
+- `prefers-contrast: more` 时描边转 `currentColor`，阴影移除
+- 不用纯颜色传达信息：状态点配文字、折线配线型、图表提供数据表视图
+- 文字放大到 200% 时布局不破坏（不用固定高度容器装文本）
+
+---
+
+# 五、工程落地
+
+## 5.1 CSS 结构
+
+```css
+/* 1. tokens.css —— 变量，唯一事实来源的产物 */
+@import "./tokens.css";
+
+/* 2. base —— 重置与全局 */
+/* 3. components —— 组件样式，按 COMPONENTS.md */
+/* 4. utilities —— 少量工具类 */
+```
+
+用 `@layer` 明确优先级：
+
+```css
+@layer tokens, base, components, utilities, overrides;
+```
+
+**产品级覆盖只放在 `overrides` 层**，且必须登记原因。
+
+## 5.2 目录结构
+
+```
+cobalt/
+├── SPEC.md              基础规范
+├── COMPONENTS.md        组件规格
+├── PATTERNS.md          模式与约定
+├── tokens.json          唯一事实来源（唯一手写的文件）
+├── adapt.py             平台适配器（生成 tokens.css 等）
+├── preview.html         组件可视化预览
+├── verify.html          生成产物验证
+└── dist/                生成产物，禁止手改
+    ├── tokens.css
+    ├── tokens.d.ts
+    ├── tailwind.config.js
+    ├── figma-variables.json
+    └── theme-*.json
+```
+
+构建：
+
+```bash
+python cobalt.py build                     # 全部生成（推荐，零依赖）
+python cobalt.py build --accent '#0078D4'  # 换强调色种子
+python cobalt.py check                     # 校验 + 检查产物同步
+
+# Node 等价实现（产物字节级一致）
+python cobalt.py check
+```
+
+**只有 `tokens.json` 与 `names.json` 是手写的。** 其余全部由 `extract_core.py` + `adapt.py` 生成，改产物会在下次构建时被覆盖。
+
+## 5.3 Tailwind 映射
+
+```js
+// 由 tokens.json 生成
+export default {
+  theme: {
+    extend: {
+      colors: {
+        accent: {
+          DEFAULT: 'var(--accent-fill-default)',
+          secondary: 'var(--accent-fill-secondary)',
+          tertiary: 'var(--accent-fill-tertiary)',
+          text: 'var(--accent-text-primary)',
+        },
+        text: {
+          primary: 'var(--text-fill-primary)',
+          secondary: 'var(--text-fill-secondary)',
+          tertiary: 'var(--text-fill-tertiary)',
+        },
+        card: 'var(--card-background-default)',
+        surface: 'var(--solid-background-base)',
+      },
+      spacing: {
+        1: 'var(--space-1)', 2: 'var(--space-2)', 3: 'var(--space-3)',
+        4: 'var(--space-4)', 5: 'var(--space-5)', 6: 'var(--space-6)',
+        8: 'var(--space-8)', 10: 'var(--space-10)', 12: 'var(--space-12)',
+      },
+      borderRadius: {
+        control: 'var(--corner-control)',
+        overlay: 'var(--corner-overlay)',
+      },
+      height: {
+        control: 'var(--control-height)',
+        'control-sm': 'var(--control-height-sm)',
+        'control-lg': 'var(--control-height-lg)',
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        flyout: 'var(--shadow-flyout)',
+        dialog: 'var(--shadow-dialog)',
+      },
+      transitionDuration: {
+        faster: 'var(--duration-faster)',
+        fast: 'var(--duration-fast)',
+        normal: 'var(--duration-normal)',
+      },
+    },
+  },
+};
+```
+
+**Tailwind 只映射到 CSS 变量，不写死色值**——否则主题切换失效。
+
+## 5.4 TS 类型
+
+```ts
+// 由 tokens.json 生成
+export const tokens = {
+  accentFillDefault: 'var(--accent-fill-default)',
+  // …
+} as const;
+
+export type Density = 'compact' | 'default' | 'spacious';
+export type Theme = 'light' | 'dark' | 'system';
+export type ControlSize = 'sm' | 'md' | 'lg';
+
+export const breakpoints = { sm: 0, md: 640, lg: 1024, xl: 1440, xxl: 1920 } as const;
+```
+
+## 5.5 主题与密度初始化
+
+```ts
+export function initCobalt(opts: { theme?: Theme; density?: Density } = {}) {
+  const root = document.documentElement;
+
+  const applyTheme = (t: Theme) => {
+    if (t === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', t);
+  };
+
+  applyTheme(opts.theme ?? 'system');
+  if (opts.density) root.setAttribute('data-density', opts.density);
+
+  // 阻止主题切换时的闪烁
+  root.style.colorScheme = '';
+}
+```
+
+在 `<head>` 内联执行，避免首屏闪烁：
+
+```html
+<script>
+  (function () {
+    var t = localStorage.getItem('cobalt-theme') || 'system';
+    var d = localStorage.getItem('cobalt-density') || 'default';
+    if (t !== 'system') document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-density', d);
+  })();
+</script>
+```
+
+## 5.6 组件 API 约定
+
+所有组件统一：
+
+```tsx
+interface CommonProps {
+  size?: 'sm' | 'md' | 'lg';      // 映射到控制高度
+  disabled?: boolean;
+  loading?: boolean;
+  className?: string;
+  'data-testid'?: string;
+}
+```
+
+- 用 `className` 透传，不做 `style` 对象 API（会绕过 token）
+- 事件用原生名（`onClick` / `onChange`），不发明 `onValueChange`
+- 受控与非受控都支持，但同一组件内不混用
+
+## 5.7 质量门禁
+
+CI 里跑：
+
+| 检查 | 规则 |
+|---|---|
+| 禁止硬编码色值 | 正则 `#[0-9a-fA-F]{3,8}` 与 `rgba?\(` 出现在组件样式中即失败（tokens.css 除外） |
+| 禁止 `transition: all` | — |
+| 禁止 `outline: none` 无替代 | 后面必须跟 `box-shadow` |
+| 禁止字重 500/700 | 只允许 400 / 600 |
+| 禁止圆角超 8px | 除 Chip 与圆形 |
+| 禁止行内 `style` 设色 | — |
+| 对比度检查 | 语义色对自动跑对比度断言 |
+| 视觉回归 | Playwright 截图对比 |
+
+## 5.8 版本与变更
+
+- 遵循 SemVer
+- Token **新增** → minor；**改名或删除** → major
+- 组件新增 prop → minor；**删除 prop 或改默认值** → major
+- 每个版本附迁移说明，明确列出改名映射
+- 弃用：先标记 `deprecated` 一个 minor，再在下一个 major 移除
+
+---
+
+# 六、走查清单
+
+新页面提交前逐项确认。
+
+## 视觉
+
+- [ ] 颜色全部来自 token，无硬编码
+- [ ] 字号取自 Type Ramp 的 8 档
+- [ ] 字重只有 400 / 600
+- [ ] 间距取自 4px 阶梯
+- [ ] 圆角只有 4（控件）/ 8（浮层）
+- [ ] 控件无阴影
+- [ ] 阴影是两段式
+- [ ] 数字用等宽 + tabular-nums，右对齐
+- [ ] 图标颜色跟随 `currentColor`
+
+## 交互
+
+- [ ] 五态齐全（Rest / Hover / Pressed / Focus / Disabled）
+- [ ] 悬停 100ms，按下 50ms
+- [ ] 进入用 decelerate，离开用 accelerate
+- [ ] 无 `transition: all`
+- [ ] 加载指示器延迟 300ms
+- [ ] 空 / 加载 / 错误三态同尺寸
+
+## 无障碍
+
+- [ ] Tab 走一遍，焦点环全部可见
+- [ ] 焦点顺序符合视觉顺序
+- [ ] 图标按钮有 `aria-label`
+- [ ] 状态不只靠颜色
+- [ ] 弹层焦点陷阱 + 焦点返回
+- [ ] 对比度达标
+- [ ] `prefers-reduced-motion` 生效
+
+## 文案
+
+- [ ] 术语符合术语表
+- [ ] 按钮用动词，不用「确定」
+- [ ] 错误信息含原因 + 怎么办
+- [ ] 空状态文案区分四种类型
+- [ ] 数字格式符合规范
+
+## 工程
+
+- [ ] 无硬编码色值
+- [ ] 密度变量生效（compact 下不破版）
+- [ ] 暗色主题正常
+- [ ] 高对比度模式正常
+- [ ] 200% 缩放不破版

@@ -1,0 +1,586 @@
+# Cobalt
+
+一套面向**多产品线复用**的界面语言。
+
+- **基线层**取自 WinUI 3 / Fluent 2 —— 颜色、字号阶梯、控件尺寸、焦点视觉、Mica 分层，全部沿用微软公开的资源名与数值，可以直接对照 [WinUI 3 Gallery](https://github.com/microsoft/WinUI-Gallery) 和官方文档。
+- **扩展层**是 Cobalt 自己的 —— 密度模式、强调色生成、图表色板、数据密集型组件、内容规范、动效模式。这些 WinUI 没有，或者不足以支撑 Web 产品。
+
+文中用两个标记区分：**【Fluent】** 表示照搬 WinUI 3 的既定规格；**【Cobalt】** 表示本语言自定的部分。
+
+```
+cobalt/
+├── SPEC.md          本文件：基础规范
+├── COMPONENTS.md    组件规格
+├── PATTERNS.md      模式、内容规范、数据可视化、无障碍
+├── tokens.json      Token 唯一事实来源（唯一手写的文件）
+├── adapt.py         平台适配器
+├── preview.html     全部组件的可视化预览
+├── verify.html      生成产物验证页（运行时读数）
+└── dist/            生成产物，禁止手改
+    ├── tokens.css              CSS 变量
+    ├── tokens.d.ts             TS 字面量类型
+    ├── tailwind.config.js      Tailwind 主题映射
+    ├── figma-variables.json    Figma Variables 导入格式
+    └── theme-*.json            各预设强调色的完整主题包
+```
+
+---
+
+# 一、颜色
+
+## 1.1 强调色 【Fluent】
+
+Cobalt 默认使用 Fluent 2 的蓝色。
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `accent-fill-default` | `#005FB8` | `#60CDFF` |
+| `accent-fill-secondary`（悬停） | `rgba(0,95,184,.90)` | `rgba(96,205,255,.90)` |
+| `accent-fill-tertiary`（按下） | `rgba(0,95,184,.80)` | `rgba(96,205,255,.80)` |
+| `accent-fill-disabled` | `rgba(0,0,0,.2161)` | `rgba(255,255,255,.1581)` |
+| `accent-fill-subtle` | `rgba(0,95,184,.08)` | `rgba(96,205,255,.10)` |
+| `accent-text-primary`（链接） | `#003E92` | `#99EBFF` |
+| `text-on-accent-primary` | `#FFFFFF` | `#000000` |
+
+**暗色下强调色变亮、其上的文字转黑**，这是 WinUI 的固定行为，不要改成白字。
+
+### 换一个强调色 【Cobalt】
+
+只需要给一个种子色，其余由规则生成：
+
+```
+1. accent-fill-default   = seed
+2. accent-fill-secondary = seed @ 90% alpha
+3. accent-fill-tertiary  = seed @ 80% alpha
+4. accent-fill-subtle    = seed @ 8% alpha（亮色）/ 10%（暗色）
+5. accent-fill-disabled  = #000 @ 21.61%（亮色）/ #FFF @ 15.81%（暗色）
+6. accent-text-primary   = 亮色：seed 的 HSL 亮度 -14%；暗色：+34%
+7. 暗色 seed             = 亮色 seed 转 HSL 后 H-8°，S 保持，L 归一到 69%
+8. text-on-accent        = 亮色 #FFFFFF；暗色 #000000
+```
+
+预设：
+
+| 名称 | 亮色 seed | 暗色 seed（按规则派生） |
+|---|---|---|
+| Fluent 默认（当前） | `#005FB8` | `#60CDFF` |
+| Windows 经典蓝 | `#0078D4` | `#4CC2FF` |
+| Steel | `#106EBE` | `#3FA0E8` |
+| Deep | `#004578` | `#2E86C1` |
+| 紫 | `#6B2FA0` | `#C99BF0` |
+| 青 | `#0B6A6A` | `#4FD1C5` |
+| 品红 | `#B33A8C` | `#F5A3D0` |
+
+## 1.2 文本 【Fluent】
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `text-fill-primary` | `rgba(0,0,0,.8956)` | `rgba(255,255,255,1)` |
+| `text-fill-secondary` | `rgba(0,0,0,.6063)` | `rgba(255,255,255,.786)` |
+| `text-fill-tertiary` | `rgba(0,0,0,.4458)` | `rgba(255,255,255,.5442)` |
+| `text-fill-disabled` | `rgba(0,0,0,.3614)` | `rgba(255,255,255,.3628)` |
+
+**文本色是带 alpha 的黑/白，不是固定灰。** 这样才能在 Mica / 亚克力背景上正确叠加。不要替换成 `#1a1a1a` 这类实色。
+
+## 1.3 控件填充与描边 【Fluent】
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `control-fill-default` | `rgba(255,255,255,.70)` | `rgba(255,255,255,.0605)` |
+| `control-fill-secondary`（悬停） | `rgba(249,249,249,.50)` | `rgba(255,255,255,.0837)` |
+| `control-fill-tertiary`（按下） | `rgba(249,249,249,.30)` | `rgba(255,255,255,.0326)` |
+| `control-fill-disabled` | `rgba(249,249,249,.30)` | `rgba(255,255,255,.0419)` |
+| `control-fill-input-active`（输入框聚焦） | `#FFFFFF` | `#1E1E1E` |
+| `control-stroke-default` | `rgba(0,0,0,.0578)` | `rgba(255,255,255,.0698)` |
+| `control-stroke-secondary` | `rgba(0,0,0,.1622)` | `rgba(255,255,255,.0698)` |
+
+> **关键**：控件的边框用 `default`，**底边单独用 `secondary`**。这给按钮和输入框一个极轻的下沉感，是 Fluent 控件最容易辨认的特征。
+
+## 1.4 卡片、层与背景 【Fluent】
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `card-background-default` | `rgba(255,255,255,.70)` | `rgba(255,255,255,.0512)` |
+| `card-background-secondary` | `rgba(246,246,246,.50)` | `rgba(255,255,255,.0326)` |
+| `card-stroke-default` | `rgba(0,0,0,.0578)` | `rgba(0,0,0,.10)` |
+| `solid-background-base` | `#F3F3F3` | `#202020` |
+| `solid-background-secondary` | `#EEEEEE` | `#1C1C1C` |
+| `solid-background-tertiary` | `#F9F9F9` | `#282828` |
+| `solid-background-quarternary` | `#FFFFFF` | `#2C2C2C` |
+| `solid-background-base-alt` | `#DADADA` | `#0A0A0A` |
+| `layer-fill-default` | `rgba(255,255,255,.50)` | `rgba(58,58,58,.30)` |
+| `subtle-fill-secondary` | `rgba(0,0,0,.0373)` | `rgba(255,255,255,.0605)` |
+| `subtle-fill-tertiary` | `rgba(0,0,0,.0241)` | `rgba(255,255,255,.0419)` |
+| `divider-stroke-default` | `rgba(0,0,0,.0803)` | `rgba(255,255,255,.0837)` |
+
+## 1.5 系统色 【Fluent】
+
+| 语义 | 亮色 | 暗色 | 背景（亮 / 暗） |
+|---|---|---|---|
+| success | `#0F7B0F` | `#6CCB5F` | `#DFF6DD` / `#393D1B` |
+| caution | `#9D5D00` | `#FCE100` | `#FFF4CE` / `#433519` |
+| critical | `#C42B1C` | `#FF99A4` | `#FDE7E9` / `#442726` |
+| neutral | `rgba(0,0,0,.6063)` | `rgba(255,255,255,.786)` | `rgba(0,0,0,.0605)` / `rgba(255,255,255,.0605)` |
+| attention | `#005FB8` | `#60CDFF` | — |
+
+## 1.6 图表色板 【Cobalt】
+
+WinUI 没有数据可视化配色。Cobalt 补一套 10 色分类板，第一位跟随强调色，整体通过红绿色盲检验。
+
+| # | 亮色 | 暗色 | 建议语义 |
+|---|---|---|---|
+| 1 | `#005FB8` | `#60CDFF` | 主序列（= 强调色） |
+| 2 | `#C42B1C` | `#FF99A4` | 对比 / 异常 |
+| 3 | `#0F7B0F` | `#6CCB5F` | 正向 / 成功 |
+| 4 | `#9D5D00` | `#FCE100` | 警告 / 阈值 |
+| 5 | `#6B2FA0` | `#C99BF0` | 第五序列 |
+| 6 | `#0B6A6A` | `#4FD1C5` | 第六序列 |
+| 7 | `#B33A8C` | `#F5A3D0` | 第七序列 |
+| 8 | `#5A6B1F` | `#B8CC6A` | 第八序列 |
+| 9 | `#2F3FA0` | `#9BA6F0` | 第九序列 |
+| 10 | `#7A4A21` | `#D9A87A` | 第十序列 |
+
+超过 10 个序列时不要继续加色，改用**小倍数图（small multiples）**或**分面**。
+
+**连续色阶**（6 级）：`#EBF3FB → #C3DDF5 → #8CBEE8 → #4E96D6 → #1A6FBF → #005FB8`
+
+**发散色阶**：负 `#C42B1C` → 中 `#E8E8E8` → 正 `#005FB8`
+
+**图表框架色**：网格线 `rgba(0,0,0,.06)`、轴线 `rgba(0,0,0,.0803)`、标签 `rgba(0,0,0,.6063)`
+
+---
+
+# 二、字体
+
+## 2.1 字族 【Fluent】
+
+```
+文本   "Segoe UI Variable Text" → "Segoe UI Variable" → "Segoe UI" → system-ui → PingFang SC / Microsoft YaHei UI
+标题   "Segoe UI Variable Display"
+等宽   "Cascadia Code" → "Cascadia Mono" → ui-monospace → Consolas
+图标   "Segoe Fluent Icons" → "Segoe MDL2 Assets"
+```
+
+**非 Windows 环境回退**：文本用 `Inter`，等宽用 `JetBrains Mono`。这是【Cobalt】的补充，WinUI 只考虑 Windows。
+
+```css
+--font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI",
+               system-ui, Inter, -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+--font-family-mono: "Cascadia Code", ui-monospace, "JetBrains Mono", Consolas, monospace;
+```
+
+## 2.2 字号阶梯 【Fluent】
+
+| 名称 | 字号 / 行高 | 字重 | 用途 |
+|---|---|---|---|
+| Caption | 12 / 16 | 400 | 辅助文字、时间戳、快捷键提示 |
+| Body | 14 / 20 | 400 | **默认正文**、控件文字、表单标签 |
+| Body Strong | 14 / 20 | **600** | InfoBar 标题、卡片标题、强调 |
+| Body Large | 18 / 24 | 400 | 引导段落 |
+| Subtitle | 20 / 28 | **600** | 区块标题、对话框标题 |
+| Title | 28 / 36 | **600** | 页面标题 |
+| Title Large | 40 / 52 | **600** | 大型页面标题 |
+| Display | 68 / 92 | **600** | 极少使用 |
+
+**字重只有 400 和 600。** 没有 500，没有 700。
+
+## 2.3 排版规则 【Cobalt】
+
+- 中英混排时，中英文之间不加空格，由字体本身的字距处理。
+- 标题不额外加字距（WinUI 的字距就是 `0`，不要学 Material 收 `-0.02em`）。
+- 数字、ID、时间戳、路径、代码、金额一律用等宽字族 + `font-variant-numeric: tabular-nums`。
+- 表格中的数字列右对齐。
+- 段落最大宽度 `--content-reading` = **720px**。
+- 禁止用字号小于 12px 表达层级；需要更弱就用 `text-fill-tertiary`。
+
+---
+
+# 三、尺寸与密度
+
+## 3.1 尺寸基线 【Fluent】
+
+| 项目 | 值 |
+|---|---|
+| 控件高度 | 32（默认）· 24（紧凑）· 40（大） |
+| 列表项高度 | 40 |
+| NavigationView 项高 | 36 |
+| NavigationView 展开宽度 | 320 |
+| NavigationView 收起宽度 | 48 |
+| 圆角 · 控件 | 4 |
+| 圆角 · 浮层（Flyout / Dialog / Tooltip） | 8 |
+| 圆角 · 窗口 | 8 |
+| 描边宽度 | 1 |
+| 焦点外圈 / 内圈 | 2 / 1 |
+
+## 3.2 间距 【Fluent】
+
+`0 · 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64`
+
+这是 WinUI 的间距阶梯。**间距阶梯不随密度变化**，密度只改控件高度与内边距。
+
+## 3.3 密度模式 【Cobalt】
+
+WinUI 只给了三个固定控件高度，没有整体密度概念。Cobalt 把它提升为一个维度，因为开发工具、控制台、数据后台需要紧凑，而面向普通用户的产品需要宽松。
+
+切换 `data-density` 即整体生效：
+
+| | compact | default | spacious |
+|---|---|---|---|
+| `--control-height` | 24 | **32** | 40 |
+| `--control-height-sm` | 20 | 24 | 32 |
+| `--control-height-lg` | 32 | 40 | 48 |
+| `--list-item-height` | 28 | 40 | 48 |
+| `--navigation-item-height` | 28 | 36 | 44 |
+| `--density-padding-x` | 8 | 12 | 16 |
+| `--density-font-size` | 12 | 14 | 14 |
+| `--density-page-padding` | 16 | 24 | 32 |
+| `--density-card-padding` | 8 | 12 | 16 |
+| `--density-gap` | 6 | 8 | 12 |
+
+```html
+<html data-density="compact">
+```
+
+**用法约定**
+- 开发者工具 / 控制台 / 数据后台 → `compact`
+- 通用产品 → `default`
+- 营销页 / 引导页 / 面向非技术用户 → `spacious`
+- 一个产品内只用一个密度，不要逐页切换（切换会让用户重新学习视觉位置）
+- 唯一例外：**数据表格允许单独使用 `compact`**，即使外层是 `default`
+
+## 3.4 布局栅格 【Cobalt】
+
+**断点**
+
+| 名称 | 范围 | 列数 | 间距 | 页边距 |
+|---|---|---|---|---|
+| sm | 0 – 639 | 4 | 16 | 16 |
+| md | 640 – 1023 | 8 | 16 | 24 |
+| lg | 1024 – 1439 | 12 | 16 | 24 |
+| xl | 1440 – 1919 | 12 | 24 | 32 |
+| 2xl | 1920 + | 12 | 24 | 自动居中，内容最大 1440 |
+
+断点值（CSS 自定义属性无法用于媒体查询，需硬编码或用 JS 常量）：
+
+```js
+export const breakpoints = { sm: 0, md: 640, lg: 1024, xl: 1440, xxl: 1920 };
+```
+
+**页面骨架模板**
+
+| 模板 | 结构 | 适用 |
+|---|---|---|
+| 单列阅读 | 内容居中，最大 720px | 设置页、文档、表单 |
+| 列表-详情 | 左列表 320 + 右详情自适应 | 邮件、消息、资源管理 |
+| 导航-内容 | NavigationView 320 + 内容区 | 通用后台 |
+| 三栏 | 导航 320 + 列表 320 + 内容 | 开发者工具、IDE 类 |
+| 仪表盘 | 12 列栅格，卡片跨 3/4/6/12 列 | 监控、分析 |
+| 全屏画布 | 无边距，浮层叠加 | 编辑器、图表、地图 |
+
+**窗格宽度**：`--pane-min` 240 · `--pane-max` 480，可拖拽时默认 320。
+
+---
+
+# 四、焦点与交互状态
+
+## 4.1 焦点视觉 【Fluent】
+
+WinUI 的焦点是一个**双圈矩形**：
+
+```css
+box-shadow: 0 0 0 1px var(--focus-stroke-inner),
+            0 0 0 3px var(--focus-stroke-outer);
+```
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `focus-stroke-outer` | `rgba(0,0,0,.8956)` | `#FFFFFF` |
+| `focus-stroke-inner` | `#FFFFFF` | `rgba(0,0,0,.8956)` |
+
+亮色下是「白内圈 + 黑外圈」，暗色下反过来。内圈的作用是把焦点环和控件本身隔开，避免混在一起。
+
+只用 `:focus-visible`，鼠标点击不显示焦点环。**任何情况下不要 `outline: none` 而不给替代。**
+
+## 4.2 状态阶梯 【Fluent】
+
+每个可交互控件必须实现完整五态，缺一不可：
+
+| 状态 | 视觉 |
+|---|---|
+| Rest | `control-fill-default` |
+| Hover | `control-fill-secondary`，100ms |
+| Pressed | `control-fill-tertiary`，50ms |
+| Focus | 双圈焦点环 |
+| Disabled | `control-fill-disabled` + `text-fill-disabled`，`cursor: not-allowed` |
+
+**Hover 用 `--duration-faster`（100ms），Press 用 `--duration-ultra-fast`（50ms）。** 不要一律用 200ms。
+
+## 4.3 指针与光标 【Cobalt】
+
+| 元素 | 光标 |
+|---|---|
+| 按钮、链接、菜单项、可点卡片 | `pointer` |
+| 文本、输入框 | `text` |
+| 可拖拽手柄 | `grab` / `grabbing` |
+| 禁用 | `not-allowed` |
+| 可调整大小的分隔条 | `col-resize` / `row-resize` |
+| 表格列分隔 | `col-resize` |
+
+---
+
+# 五、动效
+
+## 5.1 时长与曲线 【Fluent】
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `ultra-fast` | 50ms | 按下反馈 |
+| `faster` | 100ms | 悬停变色 |
+| `fast` | 150ms | 控件状态切换 |
+| `normal` | 200ms | 展开 / 收起 / 淡入 |
+| `gentle` | 250ms | 较大位移动画 |
+| `slow` | 300ms | 页面级过渡 |
+| `slower` | 400ms | 上限，仅抽屉/全屏转场 |
+
+| 曲线 | 值 |
+|---|---|
+| `decelerate-max` | `cubic-bezier(0, 0, 0, 1)` |
+| `decelerate-mid` | `cubic-bezier(0.1, 0.9, 0.2, 1)` |
+| `decelerate-min` | `cubic-bezier(0.33, 0, 0.1, 1)` |
+| `accelerate-max` | `cubic-bezier(1, 0, 1, 1)` |
+| `accelerate-mid` | `cubic-bezier(0.7, 0, 1, 0.5)` |
+| `accelerate-min` | `cubic-bezier(0.8, 0, 1, 1)` |
+| `easy-ease` | `cubic-bezier(0.33, 0, 0.67, 1)` |
+| `linear` | `cubic-bezier(0, 0, 1, 1)` |
+
+**核心规则：进入用 decelerate，离开用 accelerate。** 不要两边用同一条曲线——这是 Fluent 动效手感的关键。
+
+## 5.2 动效模式库 【Cobalt】
+
+| 模式 | 参数 |
+|---|---|
+| 悬停变色 | `background-color 100ms easy-ease` |
+| 按下反馈 | `background-color 50ms easy-ease` |
+| 展开 / 收起 | `height 200ms decelerate-mid`（进入）/ `accelerate-mid`（离开） |
+| 淡入 | `opacity 0→1 150ms decelerate-min` |
+| 对话框出现 | `opacity + scale(0.97→1) 200ms decelerate-mid` |
+| 对话框消失 | `opacity + scale(1→0.97) 150ms accelerate-min` |
+| Flyout 出现 | `opacity + translateY(8px→0) 150ms decelerate-mid` |
+| Flyout 消失 | `opacity + translateY(0→8px) 100ms accelerate-min` |
+| Drawer 滑入 | `translateX(100%→0) 300ms decelerate-mid` |
+| Drawer 滑出 | `translateX(0→100%) 200ms accelerate-mid` |
+| Toast 进入 | `opacity + translateY(16px→0) 200ms decelerate-mid` |
+| Toast 退出 | `opacity + translateX(0→8px) 150ms accelerate-min` |
+| 列表项入场 | `opacity + translateY(4px→0) 150ms decelerate-min`，同屏最多错峰 5 项 × 30ms |
+| 列表重排 | `transform 200ms decelerate-mid`（FLIP 技术） |
+| 骨架屏微光 | `background-position 1.6s linear infinite` |
+| 页面转场 | `opacity 150ms decelerate-min`，不用横向滑动 |
+| 数字滚动 | `200ms easy-ease`，仅用于 KPI 变化 |
+| 进度条不确定态 | 两段式往复 2s linear |
+| ProgressRing | 旋转 1.5s/圈 |
+
+## 5.3 动效禁令 【Cobalt】
+
+- 不用 `transition: all`
+- 不用弹跳 / 回弹曲线（`cubic-bezier` 中含负值或 >1 的过冲）
+- 不用入场表演：页面加载时不要做元素逐个飞入
+- 不用视差滚动
+- 不用装饰性循环动画（呼吸灯、流光边框）
+- 动画时长不超过 400ms
+- 必须尊重 `prefers-reduced-motion`
+
+---
+
+# 六、层级与材质
+
+## 6.1 海拔阶梯 【Cobalt】
+
+WinUI 只有 Mica/Acrylic 两层材质，没有完整的海拔表。Cobalt 补一张：
+
+| 级别 | 背景 | 描边 | 阴影 | 典型元素 |
+|---|---|---|---|---|
+| e0 | `solid-background-base` | — | none | 窗口底 / Mica |
+| e1 | `layer-fill-default` | `divider-stroke-default` | none | 内容层、导航窗格 |
+| e2 | `card-background-default` | `card-stroke-default` | `shadow-card` | 卡片、列表容器 |
+| e3 | `acrylic-background-default` | `control-stroke-default` | `shadow-flyout` | Flyout、菜单、下拉 |
+| e4 | `solid-background-base` | `control-stroke-default` | `shadow-dialog` | ContentDialog |
+| e5 | `acrylic-background-default` | `control-stroke-default` | `shadow-drawer` | Drawer / 侧边面板 |
+| e6 | `solid-background-quarternary` | `control-stroke-default` | `shadow-tooltip` | Tooltip |
+| e7 | `acrylic-background-default` | `control-stroke-default` | `shadow-dialog` | 命令面板 |
+
+**阴影永远是两段式**：一个大范围柔和 + 一个 2px 贴边。这是 Fluent 的特征。
+
+**控件本身不加阴影。** 按钮、输入框、标签一律无阴影。
+
+## 6.2 Mica 与亚克力 【Fluent】
+
+**三层背景**
+
+```
+Mica          solid-background-base                 窗口底，透出桌面壁纸色调
+内容层         layer-fill-default (半透明)            主内容区
+卡片层         card-background-default (半透明)      卡片、列表容器
+```
+
+内容层是**半透明**的（亮色 50%、暗色 30%），否则 Mica 透不上来。
+
+Web 上无法还原真 Mica（需要桌面窗口合成器）。用 `solid-background-base` 平替，色值一致。
+
+**亚克力**
+
+```css
+background: var(--acrylic-background-default);
+backdrop-filter: var(--acrylic-blur);   /* blur(30px) saturate(125%) */
+```
+
+用于 e3 / e5 / e7 层。**不要给卡片和按钮用亚克力。**
+
+**遮罩 Smoke**：`rgba(0,0,0,.30)`，两个主题相同。**不要用 backdrop-filter 模糊遮罩。**
+
+---
+
+# 七、图标
+
+## 7.1 图标来源 【Cobalt】
+
+WinUI 只有 Segoe Fluent Icons 字体。Web 项目需要跨平台，Cobalt 定义优先级：
+
+| 环境 | 图标源 |
+|---|---|
+| Windows 原生 / 允许字体图标 | `Segoe Fluent Icons`（Win11）/ `Segoe MDL2 Assets`（Win10） |
+| Web / 跨平台 | **Fluent UI System Icons 的 SVG 版本** |
+| 自定义图标 | 按 7.2 的网格规则绘制 |
+
+```html
+<span class="fluent-icon">&#xE80F;</span>       <!-- 字体方式 -->
+<svg class="icon" viewBox="0 0 20 20">…</svg>  <!-- SVG 方式 -->
+```
+
+## 7.2 图标网格 【Cobalt】
+
+| 网格 | 描边 | 用途 |
+|---|---|---|
+| 16 | 1 | 行内、表格、紧凑控件（compact 密度默认） |
+| 20 | 1.5 | **默认**，按钮、导航、菜单 |
+| 24 | 1.5 | 卡片标题、空状态 |
+| 28 | 2 | 页面级 |
+| 32 | 2 | 大空状态、引导页 |
+
+规则：
+- 线性风格，`fill: none`，`stroke: currentColor`
+- 颜色永远跟随 `currentColor`，**禁止彩色图标**
+- 图标与文字间距 8px（compact 6px）
+- 图标按钮点击区不小于 32×32（compact 24×24）
+- 同一屏内不混用不同网格
+
+## 7.3 常用码位（Segoe Fluent Icons）【Fluent】
+
+| 图标 | 码位 | 图标 | 码位 | 图标 | 码位 |
+|---|---|---|---|---|---|
+| Home | `E80F` | Settings | `E713` | Search | `E721` |
+| Add | `E710` | Delete | `E74D` | Edit | `E70F` |
+| Save | `E74E` | Refresh | `E72C` | Copy | `E8C8` |
+| CheckMark | `E73E` | Cancel | `E711` | More | `E712` |
+| ChevronDown | `E70D` | ChevronRight | `E76C` | ChevronLeft | `E76B` |
+| Warning | `E7BA` | Info | `E946` | ErrorBadge | `E783` |
+| Folder | `E8B7` | Document | `E8A5` | List | `E8FD` |
+| Download | `E896` | Upload | `E898` | Share | `E72D` |
+| View | `E8A9` | Filter | `E71C` | Sort | `E8CB` |
+| FavoriteStar | `E734` | FavoriteStarFill | `E735` | Pin | `E718` |
+| Calendar | `E787` | Clock | `E823` | People | `E716` |
+| Mail | `E715` | Link | `E71B` | Code | `E943` |
+| Play | `E768` | Pause | `E769` | Stop | `E71A` |
+| ZoomIn | `E8A3` | ZoomOut | `E71F` | FullScreen | `E740` |
+
+完整列表见微软文档 [Segoe Fluent Icons](https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font)。
+
+---
+
+# 八、主题
+
+## 8.1 主题切换 【Fluent】
+
+```html
+<html data-theme="light">   <!-- 强制亮色 -->
+<html data-theme="dark">    <!-- 强制暗色 -->
+<html>                      <!-- 跟随系统 -->
+```
+
+`tokens.css` 已实现三种情况。切换时给 `html` 加一个 150ms 的颜色过渡即可，不要给所有元素加。
+
+## 8.2 高对比度 【Cobalt】
+
+`@media (prefers-contrast: more)` 下：
+- 所有描边转为 `currentColor`
+- `text-fill-secondary` / `tertiary` 提升为 `text-fill-primary`
+- 全部阴影移除，层级改用描边表达
+
+## 8.3 材质建议 【Cobalt】
+
+| 场景 | 材质 |
+|---|---|
+| 桌面应用窗口 | Mica |
+| Web 应用 | `solid-background-base` 平替 |
+| 侧边导航 | Mica Alt / 亚克力 |
+| 浮层 | 亚克力 |
+| 对话框 | 实色（保证文字对比度） |
+
+---
+
+# 九、Token 命名
+
+## 9.1 命名规则
+
+```
+--{域}-{语义}-{变体}
+```
+
+| 域 | 例子 |
+|---|---|
+| `accent-*` | `accent-fill-default` |
+| `text-*` | `text-fill-secondary` |
+| `control-*` | `control-stroke-secondary` |
+| `card-*` | `card-background-default` |
+| `solid-background-*` | `solid-background-base` |
+| `layer-*` | `layer-fill-default` |
+| `subtle-*` | `subtle-fill-secondary` |
+| `system-*` | `system-critical` |
+| `focus-*` | `focus-stroke-outer` |
+| `shadow-*` | `shadow-flyout` |
+| `space-*` / `corner-*` | `space-4` / `corner-overlay` |
+| `duration-*` / `curve-*` | `duration-fast` / `curve-easy-ease` |
+| `chart-*` | `chart-1` |
+| `z-*` | `z-dialog` |
+
+## 9.2 分层
+
+```
+primitive    #005FB8, 16px, cubic-bezier(...)        手写
+   ↓
+semantic     accent-fill-default, space-4            手写（映射）
+   ↓
+component    button-accent-bg                        组件内定义
+   ↓
+product      产品级覆盖                               允许，但需登记
+```
+
+**允许产品级覆盖 semantic 层，不允许覆盖 primitive 层。** 覆盖 primitive 等于另起一套语言。
+
+---
+
+# 十、跨端映射 【Cobalt】
+
+同一套语义在不同端如何落地：
+
+| 语义 | Web | Windows 原生 | 移动端 |
+|---|---|---|---|
+| 强调色 | `--accent-fill-default` | `AccentFillColorDefaultBrush` | 同 token |
+| 海拔 e2 | `box-shadow: var(--shadow-card)` | `ThemeShadow` | 阴影减半 |
+| 亚克力 | `backdrop-filter: blur(30px)` | `AcrylicBrush` | 实色（性能） |
+| Mica | 平替实色 | `MicaBackdrop` | 无 |
+| 焦点环 | `box-shadow` 双圈 | 系统焦点视觉 | 无（触摸） |
+| 悬停 | `:hover` | `PointerOver` 视觉状态 | 无（用 pressed） |
+| 触屏最小点击区 | 32×32 | 32×32 | **44×44** |
+| 密度 | `data-density` | `ControlSize` | 固定 spacious |
+
+**游戏内 UI（UE / Unity）**：取 token 的色值，但放弃阴影与亚克力（渲染管线不同）；焦点环改用 2px 实色描边；字号整体放大 1.2 倍（视距更远）。

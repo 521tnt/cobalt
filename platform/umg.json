@@ -1,0 +1,119 @@
+{
+  "$platform": "umg",
+  "$name": "Unreal Engine 5 · UMG / Slate",
+  "$description": "游戏内 UI。渲染能力受限最严重的平台之一，降级规则最能体现架构价值。",
+
+  "capabilities": {
+    "mica": { "value": false, "note": "UE 没有桌面窗口合成器概念" },
+    "acrylic": { "value": false, "note": "需要屏幕空间后处理，UMG 拿不到" },
+    "backdropBlur": { "value": false },
+    "boxShadow": { "value": false, "note": "Slate 的 Border/Image 不支持投影" },
+    "multiLayerShadow": { "value": false, "note": "单层都没有，多层无从谈起" },
+    "innerShadow": { "value": false },
+    "doubleFocusRing": { "value": false, "note": "StyleBox 只能画一层描边" },
+    "borderRadius": { "value": true, "note": "UImage 的 Brush 支持圆角盒" },
+    "perCornerRadius": { "value": true },
+    "gradient": { "value": true, "note": "材质或 UImage 渐变" },
+    "opacity": { "value": true }
+  },
+
+  "mechanisms": {
+    "$note": "实现机制而非渲染能力。不影响视觉结果，只影响「怎么把值送进去」。",
+    "cssVariables": { "value": false, "substitute": "DataTable / Blueprint 变量库" },
+    "mediaQueries": { "value": false, "substitute": "Widget 锚点 + DPI 缩放曲线" },
+    "fontVariantNumeric": { "value": false, "substitute": "字体资产里启用 tabular figures" }
+  },
+
+  "fallbacks": {
+    "mica": {
+      "$strategy": "solid",
+      "$reason": "无材质合成。取 Mica 在其典型壁纸上的合成均色，保证亮度层次不丢。",
+      "map": {
+        "mica": "{solid-background-base}",
+        "micaAlt": "{solid-background-secondary}"
+      }
+    },
+    "acrylic": {
+      "$strategy": "solid",
+      "$reason": "无法采样背景。用高不透明度实色保住「浮层比内容层更醒目」这个语义。",
+      "map": {
+        "acrylic": "rgba(32,32,32,0.94)",
+        "acrylicLight": "rgba(249,249,249,0.94)",
+        "acrylicBackgroundDefault": "rgba(32,32,32,0.94)",
+        "acrylicBackgroundBase": "rgba(44,44,44,0.94)",
+        "smoke": "rgba(0,0,0,0.55)"
+      }
+    },
+    "backdropBlur": {
+      "$strategy": "none",
+      "$reason": "无法采样背景。靠不透明度区分层，不再叠加模糊。",
+      "map": {}
+    },
+    "boxShadow": {
+      "$strategy": "outline",
+      "$reason": "Slate 无投影。若不加替代，e2 以上的层级会与 e1 无法区分，层级语义丢失。",
+      "map": {
+        "shadow-card": "1px {border-subtle}",
+        "shadow-flyout": "1px {border-strong}",
+        "shadow-dialog": "1px {border-strong}",
+        "shadow-tooltip": "1px {border-strong}",
+        "shadow-drawer": "1px {border-strong}",
+        "shadow-sticky": "1px {border-subtle}"
+      }
+    },
+    "multiLayerShadow": {
+      "$strategy": "inherit",
+      "$reason": "由 boxShadow 的降级策略统一处理（描边），不单独定义。",
+      "map": {}
+    },
+    "innerShadow": {
+      "$strategy": "stroke",
+      "$reason": "内阴影用于输入框的凹陷感。改用 1px 内描边表达同一意图。",
+      "map": {}
+    },
+    "doubleFocusRing": {
+      "$strategy": "single-stroke",
+      "$reason": "只能画一层描边。保留外圈（对比度更高），放弃内圈的分隔作用。",
+      "map": {
+        "focus": "2px {focus-stroke-outer}"
+      }
+    }
+  },
+
+  "units": {
+    "fontSize": "slate-unit",
+    "spacing": "slate-unit",
+    "radius": "slate-unit",
+    "strokeWidth": "slate-unit",
+    "duration": "seconds",
+    "$note": "Slate 单位与 px 近似 1:1；UE 动效用秒"
+  },
+
+  "motion": {
+    "curveFormat": "bezier-control-points",
+    "$note": "UE 用 FCurve，直接要 core.json 里的四个控制点数值"
+  },
+
+  "font": {
+    "familyFormat": "asset-path",
+    "$note": "Segoe UI 在 UE 里不可用，映射到项目字体资产"
+  },
+
+  "color": {
+    "format": "linear-color",
+    "$note": "重要：UE 默认 sRGB → Linear 空间，色值必须转换，否则颜色会明显偏暗"
+  },
+
+  "colorSpace": {
+    "source": "sRGB",
+    "target": "Linear",
+    "transform": "srgb-to-linear",
+    "$reason": "UI 材质若按 sRGB 数值直接传入 Linear 空间，整体会偏暗，白色会变成中灰"
+  },
+
+  "output": {
+    "format": "json",
+    "target": "DataTable（供 Widget 读取）或 Blueprint 变量库",
+    "notes": "另可导出 UMG 的 StyleSet 资产引用表"
+  }
+}

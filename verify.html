@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<title>Cobalt · 生成产物验证</title>
+<!-- 使用生成的 CSS，而非手写版本 -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; padding: 32px; font-family: var(--font-family); }
+  h1 { font-size: var(--font-size-title); font-weight: var(--font-weight-semibold); margin: 0 0 24px; }
+  h2 { font-size: var(--font-size-subtitle); font-weight: 600; margin: 32px 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    height: var(--control-height); padding: 0 var(--density-padding-x);
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: inherit; font-size: var(--density-font-size); font-weight: 400;
+    border-radius: var(--corner-control); cursor: pointer;
+    background: var(--control-fill-default); color: var(--text-fill-primary);
+    border: 1px solid var(--control-stroke-default);
+    border-bottom-color: var(--control-stroke-secondary);
+  }
+  .btn:hover { background: var(--control-fill-secondary); }
+  .btn--accent { background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+    border-color: var(--control-stroke-on-accent-default);
+    border-bottom-color: var(--control-stroke-on-accent-secondary); }
+  .btn--accent:hover { background: var(--accent-fill-secondary); }
+  .card { background: var(--card-background-default); border: 1px solid var(--card-stroke-default);
+    border-radius: var(--corner-control); box-shadow: var(--shadow-card);
+    padding: var(--density-card-padding); }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .sw > div { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control); overflow: hidden; }
+  .sw .c { height: 40px; }
+  .sw .l { padding: 4px 8px; font-family: var(--font-family-mono); font-size: 10px;
+    color: var(--text-fill-secondary); background: var(--card-background-default); }
+  .readout { font-family: var(--font-family-mono); font-size: 12px; line-height: 1.8;
+    color: var(--text-fill-secondary); background: var(--solid-background-tertiary);
+    border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control); padding: 12px; }
+  .readout b { color: var(--text-fill-primary); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>生成产物验证</h1>
+
+<h2>强调色（由种子色派生）</h2>
+<div class="sw">
+  <div><div class="c" style="background:var(--accent-fill-default)"></div><div class="l">Default</div></div>
+  <div><div class="c" style="background:var(--accent-fill-secondary)"></div><div class="l">Secondary</div></div>
+  <div><div class="c" style="background:var(--accent-fill-tertiary)"></div><div class="l">Tertiary</div></div>
+  <div><div class="c" style="background:var(--accent-fill-subtle)"></div><div class="l">Subtle</div></div>
+  <div><div class="c" style="background:var(--accent-text-primary)"></div><div class="l">AccentText</div></div>
+  <div><div class="c" style="background:var(--text-on-accent-primary)"></div><div class="l">OnAccent</div></div>
+</div>
+
+<h2>控件（高度随密度变化）</h2>
+<div class="row">
+  <button class="btn btn--accent">主要操作</button>
+  <button class="btn">标准按钮</button>
+  <button class="btn" disabled>禁用</button>
+  <button class="btn" id="dens">切换密度</button>
+  <button class="btn" id="thm">切换主题</button>
+</div>
+
+<h2>卡片与阴影</h2>
+<div class="card" style="max-width:360px">
+  <div style="font-size:var(--font-size-body);font-weight:600">卡片标题</div>
+  <div style="font-size:var(--font-size-body);color:var(--text-fill-secondary);margin-top:4px">
+    阴影为两段式：大范围柔和 + 2px 贴边。
+  </div>
+</div>
+
+<h2>运行时读数</h2>
+<div class="readout" id="out"></div>
+
+<script>
+  const root = document.documentElement;
+  const out = document.getElementById('out');
+
+  function read() {
+    const cs = getComputedStyle(root);
+    const g = n => cs.getPropertyValue(n).trim();
+    out.innerHTML =
+      'data-theme = <b>' + (root.getAttribute('data-theme') || '(跟随系统)') + '</b><br>' +
+      'data-density = <b>' + root.getAttribute('data-density') + '</b><br>' +
+      '--accent-fill-default = <b>' + g('--accent-fill-default') + '</b><br>' +
+      '--accent-text-primary = <b>' + g('--accent-text-primary') + '</b><br>' +
+      '--text-on-accent-primary = <b>' + g('--text-on-accent-primary') + '</b><br>' +
+      '--solid-background-base = <b>' + g('--solid-background-base') + '</b><br>' +
+      '--control-height = <b>' + g('--control-height') + '</b><br>' +
+      '--shadow-card = <b>' + g('--shadow-card') + '</b><br>' +
+      '--chart-1 = <b>' + g('--chart-1') + '</b>';
+  }
+
+  const densities = ['default', 'compact', 'spacious'];
+  let di = 0;
+  document.getElementById('dens').addEventListener('click', () => {
+    di = (di + 1) % densities.length;
+    root.setAttribute('data-density', densities[di]);
+    read();
+  });
+
+  const themes = [null, 'light', 'dark'];
+  let ti = 0;
+  document.getElementById('thm').addEventListener('click', () => {
+    ti = (ti + 1) % themes.length;
+    if (themes[ti]) root.setAttribute('data-theme', themes[ti]);
+    else root.removeAttribute('data-theme');
+    read();
+  });
+
+  read();
+</script>
+</body>
+</html>

@@ -1,0 +1,807 @@
+# Cobalt · 组件规格
+
+标注说明：**【Fluent】** = 照搬 WinUI 3 既定规格；**【Cobalt】** = 本语言自定。
+
+所有高度 / 内边距 / 字号均引用密度变量，切换 `data-density` 自动生效。
+
+---
+
+# A. 输入
+
+## A1 Button 【Fluent】
+
+```
+高度 var(--control-height) · 圆角 4 · 内边距 0 var(--density-padding-x)
+字号 var(--density-font-size) · 字重 400
+边框 1px control-stroke-default，底边 1px control-stroke-secondary
+```
+
+| 变体 | 默认 | 悬停 | 按下 |
+|---|---|---|---|
+| Standard | `control-fill-default` | `control-fill-secondary` | `control-fill-tertiary` |
+| **Accent** | `accent-fill-default` + `text-on-accent-primary` | `accent-fill-secondary` | `accent-fill-tertiary` |
+| Subtle | 透明 | `subtle-fill-secondary` | `subtle-fill-tertiary` |
+
+Accent 按钮边框用 `control-stroke-on-accent-default`，底边用 `control-stroke-on-accent-secondary`。
+
+**按钮字重是 400，不是 600。** 这是最常被做错的一处。
+
+尺寸：`sm` 24 / `md` 32 / `lg` 40。图标按钮宽度 = 高度。
+
+## A2 TextBox 【Fluent】
+
+```
+高度 var(--control-height) · 圆角 4 · 内边距 0 6px 0 10px
+背景 control-fill-default · 边框 1px，底边 secondary
+placeholder text-fill-secondary
+```
+
+| 状态 | 变化 |
+|---|---|
+| 悬停 | 背景 `control-fill-secondary` |
+| **聚焦** | 背景 `control-fill-input-active`，**底边变 2px 强调色，其余三边仍 1px** |
+| 错误 | 底边 `system-critical`（2px 当聚焦时） |
+| 禁用 | 背景 `control-fill-disabled`，文字 `text-fill-disabled` |
+
+> **聚焦时只有底边变强调色并加粗到 2px。** 不要做成四边描边——这是最容易做错的地方。
+
+多行 TextArea：最小高 64px，内边距 8px 10px，右下角拖拽手柄 12×12。
+
+## A3 ComboBox 【Fluent】
+
+```
+高度 var(--control-height) · 圆角 4 · 内边距 0 6px 0 10px
+背景 control-fill-default · 边框同 Button
+右侧 ChevronDown 12px，颜色 text-fill-secondary
+下拉面板：圆角 8，亚克力底，shadow-flyout，内边距 4
+选项高 32，圆角 4，悬停 subtle-fill-secondary
+```
+
+## A4 CheckBox 【Fluent】
+
+```
+方框 20×20 · 圆角 4
+未选 背景 control-fill-default，边框 1px control-stroke-secondary
+已选 背景 accent-fill-default，无边框，对勾 12px / 描边 1.5 / text-on-accent-primary
+不确定 背景 accent-fill-default，横线 10×1.5
+标签 14px，与方框间距 8px
+```
+
+## A5 RadioButton 【Fluent】
+
+```
+圆形 20×20
+未选 透明底，边框 1px control-stroke-secondary
+已选 边框 accent-fill-default，内部圆点 10px accent-fill-default
+标签间距 8px
+```
+
+## A6 ToggleSwitch 【Fluent】
+
+```
+轨道 40×20 胶囊
+关闭 背景 control-fill-secondary，边框 1px control-stroke-secondary，滑块 text-fill-secondary
+开启 背景 accent-fill-default，无边框，滑块 text-on-accent-primary
+滑块 12px 圆形，距边 4px
+过渡 transform 150ms easy-ease
+```
+
+## A7 Slider 【Fluent】
+
+```
+轨道高 4 · 圆角 2
+已填充 accent-fill-default · 未填充 control-fill-secondary
+滑块 20px 圆形，accent-fill-default + 1px control-stroke-on-accent-secondary
+悬停 / 拖动 滑块放大到 24px
+刻度标记 4×4 圆点，control-stroke-secondary
+```
+
+## A8 NumberBox 【Cobalt】
+
+WinUI 的 NumberBox 只有上下微调按钮。Cobalt 补充完整规格：
+
+```
+结构 [ − ] [ 数值 ] [ + ]
+高度 var(--control-height) · 圆角 4
+数值区居中或右对齐，tabular-nums
+两侧按钮宽 32，Subtle 样式，禁用时 40% 不透明度
+聚焦：整个控件底边 2px 强调色
+滚轮：悬停时滚轮改变数值，步长 = step
+长按：按住 500ms 后开始连续增减，间隔 80ms
+```
+
+| 属性 | 默认 |
+|---|---|
+| `step` | 1 |
+| `min` / `max` | 无限制 |
+| `precision` | 0 |
+| `unit` | 后缀，显示在数值右侧，`text-fill-secondary` |
+| `allowEmpty` | false |
+
+越界时数值变 `system-critical` 并在下方显示提示，**不阻止输入**（失焦时钳制）。
+
+## A9 DatePicker / CalendarView 【Cobalt】
+
+```
+DatePicker 高度 var(--control-height) · 圆角 4
+结构 [ 📅 图标 ] [ 2026 / 09 / 21 ] [ ▼ ]
+三段落各自可点击，聚焦段落背景 accent-fill-subtle
+```
+
+CalendarView：
+
+```
+面板宽 296 · 圆角 8 · 亚克力底 · shadow-flyout · 内边距 12
+星期表头 12px text-fill-secondary
+日期格 36×36 · 圆角 4（圆形可选）
+  今天    文字 accent-text-primary + 底部 2px 强调色点
+  选中    背景 accent-fill-default，文字 text-on-accent-primary
+  悬停    subtle-fill-secondary
+  范围中  背景 accent-fill-subtle
+  其他月  text-fill-tertiary
+月份标题 Subtitle 20/28 · 左右箭头按钮 32×32
+```
+
+## A10 AutoSuggestBox / SearchBox 【Cobalt】
+
+```
+SearchBox 高度 var(--control-height) · 圆角 4（可全圆角胶囊，二选一全产品统一）
+左侧 Search 图标 16px text-fill-secondary
+有内容时右侧出现 Cancel 按钮 16px
+建议面板：宽 = 输入框宽，圆角 8，亚克力，shadow-flyout，最大高 320，可滚动
+建议项高 32，悬停 subtle-fill-secondary
+高亮匹配片段：字重 600，不改变颜色
+```
+
+**搜索行为约定**
+- 输入防抖 **200ms**
+- 少于 2 个字符不触发请求
+- 结果 > 300ms 才显示 ProgressRing
+- 无结果时面板内显示一行文字，不弹空状态
+
+## A11 RatingControl 【Cobalt】
+
+```
+星 20×20 · 间距 4
+未选 stroke currentColor + text-fill-tertiary
+已选 fill accent-fill-default
+悬停 预览到该星，未达部分 text-fill-secondary
+键盘 ← → 调整，Home/End 到极值
+```
+
+## A12 ColorPicker 【Cobalt】
+
+```
+面板 312 宽 · 圆角 8 · 亚克力
+饱和度/明度方块 280×180
+色相条 280×12，圆角 6
+Alpha 条 280×12（可选）
+预览色块 32×32，圆角 4，描边 control-stroke-secondary
+Hex 输入框 + RGB/HSV 切换
+```
+
+## A13 TagInput（标签输入）【Cobalt】
+
+```
+容器：同 TextBox 外观，高度自适应，内边距 4 6 4 6，flex-wrap
+标签：高 24，圆角 4，背景 subtle-fill-secondary，文字 12px
+      右侧 × 按钮 16×16
+输入区：flex: 1，最小宽 80px，无边框无背景
+聚焦：容器底边 2px 强调色
+删除：Backspace 在空输入时删最后一个
+```
+
+## A14 FileUpload / Dropzone 【Cobalt】
+
+```
+默认：虚线边框 1px control-stroke-secondary，圆角 8，内边距 32，居中
+      图标 32px text-fill-secondary
+      主文字 14px / 600 · 副文字 12px text-fill-secondary
+悬停：边框 control-stroke-default，背景 subtle-fill-tertiary
+拖入：边框 2px accent-fill-default，背景 accent-fill-subtle
+上传中：替换为文件名 + ProgressBar + 百分比 + 取消按钮
+已完成：文件图标 + 文件名 + 大小 + 删除按钮，行高 40
+错误：边框 system-critical，下方错误文字
+```
+
+## A15 SegmentedControl 【Cobalt】
+
+```
+容器：背景 subtle-fill-secondary，圆角 4，内边距 2
+分段：高 24（容器高 28），圆角 3，字号 12
+选中：背景 solid-background-quarternary + shadow-card，文字 text-fill-primary
+未选：透明，文字 text-fill-secondary
+滑块指示器：transform 200ms decelerate-mid
+```
+
+---
+
+# B. 展示
+
+## B1 Card 【Fluent】
+
+```
+圆角 4 · 内边距 var(--density-card-padding)
+背景 card-background-default · 边框 1px card-stroke-default · shadow-card
+```
+
+变体：`secondary` 用 `card-background-secondary`；`interactive` 额外加悬停 `subtle-fill-secondary` + `cursor: pointer`。
+
+卡片内边距与卡片间距比建议 **1:1.5**（如 padding 12，gap 18 取 16）。
+
+## B2 ListView 【Fluent】
+
+```
+项高 var(--list-item-height) · 圆角 4 · 内边距 0 12px 0 14px
+悬停 subtle-fill-secondary
+选中 subtle-fill-secondary + 左侧 3×16 强调色胶囊（圆角 1.5，垂直居中）
+多选：选中项左侧出现 CheckBox，而非替换胶囊
+分隔线 1px divider-stroke-default（可关闭）
+```
+
+## B3 DataGrid 【Cobalt】
+
+WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后台最核心的组件。
+
+```
+容器：圆角 4 · 边框 1px card-stroke-default · 背景 card-background-default
+表头：高 32 · 背景 solid-background-tertiary · 底边 1px divider-stroke-default
+      字号 12 · 字重 600 · 文字 text-fill-secondary
+      可排序列悬停时显示 12px 排序箭头
+行：高 32（compact 24 / spacious 40）
+    底边 1px divider-stroke-default
+    悬停 整行 subtle-fill-tertiary
+    选中 整行 accent-fill-subtle + 左侧 3px 强调色
+    斑马纹 不使用
+单元格：内边距 0 12px · 字号 var(--density-font-size)
+        数字右对齐 + tabular-nums
+        长文本省略号 + Tooltip 显示全文
+```
+
+| 能力 | 规格 |
+|---|---|
+| 排序 | 三态循环：升 → 降 → 无。表头显示 ▲▼ |
+| 列宽 | 可拖拽，拖拽手柄 8px 宽，悬停 `col-resize`，拖动时显示 2px 强调色指示线 |
+| 列固定 | 左固定列右侧 1px `control-stroke-secondary`；右固定列左侧同理 |
+| 列显隐 | 表头右侧按钮 → Flyout 内 CheckBox 列表 |
+| 行选择 | 单击选中；`Shift` 范围选；`Ctrl` 增量选；表头 CheckBox 全选 |
+| 批量操作 | 选中后表头**替换**为操作条（不叠加），显示「已选 N 项」+ 操作按钮 + 取消 |
+| 行展开 | 左侧 16px ChevronRight，展开时旋转 90°，`200ms decelerate-mid` |
+| 内联编辑 | 双击进入编辑，单元格变 `control-fill-input-active` + 底边 2px 强调色 |
+| 加载 | 骨架行 × 5（保持表头），不用居中转圈 |
+| 空态 | 表头保留，表体区显示 EmptyState |
+| 虚拟滚动 | > 100 行必须虚拟化；行高固定以便计算 |
+| 键盘 | ↑↓ 移行 · ←→ 移列 · Enter 编辑 · Esc 取消 · Space 选中 · Ctrl+A 全选 |
+
+## B4 TreeView 【Cobalt】
+
+```
+项高 32（compact 24）
+缩进 每级 16px
+展开箭头 16px，旋转 90° 表示展开，150ms
+选中 同 ListView（微填充 + 左侧胶囊）
+引导线 可选，1px divider-stroke-default，缩进位置垂直
+连接线（可选）1px control-stroke-default，圆角转折
+多选 支持 Ctrl / Shift
+拖拽 放置位置指示：项上/下边缘 2px 强调色线，或项内高亮表示"放入"
+```
+
+## B5 Avatar 【Cobalt】
+
+```
+尺寸 20 / 24 / 32 / 40 / 48 / 64
+圆形（默认）或圆角 4（方形，用于组织/项目）
+图片：object-fit: cover
+回退：背景取自名称哈希映射到 chart-1..10，文字 text-on-accent-primary
+      取名称首字（中文取第一个字，英文取首字母）
+      字号 = 尺寸 × 0.4，字重 600
+状态点：右下角 8px 圆形，描边 2px 背景色
+      在线 system-success · 离开 system-caution · 离线 system-solid-neutral
+头像组：重叠 -8px，最多 4 个 + 「+N」圆形
+```
+
+## B6 Badge / Tag / Chip 【Cobalt】
+
+```
+Badge（计数）
+  高 16 · 最小宽 16 · 圆角 8 · 内边距 0 5
+  背景 accent-fill-default · 文字 text-on-accent-primary · 字号 11 · 字重 600
+  无内容时显示为 8px 圆点
+  99+ 截断
+
+Tag（分类标签）
+  高 24 · 圆角 4 · 内边距 0 8 · 字号 12
+  中性：背景 subtle-fill-secondary · 文字 text-fill-secondary
+  彩色：背景 system-* 对应 background · 文字 system-* 主色
+  可删除：右侧 × 12px
+
+Chip（可选中标签）
+  高 28 · 圆角 14（胶囊）· 内边距 0 12 · 字号 12
+  未选：边框 1px control-stroke-default · 背景 control-fill-default
+  已选：背景 accent-fill-default · 文字 text-on-accent-primary · 无边框
+  带图标时图标 14px 在左
+```
+
+> Chip 是唯一允许使用全圆角的控件。Badge 用圆角 8 而不是胶囊。
+
+## B7 Tooltip 【Fluent】
+
+```
+圆角 4 · 内边距 8 12 · 字号 12
+背景 solid-background-quarternary · 边框 1px control-stroke-default · shadow-tooltip
+延迟 1000ms · 消失 100ms · 最大宽 320
+出现动画 opacity + translateY(4px→0) 150ms decelerate-min
+```
+
+## B8 Popover 【Cobalt】
+
+```
+圆角 8 · 内边距 12 · 亚克力底 · 边框 1px · shadow-flyout
+最大宽 400 · 最大高 = 视口 60%
+箭头 可选，8×8 旋转 45°，颜色同背景
+定位 优先下方，空间不足翻到上方，再不足则左侧
+出现 opacity + scale(0.98→1) 150ms decelerate-mid
+点击外部 / Esc 关闭
+```
+
+## B9 Skeleton 【Cobalt】
+
+```
+基础色 subtle-fill-secondary
+微光 background-position 1.6s linear infinite
+圆角 4（跟随被替代元素）
+尺寸必须与真实内容一致，避免加载完成时跳版
+```
+
+| 场景 | 结构 |
+|---|---|
+| 列表 | 5 行：32×32 圆形 + 两行文本条（60% / 40% 宽） |
+| 表格 | 表头保留，5 行 × 列数个文本条 |
+| 卡片 | 标题条 40% + 正文 3 行 |
+| 详情 | 头像 48 + 标题 50% + 4 行正文 |
+| 图表 | 按图表形状的灰块 |
+
+## B10 EmptyState 【Cobalt】
+
+```
+居中 · 垂直内边距 48 · 最大宽 400
+图标 32px（stroke 2）text-fill-tertiary
+标题 Body Strong 14/600 · 上间距 16
+说明 Body 14 text-fill-secondary · 上间距 8 · 居中 · 最多两行
+操作 最多一个主按钮 · 上间距 16
+```
+
+四种标准空态，**文案必须区分**：
+
+| 类型 | 图标 | 标题写法 |
+|---|---|---|
+| 首次使用 | 功能图标 | 「还没有 X」+ 说明如何创建 |
+| 筛选无结果 | Filter | 「没有匹配的结果」+ 提供清除筛选按钮 |
+| 搜索无结果 | Search | 「找不到 "关键词"」+ 建议检查拼写 |
+| 出错 | ErrorBadge | 「无法加载 X」+ 重试按钮 |
+
+**不要用同一个插画配不同文案。**
+
+## B11 Stat / KPI Card 【Cobalt】
+
+```
+圆角 4 · 内边距 16 · card 层级
+标签 Caption 12 text-fill-secondary
+数值 Title 28/36 / 600 · tabular-nums · 上间距 4
+变化量 Caption 12 · 上间距 4
+  上升 system-success + ▲ · 下降 system-critical + ▼ · 持平 text-fill-secondary + —
+  注意：不是所有上升都是好事（如错误率），需按语义反转配色
+单位 Body 14 text-fill-secondary，跟在数值后
+迷你图 可选，高 32，无坐标轴，仅折线 + 面积渐变
+```
+
+## B12 Timeline 【Cobalt】
+
+```
+左侧轴线 2px divider-stroke-default，距左 11px
+节点 10px 圆形，居中在轴线上
+  已完成 背景 accent-fill-default
+  进行中 背景 accent-fill-default + 外圈 4px accent-fill-subtle
+  待处理 背景 solid-background-base + 边框 2px control-stroke-secondary
+内容区左内边距 32 · 项间距 20
+标题 Body Strong 14/600 · 时间 Caption 12 text-fill-secondary
+描述 Body 14 text-fill-secondary
+```
+
+## B13 Steps / Stepper 【Cobalt】
+
+```
+横向：序号圆 24 + 连接线 2px + 标签在下方
+  已完成 圆背景 accent-fill-default + 对勾 · 连接线 accent-fill-default
+  进行中 圆背景 accent-fill-default + 序号 · 连接线 divider
+  待处理 圆背景 solid-background-base + 边框 1px control-stroke-secondary + 序号 text-fill-secondary
+标签 Caption 12 · 进行中 text-fill-primary，其余 text-fill-secondary
+纵向：同上，标签在右侧，连接线垂直
+可点击回到已完成步骤（进行中及之后不可点）
+```
+
+## B14 Breadcrumb 【Cobalt】
+
+```
+项 Body 14 · 间距 4 · 分隔符 ChevronRight 12px text-fill-tertiary
+当前项 text-fill-primary，不可点击
+父级项 text-fill-secondary，悬停 text-fill-primary + 背景 subtle-fill-secondary
+超过 4 级时中间折叠为「…」按钮，点击弹出 Flyout 显示被折叠层级
+```
+
+## B15 Expander 【Fluent】
+
+```
+圆角 4 · 边框 1px card-stroke-default · 背景 card-background-default
+头部高 48 · 标题 Body 14 · 右侧 ChevronDown 12px
+展开：ChevronDown 旋转 180°，内容高度 200ms decelerate-mid
+悬停头部 背景 subtle-fill-secondary
+```
+
+## B16 Splitter / 可调整窗格 【Cobalt】
+
+```
+分隔条宽 1px（可见），命中区 8px（不可见，居中）
+悬停 分隔条变 2px accent-fill-default
+拖动 保持 2px 强调色，`col-resize` 光标
+双击 重置为默认宽度
+键盘 ←→ 调整 8px，Shift+←→ 调整 32px
+最小宽 pane-min 240 · 最大宽 pane-max 480（可按需覆盖）
+```
+
+## B17 CodeBlock 【Cobalt】
+
+```
+圆角 4 · 边框 1px card-stroke-default · 背景 solid-background-tertiary
+字号 12 · 行高 20 · 字族 mono
+内边距 12
+行号 右侧对齐 · 宽 40 · text-fill-tertiary · 不可选中
+复制按钮 右上角，悬停显示，28×28 Subtle
+语言标签 左上角 Caption 12 text-fill-secondary
+横向滚动，不换行
+```
+
+## B18 KeyValueList 【Cobalt】
+
+```
+两列：键 140px（或 30%）· 值自适应
+行高 32 · 底边 1px divider-stroke-default
+键 Body 14 text-fill-secondary
+值 Body 14 text-fill-primary
+值可复制：悬停显示 24×24 复制按钮
+紧凑模式：键值同行内联，用「 · 」分隔
+```
+
+---
+
+# C. 反馈
+
+## C1 InfoBar 【Fluent】
+
+```
+圆角 4 · 内边距 12 16 · 边框 1px system-* 主色
+背景 system-* background
+图标 16px system-* 主色 · 标题 Body Strong 14/600 · 正文 Body 14
+关闭按钮 24×24 Subtle，最右
+```
+
+| 变体 | 图标 | 主色 |
+|---|---|---|
+| Informational | Info `E946` | accent-text-primary |
+| Success | CheckMark `E73E` | system-success |
+| Warning | Warning `E7BA` | system-caution |
+| Error | ErrorBadge `E783` | system-critical |
+
+## C2 Toast / Snackbar 【Cobalt】
+
+WinUI 只有 InfoBar（常驻），Cobalt 补充瞬时反馈。
+
+```
+位置 右下角（默认）· 距边 24 · 宽 360 · 堆叠间距 8
+圆角 4 · 亚克力底 · 边框 1px control-stroke-default · shadow-flyout
+左侧 3px 状态色竖条
+内边距 12 16
+标题 Body 14（可选）· 正文 Body 14 / Caption 12
+关闭按钮 24×24
+最多同时 3 条，超出时最早的自动出队
+停留 4s（有操作按钮时 8s）
+悬停暂停计时
+出现 opacity + translateY(16px→0) 200ms decelerate-mid
+退出 opacity + translateX(0→8px) 150ms accelerate-min
+```
+
+**用 Toast 还是 InfoBar？**
+- 结果跨页面 → Toast
+- 结果在当前页且需要用户注意 → InfoBar
+- 表单局部错误 → 内联提示（都不用）
+
+## C3 ContentDialog 【Fluent】
+
+```
+最大宽 548 · 圆角 8 · 内边距 24
+背景 solid-background-base · 边框 1px control-stroke-default · shadow-dialog
+遮罩 rgba(0,0,0,.30)
+标题 Subtitle 20/28 / 600
+正文 Body 14/20 · 与标题间距 12
+操作区 右对齐 · 间距 8 · 与正文间距 24
+  主按钮最右
+  危险操作：主按钮用 system-critical 底 + text-on-accent-primary
+出现 opacity + scale(0.97→1) 200ms decelerate-mid
+Esc = 取消（除非操作不可中断）
+焦点默认落在主按钮
+```
+
+**确认对话框的文案公式**
+
+```
+标题  动词 + 对象 + ？         「删除这个部署？」
+正文  后果 + 是否可撤销          「该操作会移除 rev_8f3a91，不可撤销。」
+按钮  动词，不用"确定"           「删除」/「取消」
+```
+
+危险操作升级为**输入确认**：删除整个项目、清空数据、转移所有权时，要求用户输入资源名。
+
+## C4 Drawer / Sheet 【Cobalt】
+
+```
+右侧滑出 · 宽 400（可 320/480/640）
+圆角 8 0 0 8（贴边侧不圆角）
+背景 solid-background-base · shadow-drawer
+头部高 56 · 标题 Subtitle 20/600 · 右侧关闭按钮
+内容区 padding 24，可滚动
+底部操作区 sticky，上边框 1px divider
+遮罩 同 Dialog
+滑入 translateX(100%→0) 300ms decelerate-mid
+滑出 translateX(0→100%) 200ms accelerate-mid
+Esc 关闭
+```
+
+## C5 ProgressBar / ProgressRing 【Fluent】
+
+```
+ProgressBar 高 4 · 圆角 2
+  轨道 control-fill-secondary · 填充 accent-fill-default
+  不确定态 两段式往复 2s linear
+
+ProgressRing 尺寸 20/32/40 · 描边 2.5
+  轨道 control-fill-secondary · 圆弧 accent-fill-default
+  旋转 1.5s/圈
+
+Label 可选，在控件右侧，Caption 12 text-fill-secondary
+```
+
+**用哪个？**
+- 已知总时长/进度 → ProgressBar
+- 未知时长、局部区域 → ProgressRing
+- 已知布局结构 → Skeleton（优先，减少布局跳动）
+- 超过 1s 才显示；< 300ms 不显示（避免闪烁）
+
+## C6 LoadingOverlay 【Cobalt】
+
+```
+覆盖目标区域（不是全屏，除非操作影响全局）
+背景 solid-background-base @ 60% + backdrop-filter: blur(2px)
+居中 ProgressRing 32 + 一行说明文字 Body 14
+延迟 300ms 出现，避免闪烁
+超过 10s 追加「仍在处理…」+ 取消按钮
+```
+
+## C7 InlineValidation 【Cobalt】
+
+```
+位置 输入框下方 4px
+字号 12 · system-critical
+图标 ErrorBadge 12px 在文字前，间距 4
+成功态可选：system-success + CheckMark
+```
+
+**校验时机**
+- 失焦时校验该字段
+- 提交时校验全部，滚动到第一个错误并聚焦
+- **不要在用户输入过程中实时报错**（除非是异步唯一性检查，且需 500ms 防抖）
+
+## C8 Banner 【Cobalt】
+
+```
+全宽 · 高 40 · 无圆角
+背景 system-* background · 底边 1px system-* 主色
+内容居中或左对齐，Body 14
+右侧操作链接（accent-text-primary）
+可关闭
+```
+
+用于全产品级通知（服务降级、维护公告），**每屏最多一条**。
+
+---
+
+# D. 导航
+
+## D1 NavigationView 【Fluent】
+
+```
+展开宽 320 · 收起宽 48
+项高 36 · 圆角 4 · 内边距 0 12px 0 14px
+图标 16px · 图标与文字间距 12px
+默认 文字 text-fill-primary
+悬停 背景 subtle-fill-secondary
+选中 背景 subtle-fill-secondary + 左侧 3×16 强调色胶囊（圆角 1.5，垂直居中）
+分组标题 Caption 12 text-fill-secondary · 上间距 12 · 左内边距 12
+头部分隔 1px divider-stroke-default
+```
+
+| 区域 | 高度 | 说明 |
+|---|---|---|
+| 头部（应用名/账户） | 40 | 可点击切换 |
+| 主导航 | 自适应 | 滚动 |
+| 底部固定 | — | 设置、帮助 |
+
+收起态：只显示图标，悬停显示 Tooltip。**选中胶囊在收起态下保留。**
+
+## D2 Tabs 【Fluent】
+
+```
+标签高 32 · 圆角 4 4 0 0
+未选 透明 · 文字 text-fill-secondary
+悬停 背景 subtle-fill-secondary
+选中 背景 control-fill-default · 文字 text-fill-primary
+内容区顶边 1px divider-stroke-default
+可关闭：右侧 × 10px
+溢出：左右滚动箭头，或「更多」下拉
+```
+
+## D3 CommandBar 【Cobalt】
+
+```
+高 40 · 底部 1px divider-stroke-default · 背景 layer-fill-default
+按钮 32×32 Subtle · 图标 16px
+分隔符 1px divider · 高 20 · 左右外边距 4
+溢出：宽度不足时，末尾出现「⋯」按钮，收纳多余项
+分组：用分隔符，不用下拉分组
+```
+
+## D4 Command Palette 【Cobalt】
+
+```
+触发 Ctrl/Cmd + K
+面板：宽 640 · 最大高 60vh · 圆角 8 · 亚克力 · shadow-dialog
+      水平居中，距顶 15vh
+输入框：高 48 · 无边框 · 字号 18 · 左侧 Search 图标 20px
+结果区：最大高 400 · 滚动
+  分组标题 Caption 12 text-fill-secondary · sticky
+  项高 40 · 圆角 4 · 图标 16px + 标题 Body 14 + 右侧快捷键 Caption 12
+  悬停 / 键盘选中 背景 subtle-fill-secondary
+  匹配片段 字重 600
+底部提示条：高 32 · Caption 12 text-fill-secondary · ↑↓ 选择 · ↵ 执行 · Esc 关闭
+空结果：显示「没有匹配的命令」
+```
+
+必须支持：模糊匹配、拼音首字母、最近使用置顶、`>` 前缀只搜命令、`#` 前缀搜文件。
+
+## D5 StatusBar 【Cobalt】
+
+```
+高 24 · 背景 layer-fill-default · 顶边 1px divider-stroke-default
+字号 12 · text-fill-secondary
+左侧 状态信息 · 右侧 指标
+项间距 16 · 项内图标 12px + 文字间距 4
+可点击项悬停变 text-fill-primary
+```
+
+## D6 Pagination 【Cobalt】
+
+```
+按钮 32×32 · 圆角 4 · Subtle 样式
+当前页 背景 accent-fill-default · 文字 text-on-accent-primary
+省略 显示「…」，不可点击
+上一页/下一页 图标按钮，首尾禁用
+右侧可选「每页 N 条」ComboBox + 「共 N 条」文字
+小于 7 页时全部显示，否则首尾 + 当前 ±1 + 省略号
+```
+
+## D7 FilterBar 【Cobalt】
+
+```
+高 40 · 底部 1px divider-stroke-default
+筛选器：Chip 或 ComboBox，间距 8
+左侧 SearchBox（可选）
+右侧：「清除全部」Subtle 按钮（仅在有筛选时出现）
+已应用筛选项显示为 Chip，可单独删除
+筛选生效时在结果区顶部显示「N 个结果 · 已筛选」
+```
+
+---
+
+# E. 数据可视化 【Cobalt】
+
+WinUI 没有图表规范，Cobalt 定义基础约束。
+
+## E1 通用框架
+
+```
+容器 圆角 4 · 边框 1px card-stroke-default · 内边距 16
+标题 Body Strong 14/600 · 副标题 Caption 12 text-fill-secondary
+绘图区 左内边距 48（容纳 Y 轴标签）· 下内边距 32（容纳 X 轴标签）· 上/右 8
+网格线 1px chart-grid，仅横向（除非散点图）
+轴线 1px chart-axis，仅左和底
+轴标签 Caption 12 chart-label · 数字右对齐
+图例 顶部或底部 · 高 24 · 色块 8×8 圆角 2 + 文字 Caption 12 · 间距 16
+Tooltip 同 Cobalt Tooltip，但显示数值时用 tabular-nums
+```
+
+## E2 各图表类型
+
+| 类型 | 关键规格 |
+|---|---|
+| 折线 | 线宽 2 · 圆角连接 · 数据点 4px 圆形（点少时显示）· 悬停显示垂直参考线 1px dashed |
+| 面积 | 折线 + 填充同色 12% alpha · 堆叠时各层 20% alpha |
+| 柱状 | 柱宽 ≤ 24 · 柱间距 = 柱宽 × 0.4 · 顶部圆角 2（仅顶部）· 负值向下 |
+| 堆叠柱 | 段间 1px 背景色分隔 · 总高标签在柱顶 |
+| 条形 | 同上，横向，标签在左 |
+| 饼图 | **仅用于 ≤ 5 个分类且总和有意义时** · 起始角 12 点方向 · 顺时针 · 扇区间 2px 背景色间隙 |
+| 环形 | 内径 = 外径 × 0.6 · 中心可放总数 |
+| 散点 | 点 6px 圆形，30% alpha，重叠时加深 · 可选趋势线 1px dashed |
+| 热力 | 用连续色阶 · 单元格间 2px 间隙 · 圆角 2 |
+| 迷你图 | 高 32 · 无轴无标签 · 线宽 1.5 · 面积填充 10% alpha |
+| 仪表 | 仅用于单值达标率 · 弧 180° · 轨道 8px 圆角 4 · 填充 accent |
+
+## E3 图表规则
+
+- 超过 **10 个序列**改用小倍数图或分面，不要继续加色
+- **不要用饼图做趋势**，趋势用折线
+- Y 轴**默认从 0 开始**（柱状/面积强制）；折线可截断，但必须标注
+- 数字单位：超过 4 位用 `k` / `M`，超过 7 位用 `亿` / `万`（中文场景）
+- 空数据：显示「暂无数据」文字，不画空坐标系
+- 加载：按图表形状显示骨架块
+- 颜色不能是唯一区分手段：折线用线型（实/虚/点）辅助，柱状用图案辅助
+- 图表必须提供**数据表视图**切换（无障碍要求）
+
+---
+
+# F. 组件通用约定 【Cobalt】
+
+## F1 尺寸档位
+
+所有控件提供三档，映射到密度变量：
+
+| 档位 | 高度 |
+|---|---|
+| `sm` | `--control-height-sm` |
+| `md`（默认） | `--control-height` |
+| `lg` | `--control-height-lg` |
+
+## F2 状态完整性
+
+每个可交互组件必须实现：Rest / Hover / Pressed / Focus / Disabled / Loading / Error / Empty / ReadOnly（按需）。
+
+**缺少 Focus 态是常见缺陷。** 用 Tab 键逐个走查。
+
+## F3 间距约定
+
+| 关系 | 间距 |
+|---|---|
+| 图标与文字 | 8px（compact 6px） |
+| 表单标签与输入框 | 4px |
+| 输入框与错误信息 | 4px |
+| 按钮之间 | 8px |
+| 表单字段之间 | 16px |
+| 卡片之间 | 16px |
+| 区块之间 | 24px |
+| 页面区块之间 | 32px |
+
+## F4 文案
+
+- 按钮用**动词**：「保存」「删除」「创建」——不用「确定」「是」
+- 破坏性按钮用**具体动作**：「删除项目」比「删除」清楚
+- 空状态标题用「还没有 X」，不用「暂无数据」
+- 错误信息包含**原因 + 怎么做**，不要只写「操作失败」
+- 标题不用句号；正文用完整句子
+
+## F5 无障碍基线
+
+- 所有交互元素可 Tab 到达，顺序符合视觉顺序
+- 图标按钮必须有 `aria-label`
+- 状态不能只靠颜色，必须配图标或文字
+- 对比度：正文 ≥ 4.5:1，大字与图标 ≥ 3:1
+- 触屏最小点击区 44×44
+- 弹层打开时焦点移入，关闭时返回触发元素
+- 弹层打开时背景内容 `aria-hidden`

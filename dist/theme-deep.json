@@ -1,0 +1,31 @@
+{
+  "$name": "deep",
+  "seed": {
+    "light": "#004578",
+    "dark": "#2E86C1"
+  },
+  "light": {
+    "default": "#004578",
+    "secondary": "rgba(0,69,120,0.9)",
+    "tertiary": "rgba(0,69,120,0.8)",
+    "subtle": "rgba(0,69,120,0.08)",
+    "disabled": "rgba(0,0,0,0.2161)",
+    "textPrimary": "#001C31",
+    "textSecondary": "#000000",
+    "onAccent": "#FFFFFF",
+    "onAccentSecondary": "rgba(255,255,255,0.70)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  },
+  "dark": {
+    "default": "#7FC7E1",
+    "secondary": "rgba(127,199,225,0.9)",
+    "tertiary": "rgba(127,199,225,0.8)",
+    "subtle": "rgba(127,199,225,0.1)",
+    "disabled": "rgba(255,255,255,0.1581)",
+    "textPrimary": "#CBEBF6",
+    "textSecondary": "#CBEBF6",
+    "onAccent": "#000000",
+    "onAccentSecondary": "rgba(0,0,0,0.50)",
+    "onAccentDisabled": "rgba(255,255,255,0.5302)"
+  }
+}
