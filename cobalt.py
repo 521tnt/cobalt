@@ -16,6 +16,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint --json src/         # JSON 输出
     python cobalt.py test                     # 自检（40 项）
     python cobalt.py doctor                   # 体检：接入有没有配错
+    python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
     python cobalt.py rules                    # 列出全部 lint 规则
     python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
@@ -1042,6 +1043,28 @@ def cmd_check(t) -> int:
     return 0
 
 
+def cmd_contrast() -> int:
+    """只跑对比度检查，输出完整表格。"""
+    import contrast as _c
+    css = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    res, bad = _c.check(css)
+    print(f"\n{'主题':6s} {'前景':30s} {'背景':30s} {'需要':>5s} {'实际':>6s}")
+    print("-" * 82)
+    for r in res:
+        mark = "  " if (r["got"] is not None and r["got"] >= r["need"]) else "✗ "
+        got = f"{r['got']:.2f}" if r["got"] is not None else "解析失败"
+        print(f"{mark}{r['mode']:5s} {r['fg']:30s} {r['bg']:30s} {r['need']:5.1f} {got:>6s}")
+    print()
+    print(f"通过 {len(res) - len(bad)} / {len(res)}")
+    if bad:
+        print(f"\n不达标：")
+        for r in bad:
+            got = f"{r['got']:.2f}" if r["got"] is not None else "解析失败"
+            print(f"  [{r['mode']}] {r['label']}: {got} (需要 {r['need']})")
+        return 1
+    return 0
+
+
 def cmd_doctor() -> int:
     """体检：一行命令告诉你接入有没有配错。
 
@@ -1943,6 +1966,29 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n27. 颜色对比度必须达到 WCAG 阈值")
+    # 这是少数几件「不用看渲染也能验证」的事。
+    # 本仓库没有浏览器做视觉验证，而对比度不足是最常见的可访问性缺陷，
+    # 而且真的发生过：危险按钮悬停时背景被盖掉，浅色文字几乎看不见。
+    _tc = ROOT / "tokens.css"
+    if not _tc.exists():
+        no("tokens.css 不存在")
+    else:
+        try:
+            import contrast as _contrast
+            _res, _bad = _contrast.check(_tc.read_text(encoding="utf-8"))
+            if _bad:
+                _detail = "; ".join(
+                    f"[{r['mode']}] {r['label']} "
+                    + (f"{r['got']:.2f}" if r['got'] is not None else "解析失败")
+                    + f" < {r['need']}"
+                    for r in _bad[:4])
+                no(f"{len(_bad)} 组颜色对比度不达标", _detail)
+            else:
+                ok(f"{len(_res)} 组前景/背景对比度全部达标（亮色 + 暗色）")
+        except Exception as _e:
+            no("对比度检查运行失败", str(_e)[:160])
+
     print("\n26. 每个组件都必须有自己的文档小节")
     # 第一版写成「类名在 REFERENCE.md 里出现过」，结果把 cb-rating-star 那节删掉
     # 它照样通过 —— 因为这个名字在 cb-rating 的子元素列表里也出现了。
@@ -2312,6 +2358,9 @@ def main():
 
     if cmd == "api":
         return cmd_api("--update" in args)
+
+    if cmd == "contrast":
+        return cmd_contrast()
 
     if cmd == "doctor":
         return cmd_doctor()

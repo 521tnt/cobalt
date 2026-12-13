@@ -36,7 +36,8 @@
     "verify.html",
     "REFERENCE.md",
     "components.json",
-    "gen_reference.py"
+    "gen_reference.py",
+    "contrast.py"
   ],
   "allowedDirs": [
     "dist",
