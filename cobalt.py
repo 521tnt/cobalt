@@ -1778,10 +1778,13 @@ def cmd_test() -> int:
             no("smoke.py 漏报样式表 404", (r.stdout or "")[-300:])
 
         # 好页面必须通过
+        # 注意：href 必须用**相对路径**。以前这里写的是文件系统绝对路径，
+        # 在 Windows 上以 D:/ 开头被当相对路径，Linux 上以 / 开头被当 URL 绝对路径
+        # 又拼了一次 web_root，变成双份 —— CI 才暴露出来。
         good = tmpdir / "good.html"
-        write_lf(good, f"""<!doctype html>
+        write_lf(good, """<!doctype html>
 <html lang="zh-CN" data-density="default">
-<head><link rel="stylesheet" href="{ROOT.as_posix()}/tokens.css"></head>
+<head><link rel="stylesheet" href="../tokens.css"></head>
 <body><p>纯内容，没有组件类</p></body>
 </html>
 """)
