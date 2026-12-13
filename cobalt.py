@@ -2121,13 +2121,18 @@ def cmd_test() -> int:
                     no("示例页手写了组件外观",
                        f"{look} 处 —— 应该用 cb- 类")
 
-        # 14f. preview.html 不能落后于组件库
-        # preview 是视觉陈列页，组件库里每加一个组件都该能在里面看到。
+        # 14f. preview.html 必须展示组件库里的每个组件
+        # preview 是视觉陈列页。组件库里每加一个组件都该能在里面看到，
         # 否则用户浏览预览时会以为组件库只有旧的那些。
+        #
+        # 注意：preview 现在引用 components.css，组件是靠 HTML 里的 cb- 类名
+        # 「用」出来的，不是靠 CSS「定义」出来的 —— 所以要看 class 属性。
         prev = ROOT / "preview.html"
         if prev.exists():
             ptext = prev.read_text(encoding="utf-8-sig")
-            pdefs = set(_re.findall(r"\.([\w-]+)", ptext))
+            pused = set()
+            for _m in _re.findall(r'class\s*=\s*"([^"]*)"', ptext):
+                pused |= set(_m.split())
             # 布局原语是结构性的，不适合做视觉陈列；它们由 index.html / examples 演示
             LAYOUT_PRIMITIVES = {
                 "cb-page", "cb-page-head", "cb-page-title", "cb-page-desc",
@@ -2137,55 +2142,31 @@ def cmd_test() -> int:
                 "cb-grid", "cb-grid--wide", "cb-grid--narrow",
             }
             comp_cls = set(_re.findall(r"\.(cb-[\w-]+)", cc))
-            stale = []
-            for c in sorted(comp_cls):
-                if c in LAYOUT_PRIMITIVES:
-                    continue
-                bare = c[3:]
-                if bare in pdefs or c in pdefs:
-                    continue
-                stale.append(c)
+            stale = [c for c in sorted(comp_cls)
+                     if c not in LAYOUT_PRIMITIVES and c not in pused]
             if not stale:
-                ok(f"preview.html 已覆盖全部 {len(comp_cls) - len(LAYOUT_PRIMITIVES)} 个组件类")
+                ok(f"preview.html 展示了全部 {len(comp_cls) - len(LAYOUT_PRIMITIVES)} 个组件")
             else:
-                no(f"preview.html 落后于组件库（{len(stale)} 个类没展示）",
+                no(f"preview.html 落后于组件库（{len(stale)} 个组件没展示）",
                    ", ".join(stale[:10]) + "  —— 新增组件时记得加进 preview.html")
 
-            # 14g. preview 与组件库的声明必须逐条一致
-            # preview.html 里有一份内联的组件样式（历史原因：components.css 从它提取而来）。
-            # 只要两边声明一致，就不存在「预览页展示的不是组件库实际样子」的问题。
-            # 这条检查把「两份实现」变成「同一份内容，两种写法」，漂移立刻被抓。
-            comp_rules = parse_css_rules(cc)
+            # 14g. preview 的内联 CSS 不得定义任何组件类
+            # 单一来源：组件样式只能写在 components.css。
+            # 以前 preview 里有一份内联副本（components.css 从它提取而来），
+            # 靠「两边声明逐条一致」约束；现在改成直接引用，这条检查防它退化回去。
             prev_rules = parse_css_rules(ptext)
-
-            def base(rules, prefixed):
-                out = {}
-                for sel, d in rules.items():
-                    s = sel.strip()
-                    if not re.fullmatch(r"\.[\w-]+", s):
-                        continue
-                    nm = s[1:]
-                    if prefixed:
-                        if not nm.startswith("cb-"):
-                            continue
-                        nm = nm[3:]
-                    out[nm] = d
-                return out
-
-            cb = base(comp_rules, True)
-            pb = base(prev_rules, False)
-            common = sorted(set(cb) & set(pb))
-            mismatch = []
-            for nm in common:
-                a, b = cb[nm], pb[nm]
-                for k in set(a) | set(b):
-                    if a.get(k) != b.get(k):
-                        mismatch.append(f".{nm} 的 {k}")
-            if not mismatch:
-                ok(f"preview 与组件库声明逐条一致（{len(common)} 个类）")
+            lib_bare = {c[3:] for c in comp_cls}
+            leaked = sorted({
+                "." + nm
+                for sel in prev_rules
+                for nm in _re.findall(r"\.([\w-]+)", sel)
+                if nm in lib_bare
+            })
+            if not leaked:
+                ok("preview 的内联 CSS 没有重复定义组件样式")
             else:
-                no(f"preview 与组件库有 {len(mismatch)} 处声明不一致",
-                   ", ".join(mismatch[:8]) + "  —— 改了组件库要同步 preview.html")
+                no(f"preview 内联 CSS 重新定义了 {len(leaked)} 个组件类",
+                   ", ".join(leaked[:8]) + "  —— 组件样式只能写在 components.css")
 
     print("\n19. 组件参考文档必须是最新的")
     # REFERENCE.md / components.json 由 gen_reference.py 从源码生成。

@@ -6,13 +6,12 @@
 <title>Cobalt · 组件预览</title>
 <!-- 主产物在根目录：任何技术栈直接 <link> 即可 -->
 <link rel="stylesheet" href="tokens.css">
-<style>
-/* ==========================================================================
+<link rel="stylesheet" href="components.css">
+<style>/* ==========================================================================
    Cobalt 组件样式 —— COMPONENTS.md 的可执行版本
    ========================================================================== */
 
 body { min-height: 100vh; }
-
 /* ---------- 标题栏 ---------- */
 .titlebar {
   height: 48px; display: flex; align-items: center; gap: var(--space-3);
@@ -27,7 +26,7 @@ body { min-height: 100vh; }
   font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold);
 }
 .titlebar .brand .fluent-icon { font-size: 16px; color: var(--accent-text-primary); }
-.titlebar .spacer { flex: 1; }
+.titlebar .cb-spacer { flex: 1; }
 .titlebar .ctrl {
   height: 28px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px;
   font-family: inherit; font-size: 12px; color: var(--text-fill-primary);
@@ -42,79 +41,27 @@ body { min-height: 100vh; }
   color: var(--text-fill-primary); cursor: pointer; font-family: var(--font-family-icon); font-size: 10px;
 }
 .caption-btn:hover { background: var(--subtle-fill-secondary); }
-
 /* ---------- 布局 ---------- */
 .shell { display: flex; align-items: stretch; min-height: calc(100vh - 48px); }
-
-.navview {
-  width: var(--navigation-pane-width); flex: none;
-  background: var(--layer-fill-default);
-  backdrop-filter: var(--acrylic-blur);
-  border-right: 1px solid var(--divider-stroke-default);
-  padding: var(--space-1) var(--space-1) var(--space-2);
-  position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto;
-}
-.nav-header {
-  height: 40px; display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
-  border-radius: var(--corner-control); font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold); color: var(--text-fill-primary);
-  background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-}
-.nav-header .fluent-icon { font-size: 16px; color: var(--accent-text-primary); }
-.nav-item {
-  height: var(--navigation-item-height); display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 var(--space-3) 0 14px; margin: 0 var(--space-1);
-  border-radius: var(--corner-control); position: relative;
-  font-size: var(--font-size-body); color: var(--text-fill-primary);
-  text-decoration: none; cursor: pointer;
-  transition: background-color var(--duration-faster) var(--curve-easy-ease);
-}
-.nav-item .fluent-icon { font-size: 16px; flex: none; }
-.nav-item:hover { background: var(--subtle-fill-secondary); }
-.nav-item[aria-selected="true"] { background: var(--subtle-fill-secondary); }
-.nav-item[aria-selected="true"]::before {
-  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-  width: 3px; height: 16px; border-radius: 1.5px; background: var(--accent-fill-default);
-}
-.nav-item .count { margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-.nav-sep { height: 1px; margin: var(--space-2) var(--space-3); background: var(--divider-stroke-default); }
-.nav-group { padding: var(--space-3) var(--space-3) var(--space-1); margin: 0 var(--space-1);
-  font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-
 .content {
   flex: 1; min-width: 0; padding: var(--density-page-padding);
   display: flex; flex-direction: column; gap: var(--space-8);
   max-width: var(--content-max);
 }
-.page-title { font-size: var(--font-size-title); line-height: var(--line-height-title);
-  font-weight: var(--font-weight-semibold); margin: 0; color: var(--text-fill-primary); }
-
 .group { display: flex; flex-direction: column; gap: var(--space-3); }
 .group > h2 { margin: 0; font-size: var(--font-size-subtitle);
   line-height: var(--line-height-subtitle); font-weight: var(--font-weight-semibold); }
 .group > .desc { font-size: var(--font-size-body); color: var(--text-fill-secondary);
   margin: calc(var(--space-3) * -1 + var(--space-1)) 0 0; }
-.row { display: flex; flex-wrap: wrap; gap: var(--density-gap); align-items: center; }
 .row-lg { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
-
-/* ---------- Card ---------- */
-.card {
+/* ---------- Card ---------- */ .cb-card {
   background: var(--card-background-default);
   border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control);
   box-shadow: var(--shadow-card);
   padding: var(--density-card-padding);
 }
-.card-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
-.card-head .fluent-icon { font-size: 16px; color: var(--accent-text-primary); }
-.card-title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.card-body { font-size: var(--font-size-body); color: var(--text-fill-secondary); }
-
-/* ---------- Button ---------- */
-.btn {
+/* ---------- Button ---------- */ .cb-btn {
   height: var(--control-height); padding: 0 var(--density-padding-x);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); font-weight: var(--font-weight-regular);
@@ -125,512 +72,80 @@ body { min-height: 100vh; }
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
               border-color var(--duration-faster) var(--curve-easy-ease);
 }
-.btn:hover { background: var(--control-fill-secondary); }
-.btn:active { background: var(--control-fill-tertiary); }
-.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.btn[disabled] {
-  background: var(--control-fill-disabled); color: var(--text-fill-disabled);
-  border-color: var(--control-stroke-default); border-bottom-color: var(--control-stroke-default);
-  cursor: not-allowed;
-}
-.btn .fluent-icon { font-size: 16px; }
-.btn--accent {
-  background: var(--accent-fill-default); color: var(--text-on-accent-primary);
-  border-color: var(--control-stroke-on-accent-default);
-  border-bottom-color: var(--control-stroke-on-accent-secondary);
-}
-.btn--accent:hover { background: var(--accent-fill-secondary); }
-.btn--accent:active { background: var(--accent-fill-tertiary); }
-.btn--accent[disabled] { background: var(--accent-fill-disabled); color: var(--text-on-accent-disabled);
-  border-color: var(--control-stroke-on-accent-disabled); }
-.btn--subtle { background: var(--control-fill-transparent); border-color: transparent; }
-.btn--subtle:hover { background: var(--subtle-fill-secondary); }
-.btn--subtle:active { background: var(--subtle-fill-tertiary); }
-/* 危险按钮：必须显式定义 hover/active。
-   否则 .btn:hover（优先级 0,2,0）会盖掉 .btn--danger（0,1,0），
-   背景被换成半透明的 control-fill-secondary —— 配上浅色文字会几乎看不见。 */
-.btn--danger { background: var(--system-critical); color: var(--text-on-accent-primary);
+/* 危险按钮：必须显式定义 hover/active。 否则 .cb-btn:hover（优先级 0,2,0）会盖掉 .cb-btn--danger（0,1,0）， 背景被换成半透明的 control-fill-secondary —— 配上浅色文字会几乎看不见。 */ .cb-btn--danger { background: var(--system-critical); color: var(--text-on-accent-primary);
   border-color: var(--control-stroke-on-accent-default);
   border-bottom-color: var(--control-stroke-on-accent-secondary); }
-.btn--danger:hover { background: var(--system-critical-hover); }
-.btn--danger:active { background: var(--system-critical-active); }
-.btn--danger[disabled] {
-  background: var(--control-fill-disabled);
-  color: var(--text-fill-disabled);
-  border-color: var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-default);
-  cursor: not-allowed;
-}
-.btn--icon { width: var(--control-height); padding: 0; }
-
-/* ---------- 输入 ---------- */
-.field { display: flex; flex-direction: column; gap: var(--space-1); width: 240px; }
-.field > label { font-size: var(--font-size-body); color: var(--text-fill-primary); }
-.textbox {
-  height: var(--control-height); padding: 0 6px 0 10px;
-  font-family: inherit; font-size: var(--density-font-size);
-  color: var(--text-fill-primary);
-  background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  border-radius: var(--corner-control);
-  transition: background-color var(--duration-faster) var(--curve-easy-ease);
-  width: 100%;
-}
-.textbox::placeholder { color: var(--text-fill-secondary); }
-.textbox:hover { background: var(--control-fill-secondary); }
-.textbox:focus, .textbox.textbox--focused {
-  outline: none;
-  background: var(--control-fill-input-active);
-  border-bottom-color: var(--accent-fill-default);
-  box-shadow: inset 0 -1px 0 var(--accent-fill-default);
-}
-.textbox[disabled] { background: var(--control-fill-disabled); color: var(--text-fill-disabled);
-  border-color: var(--control-stroke-default); border-bottom-color: var(--control-stroke-default); }
-.textbox--error { border-bottom-color: var(--system-critical); }
-.textbox--error:focus { border-bottom-color: var(--system-critical);
-  box-shadow: inset 0 -1px 0 var(--system-critical); }
-.field .err { display: flex; align-items: center; gap: 4px;
-  font-size: var(--font-size-caption); color: var(--system-critical); }
-.field .err .fluent-icon { font-size: 12px; }
-.field .help { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-
-.combobox {
-  height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
-  padding: 0 6px 0 10px; min-width: 160px;
-  font-size: var(--density-font-size); color: var(--text-fill-primary);
-  background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  border-radius: var(--corner-control); cursor: pointer;
-}
-.combobox:hover { background: var(--control-fill-secondary); }
-.combobox .fluent-icon { margin-left: auto; font-size: 12px; color: var(--text-fill-secondary); }
-
-.numberbox {
-  height: var(--control-height); display: inline-flex; align-items: stretch;
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  border-radius: var(--corner-control); overflow: hidden;
-  background: var(--control-fill-default); width: 140px;
-}
-.numberbox button {
-  width: 32px; border: 0; background: transparent; color: var(--text-fill-primary);
-  cursor: pointer; font-family: var(--font-family-icon); font-size: 10px;
-}
-.numberbox button:hover { background: var(--subtle-fill-secondary); }
-.numberbox .val {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 3px;
-  font-size: var(--density-font-size); font-variant-numeric: tabular-nums;
-  border-left: 1px solid var(--control-stroke-default);
-  border-right: 1px solid var(--control-stroke-default);
-}
-.numberbox .val .unit { color: var(--text-fill-secondary); font-size: var(--font-size-caption); }
-
-.searchbox {
-  height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
-  padding: 0 10px; width: 260px;
-  background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  border-radius: var(--corner-control);
-}
-.searchbox .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); flex: none; }
-.searchbox input {
+/* ---------- 输入 ---------- */ .cb-field { display: flex; flex-direction: column; gap: var(--space-1); width: 240px; }
+.cb-searchbox input {
   /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .searchbox:focus-within 提供 */
   flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-primary);
 }
-.searchbox input::placeholder { color: var(--text-fill-secondary); }
-
-.checkbox { display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer; }
-.checkbox input { appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
-  border-radius: var(--corner-control); background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-secondary); position: relative;
-  transition: background-color var(--duration-faster) var(--curve-easy-ease); }
-.checkbox input:hover { background: var(--control-fill-secondary); }
-.checkbox input:checked { background: var(--accent-fill-default); border-color: transparent; }
-.checkbox input:checked::after { content: ""; position: absolute; left: 6px; top: 2px;
-  width: 5px; height: 10px; border: solid var(--text-on-accent-primary);
-  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.checkbox input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-.radio { display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer; }
-.radio input { appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
-  border-radius: 50%; background: transparent;
-  border: 1px solid var(--control-stroke-secondary); position: relative; }
-.radio input:checked { border-color: var(--accent-fill-default); }
-.radio input:checked::after { content: ""; position: absolute; inset: 4px;
-  border-radius: 50%; background: var(--accent-fill-default); }
-.radio input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-.toggle { display: inline-flex; align-items: center; gap: var(--space-3);
-  font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer; }
-.toggle input { appearance: none; width: 40px; height: 20px; margin: 0; flex: none;
-  border-radius: 10px; background: var(--control-fill-secondary);
-  border: 1px solid var(--control-stroke-secondary); position: relative;
-  transition: background-color var(--duration-fast) var(--curve-easy-ease); }
-.toggle input::after { content: ""; position: absolute; top: 3px; left: 3px;
-  width: 12px; height: 12px; border-radius: 50%; background: var(--text-fill-secondary);
-  transition: transform var(--duration-fast) var(--curve-easy-ease),
-              background-color var(--duration-fast) var(--curve-easy-ease); }
-.toggle input:checked { background: var(--accent-fill-default); border-color: transparent; }
-.toggle input:checked::after { transform: translateX(20px); background: var(--text-on-accent-primary); }
-.toggle input:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-.slider { display: inline-flex; align-items: center; width: 220px; height: var(--control-height); position: relative; }
-.slider .track { position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
-  background: var(--control-fill-secondary); }
-.slider .fill { position: absolute; left: 0; width: 62%; height: 4px; border-radius: 2px;
-  background: var(--accent-fill-default); }
-.slider .thumb { position: absolute; left: 62%; transform: translateX(-50%);
-  width: 20px; height: 20px; border-radius: 50%; background: var(--accent-fill-default);
-  border: 1px solid var(--control-stroke-on-accent-secondary);
-  box-shadow: inset 0 0 0 1px var(--control-stroke-on-accent-default); }
-
-.segmented { display: inline-flex; gap: 2px; padding: 2px;
-  background: var(--subtle-fill-secondary); border-radius: var(--corner-control); }
-.segmented button { height: calc(var(--control-height) - 4px); padding: 0 12px;
-  font-family: inherit; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
-  background: transparent; border: 0; border-radius: 3px; cursor: pointer; }
-.segmented button[aria-selected="true"] {
-  background: var(--solid-background-quarternary); color: var(--text-fill-primary);
-  box-shadow: var(--shadow-card); }
-
-.taginput { display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
-  min-height: var(--control-height); padding: 4px 6px; width: 320px;
-  background: var(--control-fill-default);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  border-radius: var(--corner-control); }
-.taginput .title { display: inline-flex; align-items: center; gap: 4px; height: 24px;
-  padding: 0 6px 0 8px; border-radius: var(--corner-control);
-  background: var(--subtle-fill-secondary); font-size: var(--font-size-caption); }
-.taginput .title .fluent-icon { font-size: 10px; color: var(--text-fill-secondary); cursor: pointer; }
-.taginput input {
+.cb-taginput input {
   /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .taginput:focus-within 提供 */
   flex: 1; min-width: 80px; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: var(--font-size-body); color: var(--text-fill-primary); }
-
-/* ---------- 展示 ---------- */
-.listview { background: var(--card-background-default);
+/* ---------- 展示 ---------- */ .cb-listview { background: var(--card-background-default);
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
   padding: var(--space-1); }
-.list-item { height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 var(--space-3) 0 14px; border-radius: var(--corner-control);
-  position: relative; font-size: var(--font-size-body);
-  transition: background-color var(--duration-faster) var(--curve-easy-ease); }
-.list-item:hover { background: var(--subtle-fill-secondary); }
-.list-item[aria-selected="true"] { background: var(--subtle-fill-secondary); }
-.list-item[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 50%;
-  transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
-  background: var(--accent-fill-default); }
-.list-item .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); flex: none; }
-.list-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.list-item .meta { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-
-/* DataGrid */
-.datagrid { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
+/* DataGrid */ .cb-datagrid { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
   background: var(--card-background-default); overflow: hidden; }
-.datagrid table { width: 100%; border-collapse: collapse; }
-.datagrid thead th {
-  height: 32px; padding: 0 12px; text-align: left; background: var(--solid-background-tertiary);
-  border-bottom: 1px solid var(--divider-stroke-default);
-  font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold);
-  color: var(--text-fill-secondary); white-space: nowrap;
-}
-.datagrid thead th .sort { font-family: var(--font-family-icon); font-size: 8px; margin-left: 4px; }
-.datagrid tbody td {
-  height: var(--list-item-height-dense); padding: 0 12px;
-  border-bottom: 1px solid var(--divider-stroke-default);
-  font-size: var(--density-font-size); color: var(--text-fill-primary);
-  font-variant-numeric: tabular-nums;
-}
-.datagrid tbody tr { transition: background-color var(--duration-faster) var(--curve-easy-ease); }
-.datagrid tbody tr:hover { background: var(--subtle-fill-tertiary); }
-.datagrid tbody tr[aria-selected="true"] { background: var(--accent-fill-subtle);
-  box-shadow: inset 3px 0 0 var(--accent-fill-default); }
-.datagrid td.num, .datagrid th.num { text-align: right; }
-.datagrid td.mono { font-family: var(--font-family-mono); font-size: 11px; color: var(--text-fill-secondary); }
-
-.bulkbar {
-  height: 32px; display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 12px; background: var(--accent-fill-subtle);
-  border-bottom: 1px solid var(--divider-stroke-default);
-  font-size: var(--font-size-caption);
-}
-.bulkbar .spacer { flex: 1; }
-
-/* Tree */
-.tree { font-size: var(--font-size-body); }
-.tree-item { height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px;
-  padding: 0 12px 0 8px; border-radius: var(--corner-control); position: relative; }
-.tree-item:hover { background: var(--subtle-fill-secondary); }
-.tree-item[aria-selected="true"] { background: var(--subtle-fill-secondary); }
-.tree-item[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 50%;
-  transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
-  background: var(--accent-fill-default); }
-.tree-item .tree-chevron { font-family: var(--font-family-icon); font-size: 8px;
-  color: var(--text-fill-secondary); width: 12px; text-align: center; }
-.tree-item .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); }
-.tree-item .lbl { flex: 1; }
-.tree-item .tree-count { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-.tree-indent-1 { padding-left: 28px; }
-.tree-indent-2 { padding-left: 48px; }
-
-/* Avatar */
-.avatar { width: 32px; height: 32px; border-radius: 50%; flex: none;
+/* Tree */ .cb-tree { font-size: var(--font-size-body); }
+/* Avatar */ .cb-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: var(--font-weight-semibold);
   color: var(--text-on-accent-primary); position: relative; }
-.avatar--sq { border-radius: var(--corner-control); }
-.avatar--sm { width: 24px; height: 24px; font-size: 10px; }
-.avatar--lg { width: 48px; height: 48px; font-size: 19px; }
-.avatar .dot { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px;
-  border-radius: 50%; border: 2px solid var(--solid-background-base); }
-.avatar-group { display: inline-flex; }
-.avatar-group .avatar { margin-left: -8px; border: 2px solid var(--solid-background-base); }
-.avatar-group .avatar:first-child { margin-left: 0; }
-
-/* Badge / Tag / Chip */
-.badge { display: inline-flex; align-items: center; justify-content: center;
+/* Badge / Tag / Chip */ .cb-badge { display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px;
   background: var(--accent-fill-default); color: var(--text-on-accent-primary);
   font-size: 11px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
-.tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
-  border-radius: var(--corner-control); font-size: var(--font-size-caption);
-  background: var(--subtle-fill-secondary); color: var(--text-fill-secondary); }
-.tag .fluent-icon { font-size: 10px; cursor: pointer; }
-.tag--ok { background: var(--system-success-background); color: var(--system-success); }
-.tag--warn { background: var(--system-caution-background); color: var(--system-caution); }
-.tag--err { background: var(--system-critical-background); color: var(--system-critical); }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
-  border-radius: 14px; font-size: var(--font-size-caption);
-  background: var(--control-fill-default); color: var(--text-fill-primary);
-  border: 1px solid var(--control-stroke-default); cursor: pointer; }
-.chip:hover { background: var(--control-fill-secondary); }
-.chip[aria-pressed="true"] { background: var(--accent-fill-default);
-  color: var(--text-on-accent-primary); border-color: transparent; }
-.chip .fluent-icon { font-size: 14px; }
-
-/* Status */
-.status { display: inline-flex; align-items: center; gap: 6px;
+/* Status */ .cb-status { display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-.status::before { content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none; }
-.status--ok::before { background: var(--system-success); }
-.status--warn::before { background: var(--system-caution); }
-.status--err::before { background: var(--system-critical); }
-.status--info::before { background: var(--system-attention); }
-.status--idle::before { background: var(--system-solid-neutral); }
-
-/* InfoBar */
-.infobar { display: flex; align-items: flex-start; gap: var(--space-3);
+/* InfoBar */ .cb-infobar { display: flex; align-items: flex-start; gap: var(--space-3);
   padding: 12px 16px; border-radius: var(--corner-control); border: 1px solid; }
-.infobar .fluent-icon { font-size: 16px; margin-top: 2px; flex: none; }
-.infobar .body { flex: 1; min-width: 0; }
-.infobar .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.infobar .message { font-size: var(--font-size-body); margin-top: 2px; }
-.infobar .close { font-family: var(--font-family-icon); font-size: 10px; border: 0;
-  background: transparent; color: var(--text-fill-primary); width: 24px; height: 24px;
-  border-radius: var(--corner-control); cursor: pointer; flex: none; }
-.infobar .close:hover { background: var(--subtle-fill-secondary); }
-.infobar--info { background: var(--system-neutral-background); border-color: var(--control-stroke-default); }
-.infobar--info .fluent-icon { color: var(--accent-text-primary); }
-.infobar--ok { background: var(--system-success-background); border-color: var(--system-success); }
-.infobar--ok .fluent-icon { color: var(--system-success); }
-.infobar--warn { background: var(--system-caution-background); border-color: var(--system-caution); }
-.infobar--warn .fluent-icon { color: var(--system-caution); }
-.infobar--err { background: var(--system-critical-background); border-color: var(--system-critical); }
-.infobar--err .fluent-icon { color: var(--system-critical); }
-
-/* Toast */
-.toast { display: flex; align-items: flex-start; gap: var(--space-3); width: 340px;
+/* Toast */ .cb-toast { display: flex; align-items: flex-start; gap: var(--space-3); width: 340px;
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-left: 3px solid var(--system-attention);
   border-radius: var(--corner-control); box-shadow: var(--shadow-flyout);
   padding: 12px 16px; }
-.toast--ok { border-left-color: var(--system-success); }
-.toast--err { border-left-color: var(--system-critical); }
-.toast .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.toast .message { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-top: 2px; }
-.toast .toast-action { font-size: var(--font-size-caption); color: var(--accent-text-primary);
-  background: none; border: 0; cursor: pointer; padding: 0; margin-top: 6px; font-family: inherit; }
-
-/* 进度 */
-.progressbar { height: 4px; border-radius: 2px; background: var(--control-fill-secondary);
+/* 进度 */ .cb-progressbar { height: 4px; border-radius: 2px; background: var(--control-fill-secondary);
   overflow: hidden; position: relative; }
-.progressbar .fill { height: 100%; border-radius: 2px; background: var(--accent-fill-default); }
-.progressbar--ind .fill { width: 40%; animation: pbi 2s var(--curve-linear) infinite; }
 @keyframes pbi { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
-.ring { animation: spin 1.5s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.ring circle { fill: none; stroke-width: 2.5; }
-.ring .bg { stroke: var(--control-fill-secondary); }
-.ring .fg { stroke: var(--accent-fill-default); stroke-linecap: round; stroke-dasharray: 58 200; }
-
-/* 骨架 */
-.skel-row { display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px; }
-.skel-row .skel-av { width: 32px; height: 32px; border-radius: 50%; flex: none; }
-.skel-row .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.skel-row .skel-l1 { height: 12px; width: 60%; }
-.skel-row .skel-l2 { height: 12px; width: 40%; }
-
-/* 空状态 */
-.empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+/* 骨架 */ .cb-skel-row { display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px; }
+/* 空状态 */ .cb-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   padding: var(--space-12) var(--space-5); text-align: center; }
-.empty .fluent-icon { font-size: 32px; color: var(--text-fill-tertiary); margin-bottom: var(--space-2); }
-.empty .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.empty .caption { font-size: var(--font-size-body); color: var(--text-fill-secondary);
-  max-width: 400px; line-height: var(--line-height-body); }
-.empty .btn { margin-top: var(--space-2); }
-
-/* Tabs */
-.tabs { display: flex; gap: var(--space-1); padding: 0 var(--space-1);
+/* Tabs */ .cb-tabs { display: flex; gap: var(--space-1); padding: 0 var(--space-1);
   border-bottom: 1px solid var(--divider-stroke-default); }
-.tab { height: var(--control-height); padding: 0 var(--space-3);
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-secondary);
-  background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
-  transition: background-color var(--duration-faster) var(--curve-easy-ease); }
-.tab:hover { background: var(--subtle-fill-secondary); }
-.tab[aria-selected="true"] { background: var(--control-fill-default); color: var(--text-fill-primary); }
-.tab .close { font-family: var(--font-family-icon); font-size: 8px; opacity: .8; }
-
-/* Flyout */
-.flyout { width: 260px; padding: var(--space-1);
+/* Flyout */ .cb-flyout { width: 260px; padding: var(--space-1);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
   box-shadow: var(--shadow-flyout); }
-.menu-item { height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body); }
-.menu-item:hover { background: var(--subtle-fill-secondary); }
-.menu-item .fluent-icon { font-size: 16px; }
-.menu-item .accelerator { margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-.menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--divider-stroke-default); }
-
-.tooltip { display: inline-block; padding: 8px 12px; max-width: 320px;
-  font-size: var(--font-size-caption); color: var(--text-fill-primary);
-  background: var(--solid-background-quarternary); border: 1px solid var(--control-stroke-default);
-  border-radius: var(--corner-control); box-shadow: var(--shadow-tooltip); }
-
 /* Dialog */
 .dialog-demo { position: relative; padding: var(--space-6); border-radius: var(--corner-overlay);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%);
   border: 1px solid var(--divider-stroke-default); overflow: hidden; }
 .dialog-demo::before { content: ""; position: absolute; inset: 0; background: var(--smoke-fill-default); }
-.dialog { position: relative; width: 100%; max-width: 548px; margin: 0 auto;
-  background: var(--solid-background-base); border: 1px solid var(--control-stroke-default);
-  border-radius: var(--corner-overlay); box-shadow: var(--shadow-dialog); padding: var(--space-6); }
-.dialog h3 { margin: 0 0 var(--space-3); font-size: var(--font-size-subtitle);
-  line-height: var(--line-height-subtitle); font-weight: var(--font-weight-semibold); }
-.dialog p { margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body); }
-.dialog .confirm-input { margin-top: var(--space-4); }
-.dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
-
 /* Drawer */
 .drawer-demo { position: relative; height: 260px; border-radius: var(--corner-overlay);
   overflow: hidden; border: 1px solid var(--divider-stroke-default);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%); }
 .drawer-demo::before { content: ""; position: absolute; inset: 0; background: var(--smoke-fill-default); }
-.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 340px;
-  background: var(--solid-background-base); border-left: 1px solid var(--control-stroke-default);
-  border-radius: var(--corner-overlay) 0 0 var(--corner-overlay);
-  box-shadow: var(--shadow-drawer); display: flex; flex-direction: column; }
-.drawer .head { height: 56px; display: flex; align-items: center; padding: 0 var(--space-6);
-  border-bottom: 1px solid var(--divider-stroke-default);
-  font-size: var(--font-size-subtitle); font-weight: var(--font-weight-semibold); }
-.drawer .head .close { margin-left: auto; font-family: var(--font-family-icon); font-size: 10px;
-  border: 0; background: transparent; color: var(--text-fill-primary); width: 32px; height: 32px;
-  border-radius: var(--corner-control); cursor: pointer; }
-.drawer .body { flex: 1; padding: var(--space-6); overflow-y: auto;
-  font-size: var(--font-size-body); color: var(--text-fill-secondary); }
-.drawer .foot { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--divider-stroke-default);
-  display: flex; justify-content: flex-end; gap: var(--space-2); }
-
-/* Command palette */
-.palette { width: 100%; max-width: 640px; margin: 0 auto;
+/* Command palette */ .cb-palette { width: 100%; max-width: 640px; margin: 0 auto;
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
   box-shadow: var(--shadow-dialog); overflow: hidden; }
-.palette .search { display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 var(--space-4); height: 48px; border-bottom: 1px solid var(--divider-stroke-default); }
-.palette .search .fluent-icon { font-size: 20px; color: var(--text-fill-secondary); }
-.palette .search input {
+.cb-palette .cb-search input {
   /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .palette .search:focus-within 提供 */
   flex: 1; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: 18px; color: var(--text-fill-primary); }
-.palette .palette-results { max-height: 300px; overflow-y: auto; padding: var(--space-1); }
-.palette .palette-group { padding: 8px 12px 4px; font-size: var(--font-size-caption);
-  color: var(--text-fill-secondary); }
-.palette .palette-item { height: 40px; display: flex; align-items: center; gap: var(--space-3);
-  padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body); }
-.palette .palette-item .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); }
-.palette .palette-item[aria-selected="true"] { background: var(--subtle-fill-secondary); }
-.palette .palette-item .accelerator { margin-left: auto; font-size: var(--font-size-caption);
-  color: var(--text-fill-secondary); font-family: var(--font-family-mono); }
-.palette .palette-item mark { background: none; color: var(--text-fill-primary); font-weight: var(--font-weight-semibold); }
-.palette .foot { height: 32px; display: flex; align-items: center; gap: var(--space-4);
-  padding: 0 var(--space-4); border-top: 1px solid var(--divider-stroke-default);
-  font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .palette-demo { padding: var(--space-6); border-radius: var(--corner-overlay);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%);
   border: 1px solid var(--divider-stroke-default); }
-
-/* Steps */
-.steps { display: flex; align-items: flex-start; gap: 0; }
-.step { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); flex: 1; position: relative; }
-.step .dot { width: 24px; height: 24px; border-radius: 50%; display: flex;
-  align-items: center; justify-content: center; font-size: var(--font-size-caption);
-  background: var(--solid-background-base); border: 1px solid var(--control-stroke-secondary);
-  color: var(--text-fill-secondary); z-index: 1; }
-.step .lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); text-align: center; }
-.step--done .dot { background: var(--accent-fill-default); border-color: transparent;
-  color: var(--text-on-accent-primary); font-family: var(--font-family-icon); font-size: 10px; }
-.step--done .lbl { color: var(--text-fill-primary); }
-.step--active .dot { background: var(--accent-fill-default); border-color: transparent;
-  color: var(--text-on-accent-primary); }
-.step--active .lbl { color: var(--text-fill-primary); font-weight: var(--font-weight-semibold); }
-.step:not(:first-child)::before { content: ""; position: absolute; top: 11px; right: 50%;
-  width: 100%; height: 2px; background: var(--divider-stroke-default); }
-.step--done:not(:first-child)::before, .step--active:not(:first-child)::before {
-  background: var(--accent-fill-default); }
-
-/* Timeline */
-.timeline { position: relative; padding-left: 32px; }
-.timeline::before { content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px;
-  width: 2px; background: var(--divider-stroke-default); }
-.tl-item { position: relative; padding-bottom: var(--space-5); }
-.tl-item:last-child { padding-bottom: 0; }
-.tl-item::before { content: ""; position: absolute; left: -26px; top: 5px;
-  width: 10px; height: 10px; border-radius: 50%; background: var(--solid-background-base);
-  border: 2px solid var(--control-stroke-secondary); }
-.tl-item--done::before { background: var(--accent-fill-default); border-color: var(--accent-fill-default); }
-.tl-item--active::before { background: var(--accent-fill-default); border-color: var(--accent-fill-default);
-  box-shadow: 0 0 0 4px var(--accent-fill-subtle); }
-.tl-item .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.tl-item .timeline-time { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-left: 8px; }
-.tl-item .caption { font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px; }
-
-/* Stat */
-.stat { min-width: 180px; }
-.stat .lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-.stat .val { font-size: var(--font-size-title); line-height: var(--line-height-title);
-  font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; margin-top: 2px; }
-.stat .val .unit { font-size: var(--font-size-body); font-weight: var(--font-weight-regular);
-  color: var(--text-fill-secondary); margin-left: 4px; }
-.stat .delta { font-size: var(--font-size-caption); margin-top: 2px; display: flex;
-  align-items: center; gap: 4px; }
-.stat .delta--up { color: var(--system-success); }
-.stat .delta--down { color: var(--system-critical); }
-.stat .delta--flat { color: var(--text-fill-secondary); }
-
-/* 图表 */
-.chart-card { padding: var(--space-4); }
-.chart-head { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-4); }
-.chart-head .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.chart-head .chart-label { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+/* Steps */ .cb-steps { display: flex; align-items: flex-start; gap: 0; }
+/* Timeline */ .cb-timeline { position: relative; padding-left: 32px; }
+/* Stat */ .cb-stat { min-width: 180px; }
+/* 图表 */ .cb-chart-card { padding: var(--space-4); }
 .bars { display: flex; align-items: flex-end; gap: 12px; height: 140px;
   border-bottom: 1px solid var(--chart-axis); padding-left: 4px; }
 .bars .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
@@ -642,7 +157,6 @@ body { min-height: 100vh; }
 .legend .li { display: flex; align-items: center; gap: 6px;
   font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .legend .sw { width: 8px; height: 8px; border-radius: 2px; }
-
 /* Mica */
 .mica-stack { border-radius: var(--corner-overlay); overflow: hidden;
   border: 1px solid var(--divider-stroke-default); }
@@ -658,11 +172,10 @@ body { min-height: 100vh; }
 .mica-layer { position: absolute; inset: 28px; border-radius: var(--corner-control);
   background: var(--layer-fill-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--divider-stroke-default); padding: var(--space-3); }
-.mica-layer .lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+.mica-layer .cb-lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .mica-card { background: var(--card-background-default); border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control); padding: 10px 12px; margin-top: 10px;
   font-size: var(--font-size-caption); color: var(--text-fill-primary); }
-
 /* 样张 */
 .spec-row { display: grid; grid-template-columns: 190px 1fr; gap: var(--space-4);
   align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--divider-stroke-default); }
@@ -671,21 +184,20 @@ body { min-height: 100vh; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); }
 .sw { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control); overflow: hidden; }
 .sw .chip-c { height: 44px; }
-.sw .lbl { padding: 5px 8px; font-family: var(--font-family-mono); font-size: 10px;
+.sw .cb-lbl { padding: 5px 8px; font-family: var(--font-family-mono); font-size: 10px;
   color: var(--text-fill-secondary); background: var(--card-background-default); }
 .sub-h { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: 10px; }
 .mb-5 { margin-bottom: var(--space-5); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
 te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
-</style>
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }</style>
 </head>
 <body>
 
 <header class="titlebar">
   <div class="brand"><span class="fluent-icon">&#xE8FD;</span> Cobalt</div>
-  <span class="spacer"></span>
+  <span class="cb-spacer"></span>
   <button class="ctrl" id="themeBtn">主题：跟随系统</button>
   <button class="ctrl" id="densityBtn">密度：default</button>
   <button class="caption-btn">&#xE921;</button>
@@ -694,29 +206,29 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
 </header>
 
 <div class="shell">
-  <nav class="navview">
-    <div class="nav-header"><span class="fluent-icon">&#xE8FD;</span><span>示例应用</span></div>
-    <a class="nav-item" aria-selected="true"><span class="fluent-icon">&#xE80F;</span><span>概览</span></a>
-    <a class="nav-item"><span class="fluent-icon">&#xE8A5;</span><span>部署</span><span class="count">24</span></a>
-    <a class="nav-item"><span class="fluent-icon">&#xE8FD;</span><span>日志</span></a>
-    <a class="nav-item"><span class="fluent-icon">&#xE716;</span><span>成员</span></a>
-    <div class="nav-sep"></div>
-    <div class="nav-group">数据</div>
-    <a class="nav-item"><span class="fluent-icon">&#xE9D9;</span><span>指标</span></a>
-    <a class="nav-item"><span class="fluent-icon">&#xE8A9;</span><span>报表</span></a>
-    <div class="nav-sep"></div>
-    <a class="nav-item"><span class="fluent-icon">&#xE713;</span><span>设置</span></a>
-    <a class="nav-item"><span class="fluent-icon">&#xE946;</span><span>关于</span></a>
+  <nav class="cb-navview">
+    <div class="cb-nav-header"><span class="fluent-icon">&#xE8FD;</span><span>示例应用</span></div>
+    <a class="cb-nav-item" aria-selected="true"><span class="fluent-icon">&#xE80F;</span><span>概览</span></a>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE8FD;</span><span>日志</span></a>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE716;</span><span>成员</span></a>
+    <div class="cb-nav-sep"></div>
+    <div class="cb-nav-group">数据</div>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE9D9;</span><span>指标</span></a>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE8A9;</span><span>报表</span></a>
+    <div class="cb-nav-sep"></div>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE713;</span><span>设置</span></a>
+    <a class="cb-nav-item"><span class="fluent-icon">&#xE946;</span><span>关于</span></a>
   </nav>
 
   <main class="content">
-    <h1 class="page-title">组件预览</h1>
+    <h1 class="cb-page-title">组件预览</h1>
 
     <!-- 排版 -->
     <section class="group">
       <h2>排版</h2>
       <p class="desc">Segoe UI Variable · 字重只有 400 与 600 · 标题不加字距</p>
-      <div class="card">
+      <div class="cb-card">
         <div class="spec-row"><span class="spec-key">Display 68/92</span>
           <span style="font-family:var(--font-family-display);font-size:var(--font-size-display);line-height:var(--line-height-display);font-weight:600">构建</span></div>
         <div class="spec-row"><span class="spec-key">Title Large 40/52</span>
@@ -742,42 +254,42 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>颜色</h2>
       <p class="desc">强调色 / 文本 / 控件填充 / 系统色 / 图表色板</p>
-      <div class="card">
+      <div class="cb-card">
         <div class="sub-h">AccentFillColor</div>
         <div class="swatches mb-5">
-          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-default)"></div><div class="lbl">Default</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-secondary)"></div><div class="lbl">Secondary</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-tertiary)"></div><div class="lbl">Tertiary</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-subtle)"></div><div class="lbl">Subtle</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--accent-text-primary)"></div><div class="lbl">AccentText</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-disabled)"></div><div class="lbl">Disabled</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-default)"></div><div class="cb-lbl">Default</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-secondary)"></div><div class="cb-lbl">Secondary</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-tertiary)"></div><div class="cb-lbl">Tertiary</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-subtle)"></div><div class="cb-lbl">Subtle</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-text-primary)"></div><div class="cb-lbl">AccentText</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--accent-fill-disabled)"></div><div class="cb-lbl">Disabled</div></div>
         </div>
         <div class="sub-h">TextFillColor</div>
         <div class="swatches mb-5">
-          <div class="sw"><div class="chip-c" style="background:var(--text-fill-primary)"></div><div class="lbl">Primary</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--text-fill-secondary)"></div><div class="lbl">Secondary</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--text-fill-tertiary)"></div><div class="lbl">Tertiary</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--text-fill-disabled)"></div><div class="lbl">Disabled</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--text-fill-primary)"></div><div class="cb-lbl">Primary</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--text-fill-secondary)"></div><div class="cb-lbl">Secondary</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--text-fill-tertiary)"></div><div class="cb-lbl">Tertiary</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--text-fill-disabled)"></div><div class="cb-lbl">Disabled</div></div>
         </div>
         <div class="sub-h">SystemFillColor</div>
         <div class="swatches mb-5">
-          <div class="sw"><div class="chip-c" style="background:var(--system-success)"></div><div class="lbl">Success</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--system-caution)"></div><div class="lbl">Caution</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--system-critical)"></div><div class="lbl">Critical</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--system-attention)"></div><div class="lbl">Attention</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--system-success)"></div><div class="cb-lbl">Success</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--system-caution)"></div><div class="cb-lbl">Caution</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--system-critical)"></div><div class="cb-lbl">Critical</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--system-attention)"></div><div class="cb-lbl">Attention</div></div>
         </div>
         <div class="sub-h">Chart（10 色分类板）</div>
         <div class="swatches">
-          <div class="sw"><div class="chip-c" style="background:var(--chart-1)"></div><div class="lbl">chart-1</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-2)"></div><div class="lbl">chart-2</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-3)"></div><div class="lbl">chart-3</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-4)"></div><div class="lbl">chart-4</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-5)"></div><div class="lbl">chart-5</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-6)"></div><div class="lbl">chart-6</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-7)"></div><div class="lbl">chart-7</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-8)"></div><div class="lbl">chart-8</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-9)"></div><div class="lbl">chart-9</div></div>
-          <div class="sw"><div class="chip-c" style="background:var(--chart-10)"></div><div class="lbl">chart-10</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-1)"></div><div class="cb-lbl">chart-1</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-2)"></div><div class="cb-lbl">chart-2</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-3)"></div><div class="cb-lbl">chart-3</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-4)"></div><div class="cb-lbl">chart-4</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-5)"></div><div class="cb-lbl">chart-5</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-6)"></div><div class="cb-lbl">chart-6</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-7)"></div><div class="cb-lbl">chart-7</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-8)"></div><div class="cb-lbl">chart-8</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-9)"></div><div class="cb-lbl">chart-9</div></div>
+          <div class="sw"><div class="chip-c" style="background:var(--chart-10)"></div><div class="cb-lbl">chart-10</div></div>
         </div>
       </div>
     </section>
@@ -786,20 +298,20 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>Button</h2>
       <p class="desc">字重 400 · 底边描边比其余三边深 · 无阴影</p>
-      <div class="card">
-        <div class="row mb-5">
-          <button class="btn btn--accent">部署</button>
-          <button class="btn">预览</button>
-          <button class="btn btn--subtle">取消</button>
-          <button class="btn btn--danger">回滚</button>
-          <button class="btn" disabled>禁用</button>
+      <div class="cb-card">
+        <div class="cb-row mb-5">
+          <button class="cb-btn cb-btn--accent">部署</button>
+          <button class="cb-btn">预览</button>
+          <button class="cb-btn cb-btn--subtle">取消</button>
+          <button class="cb-btn cb-btn--danger">回滚</button>
+          <button class="cb-btn" disabled>禁用</button>
         </div>
-        <div class="row">
-          <button class="btn"><span class="fluent-icon">&#xE710;</span>新建</button>
-          <button class="btn"><span class="fluent-icon">&#xE896;</span>下载</button>
-          <button class="btn btn--icon" title="设置"><span class="fluent-icon">&#xE713;</span></button>
-          <button class="btn btn--subtle btn--icon" title="更多"><span class="fluent-icon">&#xE712;</span></button>
-          <div class="segmented">
+        <div class="cb-row">
+          <button class="cb-btn"><span class="fluent-icon">&#xE710;</span>新建</button>
+          <button class="cb-btn"><span class="fluent-icon">&#xE896;</span>下载</button>
+          <button class="cb-btn cb-btn--icon" title="设置"><span class="fluent-icon">&#xE713;</span></button>
+          <button class="cb-btn cb-btn--subtle cb-btn--icon" title="更多"><span class="fluent-icon">&#xE712;</span></button>
+          <div class="cb-segmented">
             <button aria-selected="true">列表</button>
             <button>网格</button>
             <button>时间线</button>
@@ -813,54 +325,54 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>输入控件</h2>
       <p class="desc">聚焦时只有底边变 2px 强调色 · 背景同时变亮</p>
       <div class="row-lg">
-        <div class="field">
+        <div class="cb-field">
           <label>默认</label>
-          <input class="textbox" placeholder="请输入名称">
+          <input class="cb-textbox" placeholder="请输入名称">
         </div>
-        <div class="field">
+        <div class="cb-field">
           <label>聚焦</label>
-          <input class="textbox textbox--focused" value="api-gateway">
+          <input class="cb-textbox cb-textbox--focused" value="api-gateway">
         </div>
-        <div class="field">
+        <div class="cb-field">
           <label>错误</label>
-          <input class="textbox textbox--error" value="v1.2">
-          <span class="err"><span class="fluent-icon">&#xE783;</span>该标签在仓库中不存在</span>
+          <input class="cb-textbox cb-textbox--error" value="v1.2">
+          <span class="cb-err"><span class="fluent-icon">&#xE783;</span>该标签在仓库中不存在</span>
         </div>
-        <div class="field">
+        <div class="cb-field">
           <label>禁用</label>
-          <input class="textbox" value="只读内容" disabled>
+          <input class="cb-textbox" value="只读内容" disabled>
         </div>
-        <div class="field">
+        <div class="cb-field">
           <label>带说明</label>
-          <input class="textbox" placeholder="例如 8080">
-          <span class="help">1024–65535 之间的端口</span>
+          <input class="cb-textbox" placeholder="例如 8080">
+          <span class="cb-help">1024–65535 之间的端口</span>
         </div>
       </div>
-      <div class="row" style="margin-top:var(--space-2)">
-        <div class="combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
-        <div class="searchbox">
+      <div class="cb-row" style="margin-top:var(--space-2)">
+        <div class="cb-combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+        <div class="cb-searchbox">
           <span class="fluent-icon">&#xE721;</span>
           <input placeholder="搜索部署…">
         </div>
-        <div class="numberbox">
+        <div class="cb-numberbox">
           <button>&#xE70E;</button>
-          <div class="val">3<span class="unit">副本</span></div>
+          <div class="cb-val">3<span class="cb-unit">副本</span></div>
           <button>&#xE70D;</button>
         </div>
       </div>
-      <div class="row" style="margin-top:var(--space-2)">
-        <label class="checkbox"><input type="checkbox" checked> 已选中</label>
-        <label class="checkbox"><input type="checkbox"> 未选中</label>
-        <label class="radio"><input type="radio" name="r1" checked> 选项 A</label>
-        <label class="radio"><input type="radio" name="r1"> 选项 B</label>
-        <label class="toggle"><input type="checkbox" checked> 自动更新</label>
-        <label class="toggle"><input type="checkbox"> 后台同步</label>
+      <div class="cb-row" style="margin-top:var(--space-2)">
+        <label class="cb-checkbox"><input type="checkbox" checked> 已选中</label>
+        <label class="cb-checkbox"><input type="checkbox"> 未选中</label>
+        <label class="cb-radio"><input type="radio" name="r1" checked> 选项 A</label>
+        <label class="cb-radio"><input type="radio" name="r1"> 选项 B</label>
+        <label class="cb-toggle"><input type="checkbox" checked> 自动更新</label>
+        <label class="cb-toggle"><input type="checkbox"> 后台同步</label>
       </div>
-      <div class="row" style="margin-top:var(--space-2)">
-        <div class="slider"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
-        <div class="taginput">
-          <span class="title">production <span class="fluent-icon">&#xE711;</span></span>
-          <span class="title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+      <div class="cb-row" style="margin-top:var(--space-2)">
+        <div class="cb-slider"><div class="cb-track"></div><div class="cb-fill"></div><div class="cb-thumb"></div></div>
+        <div class="cb-taginput">
+          <span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
+          <span class="cb-title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
           <input placeholder="添加标签…">
         </div>
       </div>
@@ -871,31 +383,35 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>Card 与 ListView</h2>
       <p class="desc">选中态 = 微填充背景 + 左侧 3×16 强调色胶囊</p>
       <div class="grid2">
-        <div class="card">
-          <div class="card-head"><span class="fluent-icon">&#xE9D9;</span><span class="card-title">构建状态</span></div>
-          <div class="card-body">最近一次构建于 3 分钟前完成，耗时 1.24s，无警告。</div>
+        <div class="cb-card">
+          <div class="cb-card-head"><span class="fluent-icon">&#xE9D9;</span><span class="cb-card-title">构建状态</span></div>
+          <div class="cb-card-body">最近一次构建于 3 分钟前完成，耗时 1.24s，无警告。</div>
         </div>
-        <div class="card">
-          <div class="card-head"><span class="fluent-icon">&#xE8C8;</span><span class="card-title">修订版本</span></div>
-          <div class="card-body">当前部署 <code class="cobalt-mono">rev_8f3a91</code>，对应提交 <code class="cobalt-mono">a41f0e2</code>。</div>
+        <div class="cb-card">
+          <div class="cb-card-head"><span class="fluent-icon">&#xE8C8;</span><span class="cb-card-title">修订版本</span></div>
+          <div class="cb-card-body">当前部署 <code class="cobalt-mono">rev_8f3a91</code>，对应提交 <code class="cobalt-mono">a41f0e2</code>。</div>
         </div>
       </div>
-      <div class="listview">
-        <div class="list-item" aria-selected="true">
-          <span class="fluent-icon">&#xE8A5;</span><span class="name">api-gateway</span>
-          <span class="meta">rev_8f3a91</span><span class="status status--ok">运行中</span>
+      <div class="cb-listview">
+        <div class="cb-list-item" aria-selected="true">
+          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">api-gateway</span>
+          <span class="cb-meta">rev_8f3a91</span><span class="cb-status cb-status--ok">运行中</span>
         </div>
-        <div class="list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="name">auth-service</span>
-          <span class="meta">rev_8f3a8c</span><span class="status status--info">部署中</span>
+        <div class="cb-list-item">
+          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">auth-service</span>
+          <span class="cb-meta">rev_8f3a8c</span><span class="cb-status cb-status--info">部署中</span>
         </div>
-        <div class="list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="name">billing-worker</span>
-          <span class="meta">rev_8f3a7f</span><span class="status status--warn">降级</span>
+        <div class="cb-list-item">
+          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">billing-worker</span>
+          <span class="cb-meta">rev_8f3a7f</span><span class="cb-status cb-status--warn">降级</span>
         </div>
-        <div class="list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="name">search-indexer</span>
-          <span class="meta">rev_8f3a71</span><span class="status status--err">失败</span>
+        <div class="cb-list-item">
+          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">search-indexer</span>
+          <span class="cb-meta">rev_8f3a71</span><span class="cb-status cb-status--err">失败</span>
+        </div>
+        <div class="cb-list-item">
+          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">legacy-reporter</span>
+          <span class="cb-meta">rev_8f3a5c</span><span class="cb-status cb-status--idle">已停止</span>
         </div>
       </div>
     </section>
@@ -904,47 +420,47 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>DataGrid</h2>
       <p class="desc">无斑马纹 · 1px 行分隔 · 数字右对齐 · 批量操作条替换表头</p>
-      <div class="datagrid">
-        <div class="bulkbar">
+      <div class="cb-datagrid">
+        <div class="cb-bulkbar">
           <span>已选 2 项</span>
-          <span class="spacer"></span>
-          <button class="btn btn--subtle" style="height:24px;font-size:12px">重新部署</button>
-          <button class="btn btn--subtle" style="height:24px;font-size:12px">导出</button>
-          <button class="btn btn--subtle" style="height:24px;font-size:12px">取消选择</button>
+          <span class="cb-spacer"></span>
+          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">重新部署</button>
+          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">导出</button>
+          <button class="cb-btn cb-btn--subtle" style="height:24px;font-size:12px">取消选择</button>
         </div>
         <table>
           <thead>
             <tr>
               <th style="width:32px"><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px;position:relative"></th>
-              <th>服务 <span class="sort">&#xE70D;</span></th>
+              <th>服务 <span class="cb-sort">&#xE70D;</span></th>
               <th>修订</th><th>状态</th><th>提交</th>
-              <th class="num">耗时</th><th class="num">请求</th><th class="num">错误率</th>
+              <th class="cb-num">耗时</th><th class="cb-num">请求</th><th class="cb-num">错误率</th>
             </tr>
           </thead>
           <tbody>
             <tr aria-selected="true">
               <td><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px"></td>
-              <td>api-gateway</td><td class="mono">rev_8f3a91</td>
-              <td><span class="status status--ok">运行中</span></td><td class="mono">a41f0e2</td>
-              <td class="num">1.24s</td><td class="num">1,284,930</td><td class="num">0.02%</td>
+              <td>api-gateway</td><td class="cb-mono">rev_8f3a91</td>
+              <td><span class="cb-status cb-status--ok">运行中</span></td><td class="cb-mono">a41f0e2</td>
+              <td class="cb-num">1.24s</td><td class="cb-num">1,284,930</td><td class="cb-num">0.02%</td>
             </tr>
             <tr aria-selected="true">
               <td><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px"></td>
-              <td>auth-service</td><td class="mono">rev_8f3a8c</td>
-              <td><span class="status status--info">部署中</span></td><td class="mono">7b2c9d1</td>
-              <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+              <td>auth-service</td><td class="cb-mono">rev_8f3a8c</td>
+              <td><span class="cb-status cb-status--info">部署中</span></td><td class="cb-mono">7b2c9d1</td>
+              <td class="cb-num">—</td><td class="cb-num">—</td><td class="cb-num">—</td>
             </tr>
             <tr>
               <td><input type="checkbox" style="appearance:none;width:16px;height:16px;border:1px solid var(--control-stroke-secondary);border-radius:4px"></td>
-              <td>billing-worker</td><td class="mono">rev_8f3a7f</td>
-              <td><span class="status status--warn">降级</span></td><td class="mono">e90aa34</td>
-              <td class="num">3.81s</td><td class="num">94,201</td><td class="num">1.87%</td>
+              <td>billing-worker</td><td class="cb-mono">rev_8f3a7f</td>
+              <td><span class="cb-status cb-status--warn">降级</span></td><td class="cb-mono">e90aa34</td>
+              <td class="cb-num">3.81s</td><td class="cb-num">94,201</td><td class="cb-num">1.87%</td>
             </tr>
             <tr>
               <td><input type="checkbox" style="appearance:none;width:16px;height:16px;border:1px solid var(--control-stroke-secondary);border-radius:4px"></td>
-              <td>search-indexer</td><td class="mono">rev_8f3a71</td>
-              <td><span class="status status--err">失败</span></td><td class="mono">1c4d8f0</td>
-              <td class="num">12.40s</td><td class="num">0</td><td class="num">100%</td>
+              <td>search-indexer</td><td class="cb-mono">rev_8f3a71</td>
+              <td><span class="cb-status cb-status--err">失败</span></td><td class="cb-mono">1c4d8f0</td>
+              <td class="cb-num">12.40s</td><td class="cb-num">0</td><td class="cb-num">100%</td>
             </tr>
           </tbody>
         </table>
@@ -955,14 +471,14 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>TreeView</h2>
       <p class="desc">每级缩进 16px · 展开箭头旋转 90° · 选中态与 ListView 一致</p>
-      <div class="card">
-        <div class="tree">
-          <div class="tree-item"><span class="tree-chevron">&#xE70D;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">services</span><span class="tree-count">4</span></div>
-          <div class="tree-item tree-indent-1" aria-selected="true"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">api-gateway</span></div>
-          <div class="tree-item tree-indent-2"><span class="tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">deployment.yaml</span></div>
-          <div class="tree-item tree-indent-2"><span class="tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">service.yaml</span></div>
-          <div class="tree-item tree-indent-1"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">auth-service</span></div>
-          <div class="tree-item"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">infra</span><span class="tree-count">12</span></div>
+      <div class="cb-card">
+        <div class="cb-tree">
+          <div class="cb-tree-item"><span class="cb-tree-chevron">&#xE70D;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></div>
+          <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
+          <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
+          <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">service.yaml</span></div>
+          <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">auth-service</span></div>
+          <div class="cb-tree-item"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">infra</span><span class="cb-tree-count">12</span></div>
         </div>
       </div>
     </section>
@@ -971,35 +487,35 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>头像 · 徽章 · 标签</h2>
       <p class="desc">Badge 圆角 8 · Tag 圆角 4 · Chip 是唯一允许全圆角的控件</p>
-      <div class="card">
-        <div class="row mb-5">
-          <div class="avatar" style="background:var(--chart-1)">张</div>
-          <div class="avatar" style="background:var(--chart-3)">L</div>
-          <div class="avatar avatar--sq" style="background:var(--chart-5)">AC</div>
-          <div class="avatar avatar--sm" style="background:var(--chart-6)">W</div>
-          <div class="avatar avatar--lg" style="background:var(--chart-7)">陈</div>
-          <div class="avatar" style="background:var(--chart-9)">刘<span class="dot" style="background:var(--system-success)"></span></div>
-          <div class="avatar-group">
-            <div class="avatar avatar--sm" style="background:var(--chart-1)">A</div>
-            <div class="avatar avatar--sm" style="background:var(--chart-3)">B</div>
-            <div class="avatar avatar--sm" style="background:var(--chart-5)">C</div>
-            <div class="avatar avatar--sm" style="background:var(--subtle-fill-secondary);color:var(--text-fill-secondary)">+5</div>
+      <div class="cb-card">
+        <div class="cb-row mb-5">
+          <div class="cb-avatar" style="background:var(--chart-1)">张</div>
+          <div class="cb-avatar" style="background:var(--chart-3)">L</div>
+          <div class="cb-avatar cb-avatar--sq" style="background:var(--chart-5)">AC</div>
+          <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-6)">W</div>
+          <div class="cb-avatar cb-avatar--lg" style="background:var(--chart-7)">陈</div>
+          <div class="cb-avatar" style="background:var(--chart-9)">刘<span class="cb-dot" style="background:var(--system-success)"></span></div>
+          <div class="cb-avatar-group">
+            <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-1)">A</div>
+            <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-3)">B</div>
+            <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-5)">C</div>
+            <div class="cb-avatar cb-avatar--sm" style="background:var(--subtle-fill-secondary);color:var(--text-fill-secondary)">+5</div>
           </div>
         </div>
-        <div class="row mb-5">
-          <span class="badge">3</span>
-          <span class="badge">99+</span>
-          <span class="tag">production</span>
-          <span class="tag tag--ok"><span class="fluent-icon">&#xE73E;</span>已通过</span>
-          <span class="tag tag--warn">待审核</span>
-          <span class="tag tag--err">失败</span>
-          <span class="tag">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+        <div class="cb-row mb-5">
+          <span class="cb-badge">3</span>
+          <span class="cb-badge">99+</span>
+          <span class="cb-tag">production</span>
+          <span class="cb-tag cb-tag--ok"><span class="fluent-icon">&#xE73E;</span>已通过</span>
+          <span class="cb-tag cb-tag--warn">待审核</span>
+          <span class="cb-tag cb-tag--err">失败</span>
+          <span class="cb-tag">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
         </div>
-        <div class="row">
-          <button class="chip" aria-pressed="true"><span class="fluent-icon">&#xE73E;</span>生产环境</button>
-          <button class="chip">预发环境</button>
-          <button class="chip">测试环境</button>
-          <button class="chip"><span class="fluent-icon">&#xE710;</span>添加筛选</button>
+        <div class="cb-row">
+          <button class="cb-chip" aria-pressed="true"><span class="fluent-icon">&#xE73E;</span>生产环境</button>
+          <button class="cb-chip">预发环境</button>
+          <button class="cb-chip">测试环境</button>
+          <button class="cb-chip"><span class="fluent-icon">&#xE710;</span>添加筛选</button>
         </div>
       </div>
     </section>
@@ -1009,29 +525,29 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>InfoBar</h2>
       <p class="desc">圆角 4 · 边框与图标取系统色 · 背景为对应系统色的浅色底</p>
       <div style="display:flex;flex-direction:column;gap:var(--space-3)">
-        <div class="infobar infobar--info">
+        <div class="cb-infobar cb-infobar--info">
           <span class="fluent-icon">&#xE946;</span>
-          <div class="body"><div class="title">有可用更新</div>
-            <div class="message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
-          <button class="close">&#xE711;</button>
+          <div class="cb-body"><div class="cb-title">有可用更新</div>
+            <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
+          <button class="cb-close">&#xE711;</button>
         </div>
-        <div class="infobar infobar--ok">
+        <div class="cb-infobar cb-infobar--ok">
           <span class="fluent-icon">&#xE73E;</span>
-          <div class="body"><div class="title">部署成功</div>
-            <div class="message">api-gateway 已切换到 rev_8f3a91。</div></div>
-          <button class="close">&#xE711;</button>
+          <div class="cb-body"><div class="cb-title">部署成功</div>
+            <div class="cb-message">api-gateway 已切换到 rev_8f3a91。</div></div>
+          <button class="cb-close">&#xE711;</button>
         </div>
-        <div class="infobar infobar--warn">
+        <div class="cb-infobar cb-infobar--warn">
           <span class="fluent-icon">&#xE7BA;</span>
-          <div class="body"><div class="title">配额接近上限</div>
-            <div class="message">本月已使用 87% 的构建分钟数。</div></div>
-          <button class="close">&#xE711;</button>
+          <div class="cb-body"><div class="cb-title">配额接近上限</div>
+            <div class="cb-message">本月已使用 87% 的构建分钟数。</div></div>
+          <button class="cb-close">&#xE711;</button>
         </div>
-        <div class="infobar infobar--err">
+        <div class="cb-infobar cb-infobar--err">
           <span class="fluent-icon">&#xE783;</span>
-          <div class="body"><div class="title">构建失败</div>
-            <div class="message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
-          <button class="close">&#xE711;</button>
+          <div class="cb-body"><div class="cb-title">构建失败</div>
+            <div class="cb-message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
+          <button class="cb-close">&#xE711;</button>
         </div>
       </div>
     </section>
@@ -1041,19 +557,19 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>Toast</h2>
       <p class="desc">左侧 3px 状态色竖条 · 亚克力底 · 最多同时 3 条 · 悬停暂停计时</p>
       <div class="row-lg">
-        <div class="toast toast--ok">
-          <div><div class="title">部署成功</div>
-            <div class="message">api-gateway 已切换到 rev_8f3a91</div></div>
+        <div class="cb-toast cb-toast--ok">
+          <div><div class="cb-title">部署成功</div>
+            <div class="cb-message">api-gateway 已切换到 rev_8f3a91</div></div>
         </div>
-        <div class="toast toast--err">
-          <div><div class="title">构建失败</div>
-            <div class="message">search-indexer 在依赖安装阶段退出，退出码 1</div>
-            <button class="toast-action">查看日志</button></div>
+        <div class="cb-toast cb-toast--err">
+          <div><div class="cb-title">构建失败</div>
+            <div class="cb-message">search-indexer 在依赖安装阶段退出，退出码 1</div>
+            <button class="cb-toast-action">查看日志</button></div>
         </div>
-        <div class="toast">
-          <div><div class="title">已删除 3 个部署</div>
-            <div class="message">这些记录将在 5 秒后永久删除</div>
-            <button class="toast-action">撤销</button></div>
+        <div class="cb-toast">
+          <div><div class="cb-title">已删除 3 个部署</div>
+            <div class="cb-message">这些记录将在 5 秒后永久删除</div>
+            <button class="cb-toast-action">撤销</button></div>
         </div>
       </div>
     </section>
@@ -1063,42 +579,42 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>进度与骨架</h2>
       <p class="desc">加载指示器延迟 300ms 出现 · 已知布局用骨架屏，避免跳版</p>
       <div class="grid2">
-        <div class="card">
+        <div class="cb-card">
           <div class="row-lg">
             <div style="width:200px">
-              <div class="progressbar"><div class="fill" style="width:64%"></div></div>
+              <div class="cb-progressbar"><div class="cb-fill" style="width:64%"></div></div>
               <div style="font-size:var(--font-size-caption);color:var(--text-fill-secondary);margin-top:8px">确定进度 64%</div>
             </div>
             <div style="width:200px">
-              <div class="progressbar progressbar--ind"><div class="fill"></div></div>
+              <div class="cb-progressbar cb-progressbar--ind"><div class="cb-fill"></div></div>
               <div style="font-size:var(--font-size-caption);color:var(--text-fill-secondary);margin-top:8px">不确定进度</div>
             </div>
-            <svg class="ring" width="32" height="32" viewBox="0 0 32 32">
-              <circle class="bg" cx="16" cy="16" r="14"></circle>
-              <circle class="fg" cx="16" cy="16" r="14"></circle>
+            <svg class="cb-ring" width="32" height="32" viewBox="0 0 32 32">
+              <circle class="cb-bg" cx="16" cy="16" r="14"></circle>
+              <circle class="cb-fg" cx="16" cy="16" r="14"></circle>
             </svg>
           </div>
         </div>
-        <div class="card">
-          <div class="skel-row">
-            <div class="cobalt-skeleton skel-av"></div>
-            <div class="skel-lines">
-              <div class="cobalt-skeleton skel-l1"></div>
-              <div class="cobalt-skeleton skel-l2"></div>
+        <div class="cb-card">
+          <div class="cb-skel-row">
+            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skel-lines">
+              <div class="cobalt-skeleton cb-skel-l1"></div>
+              <div class="cobalt-skeleton cb-skel-l2"></div>
             </div>
           </div>
-          <div class="skel-row">
-            <div class="cobalt-skeleton skel-av"></div>
-            <div class="skel-lines">
-              <div class="cobalt-skeleton skel-l1"></div>
-              <div class="cobalt-skeleton skel-l2"></div>
+          <div class="cb-skel-row">
+            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skel-lines">
+              <div class="cobalt-skeleton cb-skel-l1"></div>
+              <div class="cobalt-skeleton cb-skel-l2"></div>
             </div>
           </div>
-          <div class="skel-row">
-            <div class="cobalt-skeleton skel-av"></div>
-            <div class="skel-lines">
-              <div class="cobalt-skeleton skel-l1"></div>
-              <div class="cobalt-skeleton skel-l2"></div>
+          <div class="cb-skel-row">
+            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skel-lines">
+              <div class="cobalt-skeleton cb-skel-l1"></div>
+              <div class="cobalt-skeleton cb-skel-l2"></div>
             </div>
           </div>
         </div>
@@ -1110,20 +626,20 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>空状态</h2>
       <p class="desc">四种类型文案必须区分：首次使用 / 筛选无结果 / 搜索无结果 / 出错</p>
       <div class="grid2">
-        <div class="card">
-          <div class="empty">
+        <div class="cb-card">
+          <div class="cb-empty">
             <span class="fluent-icon">&#xE8FD;</span>
-            <div class="title">还没有部署记录</div>
-            <div class="caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
-            <button class="btn btn--accent">连接仓库</button>
+            <div class="cb-title">还没有部署记录</div>
+            <div class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
+            <button class="cb-btn cb-btn--accent">连接仓库</button>
           </div>
         </div>
-        <div class="card">
-          <div class="empty">
+        <div class="cb-card">
+          <div class="cb-empty">
             <span class="fluent-icon">&#xE71C;</span>
-            <div class="title">没有匹配的结果</div>
-            <div class="caption">当前筛选条件下没有部署记录。</div>
-            <button class="btn">清除全部筛选</button>
+            <div class="cb-title">没有匹配的结果</div>
+            <div class="cb-caption">当前筛选条件下没有部署记录。</div>
+            <button class="cb-btn">清除全部筛选</button>
           </div>
         </div>
       </div>
@@ -1133,13 +649,13 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>TabView</h2>
       <p class="desc">标签高 32 · 圆角 4 4 0 0 · 选中用控件填充色</p>
-      <div class="card" style="padding:0">
-        <div class="tabs">
-          <button class="tab" aria-selected="true">概览 <span class="close">&#xE711;</span></button>
-          <button class="tab">配置 <span class="close">&#xE711;</span></button>
-          <button class="tab">环境变量 <span class="close">&#xE711;</span></button>
-          <button class="tab">日志 <span class="close">&#xE711;</span></button>
-          <button class="tab"><span class="fluent-icon" style="font-size:14px">&#xE710;</span></button>
+      <div class="cb-card" style="padding:0">
+        <div class="cb-tabs">
+          <button class="cb-tab" aria-selected="true">概览 <span class="cb-close">&#xE711;</span></button>
+          <button class="cb-tab">配置 <span class="cb-close">&#xE711;</span></button>
+          <button class="cb-tab">环境变量 <span class="cb-close">&#xE711;</span></button>
+          <button class="cb-tab">日志 <span class="cb-close">&#xE711;</span></button>
+          <button class="cb-tab"><span class="fluent-icon" style="font-size:14px">&#xE710;</span></button>
         </div>
         <div style="padding:var(--space-4);font-size:var(--font-size-body);color:var(--text-fill-secondary)">
           标签内容区。切换时内容淡入 150ms。
@@ -1152,16 +668,16 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>浮层</h2>
       <p class="desc">圆角 8 · 亚克力底 · Flyout 阴影（两段式）</p>
       <div class="row-lg">
-        <div class="flyout">
-          <div class="menu-item"><span class="fluent-icon">&#xE8C8;</span>复制<span class="accelerator">Ctrl+C</span></div>
-          <div class="menu-item"><span class="fluent-icon">&#xE70F;</span>重命名<span class="accelerator">F2</span></div>
-          <div class="menu-item"><span class="fluent-icon">&#xE898;</span>导出</div>
-          <div class="menu-sep"></div>
-          <div class="menu-item"><span class="fluent-icon">&#xE74D;</span>删除<span class="accelerator">Del</span></div>
+        <div class="cb-flyout">
+          <div class="cb-menu-item"><span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+          <div class="cb-menu-item"><span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+          <div class="cb-menu-item"><span class="fluent-icon">&#xE898;</span>导出</div>
+          <div class="cb-menu-sep"></div>
+          <div class="cb-menu-item"><span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start">
-          <div class="tooltip">部署完成后会自动切换流量，无需手动操作。</div>
-          <div class="tooltip" style="font-family:var(--font-family-mono)">Ctrl + Shift + P</div>
+          <div class="cb-tooltip">部署完成后会自动切换流量，无需手动操作。</div>
+          <div class="cb-tooltip" style="font-family:var(--font-family-mono)">Ctrl + Shift + P</div>
         </div>
       </div>
     </section>
@@ -1171,34 +687,34 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>命令面板</h2>
       <p class="desc">Ctrl/Cmd + K · 宽 640 · 模糊匹配 · 最近使用置顶</p>
       <div class="palette-demo">
-        <div class="palette">
-          <div class="search">
+        <div class="cb-palette">
+          <div class="cb-search">
             <span class="fluent-icon">&#xE721;</span>
             <input value="deploy" readonly>
           </div>
-          <div class="palette-results">
-            <div class="palette-group">命令</div>
-            <div class="palette-item" aria-selected="true">
+          <div class="cb-palette-results">
+            <div class="cb-palette-group">命令</div>
+            <div class="cb-palette-item" aria-selected="true">
               <span class="fluent-icon">&#xE768;</span>
               <span><mark>Deploy</mark> 当前分支</span>
-              <span class="accelerator">Ctrl+D</span>
+              <span class="cb-accelerator">Ctrl+D</span>
             </div>
-            <div class="palette-item">
+            <div class="cb-palette-item">
               <span class="fluent-icon">&#xE72C;</span>
               <span>重新 <mark>deploy</mark> 上次修订</span>
-              <span class="accelerator">Ctrl+Shift+D</span>
+              <span class="cb-accelerator">Ctrl+Shift+D</span>
             </div>
-            <div class="palette-item">
+            <div class="cb-palette-item">
               <span class="fluent-icon">&#xE71A;</span>
               <span>取消进行中的 <mark>deploy</mark></span>
             </div>
-            <div class="palette-group">文件</div>
-            <div class="palette-item">
+            <div class="cb-palette-group">文件</div>
+            <div class="cb-palette-item">
               <span class="fluent-icon">&#xE8A5;</span>
               <span>services/api-gateway/<mark>deploy</mark>ment.yaml</span>
             </div>
           </div>
-          <div class="foot">
+          <div class="cb-foot">
             <span>↑↓ 选择</span><span>↵ 执行</span><span>Esc 关闭</span>
           </div>
         </div>
@@ -1210,16 +726,16 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>ContentDialog</h2>
       <p class="desc">最大宽 548 · 圆角 8 · 遮罩 rgba(0,0,0,.30) · 危险操作用输入确认</p>
       <div class="dialog-demo">
-        <div class="dialog">
+        <div class="cb-dialog">
           <h3>删除项目 "api-gateway"？</h3>
           <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
-          <div class="confirm-input field" style="width:100%">
+          <div class="cb-confirm-input cb-field" style="width:100%">
             <label>请输入 <span class="cobalt-mono">api-gateway</span> 以确认</label>
-            <input class="textbox" placeholder="api-gateway">
+            <input class="cb-textbox" placeholder="api-gateway">
           </div>
-          <div class="actions">
-            <button class="btn">取消</button>
-            <button class="btn btn--danger" disabled>删除项目</button>
+          <div class="cb-actions">
+            <button class="cb-btn">取消</button>
+            <button class="cb-btn cb-btn--danger" disabled>删除项目</button>
           </div>
         </div>
       </div>
@@ -1230,14 +746,14 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>Drawer</h2>
       <p class="desc">右侧滑出 · 宽 340–640 · 圆角 8 0 0 8 · 滑入 300ms decelerate</p>
       <div class="drawer-demo">
-        <div class="drawer">
-          <div class="head">环境变量 <button class="close">&#xE711;</button></div>
-          <div class="body">
+        <div class="cb-drawer">
+          <div class="cb-head">环境变量 <button class="cb-close">&#xE711;</button></div>
+          <div class="cb-body">
             环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。
           </div>
-          <div class="foot">
-            <button class="btn">取消</button>
-            <button class="btn btn--accent">保存</button>
+          <div class="cb-foot">
+            <button class="cb-btn">取消</button>
+            <button class="cb-btn cb-btn--accent">保存</button>
           </div>
         </div>
       </div>
@@ -1248,27 +764,27 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>Steps 与 Timeline</h2>
       <p class="desc">步骤可点击回到已完成阶段 · 时间线节点区分完成/进行中/待处理</p>
       <div class="grid2">
-        <div class="card">
-          <div class="steps" style="margin-top:var(--space-2)">
-            <div class="step step--done"><div class="dot">&#xE73E;</div><div class="lbl">选择仓库</div></div>
-            <div class="step step--done"><div class="dot">&#xE73E;</div><div class="lbl">配置构建</div></div>
-            <div class="step step--active"><div class="dot">3</div><div class="lbl">设置环境</div></div>
-            <div class="step"><div class="dot">4</div><div class="lbl">确认部署</div></div>
+        <div class="cb-card">
+          <div class="cb-steps" style="margin-top:var(--space-2)">
+            <div class="cb-step cb-step--done"><div class="cb-dot">&#xE73E;</div><div class="cb-lbl">选择仓库</div></div>
+            <div class="cb-step cb-step--done"><div class="cb-dot">&#xE73E;</div><div class="cb-lbl">配置构建</div></div>
+            <div class="cb-step cb-step--active"><div class="cb-dot">3</div><div class="cb-lbl">设置环境</div></div>
+            <div class="cb-step"><div class="cb-dot">4</div><div class="cb-lbl">确认部署</div></div>
           </div>
         </div>
-        <div class="card">
-          <div class="timeline">
-            <div class="tl-item tl-item--done">
-              <span class="title">构建完成</span><span class="timeline-time">3 分钟前</span>
-              <div class="caption">耗时 1.24s，无警告</div>
+        <div class="cb-card">
+          <div class="cb-timeline">
+            <div class="cb-tl-item cb-tl-item--done">
+              <span class="cb-title">构建完成</span><span class="cb-timeline-time">3 分钟前</span>
+              <div class="cb-caption">耗时 1.24s，无警告</div>
             </div>
-            <div class="tl-item tl-item--active">
-              <span class="title">部署中</span><span class="timeline-time">刚刚</span>
-              <div class="caption">正在切换到 rev_8f3a91</div>
+            <div class="cb-tl-item cb-tl-item--active">
+              <span class="cb-title">部署中</span><span class="cb-timeline-time">刚刚</span>
+              <div class="cb-caption">正在切换到 rev_8f3a91</div>
             </div>
-            <div class="tl-item">
-              <span class="title">健康检查</span>
-              <div class="caption">等待部署完成</div>
+            <div class="cb-tl-item">
+              <span class="cb-title">健康检查</span>
+              <div class="cb-caption">等待部署完成</div>
             </div>
           </div>
         </div>
@@ -1279,21 +795,26 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>Stat / KPI</h2>
       <p class="desc">数值用 tabular-nums · 变化量按语义反转配色（错误率下降才是好事）</p>
-      <div class="grid3">
-        <div class="card stat">
-          <div class="lbl">总请求数</div>
-          <div class="val">1,284,930</div>
-          <div class="delta delta--up">&#x25B2; 12.4% 较昨日</div>
+      <div class="cb-grid">
+        <div class="cb-card cb-stat">
+          <div class="cb-lbl">总请求数</div>
+          <div class="cb-val">1,284,930</div>
+          <div class="cb-delta cb-delta--up">&#x25B2; 12.4% 较昨日</div>
         </div>
-        <div class="card stat">
-          <div class="lbl">平均延迟</div>
-          <div class="val">248<span class="unit">ms</span></div>
-          <div class="delta delta--down">&#x25BC; 8.1% 较昨日</div>
+        <div class="cb-card cb-stat">
+          <div class="cb-lbl">平均延迟</div>
+          <div class="cb-val">248<span class="cb-unit">ms</span></div>
+          <div class="cb-delta cb-delta--down">&#x25BC; 8.1% 较昨日</div>
         </div>
-        <div class="card stat">
-          <div class="lbl">错误率</div>
-          <div class="val">0.02<span class="unit">%</span></div>
-          <div class="delta delta--up">&#x25BC; 0.03pp 较昨日</div>
+        <div class="cb-card cb-stat">
+          <div class="cb-lbl">错误率</div>
+          <div class="cb-val">0.02<span class="cb-unit">%</span></div>
+          <div class="cb-delta cb-delta--up">&#x25BC; 0.03pp 较昨日</div>
+        </div>
+        <div class="cb-card cb-stat">
+          <div class="cb-lbl">活跃节点</div>
+          <div class="cb-val">12<span class="cb-unit">台</span></div>
+          <div class="cb-delta cb-delta--flat">持平</div>
         </div>
       </div>
     </section>
@@ -1303,8 +824,8 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       <h2>图表</h2>
       <p class="desc">柱宽 ≤ 24 · 仅横向网格线 · 颜色非唯一区分手段</p>
       <div class="grid2">
-        <div class="card chart-card">
-          <div class="chart-head"><span class="title">每日部署</span><span class="chart-label">近 7 天</span></div>
+        <div class="cb-card cb-chart-card">
+          <div class="cb-chart-head"><span class="cb-title">每日部署</span><span class="cb-chart-label">近 7 天</span></div>
           <div class="bars">
             <div class="b"><div class="bar" style="height:45%"></div><div class="bl">一</div></div>
             <div class="b"><div class="bar" style="height:70%"></div><div class="bl">二</div></div>
@@ -1315,8 +836,8 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
             <div class="b"><div class="bar" style="height:18%"></div><div class="bl">日</div></div>
           </div>
         </div>
-        <div class="card chart-card">
-          <div class="chart-head"><span class="title">请求量趋势</span><span class="chart-label">近 30 天</span></div>
+        <div class="cb-card cb-chart-card">
+          <div class="cb-chart-head"><span class="cb-title">请求量趋势</span><span class="cb-chart-label">近 30 天</span></div>
           <svg width="100%" height="140" viewBox="0 0 400 140" preserveAspectRatio="none" style="display:block">
             <line x1="0" y1="35" x2="400" y2="35" stroke="var(--chart-grid)" stroke-width="1"></line>
             <line x1="0" y1="70" x2="400" y2="70" stroke="var(--chart-grid)" stroke-width="1"></line>
@@ -1343,7 +864,7 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
         <div class="mica-base">
           <span class="label">Mica / 桌面壁纸</span>
           <div class="mica-layer">
-            <div class="lbl">layerFillColorDefault — 内容层透出下层色调</div>
+            <div class="cb-lbl">layerFillColorDefault — 内容层透出下层色调</div>
             <div class="mica-card">cardBackgroundFillColorDefault — 卡片层</div>
           </div>
         </div>
@@ -1354,14 +875,14 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>焦点视觉</h2>
       <p class="desc">1px 内圈 + 2px 外圈 · 亮色「白内黑外」，暗色反过来 · 用 Tab 键验证</p>
-      <div class="card">
-        <div class="row">
-          <button class="btn">Tab 到这里</button>
-          <button class="btn btn--accent">还有这里</button>
-          <input class="textbox" style="width:180px" placeholder="以及这里">
-          <label class="checkbox"><input type="checkbox"> 复选框</label>
-          <label class="toggle"><input type="checkbox" checked> 开关</label>
-          <button class="chip">Chip</button>
+      <div class="cb-card">
+        <div class="cb-row">
+          <button class="cb-btn">Tab 到这里</button>
+          <button class="cb-btn cb-btn--accent">还有这里</button>
+          <input class="cb-textbox" style="width:180px" placeholder="以及这里">
+          <label class="cb-checkbox"><input type="checkbox"> 复选框</label>
+          <label class="cb-toggle"><input type="checkbox" checked> 开关</label>
+          <button class="cb-chip">Chip</button>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "counts": {
     "baseClasses": 109,
     "variants": 37
@@ -318,7 +318,7 @@
       ],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-grid\">\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n</div>"
+      "example": "<div class=\"cb-grid\">\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">总请求数</div>\n    <div class=\"cb-val\">1,284,930</div>\n    <div class=\"cb-delta cb-delta--up\">&#x25B2; 12.4% 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">平均延迟</div>\n    <div class=\"cb-val\">248<span class=\"cb-unit\">ms</span></div>\n    <div class=\"cb-delta cb-delta--down\">&#x25BC; 8.1% 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">错误率</div>\n    <div class=\"cb-val\">0.02<span class=\"cb-unit\">%</span></div>\n    <div class=\"cb-delta cb-delta--up\">&#x25BC; 0.03pp 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <!-- … -->"
     },
     "cb-head": {
       "group": "通用子元素",

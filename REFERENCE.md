@@ -811,10 +811,20 @@
 
 ```html
 <div class="cb-grid">
-  <div class="cb-card">…</div>
-  <div class="cb-card">…</div>
-  <div class="cb-card">…</div>
-</div>
+  <div class="cb-card cb-stat">
+    <div class="cb-lbl">总请求数</div>
+    <div class="cb-val">1,284,930</div>
+    <div class="cb-delta cb-delta--up">&#x25B2; 12.4% 较昨日</div></div>
+  <div class="cb-card cb-stat">
+    <div class="cb-lbl">平均延迟</div>
+    <div class="cb-val">248<span class="cb-unit">ms</span></div>
+    <div class="cb-delta cb-delta--down">&#x25BC; 8.1% 较昨日</div></div>
+  <div class="cb-card cb-stat">
+    <div class="cb-lbl">错误率</div>
+    <div class="cb-val">0.02<span class="cb-unit">%</span></div>
+    <div class="cb-delta cb-delta--up">&#x25BC; 0.03pp 较昨日</div></div>
+  <div class="cb-card cb-stat">
+    <!-- … -->
 ```
 
 ### `.cb-page`
