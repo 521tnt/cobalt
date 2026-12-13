@@ -445,25 +445,33 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <!-- 拖拽排序 -->
     <section class="group">
       <h2>Sortable / Drag handle</h2>
-      <p class="desc">手柄默认三级文字 · 拖动中的项抬起（阴影 + 微透明）· 落点是虚线强调色框</p>
+      <p class="desc">真的可以拖 · 手柄默认三级文字 · 拖动中的项抬起 · 落点是虚线强调色框</p>
       <div class="cb-card">
-        <div class="cb-listview">
-          <div class="cb-list-item">
+        <div class="cb-listview" id="sortableDemo">
+          <div class="cb-list-item" draggable="true">
             <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
             <span class="cb-name">api-gateway</span>
             <span class="cb-meta">第 1 位</span>
           </div>
+          <div class="cb-list-item" draggable="true">
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <span class="cb-name">auth-service</span>
+            <span class="cb-meta">第 2 位</span>
+          </div>
+          <div class="cb-list-item" draggable="true">
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <span class="cb-name">billing-worker</span>
+            <span class="cb-meta">第 3 位</span>
+          </div>
+        </div>
+        <p class="desc" style="margin-top:var(--space-4)">拖动时的两种状态（静态示意）：</p>
+        <div class="cb-listview">
           <div class="cb-list-item cb-list-item--dragging">
             <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
             <span class="cb-name">auth-service</span>
             <span class="cb-meta">拖动中</span>
           </div>
           <div class="cb-list-item--placeholder" style="height:44px;margin:2px 0"></div>
-          <div class="cb-list-item">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
-            <span class="cb-name">billing-worker</span>
-            <span class="cb-meta">第 3 位</span>
-          </div>
         </div>
       </div>
     </section>
@@ -1053,6 +1061,37 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     root.setAttribute('data-density', densities[di]);
     densityBtn.textContent = '密度：' + densities[di];
   });
+
+  // 拖拽排序演示 —— 这段和 REFERENCE.md「拖拽排序」配方里的代码一致
+  (() => {
+    const list = document.getElementById('sortableDemo');
+    if (!list) return;
+    let dragging = null;
+    list.addEventListener('dragstart', (e) => {
+      const item = e.target.closest('.cb-list-item');
+      if (!item) return;
+      dragging = item;
+      item.classList.add('cb-list-item--dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      // Firefox 不加这句不会触发 dragstart
+      e.dataTransfer.setData('text/plain', '');
+    });
+    list.addEventListener('dragend', () => {
+      if (dragging) dragging.classList.remove('cb-list-item--dragging');
+      dragging = null;
+      [...list.querySelectorAll('.cb-meta')].forEach((m, i) => {
+        m.textContent = '第 ' + (i + 1) + ' 位';
+      });
+    });
+    list.addEventListener('dragover', (e) => {
+      e.preventDefault();   // 不拦截就不会触发 drop
+      const over = e.target.closest('.cb-list-item');
+      if (!over || over === dragging) return;
+      const rect = over.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      list.insertBefore(dragging, after ? over.nextSibling : over);
+    });
+  })();
 </script>
 </body>
 </html>

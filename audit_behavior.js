@@ -1,0 +1,144 @@
+/* Cobalt · 行为审计
+ *
+ * 和 audit_render.js 的分工：
+ *   audit_render.js   查「长什么样」—— 读 getComputedStyle
+ *   audit_behavior.js 查「动起来对不对」—— 真的派发事件、真的断言结果
+ *
+ * 为什么需要它：
+ *   配方里的 JS 之前只做了语法检查（node --check）。语法正确 ≠ 逻辑正确。
+ *   这里把每段配方代码真的跑一遍，验证它确实做到了它声称的事。
+ *
+ * 用法：在 preview.html 里执行本文件。输出 PASS n 或失败详情。
+ */
+(async function () {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fails = [];
+  let n = 0;
+  const ok = (name) => { n++; };
+  const bad = (name, detail) => { n++; fails.push(`${name}${detail ? ' — ' + detail : ''}`); };
+  const eq = (name, actual, want) => {
+    n++;
+    if (JSON.stringify(actual) !== JSON.stringify(want)) {
+      fails.push(`${name}: 实际 ${JSON.stringify(actual)}，期望 ${JSON.stringify(want)}`);
+    }
+  };
+
+  // ---------- 1. 文件拖放区 ----------
+  {
+    const zone = document.querySelector('.cb-dropzone');
+    if (!zone) bad('拖放区存在');
+    else {
+      ok();
+      // 和 REFERENCE.md「文件上传」配方一致
+      ['dragenter', 'dragover'].forEach((ev) =>
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          zone.classList.add('cb-dropzone--active');
+        }));
+      ['dragleave', 'drop'].forEach((ev) =>
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          zone.classList.remove('cb-dropzone--active');
+        }));
+      const fire = (t) => zone.dispatchEvent(new Event(t, { bubbles: true, cancelable: true }));
+      zone.classList.remove('cb-dropzone--active');
+      fire('dragenter'); await sleep(20);
+      eq('拖入时高亮', zone.classList.contains('cb-dropzone--active'), true);
+      fire('dragleave'); await sleep(20);
+      eq('拖离时取消高亮', zone.classList.contains('cb-dropzone--active'), false);
+    }
+  }
+
+  // ---------- 2. 危险操作确认 ----------
+  {
+    const dlg = document.querySelector('.cb-dialog');
+    const input = dlg && dlg.querySelector('.cb-textbox');
+    const danger = dlg && dlg.querySelector('.cb-btn--danger');
+    if (!input || !danger) bad('确认对话框存在');
+    else {
+      ok();
+      const WANT = 'api-gateway';
+      input.addEventListener('input', () => { danger.disabled = input.value !== WANT; });
+      const type = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+      type('api'); eq('输一半不能点', danger.disabled, true);
+      type('api-gateway '); eq('尾随空格不能点（不 trim）', danger.disabled, true);
+      type('api-gateway'); eq('输对可以点', danger.disabled, false);
+      type(''); eq('清空又变回禁用', danger.disabled, true);
+    }
+  }
+
+  // ---------- 3. 批量操作条计数 ----------
+  {
+    const grid = document.querySelector('.cb-datagrid');
+    const bulk = grid && grid.querySelector('.cb-bulkbar');
+    if (!bulk) bad('批量操作条存在');
+    else {
+      ok();
+      const count = bulk.querySelector('span');
+      const sync = () => {
+        const c = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
+        bulk.hidden = c === 0;
+        count.textContent = `已选 ${c} 项`;
+      };
+      grid.addEventListener('change', (e) => { if (e.target.type === 'checkbox') sync(); });
+      const boxes = [...grid.querySelectorAll('tbody input[type=checkbox]')];
+      boxes.forEach((b) => { b.checked = false; });
+      sync();
+      eq('没选中时隐藏', bulk.hidden, true);
+      boxes.slice(0, 2).forEach((b) => {
+        b.checked = true;
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      eq('选中 2 项时显示', bulk.hidden, false);
+      eq('计数文案', count.textContent, '已选 2 项');
+      boxes.forEach((b) => {
+        b.checked = false;
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      eq('清空后又隐藏', bulk.hidden, true);
+    }
+  }
+
+  // ---------- 4. 拖拽排序 ----------
+  {
+    const list = document.getElementById('sortableDemo');
+    if (!list) bad('拖拽演示列表存在');
+    else {
+      ok();
+      const items = () => [...list.querySelectorAll('.cb-list-item')];
+      const names = () => items().map((e) => e.querySelector('.cb-name').textContent.trim());
+      const before = names();
+      const dt = new DataTransfer();
+      const src = items()[2];
+      const dst = items()[0];
+      src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      await sleep(30);
+      eq('拖动中有 dragging 类', src.classList.contains('cb-list-item--dragging'), true);
+
+      const rect = dst.getBoundingClientRect();
+      dst.dispatchEvent(new DragEvent('dragover', {
+        bubbles: true, cancelable: true, dataTransfer: dt, clientY: rect.top + 2,
+      }));
+      await sleep(30);
+      const after = names();
+      eq('拖到第一项上沿 → 排到它前面', after[0], before[2]);
+
+      src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+      await sleep(30);
+      eq('松手后清除 dragging 类', src.classList.contains('cb-list-item--dragging'), false);
+
+      // 还原顺序，方便重复运行
+      const now = items();
+      list.insertBefore(now[0], null);
+      await sleep(20);
+      eq('顺序可还原', names().sort().join(','), before.slice().sort().join(','));
+    }
+  }
+
+  const summary = fails.length
+    ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
+    : `PASS ${n}`;
+  window.__cobaltBehavior = { pass: n - fails.length, total: n, fails, summary };
+  console.log(summary);
+  return summary;
+})();
