@@ -1565,16 +1565,10 @@ def cmd_test() -> int:
         no("tokens.css 不存在，无法校验 token 引用")
 
     print("\n8. 目录整洁")
-    allowed_in_root = {
-        "tokens.css", "components.css", "tokens.json", "core.json", "names.json", "rules.json",
-        "SPEC.md", "COMPONENTS.md", "PATTERNS.md", "RECIPES.md",
-        "AI-CONTRACT.md", "README.md", "PLATFORMS.md", "ONBOARDING.md",
-        "CONTRIBUTING.md", "CHANGELOG.md", "LICENSE", "VERSION",
-        "lint.mjs", "test.mjs", "cobalt.py",
-        "extract_core.py", "adapt.py", "smoke.py", "local_overlay.py",
-        "api_snapshot.py", "api.snapshot.json",
-        "package.json", "preview.html", "verify.html",
-    }
+    # 允许清单在 repo-layout.json 里，test.mjs 读同一份 —— 避免两边各维护一套而漂移
+    layout = json.loads((ROOT / "repo-layout.json").read_text(encoding="utf-8-sig"))
+    allowed_in_root = set(layout["allowedRootFiles"])
+    allowed_dirs = set(layout.get("allowedDirs", []))
     stray = [
         p.name for p in ROOT.iterdir()
         if p.is_file()
@@ -1582,14 +1576,21 @@ def cmd_test() -> int:
         and not p.name.startswith((".", "_"))
     ]
     if stray:
-        no("根目录有意外文件", ", ".join(stray))
+        no("根目录有意外文件", ", ".join(stray) + "  （确认后加进 repo-layout.json）")
     else:
-        ok("根目录无散落产物")
+        ok(f"根目录无散落产物（{len(allowed_in_root)} 个白名单文件）")
+
+    # 白名单里的目录必须真实存在（防止清单过期）
+    gone = [d for d in allowed_dirs if not (ROOT / d).is_dir()]
+    if gone:
+        no("repo-layout.json 里列了不存在的目录", ", ".join(gone))
+    else:
+        ok(f"{len(allowed_dirs)} 个子目录齐备")
 
     print("\n9. 本地资源引用")
     broken = []
     # 检查所有 HTML：根目录 + examples/
-    html_targets = [ROOT / "preview.html", ROOT / "verify.html"]
+    html_targets = [ROOT / "index.html", ROOT / "preview.html", ROOT / "verify.html"]
     if (ROOT / "examples").is_dir():
         html_targets.extend(sorted((ROOT / "examples").glob("*.html")))
     for p in html_targets:

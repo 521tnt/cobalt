@@ -1,0 +1,50 @@
+{
+  "$comment": "根目录允许出现的文件。cobalt.py 与 test.mjs 共用这一份，避免两边各维护一套而漂移。新增根级文件时只需要改这里。",
+
+  "allowedRootFiles": [
+    "README.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "VERSION",
+    "AI-CONTRACT.md",
+    "PLATFORMS.md",
+    "ONBOARDING.md",
+    "SPEC.md",
+    "COMPONENTS.md",
+    "PATTERNS.md",
+    "RECIPES.md",
+
+    "tokens.css",
+    "components.css",
+    "tokens.json",
+    "core.json",
+    "names.json",
+    "rules.json",
+    "api.snapshot.json",
+    "repo-layout.json",
+    "package.json",
+
+    "cobalt.py",
+    "extract_core.py",
+    "adapt.py",
+    "smoke.py",
+    "local_overlay.py",
+    "api_snapshot.py",
+    "lint.mjs",
+    "test.mjs",
+
+    "index.html",
+    "preview.html",
+    "verify.html"
+  ],
+
+  "allowedDirs": [
+    "dist",
+    "examples",
+    "integrations",
+    "local-template",
+    "platform",
+    ".github"
+  ]
+}

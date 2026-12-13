@@ -308,29 +308,23 @@ console.log('\n7. 文档引用的 token');
 /* ---------- 8. 产物不得散落在根目录 ---------- */
 console.log('\n8. 目录整洁');
 {
-  // dist/ 的产物只能待在 dist/ 里；根目录只应有 tokens.css（主产物）
-  const allowedInRoot = new Set([
-    'tokens.css', 'components.css', 'tokens.json', 'core.json', 'names.json', 'rules.json',
-    'SPEC.md', 'COMPONENTS.md', 'PATTERNS.md', 'RECIPES.md',
-    'AI-CONTRACT.md', 'README.md', 'PLATFORMS.md', 'ONBOARDING.md',
-    'lint.mjs', 'test.mjs', 'cobalt.py',
-    'extract_core.py', 'adapt.py', 'smoke.py', 'local_overlay.py', 'package.json',
-    'preview.html', 'verify.html',
-  ]);
+  // 允许清单在 repo-layout.json 里，cobalt.py 读同一份 —— 避免两边各维护一套而漂移
+  const layout = JSON.parse(readFileSync(join(ROOT, 'repo-layout.json'), 'utf8'));
+  const allowedInRoot = new Set(layout.allowedRootFiles);
   const stray = readdirSync(ROOT).filter(name => {
     const p = join(ROOT, name);
     if (statSync(p).isDirectory()) return false;
     return !allowedInRoot.has(name) && !name.startsWith('.') && !name.startsWith('_');
   });
   stray.length === 0
-    ? ok('根目录无散落产物')
-    : no('根目录有意外文件', stray.join(', '));
+    ? ok(`根目录无散落产物（${allowedInRoot.size} 个白名单文件）`)
+    : no('根目录有意外文件', stray.join(', ') + '  （确认后加进 repo-layout.json）');
 }
 
 /* ---------- 9. HTML 引用的本地资源必须存在 ---------- */
 console.log('\n9. 本地资源引用');
 {
-  const htmls = ['preview.html', 'verify.html', 'examples/monitor.html'];
+  const htmls = ['index.html', 'preview.html', 'verify.html', 'examples/monitor.html'];
   const broken = [];
   for (const h of htmls) {
     const p = join(ROOT, h);

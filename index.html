@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobalt · 组件库</title>
+<meta name="description" content="Cobalt 是一套可直接使用的组件库：WinUI 3 / Fluent 2 基线，零依赖纯 CSS，AI 可用且可贡献。">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* 本页只用布局，组件外观全部来自 components.css —— 自身就是一次 dogfooding */
+  .hero {
+    padding: var(--space-16) var(--density-page-padding) var(--space-12);
+    max-width: var(--content-max);
+    margin: 0 auto;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-display);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.02em;
+  }
+  .hero .lede {
+    margin: var(--space-4) 0 0;
+    font-size: var(--density-font-size);
+    line-height: var(--line-height-body-large);
+    color: var(--text-fill-secondary);
+    max-width: var(--content-reading);
+  }
+  .hero .cta { display: flex; gap: var(--space-2); margin-top: var(--space-6); flex-wrap: wrap; }
+  .main { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--density-page-padding) var(--space-16); }
+  .section-title {
+    margin: var(--space-12) 0 var(--space-4);
+    font-size: var(--font-size-subtitle);
+    line-height: var(--line-height-subtitle);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+  .tile-link { text-decoration: none; color: inherit; display: block; }
+  .tile-link:hover .cb-card { background: var(--card-background-secondary); }
+  .code {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    background: var(--solid-background-tertiary);
+    border: var(--stroke-thickness) solid var(--card-stroke-default);
+    border-radius: var(--corner-control);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--text-fill-primary);
+  }
+  .foot {
+    border-top: var(--stroke-thickness) solid var(--divider-stroke-default);
+    padding: var(--density-page-padding);
+    text-align: center;
+    color: var(--text-fill-secondary);
+    font-size: var(--font-size-caption);
+  }
+  .foot a { color: var(--accent-text-primary); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="cb-badge" style="margin-bottom: var(--space-3)">v1.0.0 · 零依赖</div>
+  <h1>Cobalt</h1>
+  <p class="lede">
+    一套<strong>可以直接用</strong>的组件库 —— WinUI 3 / Fluent 2 基线，蓝色强调色。
+    引用两个 CSS 文件、只用 <code class="cb-mono">cb-</code> 类名，
+    <strong>不写任何样式</strong>。
+  </p>
+  <div class="cta">
+    <a class="cb-btn cb-btn--accent" href="preview.html">
+      <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>浏览全部组件
+    </a>
+    <a class="cb-btn" href="examples/monitor.html">看一个真实页面</a>
+    <a class="cb-btn cb-btn--subtle" href="https://github.com/521tnt/cobalt">GitHub</a>
+  </div>
+
+  <pre class="code">&lt;link rel="stylesheet" href="tokens.css"&gt;
+&lt;link rel="stylesheet" href="components.css"&gt;
+
+&lt;button class="cb-btn cb-btn--accent"&gt;保存&lt;/button&gt;</pre>
+</header>
+
+<main class="main">
+
+  <h2 class="section-title">为什么是组件库，不是规范文档</h2>
+  <p style="margin:0;color:var(--text-fill-secondary);max-width:var(--content-reading)">
+    规范要靠 AI 每次都按理解手写一遍样式，每次都可能写错，只能事后靠 linter 抓。
+    组件库让样式不在它的控制范围内，<strong>所以也不可能写错</strong>。
+  </p>
+
+  <div class="tiles" style="margin-top: var(--space-4)">
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">手写样式版</div>
+        <div class="cb-val">40<span class="cb-unit">处</span></div>
+        <div class="cb-delta cb-delta--down">组件外观声明</div>
+      </div>
+    </div>
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">组件库版</div>
+        <div class="cb-val">0<span class="cb-unit">处</span></div>
+        <div class="cb-delta cb-delta--up">组件外观声明</div>
+      </div>
+    </div>
+    <div class="cb-card">
+      <div class="cb-stat">
+        <div class="cb-lbl">组件库规模</div>
+        <div class="cb-val">153<span class="cb-unit">个类</span></div>
+        <div class="cb-delta cb-delta--flat">277 条规则 / 39 KB</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">开始用</h2>
+  <div class="tiles">
+    <a class="tile-link" href="ONBOARDING.md">
+      <div class="cb-card">
+        <div class="cb-card-body">
+          <div class="cb-card-title">接入指南</div>
+          <p style="margin:var(--space-1) 0 0;color:var(--text-fill-secondary);font-size:var(--font-size-caption)">
+            从零到第一个页面的完整流程，含给 AI 的任务简报模板。
+          </p>
+        </div>
+      </div>
+    </a>
+    <a class="tile-link" href="COMPONENTS.md">
+      <div class="cb-card">
+        <div class="cb-card-body">
+          <div class="cb-card-title">组件清单</div>
+          <p style="margin:var(--space-1) 0 0;color:var(--text-fill-secondary);font-size:var(--font-size-caption)">
+            每个组件的类名、变体和必需的 HTML 结构。
+          </p>
+        </div>
+      </div>
+    </a>
+    <a class="tile-link" href="CONTRIBUTING.md">
+      <div class="cb-card">
+        <div class="cb-card-body">
+          <div class="cb-card-title">贡献指南</div>
+          <p style="margin:var(--space-1) 0 0;color:var(--text-fill-secondary);font-size:var(--font-size-caption)">
+            给人和 AI 的修改流程。三条铁律 + 门禁说明。
+          </p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <h2 class="section-title">主题与密度</h2>
+  <p style="margin:0 0 var(--space-4);color:var(--text-fill-secondary);max-width:var(--content-reading)">
+    给 <code class="cb-mono">&lt;html&gt;</code> 加属性即可，不需要改任何样式：
+  </p>
+  <div class="cb-row" style="gap: var(--space-2); flex-wrap: wrap">
+    <button class="cb-btn" type="button" onclick="d('data-theme','light')">亮色</button>
+    <button class="cb-btn" type="button" onclick="d('data-theme','dark')">暗色</button>
+    <button class="cb-btn" type="button" onclick="d('data-theme',null)">跟随系统</button>
+    <span style="width: var(--space-4)"></span>
+    <button class="cb-btn cb-btn--subtle" type="button" onclick="d('data-density','compact')">紧凑</button>
+    <button class="cb-btn cb-btn--subtle" type="button" onclick="d('data-density','default')">默认</button>
+    <button class="cb-btn cb-btn--subtle" type="button" onclick="d('data-density','spacious')">宽松</button>
+  </div>
+
+</main>
+
+<footer class="foot">
+  MIT License · <a href="https://github.com/521tnt/cobalt">github.com/521tnt/cobalt</a>
+</footer>
+
+<script>
+function d(attr, val) {
+  var r = document.documentElement;
+  if (val === null) r.removeAttribute(attr); else r.setAttribute(attr, val);
+  try {
+    if (attr === 'data-theme') localStorage.setItem('cobalt-theme', val || 'system');
+    if (attr === 'data-density') localStorage.setItem('cobalt-density', val || 'default');
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
