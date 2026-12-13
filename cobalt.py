@@ -16,6 +16,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint --json src/         # JSON 输出
     python cobalt.py test                     # 自检（40 项）
     python cobalt.py doctor                   # 体检：接入有没有配错
+    python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
     python cobalt.py rules                    # 列出全部 lint 规则
     python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
     python cobalt.py api                      # 检查公共 API 是否与快照一致
