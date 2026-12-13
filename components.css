@@ -610,7 +610,7 @@ height: 32px; padding: 0 12px; text-align: left; background: var(--solid-backgro
 }
 
 .cb-datagrid thead th .cb-sort {
-font-family: var(--font-family-icon); font-size: 8px; margin-left: 4px;
+font-family: var(--font-family-icon); font-size: 12px; margin-left: 4px;
 }
 
 .cb-datagrid tbody td {
@@ -1049,7 +1049,7 @@ color: var(--system-critical);
 }
 
 .cb-toast {
-display: flex; align-items: flex-start; gap: var(--space-3); width: 340px;
+display: flex; align-items: flex-start; gap: var(--space-3); width: 360px;
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-left: 3px solid var(--system-attention);
   border-radius: var(--corner-control); box-shadow: var(--shadow-flyout);
@@ -1116,7 +1116,7 @@ display: inline-block; padding: 8px 12px; max-width: 320px;
    ========================================================================== */
 
 .cb-flyout {
-width: 260px; padding: var(--space-1);
+width: max-content; min-width: 260px; max-width: 400px; padding: var(--space-1);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
   box-shadow: var(--shadow-flyout);
@@ -1141,13 +1141,21 @@ position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
   opacity: 0; visibility: hidden; pointer-events: none;
   /* 只过渡 opacity。把 visibility 也写进 transition 是个坑：
      它是离散属性，过渡不推进时（后台标签页、动画被禁用）会一直停在
-     hidden —— 表现就是 tooltip 永远不出来。让它立即切换。 */
-  transition: opacity var(--duration-faster) var(--curve-easy-ease);
+     hidden —— 表现就是 tooltip 永远不出来。让它立即切换。
+
+     也不做 translateY 位移：transform 已经在做水平居中了，
+     再叠位移就要给 --bottom / --right 各写一份，不划算。
+
+     延迟 600ms 只加在「出现」那一侧。WinUI 用 1000ms，
+     但那是桌面系统的保守值；开发工具里 1 秒太长，鼠标划过一排图标会不停闪。 */
+  transition: opacity var(--duration-fast) var(--curve-easy-ease);
+  transition-delay: 0s;
 }
 
 .cb-tooltip-anchor:hover > .cb-tooltip,
 .cb-tooltip-anchor:focus-within > .cb-tooltip {
 opacity: 1; visibility: visible;
+  transition-delay: 600ms;
 }
 
 /* 下方弹出 */
@@ -1220,7 +1228,7 @@ display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(-
 }
 
 .cb-drawer {
-position: absolute; top: 0; right: 0; bottom: 0; width: 340px;
+position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
   background: var(--solid-background-base); border-left: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay) 0 0 var(--corner-overlay);
   box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
@@ -1245,7 +1253,7 @@ position: absolute; top: 0; right: 0; bottom: 0; width: 340px;
    ========================================================================== */
 @keyframes cb-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cb-dialog-in {
-from { opacity: 0; transform: translateY(8px) scale(.98); }
+from { opacity: 0; transform: scale(.97); }
   to { opacity: 1; transform: none; }
 }
 @keyframes cb-drawer-in { from { transform: translateX(100%); } to { transform: none; } }

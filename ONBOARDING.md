@@ -107,7 +107,7 @@ git submodule add <cobalt仓库地址> 你的项目/cobalt
 - 图标按钮加 `aria-label`
 
 ## 动手前先读
-1. `cobalt/AI-CONTRACT.md`（全读，约 8KB）
+1. `cobalt/AI-CONTRACT.md`（全读，约 11KB）
 2. `cobalt/RECIPES.md` —— **抄模板 A（CRUD 列表页）和组件 CSS**
 3. `cobalt/COMPONENTS.md` §<相关组件>
 

@@ -208,10 +208,12 @@ Hex 输入框 + RGB/HSV 切换
 
 ```
 容器：背景 subtle-fill-secondary，圆角 4，内边距 2
-分段：高 24（容器高 28），圆角 3，字号 12
+分段：高 = control-height − 4（默认 28，容器 32），圆角 3，字号 12
 选中：背景 solid-background-quarternary + shadow-card，文字 text-fill-primary
 未选：透明，文字 text-fill-secondary
-滑块指示器：transform 200ms decelerate-mid
+选中态直接切换，不做滑动指示器（滑块动画在段数变化时会露馅）
+键盘：roving tabindex + 方向键循环 + Home/End（见 REFERENCE.md 配方）
+变体：--sm（工具条）· --block（等分整行）· --icons（纯图标方形）
 ```
 
 ---
@@ -247,7 +249,7 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 容器：圆角 4 · 边框 1px card-stroke-default · 背景 card-background-default
 表头：高 32 · 背景 solid-background-tertiary · 底边 1px divider-stroke-default
       字号 12 · 字重 600 · 文字 text-fill-secondary
-      可排序列悬停时显示 12px 排序箭头
+      可排序列的 12px 排序箭头常驻：未排序压暗、升序/降序高亮（降序翻转）
 行：高 32（compact 24 / spacious 40）
     底边 1px divider-stroke-default
     悬停 整行 subtle-fill-tertiary
@@ -260,7 +262,7 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 
 | 能力 | 规格 |
 |---|---|
-| 排序 | 三态循环：升 → 降 → 无。表头显示 ▲▼ |
+| 排序 | 表头是 `<button>`（键盘可达）。点一次升序、再点降序、循环。空值永远沉底 |
 | 列宽 | 可拖拽，拖拽手柄 8px 宽，悬停 `col-resize`，拖动时显示 2px 强调色指示线 |
 | 列固定 | 左固定列右侧 1px `control-stroke-secondary`；右固定列左侧同理 |
 | 列显隐 | 表头右侧按钮 → Flyout 内 CheckBox 列表 |
@@ -329,19 +331,20 @@ Chip（可选中标签）
 ```
 圆角 4 · 内边距 8 12 · 字号 12
 背景 solid-background-quarternary · 边框 1px control-stroke-default · shadow-tooltip
-延迟 1000ms · 消失 100ms · 最大宽 320
-出现动画 opacity + translateY(4px→0) 150ms decelerate-min
+最大宽 320 · 纯 CSS 实现（hover / focus-within），不需要 JS
+延迟 600ms · 消失 150ms —— WinUI 用 1000ms，开发工具里太长，划过一排图标会闪
+出现动画只做 opacity：transform 已用于水平居中，再叠位移要按方向各写一份
 ```
 
 ## B8 Popover 【Cobalt】
 
 ```
-圆角 8 · 内边距 12 · 亚克力底 · 边框 1px · shadow-flyout
-最大宽 400 · 最大高 = 视口 60%
-箭头 可选，8×8 旋转 45°，颜色同背景
-定位 优先下方，空间不足翻到上方，再不足则左侧
-出现 opacity + scale(0.98→1) 150ms decelerate-mid
-点击外部 / Esc 关闭
+圆角 8 · 内边距 4 · 亚克力底 · 边框 1px · shadow-flyout
+宽度按内容伸缩：min 260 · max 400
+定位 锚点下方偏移 4px；靠近右边时用 `--end` 右对齐，避免溢出视口
+出现 opacity + scale(0.97→1) 150ms decelerate-mid
+点击外部 / Esc 关闭 · 关闭后焦点回到触发按钮
+未做：箭头、自动翻转、最大高限制（需要 JS 量视口空间，留给使用方）
 ```
 
 ## B9 Skeleton 【Cobalt】
@@ -474,6 +477,29 @@ Chip（可选中标签）
 
 ---
 
+## B19 Scrim / 遮罩层 【Cobalt】
+
+对话框、抽屉、命令面板共用的浮层容器。WinUI 没有把它单独抽出来，
+Cobalt 抽出来是因为三者的遮罩、层级、动画完全一样，重复写三份必然漂移。
+
+```
+定位 fixed inset:0 · 层级 z-dialog(300) / drawer(250)
+遮罩 smoke-fill-default（rgba(0,0,0,.30)）
+内容区 display:grid 居中 · 内边距 24
+出现 opacity 150ms easy-ease
+```
+
+| 变体 | 内容对齐 | 用途 |
+|---|---|---|
+| `.cb-scrim` | 居中 | 对话框 |
+| `.cb-scrim--drawer` | 贴右、纵向铺满 | 抽屉 |
+| `.cb-scrim--palette` | 靠上 12vh | 命令面板 |
+
+**必须用 `[hidden]` 隐藏**（`display:none`），不要用 opacity 或 visibility。
+用透明度隐藏的浮层，里面的按钮**仍然能被 Tab 到** —— 这是最常见的假模态 bug。
+
+---
+
 # C. 反馈
 
 ## C1 InfoBar 【Fluent】
@@ -506,8 +532,9 @@ WinUI 只有 InfoBar（常驻），Cobalt 补充瞬时反馈。
 最多同时 3 条，超出时最早的自动出队
 停留 4s（有操作按钮时 8s）
 悬停暂停计时
-出现 opacity + translateY(16px→0) 200ms decelerate-mid
-退出 opacity + translateX(0→8px) 150ms accelerate-min
+出现 opacity + translateX(16px→0) 200ms decelerate-mid（从右侧滑入）
+退出 opacity + translateX(0→16px) 150ms accelerate-min
+移除只靠 transitionend，另有 600ms 超时兜底（过渡不触发时元素会永久留在 DOM）
 ```
 
 **用 Toast 还是 InfoBar？**
@@ -528,7 +555,7 @@ WinUI 只有 InfoBar（常驻），Cobalt 补充瞬时反馈。
   危险操作：主按钮用 system-critical 底 + text-on-accent-primary
 出现 opacity + scale(0.97→1) 200ms decelerate-mid
 Esc = 取消（除非操作不可中断）
-焦点默认落在主按钮
+焦点落在第一个可聚焦元素（确认输入框优先；无输入框时是第一个按钮）
 ```
 
 **确认对话框的文案公式**
@@ -544,7 +571,7 @@ Esc = 取消（除非操作不可中断）
 ## C4 Drawer / Sheet 【Cobalt】
 
 ```
-右侧滑出 · 宽 400（可 320/480/640）
+右侧滑出 · 宽 400
 圆角 8 0 0 8（贴边侧不圆角）
 背景 solid-background-base · shadow-drawer
 头部高 56 · 标题 Subtitle 20/600 · 右侧关闭按钮

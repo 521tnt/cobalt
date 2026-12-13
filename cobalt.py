@@ -2047,6 +2047,54 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n32. COMPONENTS.md 里的数值必须和 components.css 一致")
+    # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
+    # 这里抽查几个最常被引用的数值（宽高、最大宽）。
+    # 抽查不是全覆盖，但动到这些值中的任何一个都会被拦下来。
+    _comp = (ROOT / "COMPONENTS.md").read_text(encoding="utf-8")
+    _css6 = (ROOT / "components.css").read_text(encoding="utf-8")
+
+    def _section(header):
+        m = re.search(r"(?s)## " + header + r".*?(?=\n## |\n# )", _comp)
+        return m.group(0) if m else ""
+
+    def _css_px(sel, prop):
+        i = _css6.find("\n" + sel + " {")
+        if i == -1:
+            return None
+        j = _css6.find("}", i)
+        m = re.search(prop + r"\s*:\s*(\d+)px", _css6[i:j])
+        return int(m.group(1)) if m else None
+
+    _pairs6 = [
+        ("C2 Toast", r"宽 (\d+) ·", "Toast 宽度", ".cb-toast", "width"),
+        ("C4 Drawer", r"宽 (\d+)", "Drawer 宽度", ".cb-drawer", "width"),
+        ("C3 ContentDialog", r"最大宽 (\d+)", "Dialog 最大宽", ".cb-dialog", "max-width"),
+        ("B7 Tooltip", r"最大宽 (\d+)", "Tooltip 最大宽", ".cb-tooltip", "max-width"),
+        ("B3 DataGrid", r"表头：高 (\d+)", "表格表头高", ".cb-datagrid thead th", "height"),
+    ]
+    _bad6 = []
+    for _hdr6, _pat6, _label6, _sel6, _prop6 in _pairs6:
+        _chunk6 = _section(_hdr6)
+        if not _chunk6:
+            _bad6.append(f"{_label6}：文档缺这一节")
+            continue
+        _m6 = re.search(_pat6, _chunk6)
+        if not _m6:
+            _bad6.append(f"{_label6}：文档里找不到数值声明")
+            continue
+        _dv6 = int(_m6.group(1))
+        _cv6 = _css_px(_sel6, _prop6)
+        if _cv6 is None:
+            _bad6.append(f"{_label6}：CSS 里找不到 {_sel6} {{ {_prop6} }}")
+        elif _dv6 != _cv6:
+            _bad6.append(f"{_label6}：文档写 {_dv6}，CSS 是 {_cv6}")
+
+    if _bad6:
+        no(f"{len(_bad6)} 处文档与实现不一致", "; ".join(_bad6[:4]))
+    else:
+        ok(f"{len(_pairs6)} 个关键数值文档与实现一致")
+
     print("\n31. 每处 outline: none 都必须有焦点兜底")
     # 这是第 16 轮发现的那个 bug：.cb-searchbox input 和 .cb-taginput input 写了
     # outline: none，注释声称「焦点环由 .searchbox:focus-within 提供」——
@@ -2560,6 +2608,29 @@ def cmd_test() -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    # ---- 文档里的「N 项」必须等于实际项数 ----
+    # 这个数字历史上改过 37 → 40 → 41 → 36 → 55 → 56，每次都是人手更新漏了。
+    # 它不是检查项本身的一部分（不计入 passed），只在最后对账。
+    _doc_claims = []
+    for _dn in ("README.md", "CONTRIBUTING.md", "ONBOARDING.md"):
+        _dp = ROOT / _dn
+        if not _dp.exists():
+            continue
+        _dt = _dp.read_text(encoding="utf-8")
+        for _m in re.finditer(r"(?m)^.*cobalt\.py test.*?(\d+)\s*项", _dt):
+            _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
+                                int(_m.group(1)), _m.group(0).strip()[:60]))
+        for _m in re.finditer(r"(\d+)\s*项检查", _dt):
+            _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
+                                int(_m.group(1)), _m.group(0)[:40]))
+    _doc_bad = [(f, ln, n, s) for f, ln, n, s in _doc_claims if n != passed]
+    if _doc_bad:
+        print("\033[31m✗ 文档里写的项数和实际不符\033[0m")
+        for _f, _ln, _n, _s in _doc_bad[:6]:
+            print(f"    {_f}:{_ln}  写 {_n} 项，实际 {passed} 项   「{_s}」")
+        print("    改了检查数量就同步改文档，或者直接用 python cobalt.py test 的输出")
+        return 1
 
     print("\n" + "─" * 50)
     if failed == 0:

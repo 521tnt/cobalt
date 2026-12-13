@@ -49,7 +49,7 @@ python cobalt/cobalt.py lint demo/
 
 按顺序读这三个文件的相关部分（**不要全读，按需**）：
 
-1. `cobalt/AI-CONTRACT.md` —— 十条硬约束 + 视觉签名（约 8KB，全读）
+1. `cobalt/AI-CONTRACT.md` —— 十条硬约束 + 视觉签名（约 11KB，全读）
 2. `cobalt/RECIPES.md` —— **优先抄模板 A（CRUD 列表页）和组件 CSS**，别凭记忆写
 3. `cobalt/COMPONENTS.md` §B11（Stat/KPI 卡片）—— 指标卡的规格
 
