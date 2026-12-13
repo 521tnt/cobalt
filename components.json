@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "counts": {
-    "baseClasses": 109,
-    "variants": 37
+    "baseClasses": 112,
+    "variants": 39
   },
   "components": {
     "cb-accelerator": {
@@ -69,6 +69,8 @@
         "cb-btn--accent",
         "cb-btn--danger",
         "cb-btn--icon",
+        "cb-btn--lg",
+        "cb-btn--sm",
         "cb-btn--subtle"
       ],
       "descendants": [],
@@ -176,6 +178,13 @@
       ],
       "example": "<button class=\"cb-close\">&#xE711;</button>"
     },
+    "cb-code": {
+      "group": "通用子元素",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<code class=\"cb-code\">rev_8f3a91</code>"
+    },
     "cb-combobox": {
       "group": "输入",
       "variants": [],
@@ -190,7 +199,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-confirm-input cb-field\">\n  <label>请输入 <span class=\"cobalt-mono\">api-gateway</span> 以确认</label>\n  <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>"
+      "example": "<div class=\"cb-confirm-input cb-field\">\n  <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n  <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>"
     },
     "cb-count": {
       "group": "展示",
@@ -233,7 +242,7 @@
         "cb-confirm-input"
       ],
       "states": [],
-      "example": "<div class=\"cb-dialog\">\n  <h3>删除项目 \"api-gateway\"？</h3>\n  <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cobalt-mono\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div></div>"
+      "example": "<div class=\"cb-dialog\">\n  <h3>删除项目 \"api-gateway\"？</h3>\n  <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div></div>"
     },
     "cb-dot": {
       "group": "展示",
@@ -627,28 +636,28 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cobalt-skeleton cb-skel-av\"></div>"
+      "example": "<div class=\"cb-skeleton cb-skel-av\"></div>"
     },
     "cb-skel-l1": {
       "group": "展示",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cobalt-skeleton cb-skel-l1\"></div>"
+      "example": "<div class=\"cb-skeleton cb-skel-l1\"></div>"
     },
     "cb-skel-l2": {
       "group": "展示",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cobalt-skeleton cb-skel-l2\"></div>"
+      "example": "<div class=\"cb-skeleton cb-skel-l2\"></div>"
     },
     "cb-skel-lines": {
       "group": "展示",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-skel-lines\">\n  <div class=\"cobalt-skeleton cb-skel-l1\"></div>\n  <div class=\"cobalt-skeleton cb-skel-l2\"></div></div>"
+      "example": "<div class=\"cb-skel-lines\">\n  <div class=\"cb-skeleton cb-skel-l1\"></div>\n  <div class=\"cb-skeleton cb-skel-l2\"></div></div>"
     },
     "cb-skel-row": {
       "group": "展示",
@@ -660,7 +669,14 @@
         "cb-skel-lines"
       ],
       "states": [],
-      "example": "<div class=\"cb-skel-row\">\n  <div class=\"cobalt-skeleton cb-skel-av\"></div>\n  <div class=\"cb-skel-lines\">\n    <div class=\"cobalt-skeleton cb-skel-l1\"></div>\n    <div class=\"cobalt-skeleton cb-skel-l2\"></div></div></div>"
+      "example": "<div class=\"cb-skel-row\">\n  <div class=\"cb-skeleton cb-skel-av\"></div>\n  <div class=\"cb-skel-lines\">\n    <div class=\"cb-skeleton cb-skel-l1\"></div>\n    <div class=\"cb-skeleton cb-skel-l2\"></div></div></div>"
+    },
+    "cb-skeleton": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-skeleton cb-skel-av\"></div>"
     },
     "cb-slider": {
       "group": "输入",
@@ -859,6 +875,13 @@
       "descendants": [],
       "states": [],
       "example": "<button class=\"cb-toast-action\">查看日志</button>"
+    },
+    "cb-toast-host": {
+      "group": "反馈",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-toast-host\">\n  <div class=\"cb-toast cb-toast--ok\">\n    <div>\n      <div class=\"cb-title\">部署成功</div>\n      <div class=\"cb-message\">已切换到 rev_8f3a91</div>\n    </div>\n    <button class=\"cb-close\">&#xE711;</button>\n  </div>\n</div>"
     },
     "cb-toggle": {
       "group": "输入",

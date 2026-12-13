@@ -3,13 +3,13 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **109** 个基础类，**37** 个变体。
+共 **112** 个基础类，**39** 个变体。
 
 ## 按钮
 
 ### `.cb-btn`
 
-变体：`.cb-btn--accent` `.cb-btn--danger` `.cb-btn--icon` `.cb-btn--subtle`
+变体：`.cb-btn--accent` `.cb-btn--danger` `.cb-btn--icon` `.cb-btn--lg` `.cb-btn--sm` `.cb-btn--subtle`
 状态：active / disabled / focus / hover
 
 ```html
@@ -176,7 +176,7 @@
   <h3>删除项目 "api-gateway"？</h3>
   <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
   <div class="cb-confirm-input cb-field">
-    <label>请输入 <span class="cobalt-mono">api-gateway</span> 以确认</label>
+    <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
     <input class="cb-textbox" placeholder="api-gateway"></div>
   <div class="cb-actions">
     <button class="cb-btn">取消</button>
@@ -403,27 +403,27 @@
 ### `.cb-skel-av`
 
 ```html
-<div class="cobalt-skeleton cb-skel-av"></div>
+<div class="cb-skeleton cb-skel-av"></div>
 ```
 
 ### `.cb-skel-l1`
 
 ```html
-<div class="cobalt-skeleton cb-skel-l1"></div>
+<div class="cb-skeleton cb-skel-l1"></div>
 ```
 
 ### `.cb-skel-l2`
 
 ```html
-<div class="cobalt-skeleton cb-skel-l2"></div>
+<div class="cb-skeleton cb-skel-l2"></div>
 ```
 
 ### `.cb-skel-lines`
 
 ```html
 <div class="cb-skel-lines">
-  <div class="cobalt-skeleton cb-skel-l1"></div>
-  <div class="cobalt-skeleton cb-skel-l2"></div></div>
+  <div class="cb-skeleton cb-skel-l1"></div>
+  <div class="cb-skeleton cb-skel-l2"></div></div>
 ```
 
 ### `.cb-skel-row`
@@ -432,10 +432,16 @@
 
 ```html
 <div class="cb-skel-row">
-  <div class="cobalt-skeleton cb-skel-av"></div>
+  <div class="cb-skeleton cb-skel-av"></div>
   <div class="cb-skel-lines">
-    <div class="cobalt-skeleton cb-skel-l1"></div>
-    <div class="cobalt-skeleton cb-skel-l2"></div></div></div>
+    <div class="cb-skeleton cb-skel-l1"></div>
+    <div class="cb-skeleton cb-skel-l2"></div></div></div>
+```
+
+### `.cb-skeleton`
+
+```html
+<div class="cb-skeleton cb-skel-av"></div>
 ```
 
 ### `.cb-stat`
@@ -738,6 +744,20 @@
 <button class="cb-toast-action">查看日志</button>
 ```
 
+### `.cb-toast-host`
+
+```html
+<div class="cb-toast-host">
+  <div class="cb-toast cb-toast--ok">
+    <div>
+      <div class="cb-title">部署成功</div>
+      <div class="cb-message">已切换到 rev_8f3a91</div>
+    </div>
+    <button class="cb-close">&#xE711;</button>
+  </div>
+</div>
+```
+
 ## 树形
 
 ### `.cb-tree`
@@ -957,11 +977,17 @@
 <button class="cb-close">&#xE711;</button>
 ```
 
+### `.cb-code`
+
+```html
+<code class="cb-code">rev_8f3a91</code>
+```
+
 ### `.cb-confirm-input`
 
 ```html
 <div class="cb-confirm-input cb-field">
-  <label>请输入 <span class="cobalt-mono">api-gateway</span> 以确认</label>
+  <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
   <input class="cb-textbox" placeholder="api-gateway"></div>
 ```
 

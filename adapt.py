@@ -341,33 +341,6 @@ body {{
   color: var(--text-on-accent-primary);
 }}
 
-.fluent-icon {{
-  font-family: var(--font-family-icon);
-  font-weight: 400; font-style: normal; font-size: {core['icons']['defaultGrid']:g}px;
-  line-height: 1; display: inline-block;
-}}
-
-.cobalt-num {{ font-variant-numeric: tabular-nums; }}
-.cobalt-mono {{
-  font-family: var(--font-family-mono);
-  font-variant-numeric: tabular-nums;
-}}
-
-@keyframes cobalt-shimmer {{
-  0%   {{ background-position: 100% 0; }}
-  100% {{ background-position: -100% 0; }}
-}}
-
-.cobalt-skeleton {{
-  background: linear-gradient(90deg,
-    var(--subtle-fill-secondary) 25%,
-    var(--subtle-fill-tertiary) 37%,
-    var(--subtle-fill-secondary) 63%);
-  background-size: 200% 100%;
-  animation: cobalt-shimmer 1.6s {curve_to_css(core['motion']['curve']['linear'])} infinite;
-  border-radius: var(--corner-control);
-}}
-
 @media (prefers-reduced-motion: reduce) {{
   *, *::before, *::after {{
     animation-duration: 0.01ms !important;
@@ -375,7 +348,6 @@ body {{
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }}
-  .cobalt-skeleton {{ animation: none; }}
 }}
 """
     return {"tokens.css": css}
@@ -641,11 +613,23 @@ def validate_platform(name: str, plat: dict) -> list:
 
 ADAPTERS = {"web": gen_web, "umg": gen_umg}
 
+# --out <目录>：Web 产物写到这个目录而不是仓库根目录（自检用，避免副作用）
+OUT_DIR = None
+
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    global OUT_DIR
+    raw = sys.argv[1:]
+    if "--out" in raw:
+        k = raw.index("--out")
+        if k + 1 < len(raw):
+            OUT_DIR = Path(raw[k + 1]).resolve()
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            raw = raw[:k] + raw[k + 2:]
 
-    if "--list" in sys.argv:
+    args = [a for a in raw if not a.startswith("--")]
+
+    if "--list" in raw:
         print("可用平台：")
         for p in sorted(PLATFORMS.glob("*.json")):
             plat = json.loads(p.read_text(encoding="utf-8-sig"))
@@ -653,7 +637,7 @@ def main():
             print(f"  {p.stem:12s} {mark:8s} {plat.get('$name', '')}")
         return 0
 
-    if "--check" in sys.argv or not args:
+    if "--check" in raw or not args:
         print("校验平台声明：\n")
         all_errs = []
         for p in sorted(PLATFORMS.glob("*.json")):
@@ -690,9 +674,13 @@ def main():
         files = ADAPTERS[name](plat)
 
         # 主产物：web 的 CSS 放根目录（方便直接 <link>）
+        # --out <路径> 可以把产物写到别处 —— 自检用它来比对「重新生成会不会一样」，
+        # 而不真的覆盖仓库里的文件。检查不该有副作用。
         if name == "web":
             for fn, content in files.items():
                 p = ROOT / fn
+                if OUT_DIR is not None and fn.endswith(".css"):
+                    p = OUT_DIR / fn
                 with open(p, "w", encoding="utf-8", newline="\n") as f:
                     f.write(content)
                 print(f"  → {fn}  ({p.stat().st_size / 1024:.1f} KB)")

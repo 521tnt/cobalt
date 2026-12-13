@@ -46,7 +46,7 @@ GROUPS = [
               "toolbar", "toolbar-spacer", "stack", "row", "grid"]),
     ("通用子元素", ["title", "caption", "message", "body", "head", "foot",
                     "name", "meta", "actions", "err", "help", "field", "close",
-                    "mono", "num", "search", "sort", "accelerator",
+                    "mono", "num", "code", "search", "sort", "accelerator",
                     "confirm-input", "bg", "fg", "fill", "track", "thumb",
                     "spacer", "divider"]),
 ]
@@ -259,6 +259,11 @@ LAYOUT_EXAMPLES = {
     "cb-toolbar-spacer": '<span class="cb-toolbar-spacer"></span>',
     "cb-stack": '<div class="cb-stack">\n  <div class="cb-card">…</div>\n'
                 '  <div class="cb-card">…</div>\n</div>',
+    "cb-toast-host": '<div class="cb-toast-host">\n  <div class="cb-toast cb-toast--ok">\n'
+                      '    <div>\n      <div class="cb-title">部署成功</div>\n'
+                      '      <div class="cb-message">已切换到 rev_8f3a91</div>\n'
+                      '    </div>\n    <button class="cb-close">&#xE711;</button>\n'
+                      '  </div>\n</div>',
     "cb-grid": '<div class="cb-grid">\n  <div class="cb-card">…</div>\n'
                '  <div class="cb-card">…</div>\n  <div class="cb-card">…</div>\n</div>',
 }

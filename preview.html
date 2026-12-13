@@ -26,7 +26,7 @@ body { min-height: 100vh; }
   font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold);
 }
 .titlebar .brand .fluent-icon { font-size: 16px; color: var(--accent-text-primary); }
-.titlebar .cb-spacer { flex: 1; }
+/* demo-override: 演示上下文微调，不是组件重复定义 */ .titlebar .cb-spacer { flex: 1; }
 .titlebar .ctrl {
   height: 28px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px;
   font-family: inherit; font-size: 12px; color: var(--text-fill-primary);
@@ -54,73 +54,8 @@ body { min-height: 100vh; }
 .group > .desc { font-size: var(--font-size-body); color: var(--text-fill-secondary);
   margin: calc(var(--space-3) * -1 + var(--space-1)) 0 0; }
 .row-lg { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
-/* ---------- Card ---------- */ .cb-card {
-  background: var(--card-background-default);
-  border: 1px solid var(--card-stroke-default);
-  border-radius: var(--corner-control);
-  box-shadow: var(--shadow-card);
-  padding: var(--density-card-padding);
-}
-/* ---------- Button ---------- */ .cb-btn {
-  height: var(--control-height); padding: 0 var(--density-padding-x);
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  font-family: inherit; font-size: var(--density-font-size); font-weight: var(--font-weight-regular);
-  border-radius: var(--corner-control); cursor: pointer; white-space: nowrap;
-  background: var(--control-fill-default); color: var(--text-fill-primary);
-  border: 1px solid var(--control-stroke-default);
-  border-bottom-color: var(--control-stroke-secondary);
-  transition: background-color var(--duration-faster) var(--curve-easy-ease),
-              border-color var(--duration-faster) var(--curve-easy-ease);
-}
-/* 危险按钮：必须显式定义 hover/active。 否则 .cb-btn:hover（优先级 0,2,0）会盖掉 .cb-btn--danger（0,1,0）， 背景被换成半透明的 control-fill-secondary —— 配上浅色文字会几乎看不见。 */ .cb-btn--danger { background: var(--system-critical); color: var(--text-on-accent-primary);
-  border-color: var(--control-stroke-on-accent-default);
-  border-bottom-color: var(--control-stroke-on-accent-secondary); }
-/* ---------- 输入 ---------- */ .cb-field { display: flex; flex-direction: column; gap: var(--space-1); width: 240px; }
-.cb-searchbox input {
-  /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .searchbox:focus-within 提供 */
-  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
-  font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-primary);
-}
-.cb-taginput input {
-  /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .taginput:focus-within 提供 */
-  flex: 1; min-width: 80px; border: 0; background: transparent; outline: none;
-  font-family: inherit; font-size: var(--font-size-body); color: var(--text-fill-primary); }
-/* ---------- 展示 ---------- */ .cb-listview { background: var(--card-background-default);
-  border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
-  padding: var(--space-1); }
-/* DataGrid */ .cb-datagrid { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
-  background: var(--card-background-default); overflow: hidden; }
-/* Tree */ .cb-tree { font-size: var(--font-size-body); }
-/* Avatar */ .cb-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: var(--font-weight-semibold);
-  color: var(--text-on-accent-primary); position: relative; }
-/* Badge / Tag / Chip */ .cb-badge { display: inline-flex; align-items: center; justify-content: center;
-  min-width: 16px; height: 16px; padding: 0 5px; border-radius: 8px;
-  background: var(--accent-fill-default); color: var(--text-on-accent-primary);
-  font-size: 11px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
-/* Status */ .cb-status { display: inline-flex; align-items: center; gap: 6px;
-  font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
-/* InfoBar */ .cb-infobar { display: flex; align-items: flex-start; gap: var(--space-3);
-  padding: 12px 16px; border-radius: var(--corner-control); border: 1px solid; }
-/* Toast */ .cb-toast { display: flex; align-items: flex-start; gap: var(--space-3); width: 340px;
-  background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
-  border: 1px solid var(--control-stroke-default); border-left: 3px solid var(--system-attention);
-  border-radius: var(--corner-control); box-shadow: var(--shadow-flyout);
-  padding: 12px 16px; }
-/* 进度 */ .cb-progressbar { height: 4px; border-radius: 2px; background: var(--control-fill-secondary);
-  overflow: hidden; position: relative; }
 @keyframes pbi { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-/* 骨架 */ .cb-skel-row { display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px; }
-/* 空状态 */ .cb-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
-  padding: var(--space-12) var(--space-5); text-align: center; }
-/* Tabs */ .cb-tabs { display: flex; gap: var(--space-1); padding: 0 var(--space-1);
-  border-bottom: 1px solid var(--divider-stroke-default); }
-/* Flyout */ .cb-flyout { width: 260px; padding: var(--space-1);
-  background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
-  border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
-  box-shadow: var(--shadow-flyout); }
 /* Dialog */
 .dialog-demo { position: relative; padding: var(--space-6); border-radius: var(--corner-overlay);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%);
@@ -131,21 +66,9 @@ body { min-height: 100vh; }
   overflow: hidden; border: 1px solid var(--divider-stroke-default);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%); }
 .drawer-demo::before { content: ""; position: absolute; inset: 0; background: var(--smoke-fill-default); }
-/* Command palette */ .cb-palette { width: 100%; max-width: 640px; margin: 0 auto;
-  background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
-  border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
-  box-shadow: var(--shadow-dialog); overflow: hidden; }
-.cb-palette .cb-search input {
-  /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .palette .search:focus-within 提供 */
-  flex: 1; border: 0; background: transparent; outline: none;
-  font-family: inherit; font-size: 18px; color: var(--text-fill-primary); }
 .palette-demo { padding: var(--space-6); border-radius: var(--corner-overlay);
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%);
   border: 1px solid var(--divider-stroke-default); }
-/* Steps */ .cb-steps { display: flex; align-items: flex-start; gap: 0; }
-/* Timeline */ .cb-timeline { position: relative; padding-left: 32px; }
-/* Stat */ .cb-stat { min-width: 180px; }
-/* 图表 */ .cb-chart-card { padding: var(--space-4); }
 .bars { display: flex; align-items: flex-end; gap: 12px; height: 140px;
   border-bottom: 1px solid var(--chart-axis); padding-left: 4px; }
 .bars .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
@@ -172,7 +95,7 @@ body { min-height: 100vh; }
 .mica-layer { position: absolute; inset: 28px; border-radius: var(--corner-control);
   background: var(--layer-fill-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--divider-stroke-default); padding: var(--space-3); }
-.mica-layer .cb-lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+/* demo-override: 演示上下文微调，不是组件重复定义 */ .mica-layer .cb-lbl { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .mica-card { background: var(--card-background-default); border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control); padding: 10px 12px; margin-top: 10px;
   font-size: var(--font-size-caption); color: var(--text-fill-primary); }
@@ -184,7 +107,7 @@ body { min-height: 100vh; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); }
 .sw { border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control); overflow: hidden; }
 .sw .chip-c { height: 44px; }
-.sw .cb-lbl { padding: 5px 8px; font-family: var(--font-family-mono); font-size: 10px;
+/* demo-override: 演示上下文微调，不是组件重复定义 */ .sw .cb-lbl { padding: 5px 8px; font-family: var(--font-family-mono); font-size: 10px;
   color: var(--text-fill-secondary); background: var(--card-background-default); }
 .sub-h { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: 10px; }
 .mb-5 { margin-bottom: var(--space-5); }
@@ -310,12 +233,17 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <button class="cb-btn"><span class="fluent-icon">&#xE710;</span>新建</button>
           <button class="cb-btn"><span class="fluent-icon">&#xE896;</span>下载</button>
           <button class="cb-btn cb-btn--icon" title="设置"><span class="fluent-icon">&#xE713;</span></button>
-          <button class="cb-btn cb-btn--subtle cb-btn--icon" title="更多"><span class="fluent-icon">&#xE712;</span></button>
-          <div class="cb-segmented">
+          <button class="cb-btn cb-btn--subtle cb-btn--icon" title="更多"><span class="fluent-icon">&#xE712;</span></button>          <div class="cb-segmented">
             <button aria-selected="true">列表</button>
             <button>网格</button>
             <button>时间线</button>
           </div>
+        </div>
+        <div class="cb-row" style="margin-top: var(--space-3)">
+          <button class="cb-btn cb-btn--sm">小 24</button>
+          <button class="cb-btn">默认 32</button>
+          <button class="cb-btn cb-btn--lg">大 40</button>
+          <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon">&#xE713;</span></button>
         </div>
       </div>
     </section>
@@ -389,7 +317,7 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
         </div>
         <div class="cb-card">
           <div class="cb-card-head"><span class="fluent-icon">&#xE8C8;</span><span class="cb-card-title">修订版本</span></div>
-          <div class="cb-card-body">当前部署 <code class="cobalt-mono">rev_8f3a91</code>，对应提交 <code class="cobalt-mono">a41f0e2</code>。</div>
+          <div class="cb-card-body">当前部署 <code class="cb-code">rev_8f3a91</code>，对应提交 <code class="cb-code">a41f0e2</code>。</div>
         </div>
       </div>
       <div class="cb-listview">
@@ -597,24 +525,24 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
         </div>
         <div class="cb-card">
           <div class="cb-skel-row">
-            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skeleton cb-skel-av"></div>
             <div class="cb-skel-lines">
-              <div class="cobalt-skeleton cb-skel-l1"></div>
-              <div class="cobalt-skeleton cb-skel-l2"></div>
+              <div class="cb-skeleton cb-skel-l1"></div>
+              <div class="cb-skeleton cb-skel-l2"></div>
             </div>
           </div>
           <div class="cb-skel-row">
-            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skeleton cb-skel-av"></div>
             <div class="cb-skel-lines">
-              <div class="cobalt-skeleton cb-skel-l1"></div>
-              <div class="cobalt-skeleton cb-skel-l2"></div>
+              <div class="cb-skeleton cb-skel-l1"></div>
+              <div class="cb-skeleton cb-skel-l2"></div>
             </div>
           </div>
           <div class="cb-skel-row">
-            <div class="cobalt-skeleton cb-skel-av"></div>
+            <div class="cb-skeleton cb-skel-av"></div>
             <div class="cb-skel-lines">
-              <div class="cobalt-skeleton cb-skel-l1"></div>
-              <div class="cobalt-skeleton cb-skel-l2"></div>
+              <div class="cb-skeleton cb-skel-l1"></div>
+              <div class="cb-skeleton cb-skel-l2"></div>
             </div>
           </div>
         </div>
@@ -730,7 +658,7 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <h3>删除项目 "api-gateway"？</h3>
           <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
           <div class="cb-confirm-input cb-field" style="width:100%">
-            <label>请输入 <span class="cobalt-mono">api-gateway</span> 以确认</label>
+            <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
             <input class="cb-textbox" placeholder="api-gateway">
           </div>
           <div class="cb-actions">

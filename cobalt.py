@@ -191,66 +191,45 @@ def derive_accent(seed: str, mode: str) -> dict:
 # WinUI 资源名 → CSS 变量名
 # =============================================================================
 
-CSS_NAME = {
-    "accentFillColorDefault": "--accent-fill-default",
-    "accentFillColorSecondary": "--accent-fill-secondary",
-    "accentFillColorTertiary": "--accent-fill-tertiary",
-    "accentFillColorDisabled": "--accent-fill-disabled",
-    "accentFillColorSubtle": "--accent-fill-subtle",
-    "accentTextFillColorPrimary": "--accent-text-primary",
-    "accentTextFillColorSecondary": "--accent-text-secondary",
-    "textOnAccentFillColorPrimary": "--text-on-accent-primary",
-    "textOnAccentFillColorSecondary": "--text-on-accent-secondary",
-    "textOnAccentFillColorDisabled": "--text-on-accent-disabled",
-    "textFillColorPrimary": "--text-fill-primary",
-    "textFillColorSecondary": "--text-fill-secondary",
-    "textFillColorTertiary": "--text-fill-tertiary",
-    "textFillColorDisabled": "--text-fill-disabled",
-    "textFillColorOnImage": "--text-fill-on-image",
-    "controlFillColorDefault": "--control-fill-default",
-    "controlFillColorSecondary": "--control-fill-secondary",
-    "controlFillColorTertiary": "--control-fill-tertiary",
-    "controlFillColorDisabled": "--control-fill-disabled",
-    "controlFillColorTransparent": "--control-fill-transparent",
-    "controlFillColorInputActive": "--control-fill-input-active",
-    "controlStrokeColorDefault": "--control-stroke-default",
-    "controlStrokeColorSecondary": "--control-stroke-secondary",
-    "controlStrokeColorOnAccentDefault": "--control-stroke-on-accent-default",
-    "controlStrokeColorOnAccentSecondary": "--control-stroke-on-accent-secondary",
-    "controlStrokeColorOnAccentTertiary": "--control-stroke-on-accent-tertiary",
-    "controlStrokeColorOnAccentDisabled": "--control-stroke-on-accent-disabled",
-    "cardBackgroundFillColorDefault": "--card-background-default",
-    "cardBackgroundFillColorSecondary": "--card-background-secondary",
-    "cardStrokeColorDefault": "--card-stroke-default",
-    "solidBackgroundFillColorBase": "--solid-background-base",
-    "solidBackgroundFillColorSecondary": "--solid-background-secondary",
-    "solidBackgroundFillColorTertiary": "--solid-background-tertiary",
-    "solidBackgroundFillColorQuarternary": "--solid-background-quarternary",
-    "solidBackgroundFillColorBaseAlt": "--solid-background-base-alt",
-    "layerFillColorDefault": "--layer-fill-default",
-    "layerOnAcrylicFillColorDefault": "--layer-on-acrylic-fill-default",
-    "layerAltFillColorDefault": "--layer-alt-fill-default",
-    "layerOnMicaBaseAltFillColorDefault": "--layer-on-mica-base-alt-default",
-    "subtleFillColorTransparent": "--subtle-fill-transparent",
-    "subtleFillColorSecondary": "--subtle-fill-secondary",
-    "subtleFillColorTertiary": "--subtle-fill-tertiary",
-    "subtleFillColorDisabled": "--subtle-fill-disabled",
-    "dividerStrokeColorDefault": "--divider-stroke-default",
-    "systemFillColorSuccess": "--system-success",
-    "systemFillColorCaution": "--system-caution",
-    "systemFillColorCritical": "--system-critical",
-    "systemFillColorNeutral": "--system-neutral",
-    "systemFillColorAttention": "--system-attention",
-    "systemFillColorSuccessBackground": "--system-success-background",
-    "systemFillColorCautionBackground": "--system-caution-background",
-    "systemFillColorCriticalBackground": "--system-critical-background",
-    "systemFillColorNeutralBackground": "--system-neutral-background",
-    "focusStrokeColorOuter": "--focus-stroke-outer",
-    "focusStrokeColorInner": "--focus-stroke-inner",
-    "acrylicBackgroundFillColorDefault": "--acrylic-background-default",
-    "acrylicBackgroundFillColorBase": "--acrylic-background-base",
-    "smokeFillColorDefault": "--smoke-fill-default",
-}
+# 命名真相只有一个：names.json。
+# 以前这里手抄了一份 CSS_NAME，会随 tokens.json 新增键而落后 ——
+# 落后的键就落到 kebab() 启发式，算出和 adapt.py 不一致的名字，
+# 于是 dist/tokens.d.ts 声明了一堆实际不存在的变量。
+def _load_css_names() -> dict:
+    p = ROOT / "names.json"
+    data = json.loads(p.read_text(encoding="utf-8-sig"))
+    out = {}
+    for section, mapping in data.items():
+        if section.startswith("$") or not isinstance(mapping, dict):
+            continue
+        for winui, cobalt in mapping.items():
+            if not isinstance(cobalt, str):
+                continue
+            if cobalt in out and out[cobalt] != winui:
+                pass  # 不同分节的重名键，后到的覆盖先到的（当前无冲突）
+            out[winui] = "--" + cobalt
+    return out
+
+
+CSS_NAME = _load_css_names()
+CSS_NAME_KEYS = set(CSS_NAME)
+
+
+def css_name(k: str) -> str:
+    if k in CSS_NAME:
+        return CSS_NAME[k]
+    # 没有显式映射就报错，不猜 —— 猜到和 adapt.py 不一致比报错更糟
+    raise KeyError(
+        f"token '{k}' 在 names.json 里没有映射。"
+        f"请先补映射，不要依赖启发式命名（会和 adapt.py 产物不一致）。"
+    )
+
+
+def kebab_safe(k: str) -> str:
+    """仅供诊断用：kebab 结果不参与产物生成。"""
+    return kebab(k)
+
+
 
 DENSITY_NAME = {
     "controlHeightSm": "--control-height-sm",
@@ -270,10 +249,6 @@ DENSITY_NAME = {
 
 def kebab(s: str) -> str:
     return re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", s).lower()
-
-
-def css_name(k: str) -> str:
-    return CSS_NAME.get(k, "--" + kebab(k))
 
 
 # =============================================================================
@@ -311,249 +286,6 @@ def density_block(t: dict, name: str) -> str:
             continue
         out.append(f"  {DENSITY_NAME.get(k, '--' + kebab(k))}: {v};")
     return "\n".join(out)
-
-
-def gen_css(t: dict) -> str:
-    spacing = "\n".join(
-        f"  --space-{k}: {v};" for k, v in t["spacing"].items() if not k.startswith("$")
-    )
-    corner = "\n".join(
-        f"  --corner-{kebab(k)}: {v};" for k, v in t["corner"].items()
-    )
-    size = "\n".join(f"  --{kebab(k)}: {v};" for k, v in t["size"].items())
-    ramp = "\n".join(
-        f"  --font-size-{kebab(k)}: {v['size']};\n  --line-height-{kebab(k)}: {v['lineHeight']};"
-        for k, v in t["typeRamp"].items()
-    )
-    shadows = "\n".join(
-        f"  --shadow-{k}: {v};" for k, v in t["elevation"]["shadows"]["light"].items()
-    )
-    shadows_dark = "\n".join(
-        f"  --shadow-{k}: {v};" for k, v in t["elevation"]["shadows"]["dark"].items()
-    )
-    dur = "\n".join(
-        f"  --duration-{kebab(k)}: {v};" for k, v in t["motion"]["duration"].items()
-    )
-    curve = "\n".join(
-        f"  --curve-{kebab(k)}: {v};" for k, v in t["motion"]["curve"].items()
-    )
-    chart_l = "\n".join(
-        f"  --chart-{i + 1}: {v};" for i, v in enumerate(t["chart"]["categorical"]["light"])
-    )
-    chart_d = "\n".join(
-        f"  --chart-{i + 1}: {v};" for i, v in enumerate(t["chart"]["categorical"]["dark"])
-    )
-    seq_l = "\n".join(
-        f"  --chart-sequential-{i}: {v};"
-        for i, v in enumerate(t["chart"]["sequential"]["light"])
-    )
-    seq_d = "\n".join(
-        f"  --chart-sequential-{i}: {v};"
-        for i, v in enumerate(t["chart"]["sequential"]["dark"])
-    )
-    z = "\n".join(f"  --z-{k}: {v};" for k, v in t["zIndex"].items())
-
-    fam = t["font"]["family"]
-    wt = t["font"]["weight"]
-
-    return f"""/* ==========================================================================
-   Cobalt Design Language — tokens
-   --------------------------------------------------------------------------
-   由 adapt.py 从 core.json + platform/*.json 生成。
-   本文件是**完整的纯 CSS**，任何技术栈 <link> 即可使用，无需任何构建工具。
-
-   如果你不想用工具链，也可以直接手改本文件 —— check 会提示与 JSON 的差异。
-   ========================================================================== */
-
-:root {{
-  color-scheme: light;
-
-  /* ---- 字体 ---- */
-  --font-family: {fam['text']['value']};
-  --font-family-display: {fam['display']['value']};
-  --font-family-mono: {fam['mono']['value']};
-  --font-family-icon: {fam['icon']['value']};
-  --font-weight-regular: {wt['regular']['value']};
-  --font-weight-semibold: {wt['semibold']['value']};
-
-  /* ---- 字号阶梯 ---- */
-{ramp}
-
-  /* ---- 间距 ---- */
-{spacing}
-
-  /* ---- 圆角 ---- */
-{corner}
-
-  /* ---- 尺寸 ---- */
-{size}
-
-  /* ---- 密度（默认） ---- */
-{density_block(t, 'default')}
-
-  /* ---- 阴影 ---- */
-{shadows}
-
-  /* ---- 动效 ---- */
-{dur}
-
-{curve}
-
-  /* ---- 图表 ---- */
-{chart_l}
-{seq_l}
-
-  /* ---- 层级 ---- */
-{z}
-
-  /* ---- 焦点 ---- */
-  --focus-ring: 0 0 0 var(--focus-inner-thickness) var(--focus-stroke-inner),
-                0 0 0 calc(var(--focus-inner-thickness) + var(--focus-outer-thickness)) var(--focus-stroke-outer);
-  --acrylic-blur: blur(30px) saturate(125%);
-
-  /* ---- 布局 ---- */
-  --grid-columns: {t['layout']['gridColumns']};
-  --grid-gutter: {t['layout']['gutter']};
-  --grid-margin: {t['layout']['margin']};
-  --content-max: {t['layout']['contentMax']};
-  --content-reading: {t['layout']['contentReading']};
-  --pane-min: {t['layout']['paneMin']};
-  --pane-max: {t['layout']['paneMax']};
-
-  /* ---- 主题：亮色 ---- */
-{theme_block(t, 'light')}
-}}
-
-/* ==========================================================================
-   密度模式
-   ========================================================================== */
-
-[data-density="compact"] {{
-{density_block(t, 'compact')}
-}}
-
-[data-density="spacious"] {{
-{density_block(t, 'spacious')}
-}}
-
-/* ==========================================================================
-   暗色主题
-   ========================================================================== */
-
-[data-theme="dark"] {{
-  color-scheme: dark;
-
-{theme_block(t, 'dark')}
-
-{shadows_dark}
-
-{chart_d}
-{seq_d}
-}}
-
-@media (prefers-color-scheme: dark) {{
-  :root:not([data-theme="light"]) {{
-    color-scheme: dark;
-
-{theme_block(t, 'dark', '    ')}
-
-{shadows_dark.replace('  ', '    ')}
-
-{chart_d.replace('  ', '    ')}
-{seq_d.replace('  ', '    ')}
-  }}
-}}
-
-/* ==========================================================================
-   高对比度
-   ========================================================================== */
-
-@media (prefers-contrast: more) {{
-  :root {{
-    --control-stroke-default: currentColor;
-    --control-stroke-secondary: currentColor;
-    --divider-stroke-default: currentColor;
-    --text-fill-secondary: var(--text-fill-primary);
-    --text-fill-tertiary: var(--text-fill-primary);
-    --shadow-card: none;
-    --shadow-flyout: none;
-    --shadow-tooltip: none;
-    --shadow-sticky: none;
-  }}
-}}
-
-/* ==========================================================================
-   基础层
-   ========================================================================== */
-
-*, *::before, *::after {{ box-sizing: border-box; }}
-
-html {{
-  font-family: var(--font-family);
-  font-size: var(--density-font-size);
-  line-height: var(--line-height-body);
-  color: var(--text-fill-primary);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}}
-
-body {{
-  margin: 0;
-  background: var(--solid-background-base);
-  color: var(--text-fill-primary);
-}}
-
-:focus-visible {{
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--corner-control);
-}}
-
-::selection {{
-  background: var(--accent-fill-default);
-  color: var(--text-on-accent-primary);
-}}
-
-.fluent-icon {{
-  font-family: var(--font-family-icon);
-  font-weight: 400; font-style: normal; font-size: 16px;
-  line-height: 1; display: inline-block;
-}}
-
-.cobalt-num, .cobalt-table td, .cobalt-table th {{
-  font-variant-numeric: tabular-nums;
-}}
-
-.cobalt-mono {{
-  font-family: var(--font-family-mono);
-  font-variant-numeric: tabular-nums;
-}}
-
-@keyframes cobalt-shimmer {{
-  0%   {{ background-position: 100% 0; }}
-  100% {{ background-position: -100% 0; }}
-}}
-
-.cobalt-skeleton {{
-  background: linear-gradient(90deg,
-    var(--subtle-fill-secondary) 25%,
-    var(--subtle-fill-tertiary) 37%,
-    var(--subtle-fill-secondary) 63%);
-  background-size: 200% 100%;
-  animation: cobalt-shimmer 1.6s var(--curve-linear) infinite;
-  border-radius: var(--corner-control);
-}}
-
-@media (prefers-reduced-motion: reduce) {{
-  *, *::before, *::after {{
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }}
-  .cobalt-skeleton {{ animation: none; }}
-}}
-"""
 
 
 def gen_tailwind(t: dict) -> str:
@@ -658,18 +390,16 @@ export default {{
 
 
 def gen_dts(t: dict) -> str:
-    names = [css_name(k) for k in t["light"] if not k.startswith("$")]
-    names += [
-        "--space-0", "--space-1", "--space-2", "--space-3", "--space-4",
-        "--space-5", "--space-6", "--space-8", "--space-10", "--space-12", "--space-16",
-        "--corner-control", "--corner-overlay", "--corner-window", "--corner-circle",
-        "--control-height-sm", "--control-height", "--control-height-lg", "--chip-height",
-        "--shadow-card", "--shadow-flyout", "--shadow-dialog", "--shadow-tooltip",
-        "--shadow-drawer", "--shadow-sticky",
-        "--duration-ultra-fast", "--duration-faster", "--duration-fast",
-        "--duration-normal", "--duration-gentle", "--duration-slow", "--duration-slower",
-        "--focus-ring",
-    ]
+    # 变量清单直接从 tokens.css 读 —— 声明什么由实际定义了什么决定，不会漏也不会多。
+    # 以前这里靠 t["light"] 的键 + 一长串硬编码，图表色、亚克力模糊等全漏了，
+    # 还因为命名不一致声明了 4 个根本不存在的变量。
+    css = TOKENS_CSS.read_text(encoding="utf-8-sig")
+    seen = []
+    for _m in re.finditer(r"^\s*(--[\w-]+)\s*:", css, re.M):
+        if _m.group(1) not in seen:
+            seen.append(_m.group(1))
+    names = seen
+
     densities = [k for k in t["density"] if not k.startswith("$")]
     dtypes = " | ".join(f"'{d}'" for d in densities)
     names_ts = "\n".join(f"  | '{n}'" for n in names)
@@ -1245,8 +975,18 @@ def walk(target: Path):
 
 
 def cmd_build(t, custom_accent=None):
-    write_lf(TOKENS_CSS, gen_css(t))
-    print(f"  → tokens.css  ({TOKENS_CSS.stat().st_size / 1024:.1f} KB)")
+    # tokens.css 只能由一条流水线生成（extract_core.py → adapt.py）。
+    # 以前这里有一份独立模板，产出的内容和 adapt.py 的不一样 ——
+    # 同一个 tokens.json 生成两种 tokens.css，谁用 build 谁就得到 CI 认为「不同步」的文件。
+    import subprocess as _sp
+    for cmd in ([sys.executable, "extract_core.py"], [sys.executable, "adapt.py", "web"]):
+        r = _sp.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                    encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            print(r.stdout, end="")
+            print(r.stderr, end="", file=sys.stderr)
+            return 1
+    print(f"  → tokens.css  ({TOKENS_CSS.stat().st_size / 1024:.1f} KB)  via adapt.py")
 
     DIST.mkdir(exist_ok=True)
     outputs = {
@@ -1841,11 +1581,15 @@ def cmd_test() -> int:
         no("core.json / names.json 缺失")
     else:
         # 10a. core.json 必须与 tokens.json 同步
-        before = (ROOT / "core.json").read_text(encoding="utf-8-sig")
-        subprocess.run([sys.executable, "extract_core.py"], cwd=ROOT,
-                       capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
-        after = (ROOT / "core.json").read_text(encoding="utf-8-sig")
+        # 生成到临时文件比对，不覆盖仓库里的 core.json —— 检查不该有副作用
+        import tempfile as _tf3
+        with _tf3.TemporaryDirectory(prefix="cobalt_core_") as _td3:
+            _dest3 = Path(_td3) / "core.json"
+            subprocess.run([sys.executable, "extract_core.py", "--out", str(_dest3)],
+                           cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+            before = (ROOT / "core.json").read_text(encoding="utf-8-sig")
+            after = _dest3.read_text(encoding="utf-8-sig") if _dest3.exists() else ""
         if before == after:
             ok("core.json 与 tokens.json 同步")
         else:
@@ -1869,11 +1613,16 @@ def cmd_test() -> int:
             def _vars(css_text):
                 return set(_re.findall(r"(--[\w-]+)\s*:", css_text))
 
-            # 先重新生成，确保比对的是「定义」而非「上次残留」
-            subprocess.run([sys.executable, "adapt.py", "web"], cwd=ROOT,
-                           capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
-            css = (ROOT / "tokens.css").read_text(encoding="utf-8-sig")
+            # 重新生成到临时目录，确保比对的是「定义」而非「上次残留」。
+            # 不写仓库里的 tokens.css —— 检查不该有副作用。
+            import tempfile as _tf2
+            with _tf2.TemporaryDirectory(prefix="cobalt_vars_") as _td2:
+                subprocess.run([sys.executable, "adapt.py", "web", "--out", _td2],
+                               cwd=ROOT, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+                _gen2 = Path(_td2) / "tokens.css"
+                css = (_gen2 if _gen2.exists() else (ROOT / "tokens.css")).read_text(
+                    encoding="utf-8-sig")
             defined = _vars(css)
 
             # 每个 token 定义都必须能在 tokens.json 里找到来源（key 反查）
@@ -2140,6 +1889,9 @@ def cmd_test() -> int:
                 "cb-stack", "cb-stack--tight", "cb-stack--loose",
                 "cb-row", "cb-row--between", "cb-row--end",
                 "cb-grid", "cb-grid--wide", "cb-grid--narrow",
+                # 定位容器：cb-toast-host 是 position:fixed，静态陈列会浮在整页之上，
+                # 所以它不进预览页，由 REFERENCE.md 的示例说明用法
+                "cb-toast-host",
             }
             comp_cls = set(_re.findall(r"\.(cb-[\w-]+)", cc))
             stale = [c for c in sorted(comp_cls)
@@ -2154,19 +1906,128 @@ def cmd_test() -> int:
             # 单一来源：组件样式只能写在 components.css。
             # 以前 preview 里有一份内联副本（components.css 从它提取而来），
             # 靠「两边声明逐条一致」约束；现在改成直接引用，这条检查防它退化回去。
-            prev_rules = parse_css_rules(ptext)
-            lib_bare = {c[3:] for c in comp_cls}
-            leaked = sorted({
-                "." + nm
-                for sel in prev_rules
-                for nm in _re.findall(r"\.([\w-]+)", sel)
-                if nm in lib_bare
-            })
+            #
+            # 注意：这里必须拿 cb- 开头的名字去比。
+            # 上一版写成 `nm in lib_bare`（nm="cb-card"，lib_bare 里是 "card"），
+            # 永远匹配不上 —— 检查一直显示通过，实际有 20 多条规则覆盖在组件库之上。
+            #
+            # 允许一种例外：演示上下文的微调（比如 .titlebar .cb-spacer 只在这个演示里
+            # 需要 flex:1）。这类规则必须显式标注 demo-override，标记写在选择器前面。
+            _sm = _re.search(r"<style>(.*?)</style>", ptext, _re.S)
+            _style = _sm.group(1) if _sm else ""
+            leaked = []
+            _i, _n = 0, len(_style)
+            while _i < _n:
+                _b = _style.find("{", _i)
+                if _b == -1:
+                    break
+                _sel_raw = _style[_i:_b]
+                _d, _j = 1, _b + 1
+                while _j < _n and _d:
+                    if _style[_j] == "{":
+                        _d += 1
+                    elif _style[_j] == "}":
+                        _d -= 1
+                    _j += 1
+                _clean = _re.sub(r"/\*.*?\*/", "", _sel_raw, flags=_re.S).strip()
+                if "<" in _clean:
+                    _clean = _clean[_clean.rfind(">"):].strip()
+                if _re.search(r"\.cb-", _clean) and "demo-override" not in _sel_raw:
+                    leaked.append(_clean)
+                _i = _j
+
             if not leaked:
                 ok("preview 的内联 CSS 没有重复定义组件样式")
             else:
                 no(f"preview 内联 CSS 重新定义了 {len(leaked)} 个组件类",
-                   ", ".join(leaked[:8]) + "  —— 组件样式只能写在 components.css")
+                   ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
+                   "（确有必要的演示微调要标 demo-override）")
+
+    print("\n24. 文档里提到的类名必须真实存在")
+    # RECIPES.md 曾经有 32 个类名在组件库里根本不存在 ——
+    # 它是「直接抄」的模板，抄过去样式是空的，而且没人会发现。
+    # 文档漂移和代码漂移一样会让人踩坑，所以也要查。
+    _cc = (ROOT / "components.css").read_text(encoding="utf-8")
+    _lib = set(re.findall(r"\.(cb-[\w-]+)", _cc))
+    _DOCS = ["README.md", "SPEC.md", "COMPONENTS.md", "PATTERNS.md",
+             "RECIPES.md", "ONBOARDING.md", "AI-CONTRACT.md", "REFERENCE.md"]
+    _bad = {}
+    for _d in _DOCS:
+        _p = ROOT / _d
+        if not _p.exists():
+            continue
+        _txt = _p.read_text(encoding="utf-8", errors="replace")
+        # 只看形如 `cb-xxx` 的完整标识符；带 -- 的变体也算
+        for _m in re.findall(r"\b(cb-[a-z][\w-]*)\b", _txt):
+            if _m.endswith("-"):
+                continue
+            if _m not in _lib:
+                _bad.setdefault(_d, set()).add(_m)
+    if not _bad:
+        ok(f"{len(_DOCS)} 份文档提到的类名全部存在")
+    else:
+        _total = sum(len(v) for v in _bad.values())
+        _detail = "; ".join(f"{d}: {', '.join(sorted(v)[:4])}"
+                            for d, v in sorted(_bad.items()))
+        no(f"文档里有 {_total} 个不存在的类名", _detail)
+
+    print("\n21. tokens.css 不得包含类选择器")
+    # tokens.css 只该有变量和元素级重置。类属于组件层，必须写在 components.css。
+    # 以前 .fluent-icon / .cobalt-mono / .cobalt-skeleton 住在这里，
+    # 用的是另一套前缀 cobalt- —— 第二套命名就是这么长出来的。
+    if TOKENS_CSS.exists():
+        _css = TOKENS_CSS.read_text(encoding="utf-8-sig")
+        _nc = re.sub(r"/\*.*?\*/", "", _css, flags=re.S)
+        _sels = re.findall(r"(?:^|[};])\s*([^{};@]+?)\s*\{", _nc, re.M)
+        _cls = sorted({c for s in _sels for c in re.findall(r"\.([\w-]+)", s)})
+        if _cls:
+            no(f"tokens.css 里有 {len(_cls)} 个类选择器（应移入 components.css）",
+               ", ".join(_cls[:8]))
+        else:
+            ok(f"tokens.css 零类选择器（{len(_sels)} 条规则都是变量/元素级）")
+        if "cobalt-" in _css:
+            no("tokens.css 里还有 cobalt- 前缀（第二套命名）")
+        else:
+            ok("没有残留的 cobalt- 前缀")
+
+    print("\n22. dist/tokens.d.ts 必须精确对应 tokens.css 的变量")
+    _dts = ROOT / "dist" / "tokens.d.ts"
+    if _dts.exists() and TOKENS_CSS.exists():
+        _defined = set(re.findall(r"(--[\w-]+)\s*:", TOKENS_CSS.read_text(encoding="utf-8-sig")))
+        _dt = _dts.read_text(encoding="utf-8")
+        _i = _dt.find("export type TokenName =")
+        _j = _dt.find(";", _i)
+        _names = set(re.findall(r"'([^']+)'", _dt[_i:_j])) if _i != -1 else set()
+        _phantom = sorted(_names - _defined)
+        _missing = sorted(_defined - _names)
+        if _phantom:
+            no(f"tokens.d.ts 声明了 {len(_phantom)} 个不存在的变量", ", ".join(_phantom[:6]))
+        elif _missing:
+            no(f"tokens.d.ts 漏了 {len(_missing)} 个变量", ", ".join(_missing[:6]))
+        else:
+            ok(f"tokens.d.ts 与 tokens.css 完全一致（{len(_defined)} 个变量）")
+    else:
+        no("dist/tokens.d.ts 不存在", "python cobalt.py build")
+
+    print("\n23. build 与 adapt.py 必须产出同一个 tokens.css")
+    # 以前两套模板各生成一份，内容不同（数字格式/字体栈/注释都不一样）。
+    # 谁跑 build 谁就得到 CI 认为「不同步」的文件 —— 这种 bug 极难自己发现。
+    #
+    # 用 --out 写到临时目录比对，不碰仓库里的文件。检查不该有副作用。
+    if TOKENS_CSS.exists():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory(prefix="cobalt_out_") as _td:
+            _r = subprocess.run([sys.executable, "adapt.py", "web", "--out", _td],
+                                cwd=ROOT, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+            _gen = Path(_td) / "tokens.css"
+            if _r.returncode != 0 or not _gen.exists():
+                no("adapt.py 运行失败", ((_r.stderr or "") + (_r.stdout or ""))[-200:])
+            elif _gen.read_text(encoding="utf-8") != TOKENS_CSS.read_text(encoding="utf-8"):
+                no("adapt.py 产出与仓库里的 tokens.css 不一致",
+                   "python cobalt.py build 重新生成并提交")
+            else:
+                ok("adapt.py 产出与仓库一致（build 也走同一条流水线）")
 
     print("\n19. 组件参考文档必须是最新的")
     # REFERENCE.md / components.json 由 gen_reference.py 从源码生成。

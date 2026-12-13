@@ -350,7 +350,14 @@ def build_core() -> dict:
 
 
 core = build_core()
-out = ROOT / "core.json"
+
+# --out <路径>：写到别处而不是仓库根目录（自检用，避免副作用）
+_out_idx = sys.argv.index("--out") if "--out" in sys.argv else -1
+if _out_idx != -1 and _out_idx + 1 < len(sys.argv):
+    out = Path(sys.argv[_out_idx + 1]).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+else:
+    out = ROOT / "core.json"
 with open(out, "w", encoding="utf-8", newline="\n") as f:
     json.dump(core, f, indent=2, ensure_ascii=False)
     f.write("\n")

@@ -13,6 +13,68 @@
 
 ---
 
+## [2.2.0] — 2026-12-13
+
+### 改动
+
+**`tokens.css` 从此只有变量和元素级重置，零类选择器。**
+
+之前它末尾还住着一层「工具类」：`.fluent-icon`、`.cobalt-num`、`.cobalt-mono`、
+`.cobalt-skeleton`、`@keyframes cobalt-shimmer`。三个问题叠在一起：
+
+1. **它们是类，不是变量** —— 放错文件了
+2. **用的是 `cobalt-` 前缀**，而组件库用 `cb-` —— 第二套命名，
+   正是本项目一直在消除的问题
+3. **这段模板在 `cobalt.py` 和 `adapt.py` 里各硬编码了一份**
+
+搬家的同时对名字：
+
+| 2.1.0 | 2.2.0 | 说明 |
+|---|---|---|
+| `.cobalt-mono` | `.cb-code` | 行内代码 / 技术名词 |
+| `.cobalt-skeleton` | `.cb-skeleton` | 骨架屏底色块 |
+| `@keyframes cobalt-shimmer` | `@keyframes cb-shimmer` | |
+| `.fluent-icon` | `.fluent-icon`（不变，但移入 components.css） | 图标字体，全局约定 |
+| `.cobalt-num` | 删除 | 与 `.cb-num` 重复 |
+| `.cobalt-table td/th` | 删除 | 无人使用 |
+
+### 同时修掉三个更要命的 bug
+
+**1. `cobalt.py build` 和 `adapt.py web` 产出不同的 `tokens.css`**
+
+两套模板各生成一份，数字格式（`.90` vs `0.90`）、字体栈、注释都不一样。
+CI 校验的是 `adapt.py` 的产物 —— 所以谁跑 `build`，谁就得到一份
+CI 认为「不同步」的文件，而且很难想明白为什么。
+
+现在 `build` 直接调用同一条流水线，`gen_css` 已删除。
+
+**2. `dist/tokens.d.ts` 有 4 个不存在的变量名，还漏了 76 个**
+
+原因是命名真相有三处：`names.json`（声称唯一真相）、`cobalt.py` 里手抄的
+`CSS_NAME` 表、以及 `kebab()` 启发式回退。手抄表落后以后，缺的键就落到
+启发式，算出和 `adapt.py` 不一致的名字。
+
+现在 `CSS_NAME` 从 `names.json` 派生；缺映射直接抛错而不是猜；
+`TokenName` 直接从 `tokens.css` 读，声明什么由实际定义了什么决定。
+
+结果：`tokens.d.ts` 与 `tokens.css` **170 个变量完全一致**。
+
+**3. 自检会写文件（又一次）**
+
+检查 2、10a、23 都会真的重新生成 `tokens.css` / `core.json`。
+`extract_core.py` 和 `adapt.py` 现在都支持 `--out`，检查一律写到临时目录。
+
+`pre-commit` 钩子也加了一条：自检前后 `git status` 必须一致，
+否则拒绝提交 —— 检查必须是只读的。
+
+### 新增检查
+
+- 21. `tokens.css` 零类选择器、零 `cobalt-` 前缀
+- 22. `dist/tokens.d.ts` 的 `TokenName` 必须与 `tokens.css` 变量集合**完全相等**
+- 23. `adapt.py` 产出必须与仓库里的 `tokens.css` 一致（写到临时目录比对）
+
+---
+
 ## [2.1.0] — 2026-12-13
 
 ### 改动

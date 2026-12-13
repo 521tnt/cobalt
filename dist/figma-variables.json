@@ -1,5 +1,5 @@
 {
-  "$description": "Cobalt Variables — import via Figma Tokens / Variables plugin",
+  "$description": "Cobalt Variables — 通过 Figma Tokens / Variables 插件导入",
   "modes": {
     "light": {
       "accent-fill-default": {
@@ -217,6 +217,14 @@
       "system-neutral-background": {
         "type": "COLOR",
         "value": "rgba(0,0,0,0.0605)"
+      },
+      "system-solid-neutral": {
+        "type": "COLOR",
+        "value": "#8A8A8A"
+      },
+      "system-solid-neutral-background": {
+        "type": "COLOR",
+        "value": "#F3F3F3"
       },
       "focus-stroke-outer": {
         "type": "COLOR",
@@ -456,6 +464,14 @@
         "type": "COLOR",
         "value": "rgba(255,255,255,0.0605)"
       },
+      "system-solid-neutral": {
+        "type": "COLOR",
+        "value": "#9D9D9D"
+      },
+      "system-solid-neutral-background": {
+        "type": "COLOR",
+        "value": "#2E2E2E"
+      },
       "focus-stroke-outer": {
         "type": "COLOR",
         "value": "rgba(255,255,255,1)"
@@ -481,119 +497,119 @@
   "numbers": {
     "space-0": {
       "type": "FLOAT",
-      "value": 0
+      "value": 0.0
     },
     "space-1": {
       "type": "FLOAT",
-      "value": 4
+      "value": 4.0
     },
     "space-2": {
       "type": "FLOAT",
-      "value": 8
+      "value": 8.0
     },
     "space-3": {
       "type": "FLOAT",
-      "value": 12
+      "value": 12.0
     },
     "space-4": {
       "type": "FLOAT",
-      "value": 16
+      "value": 16.0
     },
     "space-5": {
       "type": "FLOAT",
-      "value": 20
+      "value": 20.0
     },
     "space-6": {
       "type": "FLOAT",
-      "value": 24
+      "value": 24.0
     },
     "space-8": {
       "type": "FLOAT",
-      "value": 32
+      "value": 32.0
     },
     "space-10": {
       "type": "FLOAT",
-      "value": 40
+      "value": 40.0
     },
     "space-12": {
       "type": "FLOAT",
-      "value": 48
+      "value": 48.0
     },
     "space-16": {
       "type": "FLOAT",
-      "value": 64
+      "value": 64.0
     },
     "corner-control": {
       "type": "FLOAT",
-      "value": 4
+      "value": 4.0
     },
     "corner-overlay": {
       "type": "FLOAT",
-      "value": 8
+      "value": 8.0
     },
     "corner-window": {
       "type": "FLOAT",
-      "value": 8
+      "value": 8.0
     },
     "corner-circle": {
       "type": "FLOAT",
-      "value": 999
+      "value": 999.0
     },
     "control-height-sm": {
       "type": "FLOAT",
-      "value": 24
+      "value": 24.0
     },
     "control-height": {
       "type": "FLOAT",
-      "value": 32
+      "value": 32.0
     },
     "control-height-lg": {
       "type": "FLOAT",
-      "value": 40
+      "value": 40.0
     },
     "chip-height": {
       "type": "FLOAT",
-      "value": 28
+      "value": 28.0
     },
     "list-item-height": {
       "type": "FLOAT",
-      "value": 40
+      "value": 40.0
     },
     "list-item-height-dense": {
       "type": "FLOAT",
-      "value": 32
+      "value": 32.0
     },
     "navigation-item-height": {
       "type": "FLOAT",
-      "value": 36
+      "value": 36.0
     },
     "navigation-pane-width": {
       "type": "FLOAT",
-      "value": 320
+      "value": 320.0
     },
     "navigation-pane-compact": {
       "type": "FLOAT",
-      "value": 48
+      "value": 48.0
     },
     "stroke-thickness": {
       "type": "FLOAT",
-      "value": 1
+      "value": 1.0
     },
     "focus-outer-thickness": {
       "type": "FLOAT",
-      "value": 2
+      "value": 2.0
     },
     "focus-inner-thickness": {
       "type": "FLOAT",
-      "value": 1
+      "value": 1.0
     },
     "type-body-size": {
       "type": "FLOAT",
-      "value": 14
+      "value": 14.0
     },
     "type-title-size": {
       "type": "FLOAT",
-      "value": 28
+      "value": 28.0
     }
   }
 }

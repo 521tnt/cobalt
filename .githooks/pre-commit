@@ -1,15 +1,15 @@
 #!/bin/sh
-# 提交前必须自检通过。
+# 提交前必须自检通过，且自检本身不能污染工作区。
 #
-# 起因：有一次自检报了 1 项失败，我还是提交并推送了 —— 因为输出太长，
-# 失败信息滚过去了。门禁要挡在动作前面，不能靠自觉。
+# 两个教训，都来自实际踩过的坑：
+#   1. 有一次自检报了失败，我还是提交了 —— 输出太长，失败信息滚过去了。
+#   2. 有一次自检会写文件（检查 19/23 用了写模式），源码坏掉时把生成物也写坏了。
 #
 # 安装：git config core.hooksPath .githooks
 # 跳过（确实需要时）：git commit --no-verify
 
 set -e
 
-# 找到 python
 PY=""
 for cand in python python3 py; do
     if command -v "$cand" >/dev/null 2>&1; then
@@ -23,6 +23,9 @@ if [ -z "$PY" ]; then
     exit 0
 fi
 
+# 暂存区状态快照：自检前后必须一致
+BEFORE=$(git status --porcelain)
+
 echo "提交前自检..."
 if ! "$PY" cobalt.py test > /tmp/cobalt_test.log 2>&1; then
     echo "" >&2
@@ -35,4 +38,17 @@ if ! "$PY" cobalt.py test > /tmp/cobalt_test.log 2>&1; then
     exit 1
 fi
 
-echo "✓ 自检通过"
+AFTER=$(git status --porcelain)
+if [ "$BEFORE" != "$AFTER" ]; then
+    echo "" >&2
+    echo "✗ 自检改动了工作区，提交已阻止。" >&2
+    echo "" >&2
+    echo "变化的文件：" >&2
+    printf '%s\n' "$AFTER" | diff <(printf '%s\n' "$BEFORE") - >&2 2>/dev/null || true
+    echo "" >&2
+    echo "检查必须是只读的 —— 一个坏输入不该污染别的文件。" >&2
+    echo "如果确实是自检生成的产物，说明你忘了提交生成物。" >&2
+    exit 1
+fi
+
+echo "✓ 自检通过，工作区未被污染"

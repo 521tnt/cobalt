@@ -489,33 +489,6 @@ body {
   color: var(--text-on-accent-primary);
 }
 
-.fluent-icon {
-  font-family: var(--font-family-icon);
-  font-weight: 400; font-style: normal; font-size: 20px;
-  line-height: 1; display: inline-block;
-}
-
-.cobalt-num { font-variant-numeric: tabular-nums; }
-.cobalt-mono {
-  font-family: var(--font-family-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes cobalt-shimmer {
-  0%   { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
-}
-
-.cobalt-skeleton {
-  background: linear-gradient(90deg,
-    var(--subtle-fill-secondary) 25%,
-    var(--subtle-fill-tertiary) 37%,
-    var(--subtle-fill-secondary) 63%);
-  background-size: 200% 100%;
-  animation: cobalt-shimmer 1.6s cubic-bezier(0, 0, 1, 1) infinite;
-  border-radius: var(--corner-control);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -523,5 +496,4 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .cobalt-skeleton { animation: none; }
 }

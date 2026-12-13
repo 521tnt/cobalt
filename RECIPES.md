@@ -118,11 +118,11 @@ AI 最常只写「数据态」。任何列表页都必须实现四种状态，�
 
   <!-- 加载态：骨架屏，尺寸必须与真实内容一致 -->
   <div class="cb-listview" data-state="loading" hidden>
-    <div class="cb-skeleton-row">
-      <div class="cobalt-skeleton cb-sk-avatar"></div>
-      <div class="cb-sk-lines">
-        <div class="cobalt-skeleton cb-sk-l1"></div>
-        <div class="cobalt-skeleton cb-sk-l2"></div>
+    <div class="cb-skel-row">
+      <div class="cobalt-skeleton cb-skel-av"></div>
+      <div class="cb-skel-lines">
+        <div class="cobalt-skeleton cb-skel-l1"></div>
+        <div class="cobalt-skeleton cb-skel-l2"></div>
       </div>
     </div>
     <!-- 重复 5 行 -->
@@ -131,16 +131,16 @@ AI 最常只写「数据态」。任何列表页都必须实现四种状态，�
   <!-- 空态：文案必须区分类型 -->
   <div class="cb-empty" data-state="empty" hidden>
     <span class="fluent-icon">&#xE8FD;</span>
-    <p class="cb-empty-title">还没有部署记录</p>
-    <p class="cb-empty-desc">连接你的代码仓库后，每次推送都会自动触发一次部署。</p>
+    <p class="cb-title">还没有部署记录</p>
+    <p class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</p>
     <button class="cb-btn cb-btn--accent">连接仓库</button>
   </div>
 
   <!-- 错误态 -->
   <div class="cb-empty" data-state="error" hidden>
     <span class="fluent-icon">&#xE783;</span>
-    <p class="cb-empty-title">无法加载部署记录</p>
-    <p class="cb-empty-desc">服务器返回 503。请稍后重试，若持续失败请联系管理员。</p>
+    <p class="cb-title">无法加载部署记录</p>
+    <p class="cb-caption">服务器返回 503。请稍后重试，若持续失败请联系管理员。</p>
     <button class="cb-btn">重试</button>
   </div>
 
@@ -148,8 +148,8 @@ AI 最常只写「数据态」。任何列表页都必须实现四种状态，�
   <div class="cb-listview" data-state="ready" hidden>
     <div class="cb-list-item" tabindex="0">
       <span class="fluent-icon">&#xE8A5;</span>
-      <span class="cb-li-name">api-gateway</span>
-      <span class="cb-li-meta">rev_8f3a91</span>
+      <span class="cb-name">api-gateway</span>
+      <span class="cb-meta">rev_8f3a91</span>
       <span class="cb-status cb-status--ok">运行中</span>
       <button class="cb-btn cb-btn--subtle cb-btn--icon" aria-label="更多操作">
         <span class="fluent-icon">&#xE712;</span>
@@ -194,34 +194,34 @@ async function load() {
 ## 模板 B · 表单页
 
 ```html
-<form class="cb-form" novalidate>
+<form class="cb-stack" novalidate>
 
   <div class="cb-field">
-    <label for="name">服务名 <span class="cb-required" aria-hidden="true">*</span></label>
-    <input id="name" class="cb-input" name="name" required
+    <label for="name">服务名 <span class="cb-err" aria-hidden="true">*</span></label>
+    <input id="name" class="cb-textbox" name="name" required
            aria-describedby="name-help" aria-invalid="false">
     <p id="name-help" class="cb-help">仅允许小写字母与连字符</p>
     <!-- 错误信息放在这里，初始隐藏 -->
-    <p class="cb-error" hidden>
-      <span class="fluent-icon">&#xE783;</span><span class="cb-error-text"></span>
+    <p class="cb-err" hidden>
+      <span class="fluent-icon">&#xE783;</span><span class="cb-err"></span>
     </p>
   </div>
 
   <div class="cb-field">
     <label for="port">端口</label>
-    <input id="port" class="cb-input" name="port" type="number"
+    <input id="port" class="cb-textbox" name="port" type="number"
            inputmode="numeric" placeholder="8080">
   </div>
 
   <div class="cb-field">
     <label for="env">环境</label>
-    <select id="env" class="cb-input" name="env">
+    <select id="env" class="cb-textbox" name="env">
       <option value="prod">生产环境</option>
       <option value="stage">预发环境</option>
     </select>
   </div>
 
-  <div class="cb-form-actions">
+  <div class="cb-row">
     <button type="button" class="cb-btn">取消</button>
     <button type="submit" class="cb-btn cb-btn--accent">保存</button>
   </div>
@@ -232,10 +232,10 @@ async function load() {
 ### 校验逻辑（照抄，注意时机）
 
 ```js
-const form = document.querySelector('.cb-form');
+const form = document.querySelector('.cb-stack');
 
 // 只在失焦时校验 —— 不要边打字边报错
-form.querySelectorAll('.cb-input').forEach(input => {
+form.querySelectorAll('.cb-textbox').forEach(input => {
   input.addEventListener('blur', () => validateField(input));
   // 修正后立即清除错误，不等再次失焦
   input.addEventListener('input', () => {
@@ -245,8 +245,8 @@ form.querySelectorAll('.cb-input').forEach(input => {
 
 function validateField(input) {
   const field = input.closest('.cb-field');
-  const errEl = field.querySelector('.cb-error');
-  const errText = field.querySelector('.cb-error-text');
+  const errEl = field.querySelector('.cb-err');
+  const errText = field.querySelector('.cb-err');
 
   let msg = '';
   if (input.required && !input.value.trim()) {
@@ -262,11 +262,11 @@ function validateField(input) {
     errText.textContent = msg;
     errEl.hidden = false;
     input.setAttribute('aria-invalid', 'true');
-    input.classList.add('cb-input--error');
+    input.classList.add('cb-textbox--error');
   } else {
     errEl.hidden = true;
     input.setAttribute('aria-invalid', 'false');
-    input.classList.remove('cb-input--error');
+    input.classList.remove('cb-textbox--error');
   }
   return !msg;
 }
@@ -274,7 +274,7 @@ function validateField(input) {
 // 提交时校验全部，滚动到第一个错误
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const inputs = [...form.querySelectorAll('.cb-input')];
+  const inputs = [...form.querySelectorAll('.cb-textbox')];
   const invalid = inputs.filter(i => !validateField(i));
   if (invalid.length) {
     invalid[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -321,20 +321,20 @@ form.addEventListener('submit', async (e) => {
 | L3 输入确认 | 删项目 / 清空数据 | 要求输入资源名 |
 
 ```html
-<div class="cb-dialog-backdrop" role="presentation">
+<div role="presentation">
   <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-    <h2 id="dlg-title" class="cb-dialog-title">删除项目 “api-gateway”？</h2>
-    <p class="cb-dialog-body">
+    <h2 id="dlg-title" class="cb-title">删除项目 “api-gateway”？</h2>
+    <p class="cb-body">
       这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。
     </p>
 
     <!-- L3：输入确认 -->
-    <div class="cb-field cb-dialog-confirm">
+    <div class="cb-field cb-confirm-input">
       <label for="confirm">请输入 <code class="cobalt-mono">api-gateway</code> 以确认</label>
-      <input id="confirm" class="cb-input" autocomplete="off" spellcheck="false">
+      <input id="confirm" class="cb-textbox" autocomplete="off" spellcheck="false">
     </div>
 
-    <div class="cb-dialog-actions">
+    <div class="cb-actions">
       <button class="cb-btn" data-action="cancel">取消</button>
       <button class="cb-btn cb-btn--danger" data-action="confirm" disabled>删除项目</button>
     </div>
@@ -350,21 +350,21 @@ form.addEventListener('submit', async (e) => {
 <div class="cb-datagrid">
   <!-- 批量操作条：选中后替换表头，不叠加 -->
   <div class="cb-bulkbar" hidden>
-    <span class="cb-bulkbar-count">已选 2 项</span>
+    <span class="cb-lbl">已选 2 项</span>
     <span class="cb-toolbar-spacer"></span>
     <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
     <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
   </div>
 
   <table>
-    <caption class="cb-sr-only">部署记录</caption>
+    <caption class="sr-only">部署记录</caption>
     <thead>
       <tr>
-        <th scope="col" class="cb-col-check">
+        <th scope="col">
           <input type="checkbox" aria-label="全选">
         </th>
         <th scope="col" aria-sort="descending">
-          服务 <span class="fluent-icon cb-sort-icon">&#xE70D;</span>
+          服务 <span class="fluent-icon cb-sort">&#xE70D;</span>
         </th>
         <th scope="col">状态</th>
         <th scope="col" class="cb-num">请求数</th>
@@ -402,21 +402,21 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration })
   })();
 
   const el = document.createElement('div');
-  el.className = `cb-toast cb-toast--${variant}`;
+  el.className = `cb-toast cb-toast${variant}`;
   el.setAttribute('role', variant === 'error' ? 'alert' : 'status');
   el.setAttribute('aria-live', variant === 'error' ? 'assertive' : 'polite');
 
   const body = document.createElement('div');
-  body.className = 'cb-toast-body';
+  body.className = 'cb-body';
   if (title) {
     const t = document.createElement('p');
-    t.className = 'cb-toast-title';
+    t.className = 'cb-title';
     t.textContent = title;
     body.appendChild(t);
   }
   if (message) {
     const m = document.createElement('p');
-    m.className = 'cb-toast-message';
+    m.className = 'cb-message';
     m.textContent = message;
     body.appendChild(m);
   }
@@ -431,7 +431,7 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration })
   el.appendChild(body);
 
   const close = document.createElement('button');
-  close.className = 'cb-toast-close';
+  close.className = 'cb-close';
   close.type = 'button';
   close.setAttribute('aria-label', '关闭通知');
   close.innerHTML = '<span class="fluent-icon">&#xE711;</span>';
