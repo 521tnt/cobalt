@@ -65,6 +65,22 @@
   → 删除 Node 生成器，`names.json` 成为唯一命名来源
 - Windows 下 Python 写文件产生 CRLF，与 Node 产物不一致
   → 统一 LF
+- **测试夹具用文件系统绝对路径当 `href`，只在 Linux 上炸**（CI 第一次跑红就是这个）
+  - Windows 上 `D:/...` 开头被当作相对路径，local 测试全绿
+  - Linux 上 `/home/runner/...` 开头被当作 URL 绝对路径，又拼了一次 web_root，路径变成双份
+  → 改成相对路径 `../tokens.css`；并把 CI 扩成 ubuntu + windows + macos 三平台矩阵
+- JSON 读取不支持 BOM，而 PowerShell 的 `Set-Content -Encoding UTF8` 默认写 BOM
+  → 表现为 `cobalt-local/rules.json` 静默失效（只打印一行警告，规则不生效）
+  → 全部 JSON 读取改 `utf-8-sig`（39 处）
+
+### CI
+
+- 三平台矩阵（ubuntu-latest / windows-latest / macos-latest），`fail-fast: false`
+- 门禁：全套自检、产物同步、API 快照、lint、版本号一致性、LF 换行
+- 汇总 job `全部通过`，可用于 main 分支的必需检查
+
+> 教训：**跨平台的东西必须在每个平台上验证。** 上面那个路径 bug 在 Windows 上
+> 永远测不出来，而 CI 第一次跑就抓到了。
 
 ### 已知限制
 
