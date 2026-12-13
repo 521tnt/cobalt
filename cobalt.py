@@ -14,7 +14,12 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint <路径...>            # 检查代码是否符合规范
     python cobalt.py lint --strict src/       # warning 也算失败
     python cobalt.py lint --json src/         # JSON 输出
-    python cobalt.py test                     # 自检
+    python cobalt.py test                     # 自检（40 项）
+    python cobalt.py doctor                   # 体检：接入有没有配错
+    python cobalt.py rules                    # 列出全部 lint 规则
+    python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
+    python cobalt.py api                      # 检查公共 API 是否与快照一致
+    python cobalt.py api --update             # 更新快照（改动公共 API 后）
 
 退出码：0 = 通过，1 = 失败
 """
@@ -1296,6 +1301,186 @@ def cmd_check(t) -> int:
     return 0
 
 
+def cmd_doctor() -> int:
+    """体检：一行命令告诉你接入有没有配错。
+
+    面向「把 cobalt 放进项目后，发现样式没生效 / 规则没起作用」这类问题。
+    doctor 不修改任何东西，只报告。
+    """
+    problems = []
+    warnings = []
+    notes = []
+
+    def bad(msg, fix=""):
+        problems.append((msg, fix))
+
+    def warn(msg, fix=""):
+        warnings.append((msg, fix))
+
+    print("\nCobalt 体检")
+    print("─" * 56)
+
+    # ---- 1. 运行环境 ----
+    print("\n[1] 运行环境")
+    print(f"  Python {sys.version.split()[0]}")
+    print(f"  平台    {sys.platform}")
+    node = None
+    for cand in ("node", "node.exe"):
+        try:
+            r = subprocess.run([cand, "--version"], capture_output=True,
+                               text=True, encoding="utf-8", errors="replace")
+            if r.returncode == 0:
+                node = (cand, r.stdout.strip())
+                break
+        except Exception:
+            continue
+    print(f"  Node    {node[1] if node else '未找到（只影响 node lint.mjs 交叉验证，不影响使用）'}")
+
+    # ---- 2. 安装完整性 ----
+    print("\n[2] 安装完整性")
+    required = ["tokens.css", "components.css", "tokens.json", "names.json",
+                "rules.json", "core.json"]
+    missing = [f for f in required if not (ROOT / f).exists()]
+    if missing:
+        bad(f"缺少文件: {', '.join(missing)}",
+            "重新克隆或复制整个 cobalt/ 目录（不能只拿其中几个文件）")
+    else:
+        print(f"  ✓ {len(required)} 个核心文件齐备")
+
+    # ---- 3. 产物是否与源同步 ----
+    print("\n[3] 产物同步")
+    if (ROOT / "tokens.json").exists() and (ROOT / "tokens.css").exists():
+        tok = json.loads((ROOT / "tokens.json").read_text(encoding="utf-8-sig"))
+        css = (ROOT / "tokens.css").read_text(encoding="utf-8")
+        ver = tok.get("$version", "?")
+        accent = tok["light"].get("accentFillColorDefault", "")
+        if accent and accent not in css:
+            bad(f"tokens.css 与 tokens.json 不同步（找不到强调色 {accent}）",
+                "python cobalt.py build  或  python extract_core.py && python adapt.py web")
+        else:
+            print(f"  ✓ 同步（版本 {ver}）")
+
+    # ---- 4. 组件库结构 ----
+    print("\n[4] 组件库")
+    if (ROOT / "components.css").exists():
+        cc = (ROOT / "components.css").read_text(encoding="utf-8")
+        nc = re.sub(r"/\*.*?\*/", "", cc, flags=re.S)
+        if nc.count("{") != nc.count("}"):
+            bad("components.css 括号不平衡（文件可能被截断）",
+                "重新获取 components.css")
+        else:
+            cls = len({m.group(1) for m in re.finditer(r"\.(cb-[\w-]+)", nc)})
+            print(f"  ✓ 结构完整（{cls} 个类）")
+        # 硬编码颜色
+        hard = re.findall(r"(?<!var\()#[0-9a-fA-F]{3,8}\b", nc)
+        if hard:
+            warn(f"组件库里有 {len(hard)} 处硬编码颜色",
+                 "说明有人手改过 components.css —— 上游更新会覆盖，建议改用 cobalt-local/")
+
+    # ---- 5. 公共 API ----
+    print("\n[5] 公共 API")
+    if (ROOT / "api.snapshot.json").exists():
+        try:
+            import api_snapshot
+            okapi, diffs = api_snapshot.check()
+            if okapi:
+                print("  ✓ 与快照一致")
+            else:
+                warn(f"与快照有 {len(diffs)} 处差异",
+                     "如果是你自己改的：python cobalt.py api --update 并升版本")
+        except Exception as e:
+            warn(f"无法检查（{e}）")
+    else:
+        warn("没有 api.snapshot.json")
+
+    # ---- 6. cobalt-local 位置 ----
+    print("\n[6] cobalt-local 覆盖层")
+    git_path = ROOT / ".git"
+    is_submodule = git_path.is_file()      # submodule 的 .git 是文件（gitdir: ...）
+    inside = (ROOT / "cobalt-local").is_dir()
+    outside = (ROOT.parent / "cobalt-local").is_dir()
+
+    if is_submodule:
+        print("  检测到 cobalt/ 是 git submodule")
+        if inside:
+            bad("cobalt-local/ 放在了 submodule 内部 —— 更新或重新克隆时会丢",
+                f"移到 {ROOT.parent / 'cobalt-local'}")
+        elif outside:
+            print(f"  ✓ 在正确位置：{ROOT.parent / 'cobalt-local'}")
+        else:
+            notes.append(("没有 cobalt-local/（可选）",
+                          "需要项目级定制时：cp -r local-template ../cobalt-local"))
+    else:
+        if inside:
+            print("  ✓ cobalt-local/ 在 cobalt/ 内（直接复制场景，可用）")
+        elif outside:
+            print(f"  ✓ cobalt-local/ 在上一级：{ROOT.parent / 'cobalt-local'}")
+        else:
+            print("  · 没有 cobalt-local/（可选，需要项目级定制时再建）")
+
+    # ---- 7. 引用检查（项目侧）----
+    print("\n[7] 项目引用")
+    proj = ROOT.parent
+    htmls = []
+    try:
+        for p in proj.iterdir():
+            if p.is_file() and p.suffix.lower() in (".html", ".htm"):
+                htmls.append(p)
+        for p in list(proj.glob("templates/**/*.html"))[:20]:
+            htmls.append(p)
+    except OSError:
+        pass
+
+    if not htmls:
+        notes.append(("父目录没找到 HTML 文件，跳过引用检查", ""))
+        print("  · 跳过（父目录没有 HTML）")
+    else:
+        # 只认 Cobalt 特有的名字，避免把别的项目的 CSS 变量也当成我们的
+        COBALT_TOKENS = ("--accent-fill-", "--text-fill-", "--control-fill-",
+                         "--control-stroke-", "--card-background-", "--solid-background-",
+                         "--density-", "--corner-", "--space-", "--font-size-")
+        issues = 0
+        for h in htmls[:20]:
+            text = h.read_text(encoding="utf-8", errors="replace")
+            uses_cb = re.search(r'class\s*=\s*"[^"]*\bcb-', text) is not None
+            uses_tok = any(t in text for t in COBALT_TOKENS)
+            if uses_cb and "components.css" not in text:
+                issues += 1
+                warn(f"{h.name}: 用了 cb- 类但没引用 components.css",
+                     '加 <link rel="stylesheet" href=".../components.css">')
+            if uses_tok and "tokens.css" not in text:
+                issues += 1
+                warn(f"{h.name}: 用了 Cobalt token 但没引用 tokens.css",
+                     '加 <link rel="stylesheet" href=".../tokens.css">')
+        if issues == 0:
+            print(f"  ✓ 检查了 {min(len(htmls), 20)} 个 HTML，引用正常")
+
+    # ---- 结论 ----
+    print("\n" + "─" * 56)
+    if problems:
+        print(f"\n✗ {len(problems)} 个问题需要处理：\n")
+        for msg, fix in problems:
+            print(f"  • {msg}")
+            if fix:
+                print(f"    → {fix}")
+        return 1
+
+    if warnings:
+        print(f"\n! {len(warnings)} 个提醒（不一定是错误）：\n")
+        for msg, fix in warnings:
+            print(f"  • {msg}")
+            if fix:
+                print(f"    → {fix}")
+
+    for msg, fix in notes:
+        print(f"  · {msg}")
+        if fix:
+            print(f"    → {fix}")
+
+    print("\n✓ 没有发现阻塞性问题\n")
+    return 0
+
+
 def cmd_api(update: bool) -> int:
     """公共 API 快照：检查或更新。"""
     import subprocess as _sp
@@ -2151,6 +2336,9 @@ def main():
 
     if cmd == "api":
         return cmd_api("--update" in args)
+
+    if cmd == "doctor":
+        return cmd_doctor()
 
     if cmd == "test":
         return cmd_test()
