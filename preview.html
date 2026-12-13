@@ -38,6 +38,24 @@ body { min-height: 100vh; }
 }
 /* cobalt-ignore-end */
 .titlebar .ctrl:hover { background: var(--control-fill-secondary); }
+
+  /* 目录面板：预览页的导航，不属于组件库 */
+  .toc-panel {
+    position: fixed; top: 52px; right: var(--space-4); z-index: var(--z-dropdown);
+    width: 240px; max-height: 70vh; overflow-y: auto; padding: var(--space-1);
+    background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
+    border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
+    box-shadow: var(--shadow-flyout);
+    animation: cb-dialog-in var(--duration-fast) var(--curve-decelerate-min);
+  }
+  .toc-panel[hidden] { display: none; }
+  .toc-panel a {
+    display: block; height: 28px; line-height: 28px;
+    padding: 0 var(--space-3); border-radius: var(--corner-control);
+    font-size: var(--font-size-caption); color: var(--text-fill-primary); text-decoration: none;
+  }
+  .toc-panel a:hover { background: var(--subtle-fill-secondary); }
+  .toc-panel a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .caption-btn {
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
   border: 0; background: transparent; border-radius: var(--corner-control);
@@ -126,10 +144,13 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
   <span class="cb-spacer"></span>
   <button class="ctrl" id="themeBtn">主题：跟随系统</button>
   <button class="ctrl" id="densityBtn">密度：default</button>
+  <button class="ctrl" id="tocBtn" aria-expanded="false" aria-controls="tocPanel">目录</button>
   <button class="caption-btn">&#xE921;</button>
   <button class="caption-btn">&#xE922;</button>
   <button class="caption-btn">&#xE8BB;</button>
 </header>
+
+<div class="toc-panel" id="tocPanel" hidden role="navigation" aria-label="组件目录"></div>
 
 <div class="shell">
   <nav class="cb-navview">
@@ -1380,6 +1401,47 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     // 初始状态：按服务名升序排一次，保证 DOM 顺序和 aria-sort 说的是同一件事
     sortBy(1, 'ascending');
     window.__cobaltGrid = { sortBy, valueOf };
+  })();
+
+  // 组件目录：从页面里的 h2 自动生成，不手维护
+  (() => {
+    const btn = document.getElementById('tocBtn');
+    const panel = document.getElementById('tocPanel');
+    if (!btn || !panel) return;
+
+    const heads = [...document.querySelectorAll('main h2')];
+    heads.forEach((h, i) => {
+      if (!h.id) h.id = 'sec-' + i;
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.trim();
+      a.addEventListener('click', () => close());
+      panel.appendChild(a);
+    });
+
+    function open() {
+      panel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      document.addEventListener('keydown', onKey);
+      setTimeout(() => document.addEventListener('mousedown', onOut), 0);
+      const first = panel.querySelector('a');
+      if (first) first.focus();
+    }
+    function close() {
+      panel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onOut);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); }
+    }
+    function onOut(e) {
+      if (!panel.contains(e.target) && !btn.contains(e.target)) close();
+    }
+
+    btn.addEventListener('click', () => { panel.hidden ? open() : close(); });
+    window.__cobaltToc = { open, close, panel, btn, count: panel.children.length };
   })();
 
   // Toast —— 和 RECIPES.md「模板 E · Toast」一致

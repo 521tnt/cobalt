@@ -542,6 +542,46 @@
     }
   }
 
+  // ---------- 11. 组件目录（预览页导航） ----------
+  {
+    const toc = window.__cobaltToc;
+    if (!toc) bad('组件目录存在');
+    else {
+      ok();
+      const heads = document.querySelectorAll('main h2');
+      eq('目录条目数等于章节数', toc.count, heads.length);
+      eq('初始隐藏', toc.panel.hidden, true);
+
+      toc.btn.click();
+      await Promise.resolve();
+      eq('点击后打开', toc.panel.hidden, false);
+      eq('aria-expanded=true', toc.btn.getAttribute('aria-expanded'), 'true');
+      eq('焦点在第一个条目', document.activeElement, toc.panel.querySelector('a'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      eq('Esc 关闭', toc.panel.hidden, true);
+      eq('Esc 后焦点回到按钮', document.activeElement, toc.btn);
+
+      // 点条目要真的滚到那一节，并且关掉面板
+      toc.btn.click();
+      await Promise.resolve();
+      const links = [...toc.panel.querySelectorAll('a')];
+      const target = links.find((a) => a.textContent.trim() === 'DataGrid') || links[3];
+      const before = window.scrollY;
+      target.click();
+      await Promise.resolve();
+      const y = window.scrollY;
+      const sec = document.getElementById(target.getAttribute('href').slice(1));
+      eq('点击条目后关闭面板', toc.panel.hidden, true);
+      eq('点击条目后发生滚动', y !== before, true);
+      eq('目标章节对齐到视口顶部', Math.abs(sec.getBoundingClientRect().top) < 3, true);
+
+      // 收尾：滚回顶部，避免影响后面的手动检查
+      window.scrollTo(0, 0);
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;
