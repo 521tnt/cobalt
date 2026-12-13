@@ -13,6 +13,109 @@
 
 ---
 
+## [2.13.0] — 2026-12-13
+
+### 三个输入框键盘聚焦时毫无反馈
+
+`components.css` 里有 18 处 `outline: none`。其中三处的注释写着：
+
+```
+/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .searchbox:focus-within 提供 */
+```
+
+**那个规则不存在。**
+
+`.cb-searchbox`、`.cb-taginput`、`.cb-palette .cb-search` 这三个容器都没有任何
+`:focus-within` 规则。内部 `<input>` 写了 `outline: none`，焦点环本该由容器提供，
+而容器什么也没做。
+
+浏览器实测：光标放进搜索框，`document.activeElement` 确实是那个 input，
+但容器边框还是默认灰 `rgba(0,0,0,0.16)`、`box-shadow: none`。
+**键盘用户完全看不出焦点在哪。**
+
+修法是补上三条 `:focus-within`，让底边变成强调色 + 内嵌阴影（和 `.cb-textbox:focus` 一致）。
+
+> 这比"忘记写"更糟：注释断言了一件事，而断言是假的。
+> **一句假注释可以永久性地压制一个检查。**
+
+### 补了 5 个组件的焦点态
+
+`.cb-tab` / `.cb-nav-item` / `.cb-list-item` / `.cb-menu-item` / `.cb-palette-item`
+都是有 hover 没有 focus —— 鼠标能看见，键盘看不见。
+
+整行项目（list/nav）用内嵌焦点框，避免被父容器的圆角裁掉。
+
+顺带补了 `.cb-segmented button:hover` —— 之前鼠标移上去没反馈。
+
+### 新增检查 31：每处 outline:none 都必须有焦点兜底
+
+规则写进文档不执行等于没写；注释写「已有焦点环」但实际没有更糟。
+所以查真规则：每处 `outline: none`，必须能在 CSS 里找到同一组件（或祖先）
+的 `:focus` / `:focus-visible` / `:focus-within` 规则。
+
+验证方式还是老一套：删掉 `.cb-searchbox:focus-within` 重现原 bug →
+`✗ 1 处 outline:none 没有焦点规则兜底` → 还原。
+
+### 渲染审计 24 → 31 项
+
+新增 7 项焦点可见性：真的聚焦一次，比较聚焦前后的渲染差异。
+覆盖文本框、搜索框、标签输入框、按钮、分页、日历格、分段控件。
+
+### 又踩了三个测量陷阱
+
+**1. `document.hasFocus() === false` 时 `:focus` 样式根本不生效**
+
+测出来「聚焦前后一模一样」，5 项全红。不是代码错，是浏览器窗口没焦点。
+需要先点一下页面。审计里加了守卫，遇到这种情况明确提示而不是假失败。
+
+**2. 后台标签页把 `setTimeout` 节流了**
+
+审计卡在 `stage=2` 不动。不是死循环 —— 是每个 40ms 的等待被节流成 ~500ms，
+累计超过 CDP 的 20 秒上限。
+
+顺带说明：我一度以为「读到的还是旧结果」，其实是因为脚本超时没跑完，
+`window.__cobaltAudit` 保留着上一次的值。**缓存的对象会骗人** ——
+后来加了 `__auditStage` 分段标记才定位到。
+
+**3. 过渡已经禁用了，等待就该同步**
+
+既然测量期间 `transition: none`，改完属性强制一次重排（`void root.offsetHeight`）
+就够了，不需要异步等待。全部改成同步后，审计从超时变成 1 秒内跑完。
+
+### 顺带修了 lint 自己的一个 bug
+
+给上面那些规则加注释时我写了：
+
+`css
+/* 容器型输入：内部 input 是 outline:none，焦点环必须由容器提供 */
+`
+
+**lint 把注释里的 outline:none 当成真声明**，报了两个假违规。
+
+同类问题更早出现过一次：CSS 注释里的 .cb-skel-* 被当成真实类名。
+
+根因是 
+ule.test(line) 拿到的是**原始行**，没剥离注释。
+现在 lint.mjs 先剥离 /* ... */（含跨行），再喂给规则；
+cobalt-ignore 指令仍然按原始行解析，因为它本身就写在注释里。
+
+新增 Node 测试 4b：注释里写满违规文字的文件，必须 **0 issue**。
+把 stripComments 关掉验证过 —— 立刻报 3 个假违规，测试转红。
+
+> 注释是写给人看的，不应该触发任何规则。
+
+### 纠正上一轮的一个错误结论
+
+上一轮我说「分段控件的焦点环可见（`focused=has ring`）」。
+**那是假的** —— 我读到的是选中态的 `shadow-card`，不是焦点环。
+当时没有校验 `document.hasFocus()`，也没有区分两个 shadow 的来源。
+
+这轮用「聚焦前后样式必须发生变化」的差分法重测，才是对的。
+
+组件库现在 **1666 行 / 363 条规则 / 192 个类 / 52.3 KB**。
+
+---
+
 ## [2.12.0] — 2026-12-13
 
 ### 修一个无障碍硬伤：分段控件没有键盘焦点

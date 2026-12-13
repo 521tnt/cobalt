@@ -201,6 +201,40 @@ console.log('\n4. linter 检出能力');
   }
 }
 
+/* ---------- 4b. 注释里的内容不能触发规则 ---------- */
+console.log('\n4b. 注释不触发规则');
+{
+  // 起因：我在 components.css 里写注释解释设计意图，注释里出现了
+  // "outline:none" 四个字，lint 把它当成真声明报了两个假违规。
+  // 同类问题更早还出现过：注释里的 `.cb-skel-*` 被当成真实类名。
+  const withComments = `/* 这里提到 outline: none 只是解释，不是声明 */
+.wrap {
+  /* 注释里也可以写 #ff0000 和 font-weight: 700 */
+  color: var(--text-fill-primary);
+  /* 多行注释
+     outline: none;
+     border-radius: 16px;
+     结束 */
+  background: var(--control-fill-default);
+}
+`;
+  const f = join(TMP, 'comments.css');
+  writeFileSync(f, withComments, 'utf8');
+  const r = run(['lint.mjs', f, '--json']);
+
+  let parsed = null;
+  try { parsed = JSON.parse(r.out); } catch { /* ignore */ }
+
+  if (!parsed) {
+    no('linter JSON 输出不可解析', r.out);
+  } else if (parsed.issues.length > 0) {
+    no('注释内容触发了规则',
+       parsed.issues.map(i => `L${i.line} ${i.rule}: ${i.message}`).join('; '));
+  } else {
+    ok('注释里的违规文字不会误报');
+  }
+}
+
 /* ---------- 5. cobalt-ignore 生效 ---------- */
 console.log('\n5. cobalt-ignore 指令');
 {

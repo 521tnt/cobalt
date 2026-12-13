@@ -2006,6 +2006,57 @@ def cmd_test() -> int:
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
 
+    print("\n31. 每处 outline: none 都必须有焦点兜底")
+    # 这是第 16 轮发现的那个 bug：.cb-searchbox input 和 .cb-taginput input 写了
+    # outline: none，注释声称「焦点环由 .searchbox:focus-within 提供」——
+    # 而那个规则根本不存在。结果：键盘聚焦时毫无视觉反馈。
+    # 注释是骗人的，只有真规则才算。
+    _c5 = (ROOT / "components.css").read_text(encoding="utf-8")
+    _rules5 = []
+    _i5, _n5 = 0, len(_c5)
+    while _i5 < _n5:
+        _b5 = _c5.find("{", _i5)
+        if _b5 == -1:
+            break
+        _sel5 = _c5[_i5:_b5]
+        _d5, _j5 = 1, _b5 + 1
+        while _j5 < _n5 and _d5:
+            if _c5[_j5] == "{":
+                _d5 += 1
+            elif _c5[_j5] == "}":
+                _d5 -= 1
+            _j5 += 1
+        _rules5.append((_sel5, _c5[_b5 + 1:_j5 - 1]))
+        _i5 = _j5
+
+    _focus_sels5 = [re.sub(r"\s+", " ", s.strip())
+                    for s, _b in _rules5 if ":focus" in s]
+    _no_out5 = []
+    for _s5, _b5 in _rules5:
+        if not re.search(r"(?:^|;)\s*outline:\s*none", _b5):
+            continue
+        _clean5 = re.sub(r"/\*.*?\*/", "", _s5, flags=re.S).strip()
+        if "<" in _clean5:
+            _clean5 = _clean5[_clean5.rfind(">"):].strip()
+        _clean5 = re.sub(r"\s+", " ", _clean5)
+        _cls5 = set(re.findall(r"\.(cb-[\w-]+)", _clean5))
+        if not _cls5:
+            continue
+        _ok5 = False
+        for _fs5 in _focus_sels5:
+            if not (_cls5 & set(re.findall(r"\.(cb-[\w-]+)", _fs5))):
+                continue
+            _ok5 = True
+            break
+        if not _ok5:
+            _no_out5.append(_clean5)
+
+    if _no_out5:
+        no(f"{len(_no_out5)} 处 outline:none 没有焦点规则兜底",
+           "; ".join(_no_out5[:4]) + "  —— 键盘用户会完全看不到焦点")
+    else:
+        ok(f"18 处 outline:none 都有焦点兜底")
+
     print("\n30. 组件内边距只能落在 4 或 2 的网格上")
     # SPEC §3.2 写了：页面级用 4 的阶梯，组件内部允许 2 的网格（2/6/10/14），
     # 但不许出现 3/5/7/9/11/13/15 —— 那些是随手写的，不是任何一套网格。

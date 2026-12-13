@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "counts": {
     "baseClasses": 138,
     "variants": 54
@@ -547,9 +547,11 @@
       ],
       "descendants": [
         "cb-meta",
-        "cb-name"
+        "cb-name",
+        "cb-nav-item"
       ],
       "states": [
+        "focus",
         "hover",
         "selected"
       ],
@@ -569,6 +571,7 @@
         "cb-accelerator"
       ],
       "states": [
+        "focus",
         "hover"
       ],
       "example": "<div class=\"cb-menu-item\">\n  <span class=\"fluent-icon\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>"
@@ -629,6 +632,7 @@
         "cb-count"
       ],
       "states": [
+        "focus",
         "hover",
         "selected"
       ],
@@ -748,6 +752,7 @@
         "cb-search"
       ],
       "states": [
+        "focus",
         "selected"
       ],
       "example": "<div class=\"cb-palette\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input value=\"deploy\" readonly></div>\n  <div class=\"cb-palette-results\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" aria-selected=\"true\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … -->"
@@ -764,6 +769,7 @@
       "variants": [],
       "descendants": [],
       "states": [
+        "focus",
         "selected"
       ],
       "example": "<div class=\"cb-palette-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE768;</span>\n  <span>\n    <mark>Deploy</mark> 当前分支</span>\n  <span class=\"cb-accelerator\">Ctrl+D</span></div>"
@@ -848,14 +854,20 @@
       "group": "通用子元素",
       "variants": [],
       "descendants": [],
-      "states": [],
+      "states": [
+        "focus"
+      ],
       "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input value=\"deploy\" readonly></div>"
     },
     "cb-searchbox": {
       "group": "输入",
       "variants": [],
-      "descendants": [],
-      "states": [],
+      "descendants": [
+        "cb-taginput"
+      ],
+      "states": [
+        "focus"
+      ],
       "example": "<div class=\"cb-searchbox\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input placeholder=\"搜索部署…\"></div>"
     },
     "cb-segmented": {
@@ -869,6 +881,7 @@
       "states": [
         "disabled",
         "focus",
+        "hover",
         "selected"
       ],
       "example": "<div class=\"cb-segmented\">\n  <button aria-selected=\"true\">列表</button>\n  <button>网格</button>\n  <button>时间线</button></div>"
@@ -1004,9 +1017,12 @@
       "group": "导航",
       "variants": [],
       "descendants": [
-        "cb-close"
+        "cb-close",
+        "cb-menu-item",
+        "cb-palette-item"
       ],
       "states": [
+        "focus",
         "hover",
         "selected"
       ],
@@ -1036,7 +1052,9 @@
       "descendants": [
         "cb-title"
       ],
-      "states": [],
+      "states": [
+        "focus"
+      ],
       "example": "<div class=\"cb-taginput\">\n  <span class=\"cb-title\">production <span class=\"fluent-icon\">&#xE711;</span></span>\n  <span class=\"cb-title\">us-east-1 <span class=\"fluent-icon\">&#xE711;</span></span>\n  <input placeholder=\"添加标签…\"></div>"
     },
     "cb-textbox": {

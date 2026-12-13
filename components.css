@@ -255,7 +255,7 @@ font-size: 16px; color: var(--text-fill-secondary); flex: none;
 }
 
 .cb-searchbox input {
-/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .searchbox:focus-within 提供 */
+/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .cb-searchbox:focus-within 提供（见下方） */
   flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-primary);
 }
@@ -369,6 +369,16 @@ position: absolute; left: 62%; transform: translateX(-50%);
   border: 1px solid var(--control-stroke-on-accent-secondary);
   box-shadow: inset 0 0 0 1px var(--control-stroke-on-accent-default);
 }
+
+/* 容器型输入：内部 input 是 outline:none，焦点环必须由容器提供 */
+.cb-searchbox:focus-within,
+.cb-taginput:focus-within {
+background: var(--control-fill-input-active);
+border-bottom-color: var(--accent-fill-default);
+box-shadow: inset 0 -1px 0 var(--accent-fill-default);
+}
+.cb-searchbox:focus-within .fluent-icon,
+.cb-taginput:focus-within .fluent-icon { color: var(--text-fill-primary); }
 
 /* ---- 日期选择器 DatePicker ---- */
 .cb-datepicker {
@@ -640,6 +650,18 @@ height: 32px; display: flex; align-items: center; gap: var(--space-3);
 
 .cb-bulkbar .cb-spacer {
 flex: 1;
+}
+
+/* 整行可选项：焦点框画在行内，避免被父容器的圆角裁掉 */
+.cb-list-item:focus-visible,
+.cb-nav-item:focus-visible {
+outline: none; box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+}
+.cb-tab:focus-visible,
+.cb-menu-item:focus-visible,
+.cb-palette-item:focus-visible {
+outline: none; box-shadow: var(--focus-ring);
+position: relative; z-index: 1;
 }
 
 /* ---- 分页 Pagination ---- */
@@ -1238,7 +1260,9 @@ outline: none; box-shadow: var(--focus-ring);
   position: relative; z-index: 1;
 }
 
-.cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; }
+.cb-segmented button:hover { background: var(--subtle-fill-tertiary); }
+.cb-segmented button[aria-selected="true"]:hover { background: var(--solid-background-quarternary); }
+.cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
 
 .cb-taginput {
 display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
@@ -1260,7 +1284,7 @@ font-size: 10px; color: var(--text-fill-secondary); cursor: pointer;
 }
 
 .cb-taginput input {
-/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .taginput:focus-within 提供 */
+/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .cb-taginput:focus-within 提供（见下方） */
   flex: 1; min-width: 80px; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: var(--font-size-body); color: var(--text-fill-primary);
 }
@@ -1349,8 +1373,12 @@ display: flex; align-items: center; gap: var(--space-3);
 font-size: 20px; color: var(--text-fill-secondary);
 }
 
+/* 命令面板的搜索框：内部 input 是 outline:none，焦点由容器底边表达 */
+.cb-palette .cb-search:focus-within { border-bottom-color: var(--accent-fill-default); }
+.cb-palette .cb-search:focus-within .fluent-icon { color: var(--text-fill-primary); }
+
 .cb-palette .cb-search input {
-/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .palette .search:focus-within 提供 */
+/* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点由 .cb-palette .cb-search:focus-within 提供（见上方） */
   flex: 1; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: 18px; color: var(--text-fill-primary);
 }

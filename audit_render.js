@@ -18,6 +18,16 @@
   const root = document.documentElement;
   const fails = [];
   let n = 0;
+  window.__auditStage = "start";
+  window.__auditStart = Date.now();
+
+  // 测量期间禁用所有过渡。
+  // 起因：切主题后读 computed style，读到的是过渡中的中间色，
+  // 暗色按钮算出来 3.33 而不是 11.67 —— 看起来像严重 bug，实际是时序。
+  // 后台标签页里 CSS 过渡会被节流，等多久都不保险；直接关掉最可靠。
+  const killAnim = document.createElement('style');
+  killAnim.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }';
+  document.head.appendChild(killAnim);
 
   const lum = (c) => {
     const v = (c.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3)
@@ -55,30 +65,32 @@
     fails.push(`${name}${detail ? ' — ' + detail : ''}`);
   };
 
+  window.__auditStage = "1";
   // ---------- 1. 密度：控制尺寸必须三档递增 ----------
   const SEL = ['.cb-btn', '.cb-btn--sm', '.cb-btn--lg', '.cb-textbox',
                '.cb-calendar-day', '.cb-page-btn', '.cb-segmented button'];
   const H = {};
   for (const d of ['compact', 'default', 'spacious']) {
     root.dataset.density = d;
-    await sleep(80);
+    void root.offsetHeight;;
     H[d] = SEL.map((s) => {
       const e = document.querySelector(s);
       return e ? px(getComputedStyle(e).height) : NaN;
     });
   }
   root.dataset.density = 'default';
-  await sleep(80);
+  void root.offsetHeight;;
   SEL.forEach((s, i) => {
     checkTrue(`密度递增 ${s}`,
       H.compact[i] < H.default[i] && H.default[i] < H.spacious[i],
       `${H.compact[i]}/${H.default[i]}/${H.spacious[i]}`);
   });
 
+  window.__auditStage = "2";
   // ---------- 2. 对比度：用浏览器实际渲染色 ----------
   for (const theme of ['light', 'dark']) {
     root.dataset.theme = theme;
-    await sleep(280);
+    void root.offsetHeight;;
     const pairs = [
       ['正文/页面', document.body, 4.5],
       ['强调按钮', document.querySelector('.cb-btn--accent'), 4.5],
@@ -93,8 +105,9 @@
     }
   }
   root.dataset.theme = 'light';
-  await sleep(280);
+  void root.offsetHeight;;
 
+  window.__auditStage = "3";
   // ---------- 3. 布局：不许溢出视口 ----------
   const vw = document.documentElement.clientWidth;
   const over = [];
@@ -107,6 +120,7 @@
   });
   checkTrue('布局无溢出', over.length === 0, over.slice(0, 5).join(', '));
 
+  window.__auditStage = "4";
   // ---------- 4. 组件静态属性 ----------
   check('日历宽度', cs('.cb-calendar', 'width'), '296px');
   check('拖放区边框', cs('.cb-dropzone', 'borderTopStyle'), 'dashed');
@@ -178,9 +192,58 @@
   root.removeAttribute('data-theme');
   root.dataset.density = 'default';
 
+  window.__auditStage = "5";
+  // ---------- 5. 焦点必须可见 ----------
+  // 前提：document 必须有焦点。浏览器窗口失焦时 :focus 样式根本不生效，
+  // 测出来「聚焦前后一模一样」是假失败 —— 第 16 轮踩过一次。
+  const canTestFocus = document.hasFocus();
+  // 「有没有焦点样式」不能靠读源码相信注释 —— 第 16 轮发现 searchbox/taginput
+  // 的注释声称有 focus-within 规则，实际没有，键盘用户完全看不到焦点。
+  // 这里真的聚焦一次，比较焦点前后的渲染差异。
+  {
+    const sig = (el) => {
+      if (!el) return 'null';
+      const s = getComputedStyle(el);
+      return [s.borderBottomColor, s.borderTopColor, s.boxShadow, s.backgroundColor,
+              s.outlineStyle].join('|');
+    };
+    // [要聚焦的元素, 样式应该发生变化的元素]
+    const pairs = [
+      // 注意用 :not([disabled])：禁用控件本来就不能聚焦，测它只会得到假失败
+      ['.cb-textbox:not([disabled])', '.cb-textbox:not([disabled])', '文本框'],
+      ['.cb-searchbox input', '.cb-searchbox', '搜索框'],
+      ['.cb-taginput input', '.cb-taginput', '标签输入框'],
+      ['.cb-btn:not([disabled])', '.cb-btn:not([disabled])', '按钮'],
+      ['.cb-page-btn:not([disabled])', '.cb-page-btn:not([disabled])', '分页按钮'],
+      ['.cb-calendar-day:not([disabled])', '.cb-calendar-day:not([disabled])', '日历格'],
+      ['#segKbd [role="tab"]', '#segKbd [role="tab"]', '分段控件'],
+    ];
+    if (!canTestFocus) {
+      n++;
+      fails.push("焦点检查跳过：浏览器窗口没有焦点（先点一下页面再跑）");
+    } else for (const [focusSel, styleSel, label] of pairs) {
+      const f = document.querySelector(focusSel);
+      const s = document.querySelector(styleSel);
+      if (!f || !s) { n++; fails.push(`焦点检查：找不到 ${label}`); continue; }
+      f.blur();
+      const before = sig(s);
+      f.focus();
+      // 强制一次样式刷新
+      void s.offsetHeight;
+      const after = sig(s);
+      f.blur();
+      void s.offsetHeight;
+      checkTrue(`${label} 聚焦时外观有变化`, before !== after,
+        `聚焦前后样式完全相同（${before.slice(0, 40)}）`);
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;
+  window.__auditStage = "done";
+  if (killAnim.parentNode) killAnim.parentNode.removeChild(killAnim);
+
   // 挂到 window 上，方便自动化读取（人工看控制台就够了）
   window.__cobaltAudit = { pass: n - fails.length, total: n, fails, summary };
   console.log(summary);

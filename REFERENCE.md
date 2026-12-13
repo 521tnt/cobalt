@@ -161,6 +161,9 @@
 
 ### `.cb-searchbox`
 
+子元素：`.cb-taginput`
+状态：focus
+
 ```html
 <div class="cb-searchbox">
   <span class="fluent-icon">&#xE721;</span>
@@ -181,6 +184,7 @@
 ### `.cb-taginput`
 
 子元素：`.cb-title`
+状态：focus
 
 ```html
 <div class="cb-taginput">
@@ -420,8 +424,8 @@
 ### `.cb-list-item`
 
 变体：`.cb-list-item--dragging` `.cb-list-item--placeholder`
-子元素：`.cb-meta` `.cb-name`
-状态：hover / selected
+子元素：`.cb-meta` `.cb-name` `.cb-nav-item`
+状态：focus / hover / selected
 
 ```html
 <div class="cb-list-item" aria-selected="true">
@@ -813,7 +817,7 @@
 ### `.cb-menu-item`
 
 子元素：`.cb-accelerator`
-状态：hover
+状态：focus / hover
 
 ```html
 <div class="cb-menu-item">
@@ -843,7 +847,7 @@
 ### `.cb-nav-item`
 
 子元素：`.cb-count`
-状态：hover / selected
+状态：focus / hover / selected
 
 ```html
 <a class="cb-nav-item" aria-selected="true">
@@ -880,7 +884,7 @@
 ### `.cb-palette`
 
 子元素：`.cb-accelerator` `.cb-foot` `.cb-palette-group` `.cb-palette-item` `.cb-palette-results` `.cb-search`
-状态：selected
+状态：focus / selected
 
 ```html
 <div class="cb-palette">
@@ -908,7 +912,7 @@
 
 ### `.cb-palette-item`
 
-状态：selected
+状态：focus / selected
 
 ```html
 <div class="cb-palette-item" aria-selected="true">
@@ -941,7 +945,7 @@
 ### `.cb-segmented`
 
 变体：`.cb-segmented--block` `.cb-segmented--icons` `.cb-segmented--sm`
-状态：disabled / focus / selected
+状态：disabled / focus / hover / selected
 
 ```html
 <div class="cb-segmented">
@@ -952,8 +956,8 @@
 
 ### `.cb-tab`
 
-子元素：`.cb-close`
-状态：hover / selected
+子元素：`.cb-close` `.cb-menu-item` `.cb-palette-item`
+状态：focus / hover / selected
 
 ```html
 <button class="cb-tab" aria-selected="true">概览 <span class="cb-close">&#xE711;</span></button>
@@ -1340,6 +1344,8 @@
 ```
 
 ### `.cb-search`
+
+状态：focus
 
 ```html
 <div class="cb-search">

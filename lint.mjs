@@ -506,12 +506,52 @@ function isColorExempt(file) {
   return COLOR_EXEMPT.some(re => re.test(file));
 }
 
+/* ==========================================================================
+   注释剥离
+   --------------------------------------------------------------------------
+   规则拿到的是**去掉注释后**的行。
+
+   起因：我在 CSS 里写了这么一句注释解释设计意图 ——
+       /* 容器型输入：内部 input 是 outline:none，焦点环必须由容器提供 * /
+   lint 把注释里的 "outline:none" 当成了真声明，报了两个假违规。
+
+   同类问题之前出现过一次：CSS 注释里的 `.cb-skel-*` 被当成真实类名。
+
+   **注释是写给人看的，不应该触发任何规则。**
+   ========================================================================== */
+function stripComments(lines) {
+  const out = [];
+  let inBlock = false;
+  for (const line of lines) {
+    let s = "";
+    let i = 0;
+    while (i < line.length) {
+      if (inBlock) {
+        const e = line.indexOf("*/", i);
+        if (e === -1) { i = line.length; break; }
+        i = e + 2;
+        inBlock = false;
+      } else {
+        const b = line.indexOf("/*", i);
+        if (b === -1) { s += line.slice(i); i = line.length; break; }
+        s += line.slice(i, b);
+        i = b + 2;
+        inBlock = true;
+      }
+    }
+    out.push(s);
+  }
+  return out;
+}
+
 function lintFile(file) {
   const raw = readFileSync(file, 'utf8');
   const lines = raw.split(/\r?\n/);
+  // 规则看剥离注释后的内容；忽略指令本身写在注释里，所以 ignore 用原始行
+  const code = stripComments(lines);
   const issues = [];
   const colorExempt = isColorExempt(file);
-  const blocks = computeBlockContext(lines);
+  const blocks = computeBlockContext(code);
   const ignore = buildIgnoreMap(lines);
 
   // 逐行规则
@@ -522,10 +562,10 @@ function lintFile(file) {
 
     for (let i = 0; i < lines.length; i++) {
       if (isIgnored(ignore, i, rule.id)) continue;
-      const line = lines[i];
+      const line = code[i];
       let hit;
       try {
-        hit = rule.test(line, { lines, index: i, file, block: blocks[i] });
+        hit = rule.test(line, { lines: code, index: i, file, block: blocks[i] });
       } catch { hit = null; }
       if (hit) {
         issues.push({

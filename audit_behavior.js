@@ -42,9 +42,9 @@
         }));
       const fire = (t) => zone.dispatchEvent(new Event(t, { bubbles: true, cancelable: true }));
       zone.classList.remove('cb-dropzone--active');
-      fire('dragenter'); await sleep(20);
+      fire('dragenter'); await Promise.resolve();
       eq('拖入时高亮', zone.classList.contains('cb-dropzone--active'), true);
-      fire('dragleave'); await sleep(20);
+      fire('dragleave'); await Promise.resolve();
       eq('拖离时取消高亮', zone.classList.contains('cb-dropzone--active'), false);
     }
   }
@@ -112,25 +112,25 @@
       const src = items()[2];
       const dst = items()[0];
       src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
-      await sleep(30);
+      await Promise.resolve();
       eq('拖动中有 dragging 类', src.classList.contains('cb-list-item--dragging'), true);
 
       const rect = dst.getBoundingClientRect();
       dst.dispatchEvent(new DragEvent('dragover', {
         bubbles: true, cancelable: true, dataTransfer: dt, clientY: rect.top + 2,
       }));
-      await sleep(30);
+      await Promise.resolve();
       const after = names();
       eq('拖到第一项上沿 → 排到它前面', after[0], before[2]);
 
       src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
-      await sleep(30);
+      await Promise.resolve();
       eq('松手后清除 dragging 类', src.classList.contains('cb-list-item--dragging'), false);
 
       // 还原顺序，方便重复运行
       const now = items();
       list.insertBefore(now[0], null);
-      await sleep(20);
+      await Promise.resolve();
       eq('顺序可还原', names().sort().join(','), before.slice().sort().join(','));
     }
   }
@@ -155,7 +155,7 @@
         tabs.find((t) => t.getAttribute('aria-selected') === 'true').focus();
         const want = idx(k);
         g.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-        await sleep(20);
+        await Promise.resolve();
         eq(`方向键 ${k} 选中正确`, state(), tabs.map((_, i) => i === want ? 'S' : '-').join(''));
         eq(`方向键 ${k} 焦点跟随`, document.activeElement, tabs[want]);
       };
@@ -173,7 +173,7 @@
       // 焦点环可见
       const focused = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
       focused.focus();
-      await sleep(20);
+      await Promise.resolve();
       const ring = getComputedStyle(focused).boxShadow;
       eq('焦点环可见', ring !== 'none' && ring.length > 10, true);
 
