@@ -30,8 +30,8 @@ ROOT = Path(__file__).resolve().parent
 PLATFORMS = ROOT / "platform"
 DIST = ROOT / "dist"
 
-core = json.loads((ROOT / "core.json").read_text(encoding="utf-8"))
-NAMES = json.loads((ROOT / "names.json").read_text(encoding="utf-8"))
+core = json.loads((ROOT / "core.json").read_text(encoding="utf-8-sig"))
+NAMES = json.loads((ROOT / "names.json").read_text(encoding="utf-8-sig"))
 
 
 def css_var(name: str) -> str:
@@ -107,7 +107,7 @@ def load_platform(name: str) -> dict:
     p = PLATFORMS / f"{name}.json"
     if not p.exists():
         raise SystemExit(f"未知平台: {name}（{PLATFORMS} 下没有 {name}.json）")
-    return json.loads(p.read_text(encoding="utf-8"))
+    return json.loads(p.read_text(encoding="utf-8-sig"))
 
 
 def flatten_colors(mode: str) -> dict:
@@ -648,7 +648,7 @@ def main():
     if "--list" in sys.argv:
         print("可用平台：")
         for p in sorted(PLATFORMS.glob("*.json")):
-            plat = json.loads(p.read_text(encoding="utf-8"))
+            plat = json.loads(p.read_text(encoding="utf-8-sig"))
             mark = "有生成器" if p.stem in ADAPTERS else "仅声明"
             print(f"  {p.stem:12s} {mark:8s} {plat.get('$name', '')}")
         return 0
@@ -657,7 +657,7 @@ def main():
         print("校验平台声明：\n")
         all_errs = []
         for p in sorted(PLATFORMS.glob("*.json")):
-            plat = json.loads(p.read_text(encoding="utf-8"))
+            plat = json.loads(p.read_text(encoding="utf-8-sig"))
             errs = validate_platform(p.stem, plat)
             all_errs.extend(errs)
             status = "✗" if errs else "✓"

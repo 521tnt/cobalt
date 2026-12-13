@@ -28,8 +28,8 @@ SNAPSHOT = ROOT / "api.snapshot.json"
 
 def collect() -> dict:
     """从产物里提取公共 API。"""
-    comp = (ROOT / "components.css").read_text(encoding="utf-8")
-    toks = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    comp = (ROOT / "components.css").read_text(encoding="utf-8-sig")
+    toks = (ROOT / "tokens.css").read_text(encoding="utf-8-sig")
 
     comp_nc = re.sub(r"/\*.*?\*/", "", comp, flags=re.S)
 
@@ -50,7 +50,7 @@ def collect() -> dict:
             "改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG"
         ),
         "version": __import__("json").loads(
-            (ROOT / "tokens.json").read_text(encoding="utf-8"))["$version"],
+            (ROOT / "tokens.json").read_text(encoding="utf-8-sig"))["$version"],
         "cssVariables": variables,
         "baseClasses": base_classes,
         "variants": variants,
@@ -79,7 +79,7 @@ def check() -> tuple:
     if not SNAPSHOT.exists():
         return False, ["api.snapshot.json 不存在 —— 运行 python cobalt.py api --update"]
 
-    old = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    old = json.loads(SNAPSHOT.read_text(encoding="utf-8-sig"))
     new = collect()
 
     diffs = []

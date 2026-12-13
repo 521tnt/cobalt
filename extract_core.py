@@ -32,7 +32,7 @@ try:
     if _used_local:
         print("  · 已叠加 cobalt-local/tokens.json")
 except ImportError:
-    tokens = json.loads((ROOT / "tokens.json").read_text(encoding="utf-8"))
+    tokens = json.loads((ROOT / "tokens.json").read_text(encoding="utf-8-sig"))
 
 
 def num(v):
@@ -108,7 +108,7 @@ def ms(v: str):
 
 # 命名真相在 names.json —— 显式映射，不做启发式推导。
 # （启发式会让 --accent-fill-default 变成 --accent-color-default，破坏已有样式表）
-NAMES = json.loads((ROOT / "names.json").read_text(encoding="utf-8"))
+NAMES = json.loads((ROOT / "names.json").read_text(encoding="utf-8-sig"))
 
 COLOR_GROUPS = {
     "accent": [
@@ -375,7 +375,7 @@ print(f"  动效模式:     {len(core['motion']['patterns'])} 个")
 print(f"  海拔层级:     {len(core['elevation']['levels'])} 级")
 
 # 检查：core.json 里不应出现平台字符串
-text = out.read_text(encoding="utf-8")
+text = out.read_text(encoding="utf-8-sig")
 bad = [s for s in ["var(--", "cubic-bezier(", "px\"", "backdrop-filter", "@media"] if s in text]
 if bad:
     print(f"\n✗ 内核里混入了平台概念: {bad}")

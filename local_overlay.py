@@ -51,7 +51,7 @@ def deep_merge(base, override):
 
 def load_tokens_with_local(root: Path) -> tuple:
     """返回 (合并后的 tokens, 是否用了本地覆盖)。"""
-    base = json.loads((root / "tokens.json").read_text(encoding="utf-8"))
+    base = json.loads((root / "tokens.json").read_text(encoding="utf-8-sig"))
     d = find_local_dir(root)
     if d is None:
         return base, False
@@ -59,7 +59,7 @@ def load_tokens_with_local(root: Path) -> tuple:
     if not p.exists():
         return base, False
     try:
-        local = json.loads(p.read_text(encoding="utf-8"))
+        local = json.loads(p.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError:
         return base, False
     return deep_merge(base, local), True

@@ -285,7 +285,7 @@ def load_tokens() -> dict:
         merged, _ = load_tokens_with_local(ROOT)
         return merged
     except ImportError:
-        return json.loads(TOKENS_JSON.read_text(encoding="utf-8"))
+        return json.loads(TOKENS_JSON.read_text(encoding="utf-8-sig"))
 
 
 def theme_block(t: dict, mode: str, indent: str = "  ") -> str:
@@ -936,7 +936,7 @@ def load_rules(root: Path):
     if not base_path.exists():
         return [], []
 
-    base = json.loads(base_path.read_text(encoding="utf-8"))
+    base = json.loads(base_path.read_text(encoding="utf-8-sig"))
     rules = {r["id"]: r for r in base.get("rules", [])}
     disabled = set()
 
@@ -951,7 +951,7 @@ def load_rules(root: Path):
         local_path = root / "cobalt-local" / "rules.json"
     if local_path is not None and local_path.exists():
         try:
-            local = json.loads(local_path.read_text(encoding="utf-8"))
+            local = json.loads(local_path.read_text(encoding="utf-8-sig"))
         except json.JSONDecodeError as e:
             print(f"! cobalt-local/rules.json 解析失败，已忽略: {e}", file=sys.stderr)
             local = {}
@@ -1244,7 +1244,7 @@ def cmd_check(t) -> int:
         print("! tokens.css 不存在（运行 python cobalt.py build 生成）")
         return 0
 
-    css = TOKENS_CSS.read_text(encoding="utf-8")
+    css = TOKENS_CSS.read_text(encoding="utf-8-sig")
     critical = [
         ("--accent-fill-default: " + t["light"]["accentFillColorDefault"], "亮色强调色"),
         ("--accent-text-primary: " + t["light"]["accentTextFillColorPrimary"], "亮色强调文字"),
@@ -1340,7 +1340,7 @@ def cmd_rules(args) -> int:
         origin = ""
         if has_local:
             try:
-                local = json.loads(local_path.read_text(encoding="utf-8"))
+                local = json.loads(local_path.read_text(encoding="utf-8-sig"))
                 ids = {x.get("id") for x in local.get("rules", [])}
                 if r["id"] in ids:
                     origin = " \033[32m(本地)\033[0m"
@@ -1438,7 +1438,7 @@ def cmd_test() -> int:
 
     print("\n2. 产物同步")
     if TOKENS_CSS.exists():
-        css = TOKENS_CSS.read_text(encoding="utf-8")
+        css = TOKENS_CSS.read_text(encoding="utf-8-sig")
         need = ["--accent-fill-default", "--text-fill-primary", "--focus-ring",
                 "--chip-height", "--density-page-padding", "--chart-1", "--corner-control"]
         missing = [n for n in need if n not in css]
@@ -1457,7 +1457,7 @@ def cmd_test() -> int:
     recipes = ROOT / "RECIPES.md"
     comp_file = ROOT / "components.css"
     if recipes.exists():
-        md = recipes.read_text(encoding="utf-8")
+        md = recipes.read_text(encoding="utf-8-sig")
         blocks = re.findall(r"```css\n(.*?)```", md, re.S)
         # RECIPES.md 现在只放 HTML/JS，不该再有 CSS 块（否则就是第二份组件样式）
         if blocks:
@@ -1544,7 +1544,7 @@ def cmd_test() -> int:
 
     print("\n7. 文档引用的 token 必须真实存在")
     if TOKENS_CSS.exists():
-        css = TOKENS_CSS.read_text(encoding="utf-8")
+        css = TOKENS_CSS.read_text(encoding="utf-8-sig")
         defined = set(re.findall(r"(--[\w-]+)\s*:", css))
         missing_refs = {}
         for d in ["RECIPES.md", "AI-CONTRACT.md", "SPEC.md",
@@ -1552,7 +1552,7 @@ def cmd_test() -> int:
             p = ROOT / d
             if not p.exists():
                 continue
-            for ref in set(re.findall(r"var\((--[\w-]+)\)", p.read_text(encoding="utf-8"))):
+            for ref in set(re.findall(r"var\((--[\w-]+)\)", p.read_text(encoding="utf-8-sig"))):
                 if ref not in defined:
                     missing_refs.setdefault(ref, set()).add(d)
         if missing_refs:
@@ -1595,7 +1595,7 @@ def cmd_test() -> int:
     for p in html_targets:
         if not p.exists():
             continue
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8-sig")
         for m in re.finditer(r'(?:href|src)\s*=\s*["\']([^"\']+)["\']', text):
             ref = m.group(1)
             if (re.match(r"^(https?:)?//", ref) or ref.startswith(("data:", "#", "mailto:"))):
@@ -1618,11 +1618,11 @@ def cmd_test() -> int:
         no("core.json / names.json 缺失")
     else:
         # 10a. core.json 必须与 tokens.json 同步
-        before = (ROOT / "core.json").read_text(encoding="utf-8")
+        before = (ROOT / "core.json").read_text(encoding="utf-8-sig")
         subprocess.run([sys.executable, "extract_core.py"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
-        after = (ROOT / "core.json").read_text(encoding="utf-8")
+        after = (ROOT / "core.json").read_text(encoding="utf-8-sig")
         if before == after:
             ok("core.json 与 tokens.json 同步")
         else:
@@ -1650,11 +1650,11 @@ def cmd_test() -> int:
             subprocess.run([sys.executable, "adapt.py", "web"], cwd=ROOT,
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace")
-            css = (ROOT / "tokens.css").read_text(encoding="utf-8")
+            css = (ROOT / "tokens.css").read_text(encoding="utf-8-sig")
             defined = _vars(css)
 
             # 每个 token 定义都必须能在 tokens.json 里找到来源（key 反查）
-            names = json.loads((ROOT / "names.json").read_text(encoding="utf-8"))
+            names = json.loads((ROOT / "names.json").read_text(encoding="utf-8-sig"))
             known = set(names["color"].values()) | set(names["size"].values()) | \
                 set(names["density"].values()) | set(names["typeRamp"].values())
             # 非颜色类 token 由代码直接拼出，不在 names 里，用白名单前缀排除
@@ -1686,7 +1686,7 @@ def cmd_test() -> int:
     if not umg.exists():
         ok("跳过（未生成 UMG 产物）")
     else:
-        u = json.loads(umg.read_text(encoding="utf-8"))
+        u = json.loads(umg.read_text(encoding="utf-8-sig"))
 
         # 11a. 色彩空间往返：Linear → sRGB 必须还原原始值
         def lin2srgb(c):
@@ -1804,7 +1804,7 @@ def cmd_test() -> int:
     required_pairs = [
         ("system-critical", "system-critical-hover", "system-critical-active"),
     ]
-    tok = json.loads(TOKENS_JSON.read_text(encoding="utf-8"))
+    tok = json.loads(TOKENS_JSON.read_text(encoding="utf-8-sig"))
     pair_errs = []
     for base, hov, act in required_pairs:
         for mode in ("light", "dark"):
@@ -1823,7 +1823,7 @@ def cmd_test() -> int:
 
     # tokens.css 里必须也能查到
     if TOKENS_CSS.exists():
-        css = TOKENS_CSS.read_text(encoding="utf-8")
+        css = TOKENS_CSS.read_text(encoding="utf-8-sig")
         miss = [n for n in ("--system-critical", "--system-critical-hover",
                             "--system-critical-active") if n not in css]
         if not miss:
@@ -1837,7 +1837,7 @@ def cmd_test() -> int:
         no("components.css 不存在",
            "这是核心产物 —— 没有它，用的人只能手写样式，AI 必然反复出错")
     else:
-        cc = comp.read_text(encoding="utf-8")
+        cc = comp.read_text(encoding="utf-8-sig")
         import re as _re2
         body = _re2.sub(r"/\*.*?\*/", "", cc, flags=_re2.S)
 
@@ -1849,7 +1849,7 @@ def cmd_test() -> int:
                f"{{={body.count('{')} }}={body.count('}')}")
 
         # 14b. 所有 var() 可解析
-        defined = set(_re.findall(r"(--[\w-]+)\s*:", TOKENS_CSS.read_text(encoding="utf-8")))
+        defined = set(_re.findall(r"(--[\w-]+)\s*:", TOKENS_CSS.read_text(encoding="utf-8-sig")))
         refs = set(_re.findall(r"var\((--[\w-]+)", cc))
         missv = sorted(refs - defined)
         if not missv:
@@ -1877,7 +1877,7 @@ def cmd_test() -> int:
         # 14e. 示例页必须真的只用组件
         ex = ROOT / "examples" / "monitor.html"
         if ex.exists():
-            extext = ex.read_text(encoding="utf-8")
+            extext = ex.read_text(encoding="utf-8-sig")
             if "components.css" in extext:
                 ok("示例页引用了 components.css")
             else:
@@ -1898,14 +1898,14 @@ def cmd_test() -> int:
     print("\n17. 版本号一致性")
     ver_file = ROOT / "VERSION"
     changelog = ROOT / "CHANGELOG.md"
-    tok_ver = json.loads(TOKENS_JSON.read_text(encoding="utf-8")).get("$version")
+    tok_ver = json.loads(TOKENS_JSON.read_text(encoding="utf-8-sig")).get("$version")
     if not ver_file.exists():
         no("VERSION 文件不存在")
     elif not changelog.exists():
         no("CHANGELOG.md 不存在")
     else:
-        v = ver_file.read_text(encoding="utf-8").strip()
-        cl = changelog.read_text(encoding="utf-8")
+        v = ver_file.read_text(encoding="utf-8-sig").strip()
+        cl = changelog.read_text(encoding="utf-8-sig")
         problems = []
         if v != tok_ver:
             problems.append(f"VERSION={v} 但 tokens.json $version={tok_ver}")
@@ -1913,7 +1913,7 @@ def cmd_test() -> int:
             problems.append(f"CHANGELOG.md 里没有 [ {v} ] 这一节")
         snap = ROOT / "api.snapshot.json"
         if snap.exists():
-            sv = json.loads(snap.read_text(encoding="utf-8")).get("version")
+            sv = json.loads(snap.read_text(encoding="utf-8-sig")).get("version")
             if sv != v:
                 problems.append(f"api.snapshot.json 版本={sv}，应为 {v}")
         if problems:
@@ -1926,7 +1926,7 @@ def cmd_test() -> int:
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     if r.returncode == 0:
-        snap = json.loads((ROOT / "api.snapshot.json").read_text(encoding="utf-8"))
+        snap = json.loads((ROOT / "api.snapshot.json").read_text(encoding="utf-8-sig"))
         c = snap["counts"]
         ok(f"API 快照一致（{c['cssVariables']} 变量 / "
            f"{c['baseClasses']} 基础类 / {c['variants']} 变体）")
