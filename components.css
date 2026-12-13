@@ -1344,7 +1344,12 @@ to { transform: rotate(360deg); }
 .cb-stack--loose { gap: var(--space-6); }
 
 /* 妯悜鎺掑垪 */
-.cb-row { display: flex; align-items: center; gap: var(--density-gap); }
+.cb-row {
+  display: flex;
+  align-items: center;
+  gap: var(--density-gap);
+  flex-wrap: wrap;
+}
 .cb-row--between { justify-content: space-between; }
 .cb-row--end { justify-content: flex-end; }
 

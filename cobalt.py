@@ -1085,6 +1085,41 @@ def get_component_classes(root: Path):
     return _COMPONENT_CLASSES
 
 
+def parse_css_rules(css: str) -> dict:
+    """把 CSS 解析成 {selector: {property: value}}。
+
+    只用于比较两个文件的「实质内容」，忽略顺序和空白。
+    """
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out = {}
+    i, n = 0, len(css)
+    while i < n:
+        brace = css.find("{", i)
+        if brace == -1:
+            break
+        sel = css[i:brace].strip()
+        depth, j = 1, brace + 1
+        while j < n and depth:
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+            j += 1
+        body = css[brace + 1:j - 1]
+        if sel and not sel.startswith("@"):
+            decls = {}
+            for d in body.split(";"):
+                if ":" not in d:
+                    continue
+                k, v = d.split(":", 1)
+                k, v = k.strip().lower(), v.strip()
+                if k:
+                    decls[k] = re.sub(r"\s+", " ", v)
+            out.setdefault(sel, {}).update(decls)
+        i = j
+    return out
+
+
 _RULES_CACHE = None
 
 
@@ -1928,6 +1963,42 @@ def cmd_test() -> int:
             else:
                 no(f"preview.html 落后于组件库（{len(stale)} 个类没展示）",
                    ", ".join(stale[:10]) + "  —— 新增组件时记得加进 preview.html")
+
+            # 14g. preview 与组件库的声明必须逐条一致
+            # preview.html 里有一份内联的组件样式（历史原因：components.css 从它提取而来）。
+            # 只要两边声明一致，就不存在「预览页展示的不是组件库实际样子」的问题。
+            # 这条检查把「两份实现」变成「同一份内容，两种写法」，漂移立刻被抓。
+            comp_rules = parse_css_rules(cc)
+            prev_rules = parse_css_rules(ptext)
+
+            def base(rules, prefixed):
+                out = {}
+                for sel, d in rules.items():
+                    s = sel.strip()
+                    if not re.fullmatch(r"\.[\w-]+", s):
+                        continue
+                    nm = s[1:]
+                    if prefixed:
+                        if not nm.startswith("cb-"):
+                            continue
+                        nm = nm[3:]
+                    out[nm] = d
+                return out
+
+            cb = base(comp_rules, True)
+            pb = base(prev_rules, False)
+            common = sorted(set(cb) & set(pb))
+            mismatch = []
+            for nm in common:
+                a, b = cb[nm], pb[nm]
+                for k in set(a) | set(b):
+                    if a.get(k) != b.get(k):
+                        mismatch.append(f".{nm} 的 {k}")
+            if not mismatch:
+                ok(f"preview 与组件库声明逐条一致（{len(common)} 个类）")
+            else:
+                no(f"preview 与组件库有 {len(mismatch)} 处声明不一致",
+                   ", ".join(mismatch[:8]) + "  —— 改了组件库要同步 preview.html")
 
     print("\n17. 版本号一致性")
     ver_file = ROOT / "VERSION"
