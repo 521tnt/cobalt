@@ -324,6 +324,29 @@ def main():
           ""]
 
     order = [g for g, _ in GROUPS] + ["其它"]
+
+    # ---- 索引 ----
+    # 2130 行、143 个组件，没有索引就只能靠 Ctrl+F。
+    # 每个分组一行，链接到各基础类的标题（GitHub 的锚点会去掉反引号和点）。
+    md.append("## 索引")
+    md.append("")
+    for group in order:
+        items = by_group.get(group)
+        if not items:
+            continue
+        links = [f"[`{b}`](#{b})" for b in sorted(items)]
+        # 一行最多放 ~100 字符，长分组折行并缩进 —— 原始 markdown 也要能读
+        line = f"**{group}** — "
+        for k, lk in enumerate(links):
+            piece = lk + (" · " if k < len(links) - 1 else "")
+            if len(line) + len(piece) > 100 and line.strip():
+                md.append(line.rstrip())
+                line = "  " + piece
+            else:
+                line += piece
+        md.append(line.rstrip())
+        md.append("")
+
     for group in order:
         items = by_group.get(group)
         if not items:

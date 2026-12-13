@@ -3035,6 +3035,22 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("35. REFERENCE.md 索引里的每个链接都必须有对应标题")
+    # 索引是自动生成的，锚点也是。类名改了、分组挪了，锚点就可能对不上 ——
+    # 而点进去发现跳到文件开头，是最容易被忽略的坏链接。
+    _ref = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+    _idx = re.search(r"(?s)## 索引\n(.*?)\n## ", _ref)
+    if not _idx:
+        no("REFERENCE.md 里没有索引章节", "运行 python cobalt.py ref")
+    else:
+        _links = re.findall(r"\]\(#([\w-]+)\)", _idx.group(1))
+        _heads = set(re.findall(r"(?m)^### `\.([\w-]+)`", _ref))
+        _dead = [s for s in _links if s not in _heads]
+        if _dead:
+            no(f"索引里 {len(_dead)} 个链接没有对应标题", ", ".join(_dead[:5]))
+        else:
+            ok(f"索引 {len(_links)} 个链接全部指向真实标题")
+
     # ---- 文档里的「N 项」必须等于实际项数 ----
     # 这个数字历史上改过 37 → 40 → 41 → 36 → 55 → 56，每次都是人手更新漏了。
     # 它不是检查项本身的一部分（不计入 passed），只在最后对账。
