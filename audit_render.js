@@ -18,6 +18,9 @@
   const root = document.documentElement;
   const fails = [];
   const skips = [];
+  // 页面里没有这个组件 → 跳过，不算失败。
+  // 这样同一个脚本可以拿去测任何用了 Cobalt 的页面，而不只是 preview.html。
+  const skip = (name) => { skips.push(name); };
   let n = 0;
   window.__auditStage = "start";
   window.__auditStart = Date.now();
@@ -81,11 +84,16 @@
   }
   root.dataset.density = 'default';
   void root.offsetHeight;;
+  let densityChecked = 0;
   SEL.forEach((s, i) => {
+    // 页面里没有这个组件就跳过 —— 否则 NaN 比较恒为 false，报一堆假失败
+    if (Number.isNaN(H.default[i])) { skip(`${s}（页面里没有）`); return; }
+    densityChecked++;
     checkTrue(`密度递增 ${s}`,
       H.compact[i] < H.default[i] && H.default[i] < H.spacious[i],
       `${H.compact[i]}/${H.default[i]}/${H.spacious[i]}`);
   });
+  if (!densityChecked) skip('密度递增（页面上没有任何会随密度变化的控件）');
 
   window.__auditStage = "2";
   // ---------- 2. 对比度：用浏览器实际渲染色 ----------
@@ -98,7 +106,7 @@
       ['危险按钮', document.querySelector('.cb-btn--danger'), 4.5],
     ];
     for (const [label, el, need] of pairs) {
-      if (!el) { fails.push(`${label} 元素不存在`); n++; continue; }
+      if (!el) { skip(`[${theme}] ${label}（页面里没有）`); continue; }
       const s = getComputedStyle(el);
       n++;
       const r = ratio(s.color, s.backgroundColor);
@@ -123,16 +131,28 @@
 
   window.__auditStage = "4";
   // ---------- 4. 组件静态属性 ----------
-  check('日历宽度', cs('.cb-calendar', 'width'), '296px');
-  check('拖放区边框', cs('.cb-dropzone', 'borderTopStyle'), 'dashed');
-  check('面包屑当前项字重', cs('.cb-breadcrumb-item--current', 'fontWeight'), '600');
-  check('面包屑普通项字重', cs('.cb-breadcrumb-item', 'fontWeight'), '400');
-  check('分段控件圆角', cs('.cb-segmented', 'borderRadius'), '4px');
+  // 每条都先看页面里有没有。缺了就跳过 —— 「没装」和「装错了」是两件事。
+  const STATIC_CHECKS = [
+    ['日历宽度', '.cb-calendar', 'width', '296px'],
+    ['拖放区边框', '.cb-dropzone', 'borderTopStyle', 'dashed'],
+    ['面包屑当前项字重', '.cb-breadcrumb-item--current', 'fontWeight', '600'],
+    ['面包屑普通项字重', '.cb-breadcrumb-item', 'fontWeight', '400'],
+    ['分段控件圆角', '.cb-segmented', 'borderRadius', '4px'],
+  ];
+  for (const [label, sel, prop, want] of STATIC_CHECKS) {
+    const el = document.querySelector(sel);
+    if (!el) { skip(`${label}（页面里没有）`); continue; }
+    check(label, getComputedStyle(el)[prop], want);
+  }
 
   // 分段控件变体：sm 更矮、block 满宽、icons 方形
-  const segH = px(cs('.cb-segmented button', 'height'));
-  const segSmH = px(cs('.cb-segmented--sm button', 'height'));
-  checkTrue('分段控件 sm 更矮', segSmH < segH, `${segSmH} vs ${segH}`);
+  if (document.querySelector('.cb-segmented button') && document.querySelector('.cb-segmented--sm button')) {
+    const segH = px(cs('.cb-segmented button', 'height'));
+    const segSmH = px(cs('.cb-segmented--sm button', 'height'));
+    checkTrue('分段控件 sm 更矮', segSmH < segH, `${segSmH} vs ${segH}`);
+  } else {
+    skip('分段控件 sm 变体（页面里没有）');
+  }
 
   const blockW = document.querySelector('.cb-segmented--block');
   if (blockW) {
@@ -153,14 +173,16 @@
     if (Math.abs(r.width - r.height) > 2) {
       fails.push(`分段控件 icons 非方形: ${r.width}×${r.height}`);
     }
+  } else {
+    skip('分段控件 icons 变体（页面里没有）');
   }
 
   // 输入框错误态：底边应当是错误色。
   // 注意不要断言宽度：1px 边框在 125% 显示缩放下会被浏览器对齐成 0.8 CSS px
   // （1 设备像素），高度不受影响但边框会。绝对像素断言跨 DPR 不可靠。
-  n++;
   const errBox = document.querySelector('.cb-textbox--error');
   if (errBox) {
+    n++;
     const eb = getComputedStyle(errBox).borderBottomColor;
     const crit = getComputedStyle(root).getPropertyValue('--system-critical').trim();
     // 两边格式不同：computed 给 rgb()，变量给 #hex。统一成无空格的 rgb 再比。
@@ -176,17 +198,21 @@
     if (toRgb(eb) !== toRgb(crit)) {
       fails.push(`错误输入框底边颜色 ${eb}，期望 ${crit}`);
     }
+  } else {
+    skip('错误态输入框（页面里没有）');
   }
 
   // 选中指示条：列表项选中时左边缘应有强调色胶囊
-  n++;
   const selItem = document.querySelector('.cb-list-item[aria-selected="true"]');
   if (selItem) {
+    n++;
     const before = getComputedStyle(selItem, '::before');
     const w = px(before.width);
     if (!before.content || before.content === 'none' || !(w > 0)) {
       fails.push('列表项选中态没有左侧指示条');
     }
+  } else {
+    skip('列表项选中态（页面里没有）');
   }
 
   // ---------- 恢复默认 ----------
@@ -226,7 +252,7 @@
     } else for (const [focusSel, styleSel, label] of pairs) {
       const f = document.querySelector(focusSel);
       const s = document.querySelector(styleSel);
-      if (!f || !s) { n++; fails.push(`焦点检查：找不到 ${label}`); continue; }
+      if (!f || !s) { skip(`${label}（页面里没有）`); continue; }
       f.blur();
       const before = sig(s);
       f.focus();
@@ -251,4 +277,10 @@
   window.__cobaltAudit = { pass: n - fails.length, total: n, fails, skips, summary };
   console.log(summary);
   return summary;
-})();
+})().catch((err) => {
+  // 兜底：某节抛异常时也要留下结果，而不是让调用方永远等一个不来的 Promise
+  const msg = `审计中断：${err && err.message ? err.message : err}`;
+  window.__cobaltAudit = { pass: 0, total: 0, fails: [msg], skips: [], summary: msg };
+  console.log(msg);
+  return msg;
+});
