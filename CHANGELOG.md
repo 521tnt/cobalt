@@ -13,6 +13,59 @@
 
 ---
 
+## [2.0.0] — 2026-12-13
+
+**BREAKING** —— 清理公共 API。
+
+1.0.0 发布后检查发现两处问题，趁还没有下游依赖时修正：
+
+1. **6 个演示类混进了组件库**。它们本来是 `preview.html` 的页面装饰（字体规格表、色板网格、
+   预览页外壳），在从预览页提取组件库时被一并带了出来。
+2. **13 个子元素类名过短**（`cb-t` / `cb-d` / `cb-m` / `cb-s` …）。
+   这些类要写在用户的 HTML 里，`<span class="t">` 这种名字既不可读也容易撞车。
+
+按本仓库的版本规则（重命名/删除公共类名 = MAJOR），这次是 2.0.0。
+
+### 迁移表
+
+| 1.0.0 | 2.0.0 | 用途 |
+|---|---|---|
+| `cb-t` | `cb-title` | 空态/信息条/Toast/标签输入/时间线的标题 |
+| `cb-d` | `cb-caption` | 说明文字 |
+| `cb-m` | `cb-message` | 消息正文 |
+| `cb-s` | `cb-chart-label` | 图表头的小标签 |
+| `cb-cnt` | `cb-tree-count` | 树节点计数 |
+| `cb-grp` | `cb-palette-group` | 命令面板分组 |
+| `cb-pi` | `cb-palette-item` | 命令面板条目 |
+| `cb-act` | `cb-toast-action` | Toast 操作按钮 |
+| `cb-accel` | `cb-accelerator` | 快捷键提示 |
+| `cb-chev` | `cb-tree-chevron` | 树展开箭头 |
+| `cb-results` | `cb-palette-results` | 命令面板结果区 |
+| `cb-time` | `cb-timeline-time` | 时间线时间戳 |
+| `cb-is-focused` | `cb-textbox--focused` | 强制聚焦态（改用变体命名） |
+
+### 已删除
+
+| 1.0.0 | 说明 |
+|---|---|
+| `cb-spec-row` | 字体规格行 —— 预览页的演示元素 |
+| `cb-spec-key` | 同上 |
+| `cb-swatches` | 色板网格 —— 预览页的演示元素 |
+| `cb-sw` | 单个色块 —— 同上 |
+| `cb-chip-c` | 色块内部的方块 —— 只服务于上面那个演示 |
+| `cb-shell` | 预览页外壳 |
+| `cb-sub-h` | 预览页小节标题 |
+
+> 如果你在 1.0.0 的几小时内克隆过，全局替换上表左列即可。
+
+### 同时修复
+
+- `.cb-row` 缺少 `flex-wrap: wrap`（预览页有，组件库漏了）
+- `.cb-page-title` 缺少显式 `color`
+- `preview.html` 与 `components.css` 的 82 个同名类声明现已逐条一致
+
+---
+
 ## [1.0.0] — 2026-12-13
 
 首个可用版本。

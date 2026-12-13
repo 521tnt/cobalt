@@ -179,7 +179,7 @@ body { min-height: 100vh; }
 }
 .textbox::placeholder { color: var(--text-fill-secondary); }
 .textbox:hover { background: var(--control-fill-secondary); }
-.textbox:focus, .textbox.is-focused {
+.textbox:focus, .textbox.textbox--focused {
   outline: none;
   background: var(--control-fill-input-active);
   border-bottom-color: var(--accent-fill-default);
@@ -305,10 +305,10 @@ body { min-height: 100vh; }
   border: 1px solid var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-secondary);
   border-radius: var(--corner-control); }
-.taginput .t { display: inline-flex; align-items: center; gap: 4px; height: 24px;
+.taginput .title { display: inline-flex; align-items: center; gap: 4px; height: 24px;
   padding: 0 6px 0 8px; border-radius: var(--corner-control);
   background: var(--subtle-fill-secondary); font-size: var(--font-size-caption); }
-.taginput .t .fluent-icon { font-size: 10px; color: var(--text-fill-secondary); cursor: pointer; }
+.taginput .title .fluent-icon { font-size: 10px; color: var(--text-fill-secondary); cursor: pointer; }
 .taginput input {
   /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .taginput:focus-within 提供 */
   flex: 1; min-width: 80px; border: 0; background: transparent; outline: none;
@@ -372,11 +372,11 @@ body { min-height: 100vh; }
 .tree-item[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 50%;
   transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--accent-fill-default); }
-.tree-item .chev { font-family: var(--font-family-icon); font-size: 8px;
+.tree-item .tree-chevron { font-family: var(--font-family-icon); font-size: 8px;
   color: var(--text-fill-secondary); width: 12px; text-align: center; }
 .tree-item .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); }
 .tree-item .lbl { flex: 1; }
-.tree-item .cnt { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+.tree-item .tree-count { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .tree-indent-1 { padding-left: 28px; }
 .tree-indent-2 { padding-left: 48px; }
 
@@ -430,8 +430,8 @@ body { min-height: 100vh; }
   padding: 12px 16px; border-radius: var(--corner-control); border: 1px solid; }
 .infobar .fluent-icon { font-size: 16px; margin-top: 2px; flex: none; }
 .infobar .body { flex: 1; min-width: 0; }
-.infobar .t { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.infobar .m { font-size: var(--font-size-body); margin-top: 2px; }
+.infobar .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.infobar .message { font-size: var(--font-size-body); margin-top: 2px; }
 .infobar .close { font-family: var(--font-family-icon); font-size: 10px; border: 0;
   background: transparent; color: var(--text-fill-primary); width: 24px; height: 24px;
   border-radius: var(--corner-control); cursor: pointer; flex: none; }
@@ -453,9 +453,9 @@ body { min-height: 100vh; }
   padding: 12px 16px; }
 .toast--ok { border-left-color: var(--system-success); }
 .toast--err { border-left-color: var(--system-critical); }
-.toast .t { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.toast .m { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-top: 2px; }
-.toast .act { font-size: var(--font-size-caption); color: var(--accent-text-primary);
+.toast .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.toast .message { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-top: 2px; }
+.toast .toast-action { font-size: var(--font-size-caption); color: var(--accent-text-primary);
   background: none; border: 0; cursor: pointer; padding: 0; margin-top: 6px; font-family: inherit; }
 
 /* 进度 */
@@ -481,8 +481,8 @@ body { min-height: 100vh; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   padding: var(--space-12) var(--space-5); text-align: center; }
 .empty .fluent-icon { font-size: 32px; color: var(--text-fill-tertiary); margin-bottom: var(--space-2); }
-.empty .t { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.empty .d { font-size: var(--font-size-body); color: var(--text-fill-secondary);
+.empty .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.empty .caption { font-size: var(--font-size-body); color: var(--text-fill-secondary);
   max-width: 400px; line-height: var(--line-height-body); }
 .empty .btn { margin-top: var(--space-2); }
 
@@ -507,7 +507,7 @@ body { min-height: 100vh; }
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body); }
 .menu-item:hover { background: var(--subtle-fill-secondary); }
 .menu-item .fluent-icon { font-size: 16px; }
-.menu-item .accel { margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+.menu-item .accelerator { margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--divider-stroke-default); }
 
 .tooltip { display: inline-block; padding: 8px 12px; max-width: 320px;
@@ -561,16 +561,16 @@ body { min-height: 100vh; }
   /* cobalt-ignore-next-line no-outline-none-without-focus-ring -- 焦点环由 .palette .search:focus-within 提供 */
   flex: 1; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: 18px; color: var(--text-fill-primary); }
-.palette .results { max-height: 300px; overflow-y: auto; padding: var(--space-1); }
-.palette .grp { padding: 8px 12px 4px; font-size: var(--font-size-caption);
+.palette .palette-results { max-height: 300px; overflow-y: auto; padding: var(--space-1); }
+.palette .palette-group { padding: 8px 12px 4px; font-size: var(--font-size-caption);
   color: var(--text-fill-secondary); }
-.palette .pi { height: 40px; display: flex; align-items: center; gap: var(--space-3);
+.palette .palette-item { height: 40px; display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body); }
-.palette .pi .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); }
-.palette .pi[aria-selected="true"] { background: var(--subtle-fill-secondary); }
-.palette .pi .accel { margin-left: auto; font-size: var(--font-size-caption);
+.palette .palette-item .fluent-icon { font-size: 16px; color: var(--text-fill-secondary); }
+.palette .palette-item[aria-selected="true"] { background: var(--subtle-fill-secondary); }
+.palette .palette-item .accelerator { margin-left: auto; font-size: var(--font-size-caption);
   color: var(--text-fill-secondary); font-family: var(--font-family-mono); }
-.palette .pi mark { background: none; color: var(--text-fill-primary); font-weight: var(--font-weight-semibold); }
+.palette .palette-item mark { background: none; color: var(--text-fill-primary); font-weight: var(--font-weight-semibold); }
 .palette .foot { height: 32px; display: flex; align-items: center; gap: var(--space-4);
   padding: 0 var(--space-4); border-top: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
@@ -609,9 +609,9 @@ body { min-height: 100vh; }
 .tl-item--done::before { background: var(--accent-fill-default); border-color: var(--accent-fill-default); }
 .tl-item--active::before { background: var(--accent-fill-default); border-color: var(--accent-fill-default);
   box-shadow: 0 0 0 4px var(--accent-fill-subtle); }
-.tl-item .t { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.tl-item .time { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-left: 8px; }
-.tl-item .d { font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px; }
+.tl-item .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.tl-item .timeline-time { font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-left: 8px; }
+.tl-item .caption { font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px; }
 
 /* Stat */
 .stat { min-width: 180px; }
@@ -629,8 +629,8 @@ body { min-height: 100vh; }
 /* 图表 */
 .chart-card { padding: var(--space-4); }
 .chart-head { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-4); }
-.chart-head .t { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.chart-head .s { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
+.chart-head .title { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.chart-head .chart-label { font-size: var(--font-size-caption); color: var(--text-fill-secondary); }
 .bars { display: flex; align-items: flex-end; gap: 12px; height: 140px;
   border-bottom: 1px solid var(--chart-axis); padding-left: 4px; }
 .bars .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
@@ -676,6 +676,8 @@ body { min-height: 100vh; }
 .sub-h { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: 10px; }
 .mb-5 { margin-bottom: var(--space-5); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
 </style>
 </head>
@@ -817,7 +819,7 @@ body { min-height: 100vh; }
         </div>
         <div class="field">
           <label>聚焦</label>
-          <input class="textbox is-focused" value="api-gateway">
+          <input class="textbox textbox--focused" value="api-gateway">
         </div>
         <div class="field">
           <label>错误</label>
@@ -857,8 +859,8 @@ body { min-height: 100vh; }
       <div class="row" style="margin-top:var(--space-2)">
         <div class="slider"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
         <div class="taginput">
-          <span class="t">production <span class="fluent-icon">&#xE711;</span></span>
-          <span class="t">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+          <span class="title">production <span class="fluent-icon">&#xE711;</span></span>
+          <span class="title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
           <input placeholder="添加标签…">
         </div>
       </div>
@@ -955,12 +957,12 @@ body { min-height: 100vh; }
       <p class="desc">每级缩进 16px · 展开箭头旋转 90° · 选中态与 ListView 一致</p>
       <div class="card">
         <div class="tree">
-          <div class="tree-item"><span class="chev">&#xE70D;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">services</span><span class="cnt">4</span></div>
-          <div class="tree-item tree-indent-1" aria-selected="true"><span class="chev">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">api-gateway</span></div>
-          <div class="tree-item tree-indent-2"><span class="chev" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">deployment.yaml</span></div>
-          <div class="tree-item tree-indent-2"><span class="chev" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">service.yaml</span></div>
-          <div class="tree-item tree-indent-1"><span class="chev">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">auth-service</span></div>
-          <div class="tree-item"><span class="chev">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">infra</span><span class="cnt">12</span></div>
+          <div class="tree-item"><span class="tree-chevron">&#xE70D;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">services</span><span class="tree-count">4</span></div>
+          <div class="tree-item tree-indent-1" aria-selected="true"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">api-gateway</span></div>
+          <div class="tree-item tree-indent-2"><span class="tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">deployment.yaml</span></div>
+          <div class="tree-item tree-indent-2"><span class="tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">service.yaml</span></div>
+          <div class="tree-item tree-indent-1"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="lbl">auth-service</span></div>
+          <div class="tree-item"><span class="tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="lbl">infra</span><span class="tree-count">12</span></div>
         </div>
       </div>
     </section>
@@ -1009,26 +1011,26 @@ body { min-height: 100vh; }
       <div style="display:flex;flex-direction:column;gap:var(--space-3)">
         <div class="infobar infobar--info">
           <span class="fluent-icon">&#xE946;</span>
-          <div class="body"><div class="t">有可用更新</div>
-            <div class="m">版本 1.4.0 已发布，包含 12 项修复。</div></div>
+          <div class="body"><div class="title">有可用更新</div>
+            <div class="message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
           <button class="close">&#xE711;</button>
         </div>
         <div class="infobar infobar--ok">
           <span class="fluent-icon">&#xE73E;</span>
-          <div class="body"><div class="t">部署成功</div>
-            <div class="m">api-gateway 已切换到 rev_8f3a91。</div></div>
+          <div class="body"><div class="title">部署成功</div>
+            <div class="message">api-gateway 已切换到 rev_8f3a91。</div></div>
           <button class="close">&#xE711;</button>
         </div>
         <div class="infobar infobar--warn">
           <span class="fluent-icon">&#xE7BA;</span>
-          <div class="body"><div class="t">配额接近上限</div>
-            <div class="m">本月已使用 87% 的构建分钟数。</div></div>
+          <div class="body"><div class="title">配额接近上限</div>
+            <div class="message">本月已使用 87% 的构建分钟数。</div></div>
           <button class="close">&#xE711;</button>
         </div>
         <div class="infobar infobar--err">
           <span class="fluent-icon">&#xE783;</span>
-          <div class="body"><div class="t">构建失败</div>
-            <div class="m">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
+          <div class="body"><div class="title">构建失败</div>
+            <div class="message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
           <button class="close">&#xE711;</button>
         </div>
       </div>
@@ -1040,18 +1042,18 @@ body { min-height: 100vh; }
       <p class="desc">左侧 3px 状态色竖条 · 亚克力底 · 最多同时 3 条 · 悬停暂停计时</p>
       <div class="row-lg">
         <div class="toast toast--ok">
-          <div><div class="t">部署成功</div>
-            <div class="m">api-gateway 已切换到 rev_8f3a91</div></div>
+          <div><div class="title">部署成功</div>
+            <div class="message">api-gateway 已切换到 rev_8f3a91</div></div>
         </div>
         <div class="toast toast--err">
-          <div><div class="t">构建失败</div>
-            <div class="m">search-indexer 在依赖安装阶段退出，退出码 1</div>
-            <button class="act">查看日志</button></div>
+          <div><div class="title">构建失败</div>
+            <div class="message">search-indexer 在依赖安装阶段退出，退出码 1</div>
+            <button class="toast-action">查看日志</button></div>
         </div>
         <div class="toast">
-          <div><div class="t">已删除 3 个部署</div>
-            <div class="m">这些记录将在 5 秒后永久删除</div>
-            <button class="act">撤销</button></div>
+          <div><div class="title">已删除 3 个部署</div>
+            <div class="message">这些记录将在 5 秒后永久删除</div>
+            <button class="toast-action">撤销</button></div>
         </div>
       </div>
     </section>
@@ -1111,16 +1113,16 @@ body { min-height: 100vh; }
         <div class="card">
           <div class="empty">
             <span class="fluent-icon">&#xE8FD;</span>
-            <div class="t">还没有部署记录</div>
-            <div class="d">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
+            <div class="title">还没有部署记录</div>
+            <div class="caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
             <button class="btn btn--accent">连接仓库</button>
           </div>
         </div>
         <div class="card">
           <div class="empty">
             <span class="fluent-icon">&#xE71C;</span>
-            <div class="t">没有匹配的结果</div>
-            <div class="d">当前筛选条件下没有部署记录。</div>
+            <div class="title">没有匹配的结果</div>
+            <div class="caption">当前筛选条件下没有部署记录。</div>
             <button class="btn">清除全部筛选</button>
           </div>
         </div>
@@ -1151,11 +1153,11 @@ body { min-height: 100vh; }
       <p class="desc">圆角 8 · 亚克力底 · Flyout 阴影（两段式）</p>
       <div class="row-lg">
         <div class="flyout">
-          <div class="menu-item"><span class="fluent-icon">&#xE8C8;</span>复制<span class="accel">Ctrl+C</span></div>
-          <div class="menu-item"><span class="fluent-icon">&#xE70F;</span>重命名<span class="accel">F2</span></div>
+          <div class="menu-item"><span class="fluent-icon">&#xE8C8;</span>复制<span class="accelerator">Ctrl+C</span></div>
+          <div class="menu-item"><span class="fluent-icon">&#xE70F;</span>重命名<span class="accelerator">F2</span></div>
           <div class="menu-item"><span class="fluent-icon">&#xE898;</span>导出</div>
           <div class="menu-sep"></div>
-          <div class="menu-item"><span class="fluent-icon">&#xE74D;</span>删除<span class="accel">Del</span></div>
+          <div class="menu-item"><span class="fluent-icon">&#xE74D;</span>删除<span class="accelerator">Del</span></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start">
           <div class="tooltip">部署完成后会自动切换流量，无需手动操作。</div>
@@ -1174,24 +1176,24 @@ body { min-height: 100vh; }
             <span class="fluent-icon">&#xE721;</span>
             <input value="deploy" readonly>
           </div>
-          <div class="results">
-            <div class="grp">命令</div>
-            <div class="pi" aria-selected="true">
+          <div class="palette-results">
+            <div class="palette-group">命令</div>
+            <div class="palette-item" aria-selected="true">
               <span class="fluent-icon">&#xE768;</span>
               <span><mark>Deploy</mark> 当前分支</span>
-              <span class="accel">Ctrl+D</span>
+              <span class="accelerator">Ctrl+D</span>
             </div>
-            <div class="pi">
+            <div class="palette-item">
               <span class="fluent-icon">&#xE72C;</span>
               <span>重新 <mark>deploy</mark> 上次修订</span>
-              <span class="accel">Ctrl+Shift+D</span>
+              <span class="accelerator">Ctrl+Shift+D</span>
             </div>
-            <div class="pi">
+            <div class="palette-item">
               <span class="fluent-icon">&#xE71A;</span>
               <span>取消进行中的 <mark>deploy</mark></span>
             </div>
-            <div class="grp">文件</div>
-            <div class="pi">
+            <div class="palette-group">文件</div>
+            <div class="palette-item">
               <span class="fluent-icon">&#xE8A5;</span>
               <span>services/api-gateway/<mark>deploy</mark>ment.yaml</span>
             </div>
@@ -1257,16 +1259,16 @@ body { min-height: 100vh; }
         <div class="card">
           <div class="timeline">
             <div class="tl-item tl-item--done">
-              <span class="t">构建完成</span><span class="time">3 分钟前</span>
-              <div class="d">耗时 1.24s，无警告</div>
+              <span class="title">构建完成</span><span class="timeline-time">3 分钟前</span>
+              <div class="caption">耗时 1.24s，无警告</div>
             </div>
             <div class="tl-item tl-item--active">
-              <span class="t">部署中</span><span class="time">刚刚</span>
-              <div class="d">正在切换到 rev_8f3a91</div>
+              <span class="title">部署中</span><span class="timeline-time">刚刚</span>
+              <div class="caption">正在切换到 rev_8f3a91</div>
             </div>
             <div class="tl-item">
-              <span class="t">健康检查</span>
-              <div class="d">等待部署完成</div>
+              <span class="title">健康检查</span>
+              <div class="caption">等待部署完成</div>
             </div>
           </div>
         </div>
@@ -1302,7 +1304,7 @@ body { min-height: 100vh; }
       <p class="desc">柱宽 ≤ 24 · 仅横向网格线 · 颜色非唯一区分手段</p>
       <div class="grid2">
         <div class="card chart-card">
-          <div class="chart-head"><span class="t">每日部署</span><span class="s">近 7 天</span></div>
+          <div class="chart-head"><span class="title">每日部署</span><span class="chart-label">近 7 天</span></div>
           <div class="bars">
             <div class="b"><div class="bar" style="height:45%"></div><div class="bl">一</div></div>
             <div class="b"><div class="bar" style="height:70%"></div><div class="bl">二</div></div>
@@ -1314,7 +1316,7 @@ body { min-height: 100vh; }
           </div>
         </div>
         <div class="card chart-card">
-          <div class="chart-head"><span class="t">请求量趋势</span><span class="s">近 30 天</span></div>
+          <div class="chart-head"><span class="title">请求量趋势</span><span class="chart-label">近 30 天</span></div>
           <svg width="100%" height="140" viewBox="0 0 400 140" preserveAspectRatio="none" style="display:block">
             <line x1="0" y1="35" x2="400" y2="35" stroke="var(--chart-grid)" stroke-width="1"></line>
             <line x1="0" y1="70" x2="400" y2="70" stroke="var(--chart-grid)" stroke-width="1"></line>
