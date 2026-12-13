@@ -3096,6 +3096,136 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("38. SPEC.md 的颜色表必须和 tokens.css 一致")
+    # 颜色写错最要命：文档说 #005FB8，实际产出 #0078D4，肉眼几乎分不出，
+    # 但品牌色就偏了。而且这里核对的是 tokens.css（用户真正拿到的东西），
+    # 不是 tokens.json 这个中间产物。
+    _tc38 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+
+    def _block38(sel):
+        """取出某个选择器块里的 变量 -> 值 映射。"""
+        i = _tc38.find(sel + " {")
+        if i == -1:
+            i = _tc38.find(sel + "{")
+        if i == -1:
+            return {}
+        j = _tc38.find("}", i)
+        out = {}
+        for _m in re.finditer(r"(--[\w-]+)\s*:\s*([^;]+);", _tc38[i:j]):
+            out[_m.group(1)] = _m.group(2).strip()
+        return out
+
+    _light38 = _block38(":root")
+    _dark38 = _block38('[data-theme="dark"]')
+
+    def _color38(s):
+        """把任何写法的颜色归一成 (r,g,b,a)，认不出来就返回原文。"""
+        s = (s or "").strip().strip("`").replace(" ", "")
+        _m = re.match(r"^#([0-9a-fA-F]{6})$", s)
+        if _m:
+            h = _m.group(1)
+            return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 1.0)
+        _m = re.match(r"^rgba?\(([^)]+)\)$", s, re.I)
+        if _m:
+            _parts = [p for p in _m.group(1).split(",") if p != ""]
+            if len(_parts) >= 3:
+                _r, _g, _b = (int(round(float(p))) for p in _parts[:3])
+                _a = float(_parts[3]) if len(_parts) > 3 else 1.0
+                return (_r, _g, _b, round(_a, 4))
+        return s
+
+    def _rows38(header):
+        _m = re.search(r"(?s)## " + re.escape(header) + r".*?(?=\n## |\Z)", _spec6)
+        if not _m:
+            return None
+        _rows = []
+        for _ln in _m.group(0).splitlines():
+            _ln = _ln.strip()
+            if not _ln.startswith("|"):
+                continue
+            _cells = [c.strip() for c in _ln.strip("|").split("|")]
+            if len(_cells) < 3:
+                continue
+            if set(_cells[0]) <= set("-: ") or "Token" in _cells[0] or _cells[0] == "语义":
+                continue
+            _nm = re.search(r"`([^`]+)`", _cells[0])
+            if not _nm:
+                continue
+            _rows.append((_nm.group(1), _cells[1], _cells[2], _cells[3] if len(_cells) > 3 else None))
+        return _rows
+
+    _bad38 = []
+    _n38 = 0
+    # §1.1 强调色、§1.2 文本：变量名 = "--" + 文档里的名字
+    for _hdr38 in ("1.1 强调色", "1.2 文本", "1.3 控件填充与描边", "1.4 卡片、层与背景"):
+        _rs = _rows38(_hdr38)
+        if _rs is None:
+            _bad38.append(f"{_hdr38}：SPEC 里找不到这一节")
+            continue
+        for _nm, _lt, _dk, _ in _rs:
+            _var = "--" + _nm
+            for _mode, _want, _pool in (("亮色", _lt, _light38), ("暗色", _dk, _dark38)):
+                _n38 += 1
+                if _var not in _pool:
+                    _bad38.append(f"{_hdr38} {_var}：tokens.css 里没有这个变量")
+                elif _color38(_want) != _color38(_pool[_var]):
+                    _bad38.append(f"{_hdr38} {_var} {_mode}：文档 {_want}，"
+                                  f"实际 {_pool[_var]}")
+
+    # §1.5 系统色：变量名 = "--system-" + 名字；第 4 列是「亮 / 暗」背景
+    _rs5 = _rows38("1.5 系统色")
+    if _rs5 is None:
+        _bad38.append("1.5 系统色：SPEC 里找不到这一节")
+    else:
+        for _nm, _lt, _dk, _bg in _rs5:
+            for _mode, _want, _pool in (("亮色", _lt, _light38), ("暗色", _dk, _dark38)):
+                _var = "--system-" + _nm
+                _n38 += 1
+                if _var not in _pool:
+                    _bad38.append(f"1.5 {_var}：tokens.css 里没有这个变量")
+                elif _color38(_want) != _color38(_pool[_var]):
+                    _bad38.append(f"1.5 {_var} {_mode}：文档 {_want}，实际 {_pool[_var]}")
+            if _bg and "—" not in _bg and "/" in _bg:
+                _bl, _bd = [x.strip() for x in _bg.split("/", 1)]
+                for _mode, _want, _pool in (("亮色", _bl, _light38), ("暗色", _bd, _dark38)):
+                    _var = "--system-" + _nm + "-background"
+                    _n38 += 1
+                    if _var not in _pool:
+                        _bad38.append(f"1.5 {_var}：tokens.css 里没有这个变量")
+                    elif _color38(_want) != _color38(_pool[_var]):
+                        _bad38.append(f"1.5 {_var} {_mode}：文档 {_want}，"
+                                      f"实际 {_pool[_var]}")
+
+    # §1.6 图表色板：第 1 列是序号，对应 --chart-N
+    _m16 = re.search(r"(?s)## 1\.6 图表色板.*?(?=\n## |\Z)", _spec6)
+    if not _m16:
+        _bad38.append("1.6 图表色板：SPEC 里找不到这一节")
+    else:
+        _seen16 = 0
+        for _ln in _m16.group(0).splitlines():
+            _ln = _ln.strip()
+            if not _ln.startswith("|"):
+                continue
+            _cells = [c.strip() for c in _ln.strip("|").split("|")]
+            if len(_cells) < 3 or not _cells[0].isdigit():
+                continue
+            _seen16 += 1
+            _var = "--chart-" + _cells[0]
+            for _mode, _want, _pool in (("亮色", _cells[1], _light38),
+                                        ("暗色", _cells[2], _dark38)):
+                _n38 += 1
+                if _var not in _pool:
+                    _bad38.append(f"1.6 {_var}：tokens.css 里没有这个变量")
+                elif _color38(_want) != _color38(_pool[_var]):
+                    _bad38.append(f"1.6 {_var} {_mode}：文档 {_want}，实际 {_pool[_var]}")
+        if _seen16 != 10:
+            _bad38.append(f"1.6 图表色板：应该有 10 行，实际 {_seen16} 行")
+
+    if _bad38:
+        no(f"{len(_bad38)} 处颜色对不上", "; ".join(_bad38[:4]))
+    else:
+        ok(f"§1.1–1.6 共 {_n38} 个颜色值与 tokens.css 完全一致")
+
     _section("37. 两个 linter（Python / Node）必须对同一份代码得出一致结论")
     # lint 有两套独立实现：cobalt.py lint（CI 用的是它）和 lint.mjs（交叉验证用）。
     # 规则各写一份 —— 改了其中一个忘了另一个，本地和 CI 就会给出不同答案。
