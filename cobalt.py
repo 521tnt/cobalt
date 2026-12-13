@@ -1984,10 +1984,48 @@ def cmd_test() -> int:
                 for _tok in _m.split():
                     if _tok.startswith("cb-") and _tok not in _lib2:
                         _bad.append(f"{_r.get('id', '?')}: html 里用了不存在的 .{_tok}")
+        # 配方里的 js 必须能通过语法检查 —— 抄过去跑不起来比没有更糟
+        _js_count = 0
+        _js_bad = []
+        _node = None
+        for _cand in ("node", "node.exe"):
+            try:
+                _r = subprocess.run([_cand, "--version"], capture_output=True,
+                                    text=True, encoding="utf-8", errors="replace")
+                if _r.returncode == 0:
+                    _node = _cand
+                    break
+            except Exception:
+                continue
+        if _node:
+            import tempfile as _tf4
+            for _r in _list:
+                if not _r.get("js"):
+                    continue
+                _js_count += 1
+                with _tf4.NamedTemporaryFile("w", suffix=".js", delete=False,
+                                             encoding="utf-8", newline="\n") as _f:
+                    _f.write(_r["js"])
+                    _tmpjs = _f.name
+                try:
+                    _chk = subprocess.run([_node, "--check", _tmpjs],
+                                          capture_output=True, text=True,
+                                          encoding="utf-8", errors="replace")
+                    if _chk.returncode != 0:
+                        _js_bad.append(f"{_r['id']}: {(_chk.stderr or '').strip()[:80]}")
+                finally:
+                    try:
+                        Path(_tmpjs).unlink()
+                    except OSError:
+                        pass
+        if _js_bad:
+            _bad.extend(_js_bad)
+
         if _bad:
             no(f"配方有 {len(_bad)} 处问题", "; ".join(_bad[:5]))
         else:
-            ok(f"{len(_list)} 个配方合法（类名都存在、都有规则说明）")
+            _extra = f"，{_js_count} 段 js 语法检查通过" if _js_count else ""
+            ok(f"{len(_list)} 个配方合法（类名都存在、都有规则说明{_extra}）")
 
     print("\n24. 文档里提到的类名必须真实存在")
     # RECIPES.md 曾经有 32 个类名在组件库里根本不存在 ——

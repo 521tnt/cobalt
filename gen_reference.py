@@ -378,6 +378,13 @@ def main():
             md.append(r["html"])
             md.append("```")
             md.append("")
+            if r.get("js"):
+                md.append("交互：")
+                md.append("")
+                md.append("```js")
+                md.append(r["js"])
+                md.append("```")
+                md.append("")
         manifest["recipes"] = [r["id"] for r in rec.get("recipes", [])]
 
     md_text = "\n".join(md) + "\n"

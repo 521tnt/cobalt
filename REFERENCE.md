@@ -1432,6 +1432,37 @@
 </div>
 ```
 
+交互：
+
+```js
+const grid = document.querySelector('.cb-datagrid');
+const bulk = grid.querySelector('.cb-bulkbar');
+const count = bulk.querySelector('span');
+
+function syncBulk() {
+  const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
+  // 没有选中项就整条隐藏，不要留一条空壳
+  bulk.hidden = n === 0;
+  count.textContent = `已选 ${n} 项`;
+}
+
+grid.addEventListener('change', (e) => {
+  if (e.target.type === 'checkbox') syncBulk();
+});
+
+// 「取消选择」
+bulk.querySelectorAll('.cb-btn').forEach((btn) => {
+  if (btn.textContent.trim() !== '取消选择') return;
+  btn.addEventListener('click', () => {
+    grid.querySelectorAll('tbody input[type=checkbox]')
+        .forEach((c) => { c.checked = false; });
+    syncBulk();
+  });
+});
+
+syncBulk();
+```
+
 ### 危险操作确认
 
 **什么时候用**：删除、回滚、覆盖这类不可撤销的操作
@@ -1456,6 +1487,20 @@
     <button class="cb-btn cb-btn--danger" disabled>删除项目</button>
   </div>
 </div>
+```
+
+交互：
+
+```js
+const dialog = document.querySelector('.cb-dialog');
+const input = dialog.querySelector('.cb-textbox');
+const danger = dialog.querySelector('.cb-btn--danger');
+const WANT = 'api-gateway';
+
+input.addEventListener('input', () => {
+  // 精确匹配，不 trim：资源名里的空格也是名字的一部分
+  danger.disabled = input.value !== WANT;
+});
 ```
 
 ### 空状态
@@ -1520,5 +1565,100 @@
 <div class="cb-file-item" style="margin-top: var(--space-2)">
   <span class="fluent-icon">&#xE7C3;</span><span>release-2.3.0.zip</span><span class="cb-meta">18.4 MB</span>
 </div>
+```
+
+交互：
+
+```js
+const zone = document.querySelector('.cb-dropzone');
+
+// dragover 必须 preventDefault，否则浏览器会直接打开文件
+['dragenter', 'dragover'].forEach((ev) => {
+  zone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    zone.classList.add('cb-dropzone--active');
+  });
+});
+
+['dragleave', 'drop'].forEach((ev) => {
+  zone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    zone.classList.remove('cb-dropzone--active');
+  });
+});
+
+zone.addEventListener('drop', (e) => {
+  const files = [...e.dataTransfer.files];
+  // 在这里发起上传。不要在这里改 DOM —— 等上传成功再往列表里加条目，
+  // 否则失败的文件会永远留在“已上传”里。
+  console.log('待上传', files);
+});
+```
+
+### 拖拽排序
+
+**什么时候用**：列表顺序本身是数据（优先级、执行顺序、看板列）
+
+用到：`.cb-listview` `.cb-list-item` `.cb-drag-handle` `.cb-name` `.cb-list-item--dragging`
+
+- 列表项要加 `draggable="true"`，否则 `dragstart` 不会触发
+- `dragover` 必须 `preventDefault()`，否则浏览器不会触发 `drop`
+- 落点判断用「鼠标是否越过中线」：`clientY > top + height / 2` 就插到后面
+- 拖动中的项加 `cb-list-item--dragging`（阴影 + 微透明），让别人看得出在拖
+- Firefox 需要在 `dragstart` 里 `setData` 才会启动拖拽，哪怕用不到数据
+- 排序完成后记得把新顺序**持久化**，并在失败时回滚 —— 不要只改 DOM
+
+```html
+<div class="cb-listview">
+  <div class="cb-list-item" draggable="true">
+    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
+      <span class="fluent-icon">&#xE700;</span>
+    </button>
+    <span class="cb-name">api-gateway</span>
+  </div>
+  <div class="cb-list-item" draggable="true">
+    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
+      <span class="fluent-icon">&#xE700;</span>
+    </button>
+    <span class="cb-name">auth-service</span>
+  </div>
+  <div class="cb-list-item" draggable="true">
+    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
+      <span class="fluent-icon">&#xE700;</span>
+    </button>
+    <span class="cb-name">billing-worker</span>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+const list = document.querySelector('.cb-listview');
+let dragging = null;
+
+list.addEventListener('dragstart', (e) => {
+  const item = e.target.closest('.cb-list-item');
+  if (!item) return;
+  dragging = item;
+  item.classList.add('cb-list-item--dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  // Firefox 不加这句不会触发 dragstart
+  e.dataTransfer.setData('text/plain', '');
+});
+
+list.addEventListener('dragend', () => {
+  if (dragging) dragging.classList.remove('cb-list-item--dragging');
+  dragging = null;
+});
+
+list.addEventListener('dragover', (e) => {
+  e.preventDefault();               // 不拦截就不会触发 drop
+  const over = e.target.closest('.cb-list-item');
+  if (!over || over === dragging) return;
+  const rect = over.getBoundingClientRect();
+  const after = e.clientY > rect.top + rect.height / 2;
+  list.insertBefore(dragging, after ? over.nextSibling : over);
+});
 ```
 

@@ -1,15 +1,27 @@
 {
   "$comment": "组合配方：哪些组件配在一起、按什么顺序、有什么规则。单个组件好抄，难的是知道怎么拼。uses 里的每个类都会被检查 24 校验必须真实存在。",
-
   "recipes": [
     {
       "id": "list-page",
       "title": "列表页全貌",
       "when": "表格页需要标题、工具条、多选批量操作、翻页",
       "uses": [
-        "cb-page", "cb-page-head", "cb-page-title", "cb-page-desc", "cb-page-actions",
-        "cb-toolbar", "cb-toolbar-spacer", "cb-datagrid", "cb-bulkbar", "cb-spacer",
-        "cb-pagination", "cb-pagination-total", "cb-page-btn", "cb-btn", "cb-num", "cb-mono"
+        "cb-page",
+        "cb-page-head",
+        "cb-page-title",
+        "cb-page-desc",
+        "cb-page-actions",
+        "cb-toolbar",
+        "cb-toolbar-spacer",
+        "cb-datagrid",
+        "cb-bulkbar",
+        "cb-spacer",
+        "cb-pagination",
+        "cb-pagination-total",
+        "cb-page-btn",
+        "cb-btn",
+        "cb-num",
+        "cb-mono"
       ],
       "notes": [
         "bulkbar 放在表格**上方**、表格容器内，只在有选中项时渲染",
@@ -17,15 +29,23 @@
         "数字列用 `cb-num`（等宽数字），标识符用 `cb-mono`（等宽字体）",
         "工具条里的 `cb-toolbar-spacer` 把右侧按钮推到边上"
       ],
-      "html": "<div class=\"cb-page\">\n  <div class=\"cb-page-head\">\n    <h1 class=\"cb-page-title\">部署记录</h1>\n    <p class=\"cb-page-desc\">最近 30 天共 248 次部署</p>\n    <div class=\"cb-page-actions\">\n      <button class=\"cb-btn cb-btn--accent\">新建部署</button>\n    </div>\n  </div>\n\n  <div class=\"cb-toolbar\">\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">筛选</button>\n    <span class=\"cb-toolbar-spacer\"></span>\n    <span class=\"cb-lbl\">按时间倒序</span>\n  </div>\n\n  <div class=\"cb-datagrid\">\n    <div class=\"cb-bulkbar\">\n      <span>已选 2 项</span>\n      <span class=\"cb-spacer\"></span>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button>\n    </div>\n    <table>\n      <thead><tr><th>服务</th><th>版本</th><th class=\"cb-num\">耗时</th></tr></thead>\n      <tbody>\n        <tr><td>api-gateway</td><td class=\"cb-mono\">rev_8f3a91</td><td class=\"cb-num\">1.24s</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div class=\"cb-pagination\" style=\"margin-top: var(--space-3)\">\n    <span class=\"cb-pagination-total\">共 248 条</span>\n    <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\">1</button>\n    <button class=\"cb-page-btn\" type=\"button\">2</button>\n    <button class=\"cb-page-btn\" type=\"button\">3</button>\n  </div>\n</div>"
+      "html": "<div class=\"cb-page\">\n  <div class=\"cb-page-head\">\n    <h1 class=\"cb-page-title\">部署记录</h1>\n    <p class=\"cb-page-desc\">最近 30 天共 248 次部署</p>\n    <div class=\"cb-page-actions\">\n      <button class=\"cb-btn cb-btn--accent\">新建部署</button>\n    </div>\n  </div>\n\n  <div class=\"cb-toolbar\">\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">筛选</button>\n    <span class=\"cb-toolbar-spacer\"></span>\n    <span class=\"cb-lbl\">按时间倒序</span>\n  </div>\n\n  <div class=\"cb-datagrid\">\n    <div class=\"cb-bulkbar\">\n      <span>已选 2 项</span>\n      <span class=\"cb-spacer\"></span>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button>\n    </div>\n    <table>\n      <thead><tr><th>服务</th><th>版本</th><th class=\"cb-num\">耗时</th></tr></thead>\n      <tbody>\n        <tr><td>api-gateway</td><td class=\"cb-mono\">rev_8f3a91</td><td class=\"cb-num\">1.24s</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div class=\"cb-pagination\" style=\"margin-top: var(--space-3)\">\n    <span class=\"cb-pagination-total\">共 248 条</span>\n    <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\">1</button>\n    <button class=\"cb-page-btn\" type=\"button\">2</button>\n    <button class=\"cb-page-btn\" type=\"button\">3</button>\n  </div>\n</div>",
+      "js": "const grid = document.querySelector('.cb-datagrid');\nconst bulk = grid.querySelector('.cb-bulkbar');\nconst count = bulk.querySelector('span');\n\nfunction syncBulk() {\n  const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;\n  // 没有选中项就整条隐藏，不要留一条空壳\n  bulk.hidden = n === 0;\n  count.textContent = `已选 ${n} 项`;\n}\n\ngrid.addEventListener('change', (e) => {\n  if (e.target.type === 'checkbox') syncBulk();\n});\n\n// 「取消选择」\nbulk.querySelectorAll('.cb-btn').forEach((btn) => {\n  if (btn.textContent.trim() !== '取消选择') return;\n  btn.addEventListener('click', () => {\n    grid.querySelectorAll('tbody input[type=checkbox]')\n        .forEach((c) => { c.checked = false; });\n    syncBulk();\n  });\n});\n\nsyncBulk();"
     },
     {
       "id": "confirm-destroy",
       "title": "危险操作确认",
       "when": "删除、回滚、覆盖这类不可撤销的操作",
       "uses": [
-        "cb-dialog", "cb-title", "cb-caption", "cb-confirm-input", "cb-field",
-        "cb-textbox", "cb-code", "cb-actions", "cb-btn"
+        "cb-dialog",
+        "cb-title",
+        "cb-caption",
+        "cb-confirm-input",
+        "cb-field",
+        "cb-textbox",
+        "cb-code",
+        "cb-actions",
+        "cb-btn"
       ],
       "notes": [
         "**必须让用户手动输入资源名才能确认**，不能只点一下按钮 —— 这是防误触的唯一可靠办法",
@@ -33,13 +53,19 @@
         "取消按钮在左、危险按钮在右（`cb-actions` 已按此排序）",
         "文案要写清**具体会失去什么**：「24 个部署记录、3 个环境变量」，不是「此操作不可撤销」"
       ],
-      "html": "<div class=\"cb-dialog\">\n  <h3 class=\"cb-title\">删除项目 api-gateway？</h3>\n  <p class=\"cb-caption\">这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\">\n  </div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button>\n  </div>\n</div>"
+      "html": "<div class=\"cb-dialog\">\n  <h3 class=\"cb-title\">删除项目 api-gateway？</h3>\n  <p class=\"cb-caption\">这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\">\n  </div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button>\n  </div>\n</div>",
+      "js": "const dialog = document.querySelector('.cb-dialog');\nconst input = dialog.querySelector('.cb-textbox');\nconst danger = dialog.querySelector('.cb-btn--danger');\nconst WANT = 'api-gateway';\n\ninput.addEventListener('input', () => {\n  // 精确匹配，不 trim：资源名里的空格也是名字的一部分\n  danger.disabled = input.value !== WANT;\n});"
     },
     {
       "id": "empty-state",
       "title": "空状态",
       "when": "列表、表格、搜索结果为空",
-      "uses": ["cb-empty", "cb-title", "cb-caption", "cb-btn"],
+      "uses": [
+        "cb-empty",
+        "cb-title",
+        "cb-caption",
+        "cb-btn"
+      ],
       "notes": [
         "空状态不是错误 —— 不要用红色，也不要用 `cb-infobar`",
         "说明文字要告诉用户**下一步做什么**，不是「暂无数据」",
@@ -51,7 +77,14 @@
       "id": "loading-skeleton",
       "title": "加载中的骨架屏",
       "when": "首次加载、切换页面，且能预知大概布局",
-      "uses": ["cb-skeleton", "cb-skel-row", "cb-skel-av", "cb-skel-lines", "cb-skel-l1", "cb-skel-l2"],
+      "uses": [
+        "cb-skeleton",
+        "cb-skel-row",
+        "cb-skel-av",
+        "cb-skel-lines",
+        "cb-skel-l1",
+        "cb-skel-l2"
+      ],
       "notes": [
         "骨架的形状要**贴近真实内容**。布局对不上比不显示还难受",
         "超过 3 条时只画 3 条 + 一个 `cb-skel-row`，不要画满整屏",
@@ -63,14 +96,46 @@
       "id": "upload",
       "title": "文件上传",
       "when": "拖放上传、附件、导入",
-      "uses": ["cb-dropzone", "cb-dropzone-icon", "cb-dropzone-title", "cb-dropzone-hint", "cb-dropzone-actions", "cb-file-item", "cb-meta", "cb-btn"],
+      "uses": [
+        "cb-dropzone",
+        "cb-dropzone-icon",
+        "cb-dropzone-title",
+        "cb-dropzone-hint",
+        "cb-dropzone-actions",
+        "cb-file-item",
+        "cb-meta",
+        "cb-btn"
+      ],
       "notes": [
         "拖入时加 `cb-dropzone--active`，边框从虚线变实线并染成强调色 —— 这是唯一的放置反馈",
         "限制条件写在 `cb-dropzone-hint` 里（格式、大小），不要等用户传错了才说",
         "已上传的文件用 `cb-file-item` 列在下面，大小放右侧 `cb-meta`",
         "不支持时用 `--disabled`，并说明原因（「当前环境不允许上传」），不要只是变灰"
       ],
-      "html": "<div class=\"cb-dropzone\">\n  <span class=\"fluent-icon cb-dropzone-icon\">&#xE898;</span>\n  <div class=\"cb-dropzone-title\">把文件拖到这里</div>\n  <div class=\"cb-dropzone-hint\">支持 .zip .tar.gz，单个不超过 200 MB</div>\n  <div class=\"cb-dropzone-actions\">\n    <button class=\"cb-btn cb-btn--sm\">选择文件</button>\n  </div>\n</div>\n<div class=\"cb-file-item\" style=\"margin-top: var(--space-2)\">\n  <span class=\"fluent-icon\">&#xE7C3;</span><span>release-2.3.0.zip</span><span class=\"cb-meta\">18.4 MB</span>\n</div>"
+      "html": "<div class=\"cb-dropzone\">\n  <span class=\"fluent-icon cb-dropzone-icon\">&#xE898;</span>\n  <div class=\"cb-dropzone-title\">把文件拖到这里</div>\n  <div class=\"cb-dropzone-hint\">支持 .zip .tar.gz，单个不超过 200 MB</div>\n  <div class=\"cb-dropzone-actions\">\n    <button class=\"cb-btn cb-btn--sm\">选择文件</button>\n  </div>\n</div>\n<div class=\"cb-file-item\" style=\"margin-top: var(--space-2)\">\n  <span class=\"fluent-icon\">&#xE7C3;</span><span>release-2.3.0.zip</span><span class=\"cb-meta\">18.4 MB</span>\n</div>",
+      "js": "const zone = document.querySelector('.cb-dropzone');\n\n// dragover 必须 preventDefault，否则浏览器会直接打开文件\n['dragenter', 'dragover'].forEach((ev) => {\n  zone.addEventListener(ev, (e) => {\n    e.preventDefault();\n    zone.classList.add('cb-dropzone--active');\n  });\n});\n\n['dragleave', 'drop'].forEach((ev) => {\n  zone.addEventListener(ev, (e) => {\n    e.preventDefault();\n    zone.classList.remove('cb-dropzone--active');\n  });\n});\n\nzone.addEventListener('drop', (e) => {\n  const files = [...e.dataTransfer.files];\n  // 在这里发起上传。不要在这里改 DOM —— 等上传成功再往列表里加条目，\n  // 否则失败的文件会永远留在“已上传”里。\n  console.log('待上传', files);\n});"
+    },
+    {
+      "id": "sortable",
+      "title": "拖拽排序",
+      "when": "列表顺序本身是数据（优先级、执行顺序、看板列）",
+      "uses": [
+        "cb-listview",
+        "cb-list-item",
+        "cb-drag-handle",
+        "cb-name",
+        "cb-list-item--dragging"
+      ],
+      "notes": [
+        "列表项要加 `draggable=\"true\"`，否则 `dragstart` 不会触发",
+        "`dragover` 必须 `preventDefault()`，否则浏览器不会触发 `drop`",
+        "落点判断用「鼠标是否越过中线」：`clientY > top + height / 2` 就插到后面",
+        "拖动中的项加 `cb-list-item--dragging`（阴影 + 微透明），让别人看得出在拖",
+        "Firefox 需要在 `dragstart` 里 `setData` 才会启动拖拽，哪怕用不到数据",
+        "排序完成后记得把新顺序**持久化**，并在失败时回滚 —— 不要只改 DOM"
+      ],
+      "html": "<div class=\"cb-listview\">\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">api-gateway</span>\n  </div>\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">auth-service</span>\n  </div>\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">billing-worker</span>\n  </div>\n</div>",
+      "js": "const list = document.querySelector('.cb-listview');\nlet dragging = null;\n\nlist.addEventListener('dragstart', (e) => {\n  const item = e.target.closest('.cb-list-item');\n  if (!item) return;\n  dragging = item;\n  item.classList.add('cb-list-item--dragging');\n  e.dataTransfer.effectAllowed = 'move';\n  // Firefox 不加这句不会触发 dragstart\n  e.dataTransfer.setData('text/plain', '');\n});\n\nlist.addEventListener('dragend', () => {\n  if (dragging) dragging.classList.remove('cb-list-item--dragging');\n  dragging = null;\n});\n\nlist.addEventListener('dragover', (e) => {\n  e.preventDefault();               // 不拦截就不会触发 drop\n  const over = e.target.closest('.cb-list-item');\n  if (!over || over === dragging) return;\n  const rect = over.getBoundingClientRect();\n  const after = e.clientY > rect.top + rect.height / 2;\n  list.insertBefore(dragging, after ? over.nextSibling : over);\n});"
     }
   ]
 }
