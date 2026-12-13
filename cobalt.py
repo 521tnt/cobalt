@@ -506,6 +506,46 @@ def validate(t: dict):
         if float(v.replace("ms", "")) > 400:
             errs.append(f"动效时长超过 400ms: {k} = {v}")
 
+    # ---- 密度系统 ----
+    # 这三档如果键不齐或不是递增，切密度就会出现「按钮变小但输入框没变」
+    # 或者更糟——spacious 比 compact 还小。这类错误肉眼几乎不可能发现。
+    dens = {k: v for k, v in t.get("density", {}).items() if not k.startswith("$")}
+    if dens:
+        keysets = {k: set(v.keys()) for k, v in dens.items()}
+        allkeys = set().union(*keysets.values())
+        for name, ks in keysets.items():
+            miss = allkeys - ks
+            if miss:
+                errs.append(f"density.{name} 缺少: {', '.join(sorted(miss))}")
+
+        order = [d for d in ("compact", "default", "spacious") if d in dens]
+        for key in sorted(allkeys):
+            vals = []
+            for d in order:
+                if key not in dens[d]:
+                    continue
+                try:
+                    vals.append((d, float(str(dens[d][key]).replace("px", ""))))
+                except ValueError:
+                    errs.append(f"density.{d}.{key} 不是数字: {dens[d][key]}")
+                    vals = []
+                    break
+            if len(vals) >= 2:
+                for (d1, v1), (d2, v2) in zip(vals, vals[1:]):
+                    if v2 < v1:
+                        errs.append(
+                            f"density.{key} 不是递增的: {d1}={v1} > {d2}={v2}")
+
+    # ---- 尺寸阶梯 ----
+    size = t.get("size", {})
+    for chain in (("controlHeightSm", "controlHeight", "controlHeightLg"),
+                  ("listItemHeightDense", "listItemHeight")):
+        if all(c in size for c in chain):
+            vals = [float(str(size[c]).replace("px", "")) for c in chain]
+            for c1, v1, c2, v2 in zip(chain, vals, chain[1:], vals[1:]):
+                if v2 <= v1:
+                    errs.append(f"size.{c2}({v2}) 应大于 size.{c1}({v1})")
+
     return errs
 
 
@@ -1965,6 +2005,42 @@ def cmd_test() -> int:
                 no(f"preview 内联 CSS 重新定义了 {len(leaked)} 个组件类",
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
+
+    print("\n28. 控件高度必须跟随密度，不能写死")
+    # 控件写死 height 是最隐蔽的密度 bug：切到 compact 时按钮变小了、
+    # 日历格子却没变，整体节奏就乱了。而且这种不一致肉眼很难发现。
+    # 装饰性伪元素（::before 的选中条之类）尺寸固定是合理的，不查。
+    _CONTROL = ("cb-btn", "cb-textbox", "cb-combobox", "cb-searchbox",
+                "cb-numberbox", "cb-datepicker", "cb-list-item", "cb-nav-item",
+                "cb-page-btn", "cb-tab", "cb-calendar-day", "cb-drag-handle")
+    _c = (ROOT / "components.css").read_text(encoding="utf-8")
+    _nc = re.sub(r"/\*.*?\*/", "", _c, flags=re.S)
+    _bad_h = []
+    _i, _n2 = 0, len(_nc)
+    while _i < _n2:
+        _b = _nc.find("{", _i)
+        if _b == -1:
+            break
+        _sel = _nc[_i:_b].strip()
+        _d, _j = 1, _b + 1
+        while _j < _n2 and _d:
+            if _nc[_j] == "{":
+                _d += 1
+            elif _nc[_j] == "}":
+                _d -= 1
+            _j += 1
+        _body = _nc[_b + 1:_j - 1]
+        _m = re.search(r"(?:^|;)\s*height:\s*([^;]+)", _body)
+        if _m and "::" not in _sel:
+            _v = _m.group(1).strip()
+            if re.match(r"^\d+(\.\d+)?(px|rem|em)$", _v) and any(
+                    ("." + _x) in _sel for _x in _CONTROL):
+                _bad_h.append(f"{re.sub(r'\s+', ' ', _sel)[:40]} = {_v}")
+        _i = _j
+    if _bad_h:
+        no(f"{len(_bad_h)} 个控件写死了 height", "; ".join(_bad_h[:4]))
+    else:
+        ok("所有控件高度都走 density token")
 
     print("\n27. 颜色对比度必须达到 WCAG 阈值")
     # 这是少数几件「不用看渲染也能验证」的事。

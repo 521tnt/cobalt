@@ -427,7 +427,7 @@ height: 28px; display: flex; align-items: center; justify-content: center;
 font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 .cb-calendar-day {
-height: 34px; display: flex; align-items: center; justify-content: center;
+height: var(--control-height); display: flex; align-items: center; justify-content: center;
 background: transparent; border: 0; border-radius: var(--corner-circle);
 color: var(--text-fill-primary); font-family: inherit;
 font-size: var(--font-size-body); font-variant-numeric: tabular-nums; cursor: pointer;
