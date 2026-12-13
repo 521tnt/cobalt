@@ -39,7 +39,8 @@
     "gen_reference.py",
     "contrast.py",
     "audit_render.js",
-    "audit_behavior.js"
+    "audit_behavior.js",
+    "audit_runner.js"
   ],
   "allowedDirs": [
     "dist",

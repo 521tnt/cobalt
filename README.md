@@ -468,6 +468,15 @@ https://521tnt.github.io/cobalt/preview.html?audit
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
 
+给你的页面加自检，只要一行：
+
+```html
+<script src="audit_runner.js" defer></script>
+```
+
+然后访问 `你的页面.html?audit`。runner 会从**自己所在的目录**加载两份审计，
+所以放在哪都行。示例见 `examples/monitor.html?audit`。
+
 配方里的 JS 真的跑一遍：拖放高亮、确认框精确匹配、批量计数、
 拖拽排序真的换了位置、键盘导航真的移动选中、对话框真的关掉且焦点回到触发按钮。
 

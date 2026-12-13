@@ -13,6 +13,53 @@
 
 ---
 
+## [2.28.0] — 2026-12-14
+
+### `?audit` 之前只属于 preview.html
+
+那个 runner 是内联在 `preview.html` 里的一段脚本，别的页面用不了。
+`examples/monitor.html` 想加自检就得复制一遍那 40 行。
+
+现在抽成独立文件 `audit_runner.js`，任何页面加一行就有：
+
+```html
+<script src="audit_runner.js" defer></script>
+```
+
+```bash
+你的页面.html?audit
+```
+
+runner 用 `document.currentScript.src` 推出**自己所在的目录**，再从那里加载
+`audit_render.js` 和 `audit_behavior.js` —— 所以它放在哪个目录都能用，
+示例页、你自己的项目页都行。
+
+### 加在 monitor.html 上实测
+
+```
+examples/monitor.html?audit
+
+✓ 全部通过
+渲染：✓ 9/9
+  ⚠ 跳过 21 项：.cb-btn--sm、.cb-btn--lg、.cb-textbox…
+行为：✓ 1/1
+```
+
+`preview.html?audit` 仍然是 31 + 137，没退化。
+
+### 顺手修的两个细节
+
+**1. 等待上限从 15 秒提到 60 秒**
+
+后台标签页里 `setTimeout` 被节流到 1 秒，判题脚本又要跑十几秒。
+原来的 15 秒轮询窗口太紧，在慢机器上会误报「脚本没有返回结果」。
+
+**2. 面板加了 `max-height: 60vh` + 滚动**
+
+跳过项多的时候（monitor 跳了 21 项），面板会长到占满半个屏幕。
+
+---
+
 ## [2.27.0] — 2026-12-14
 
 ### `audit_render.js` 也做了可移植化

@@ -1669,65 +1669,7 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
   })();
 
-  // ---- 自动审计：地址栏加 ?audit 就跑两份浏览器审计并显示结果 ----
-  // 为什么不包成 cobalt.py 命令：Python 驱动不了浏览器。
-  // 与其做一个假的"统一入口"，不如让验证本身一键可达。
-  if (new URLSearchParams(location.search).has('audit')) {
-    const box = document.createElement('div');
-    box.style.cssText = [
-      'position:fixed', 'right:16px', 'bottom:16px', 'z-index:9999',
-      'min-width:260px', 'padding:12px 16px', 'border-radius:8px',
-      'background:var(--solid-background-base)',
-      'border:1px solid var(--control-stroke-default)',
-      'box-shadow:var(--shadow-dialog)',
-      'font-size:12px', 'line-height:1.6', 'white-space:pre-wrap',
-      'color:var(--text-fill-primary)',
-    ].join(';');
-    box.textContent = '审计运行中…';
-    document.body.appendChild(box);
-
-    (async () => {
-      const out = [];
-      let failed = 0;
-      for (const [label, file, key] of [
-        ['渲染', 'audit_render.js', '__cobaltAudit'],
-        ['行为', 'audit_behavior.js', '__cobaltBehavior'],
-      ]) {
-        try {
-          await new Promise((res, rej) => {
-            const s = document.createElement('script');
-            s.src = file + '?t=' + Date.now();
-            s.onload = res;
-            s.onerror = rej;
-            document.head.appendChild(s);
-          });
-          // 脚本的 onload 只代表「文件加载完」，里面是 async IIFE，
-          // 结果要等它自己跑完才挂到 window 上。这里轮询等结果。
-          for (let i = 0; i < 60 && !window[key]; i++) {
-            await new Promise((r) => setTimeout(r, 250));
-          }
-          const r = window[key];
-          if (!r) { out.push(`${label}：脚本 15 秒内没有返回结果`); failed++; continue; }
-          const okCount = r.total - r.fails.length;
-          out.push(`${label}：${r.fails.length ? '✗' : '✓'} ${okCount}/${r.total}`);
-          if (r.fails.length) {
-            failed += r.fails.length;
-            out.push('  ' + r.fails.slice(0, 5).join('\n  '));
-          }
-          if (r.skips && r.skips.length) {
-            out.push('  ⚠ 跳过：' + r.skips.join('、'));
-          }
-        } catch (err) {
-          out.push(`${label}：加载失败 ${err && err.message}`);
-          failed++;
-        }
-      }
-      out.unshift(failed ? `✗ ${failed} 项失败` : '✓ 全部通过');
-      box.textContent = out.join('\n');
-      box.style.borderColor = failed ? 'var(--system-critical)' : 'var(--system-success)';
-      window.__cobaltAuditAll = { failed, text: out.join('\n') };
-    })();
-  }
 </script>
+<script src="audit_runner.js" defer></script>
 </body>
 </html>
