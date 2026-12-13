@@ -1464,13 +1464,21 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
             s.onerror = rej;
             document.head.appendChild(s);
           });
+          // 脚本的 onload 只代表「文件加载完」，里面是 async IIFE，
+          // 结果要等它自己跑完才挂到 window 上。这里轮询等结果。
+          for (let i = 0; i < 60 && !window[key]; i++) {
+            await new Promise((r) => setTimeout(r, 250));
+          }
           const r = window[key];
-          if (!r) { out.push(`${label}：脚本没有返回结果`); failed++; continue; }
+          if (!r) { out.push(`${label}：脚本 15 秒内没有返回结果`); failed++; continue; }
           const okCount = r.total - r.fails.length;
           out.push(`${label}：${r.fails.length ? '✗' : '✓'} ${okCount}/${r.total}`);
           if (r.fails.length) {
             failed += r.fails.length;
             out.push('  ' + r.fails.slice(0, 5).join('\n  '));
+          }
+          if (r.skips && r.skips.length) {
+            out.push('  ⚠ 跳过：' + r.skips.join('、'));
           }
         } catch (err) {
           out.push(`${label}：加载失败 ${err && err.message}`);

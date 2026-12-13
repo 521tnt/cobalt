@@ -17,6 +17,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const root = document.documentElement;
   const fails = [];
+  const skips = [];
   let n = 0;
   window.__auditStage = "start";
   window.__auditStart = Date.now();
@@ -219,8 +220,9 @@
       ['#segKbd [role="tab"]', '#segKbd [role="tab"]', '分段控件'],
     ];
     if (!canTestFocus) {
-      n++;
-      fails.push("焦点检查跳过：浏览器窗口没有焦点（先点一下页面再跑）");
+      // 这是环境问题，不是代码问题：窗口没有焦点时 :focus 样式根本不生效。
+      // 记成「跳过」而不是失败，否则每一次冷启动都会报一堆假红。
+      skips.push('焦点可见性（浏览器窗口未聚焦，点击页面后重跑）');
     } else for (const [focusSel, styleSel, label] of pairs) {
       const f = document.querySelector(focusSel);
       const s = document.querySelector(styleSel);
@@ -240,12 +242,13 @@
 
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
-    : `PASS ${n}`;
+      + (skips.length ? `\n（跳过：${skips.join('、')}）` : '')
+    : `PASS ${n}` + (skips.length ? `\n（跳过：${skips.join('、')}）` : '');
   window.__auditStage = "done";
   if (killAnim.parentNode) killAnim.parentNode.removeChild(killAnim);
 
   // 挂到 window 上，方便自动化读取（人工看控制台就够了）
-  window.__cobaltAudit = { pass: n - fails.length, total: n, fails, summary };
+  window.__cobaltAudit = { pass: n - fails.length, total: n, fails, skips, summary };
   console.log(summary);
   return summary;
 })();
