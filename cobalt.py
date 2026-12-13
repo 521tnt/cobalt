@@ -1899,6 +1899,36 @@ def cmd_test() -> int:
                     no("示例页手写了组件外观",
                        f"{look} 处 —— 应该用 cb- 类")
 
+        # 14f. preview.html 不能落后于组件库
+        # preview 是视觉陈列页，组件库里每加一个组件都该能在里面看到。
+        # 否则用户浏览预览时会以为组件库只有旧的那些。
+        prev = ROOT / "preview.html"
+        if prev.exists():
+            ptext = prev.read_text(encoding="utf-8-sig")
+            pdefs = set(_re.findall(r"\.([\w-]+)", ptext))
+            # 布局原语是结构性的，不适合做视觉陈列；它们由 index.html / examples 演示
+            LAYOUT_PRIMITIVES = {
+                "cb-page", "cb-page-head", "cb-page-title", "cb-page-desc",
+                "cb-page-actions", "cb-toolbar", "cb-toolbar-spacer",
+                "cb-stack", "cb-stack--tight", "cb-stack--loose",
+                "cb-row", "cb-row--between", "cb-row--end",
+                "cb-grid", "cb-grid--wide", "cb-grid--narrow",
+            }
+            comp_cls = set(_re.findall(r"\.(cb-[\w-]+)", cc))
+            stale = []
+            for c in sorted(comp_cls):
+                if c in LAYOUT_PRIMITIVES:
+                    continue
+                bare = c[3:]
+                if bare in pdefs or c in pdefs:
+                    continue
+                stale.append(c)
+            if not stale:
+                ok(f"preview.html 已覆盖全部 {len(comp_cls) - len(LAYOUT_PRIMITIVES)} 个组件类")
+            else:
+                no(f"preview.html 落后于组件库（{len(stale)} 个类没展示）",
+                   ", ".join(stale[:10]) + "  —— 新增组件时记得加进 preview.html")
+
     print("\n17. 版本号一致性")
     ver_file = ROOT / "VERSION"
     changelog = ROOT / "CHANGELOG.md"

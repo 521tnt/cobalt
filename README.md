@@ -1,5 +1,11 @@
 # Cobalt · 组件库 + 设计语言
 
+[![Validate](https://github.com/521tnt/cobalt/actions/workflows/validate.yml/badge.svg)](https://github.com/521tnt/cobalt/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![零依赖](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
+
+**在线预览：<https://521tnt.github.io/cobalt/>**
+
 WinUI 3 / Fluent 2 基线，蓝色强调色。
 
 > **这是一套可以直接用的组件库，不是一份"怎么写样式"的说明书。**
