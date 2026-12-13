@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -269,6 +269,7 @@
     "cb-rating-value",
     "cb-ring",
     "cb-row",
+    "cb-scrim",
     "cb-search",
     "cb-searchbox",
     "cb-segmented",
@@ -347,6 +348,7 @@
     "cb-rating-star--on",
     "cb-row--between",
     "cb-row--end",
+    "cb-scrim--drawer",
     "cb-segmented--block",
     "cb-segmented--icons",
     "cb-segmented--sm",
@@ -375,7 +377,7 @@
   ],
   "counts": {
     "cssVariables": 170,
-    "baseClasses": 138,
-    "variants": 54
+    "baseClasses": 139,
+    "variants": 55
   }
 }

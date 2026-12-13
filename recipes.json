@@ -154,6 +154,28 @@
       ],
       "html": "<div class=\"cb-segmented\" role=\"tablist\" aria-label=\"视图切换\">\n  <button role=\"tab\" aria-selected=\"true\" tabindex=\"0\">列表</button>\n  <button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">网格</button>\n  <button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">时间线</button>\n</div>",
       "js": "const group = document.querySelector('.cb-segmented[role=\"tablist\"]');\n// 禁用的段不参与键盘循环\nconst tabs = [...group.querySelectorAll('[role=\"tab\"]:not([disabled])')];\n\nfunction select(tab, moveFocus) {\n  tabs.forEach((t) => {\n    const on = t === tab;\n    t.setAttribute('aria-selected', String(on));\n    // roving tabindex：只有选中的那一段能被 Tab 键到达，\n    // 否则用户要按 4 次 Tab 才是「跳过这个控件」\n    t.tabIndex = on ? 0 : -1;\n  });\n  if (moveFocus) tab.focus();\n}\n\ngroup.addEventListener('keydown', (e) => {\n  const i = tabs.indexOf(document.activeElement);\n  if (i === -1) return;\n  let next = null;\n  if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];\n  else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];\n  else if (e.key === 'Home') next = tabs[0];\n  else if (e.key === 'End') next = tabs[tabs.length - 1];\n  if (!next) return;\n  e.preventDefault();   // 否则方向键会滚动页面\n  select(next, true);\n});\n\ngroup.addEventListener('click', (e) => {\n  const tab = e.target.closest('[role=\"tab\"]');\n  if (tab && tabs.includes(tab)) select(tab, false);\n});\n\nselect(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);"
+    },
+    {
+      "id": "modal",
+      "title": "模态对话框与抽屉",
+      "when": "需要用户先处理完再回来的操作：确认删除、编辑详情、查看大图",
+      "uses": [
+        "cb-scrim",
+        "cb-dialog",
+        "cb-drawer",
+        "cb-btn"
+      ],
+      "notes": [
+        "浮层容器用 `.cb-scrim`，抽屉再加 `.cb-scrim--drawer`。**两者的 JS 完全一样**，只是容器类不同",
+        "**必须用 `[hidden]` 而不是 opacity/visibility 隐藏**：`display:none` 才会让浮层里的元素脱离 Tab 顺序。用透明度隐藏的浮层仍然能被 Tab 到 —— 那是最常见的假模态 bug",
+        "`role=\"dialog\"` + `aria-modal=\"true\"` + `aria-labelledby` 指向标题。三个都要，少一个读屏软件就不知道这是个对话框",
+        "**焦点陷阱**：Tab 到最后一个元素时回到第一个，Shift+Tab 到第一个时跳到最后一个。不做这件事，按几次 Tab 就跑到背后的页面上了",
+        "**关闭后焦点要回到触发按钮**。注意 `document.activeElement` 可能是 `body`（程序化 click 不会聚焦按钮），要兜底",
+        "Esc 关闭要在 `document` 上监听，不能在面板上 —— 焦点可能落在任何一个子元素里",
+        "点遮罩关闭时判断 `e.target === scrim`，否则点面板内部也会关"
+      ],
+      "html": "<!-- 触发按钮 -->\n<button class=\"cb-btn cb-btn--accent\" id=\"openDlg\">删除项目</button>\n\n<!-- 浮层：默认 hidden -->\n<div class=\"cb-scrim\" id=\"dlg\" hidden>\n  <div class=\"cb-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dlgTitle\">\n    <h3 id=\"dlgTitle\">删除项目 \"api-gateway\"？</h3>\n    <p>这会永久删除 24 个部署记录。此操作不可撤销。</p>\n    <div class=\"cb-actions\">\n      <button class=\"cb-btn\" data-close>取消</button>\n      <button class=\"cb-btn cb-btn--danger\" data-close>删除项目</button>\n    </div>\n  </div>\n</div>\n\n<!-- 抽屉：同一套代码，换个容器类 -->\n<div class=\"cb-scrim cb-scrim--drawer\" id=\"drawer\" hidden>\n  <div class=\"cb-drawer\" role=\"dialog\" aria-modal=\"true\" aria-label=\"环境变量\">\n    <div class=\"cb-head\">环境变量 <button class=\"cb-close\" data-close aria-label=\"关闭\">&#xE711;</button></div>\n    <div class=\"cb-body\">…</div>\n  </div>\n</div>",
+      "js": "// 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样\nconst FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +\n  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])';\n\nfunction makeModal(openBtn, scrim) {\n  const panel = scrim.querySelector('[role=\"dialog\"]');\n  let lastFocus = null;\n\n  // 只算真正可见的可聚焦元素（display:none 的拿不到 offsetParent）\n  const focusables = () => [...panel.querySelectorAll(FOCUSABLE)]\n    .filter((el) => el.offsetParent !== null);\n\n  function close() {\n    scrim.hidden = true;\n    document.removeEventListener('keydown', onKey);\n    // 焦点必须回到打开它的那个按钮，否则键盘用户会掉到页面开头\n    if (lastFocus) lastFocus.focus();\n  }\n\n  function onKey(e) {\n    if (e.key === 'Escape') { e.preventDefault(); close(); return; }\n    if (e.key !== 'Tab') return;\n    // 焦点陷阱：不拦 Tab 的话，按几次就跑到遮罩背后的页面上了\n    const items = focusables();\n    if (!items.length) return;\n    const first = items[0], last = items[items.length - 1];\n    if (e.shiftKey && document.activeElement === first) {\n      e.preventDefault(); last.focus();\n    } else if (!e.shiftKey && document.activeElement === last) {\n      e.preventDefault(); first.focus();\n    }\n  }\n\n  function open() {\n    // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。\n    // 直接拿 body 当返回目标，关闭后焦点会落到页面开头。\n    lastFocus = (document.activeElement && document.activeElement !== document.body)\n      ? document.activeElement\n      : openBtn;\n    scrim.hidden = false;\n    document.addEventListener('keydown', onKey);\n    const items = focusables();\n    if (items.length) items[0].focus();\n  }\n\n  openBtn.addEventListener('click', open);\n  // 点遮罩空白处关闭；点面板内部不关\n  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });\n  scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));\n  return { open, close };\n}\n\nmakeModal(document.getElementById('openDlg'), document.getElementById('dlg'));\nmakeModal(document.getElementById('openDrawer'), document.getElementById('drawer'));"
     }
   ]
 }

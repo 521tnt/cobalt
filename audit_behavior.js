@@ -185,6 +185,90 @@
     }
   }
 
+  // ---------- 6. 模态对话框与抽屉 ----------
+  {
+    // 动画会让元素在测量时还没到位 —— 全程关掉
+    const st = document.createElement('style');
+    st.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+    document.head.appendChild(st);
+
+    const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const esc = () => document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    const tab = (shift) => document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: !!shift, bubbles: true, cancelable: true }));
+
+    for (const [openId, scrimId, label] of [
+      ['openDlg', 'dlgScrim', '对话框'],
+      ['openDrawer', 'drawerScrim', '抽屉'],
+    ]) {
+      const btn = document.getElementById(openId);
+      const scrim = document.getElementById(scrimId);
+      if (!btn || !scrim) { bad(`${label}存在`); continue; }
+      ok();
+      const panel = scrim.querySelector('[role="dialog"]');
+
+      eq(`${label} 初始隐藏`, scrim.hidden, true);
+
+      btn.focus();
+      btn.click();
+      await Promise.resolve();
+      eq(`${label} 打开后可见`, scrim.hidden, false);
+      eq(`${label} 焦点进入面板`, panel.contains(document.activeElement), true);
+      // 隐藏的浮层必须真的 display:none，否则里面的按钮还能被 Tab 到
+      eq(`${label} 打开后是 display:grid`, getComputedStyle(scrim).display, 'grid');
+
+      // 焦点陷阱：Tab 从最后一个回到第一个，Shift+Tab 从第一个跳到最后
+      const items = [...panel.querySelectorAll(FOCUSABLE)].filter((e) => e.offsetParent !== null);
+      if (items.length < 2) bad(`${label} 可聚焦元素不足`, String(items.length));
+      else {
+        ok();
+        items[items.length - 1].focus();
+        tab(false);
+        await Promise.resolve();
+        eq(`${label} Tab 从末尾回到开头`, document.activeElement, items[0]);
+        items[0].focus();
+        tab(true);
+        await Promise.resolve();
+        eq(`${label} Shift+Tab 从开头跳到最后`, document.activeElement, items[items.length - 1]);
+      }
+
+      esc();
+      await Promise.resolve();
+      eq(`${label} Esc 关闭`, scrim.hidden, true);
+      eq(`${label} 焦点回到触发按钮`, document.activeElement, btn);
+    }
+
+    // 关闭后必须是 display:none —— 这是「假模态」的判定点
+    eq('对话框隐藏后 display:none', getComputedStyle(document.getElementById('dlgScrim')).display, 'none');
+
+    // 危险操作确认在对话框里也要生效
+    const dl = document.getElementById('openDlg');
+    const ds = document.getElementById('dlgScrim');
+    const dInput = document.getElementById('dlgInput');
+    const dOk = document.getElementById('dlgOk');
+    if (dInput && dOk) {
+      ok();
+      dl.click();
+      await Promise.resolve();
+      eq('对话框里确认按钮初始禁用', dOk.disabled, true);
+      dInput.value = 'api-gatewayx';
+      dInput.dispatchEvent(new Event('input', { bubbles: true }));
+      eq('输错仍然禁用', dOk.disabled, true);
+      dInput.value = 'api-gateway';
+      dInput.dispatchEvent(new Event('input', { bubbles: true }));
+      eq('输对启用', dOk.disabled, false);
+      dInput.value = '';
+      dInput.dispatchEvent(new Event('input', { bubbles: true }));
+      eq('清空又禁用', dOk.disabled, true);
+      esc();
+      await Promise.resolve();
+    }
+
+    st.remove();
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
     : `PASS ${n}`;

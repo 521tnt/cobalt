@@ -13,6 +13,87 @@
 
 ---
 
+## [2.14.0] — 2026-12-13
+
+### 对话框和抽屉之前是「画」出来的，不是「用」出来的
+
+`.cb-dialog` 一直是 `position: relative` 的静态块 —— 摆在页面里能看，
+但**弹不出来**。没有遮罩、没有开关、没有 Esc、没有焦点管理。
+
+新增 `.cb-scrim` 组件补上这一层：
+
+```html
+<div class="cb-scrim" hidden>            <!-- 对话框 -->
+  <div class="cb-dialog" role="dialog" aria-modal="true">…</div>
+</div>
+
+<div class="cb-scrim cb-scrim--drawer" hidden>   <!-- 抽屉 -->
+  <div class="cb-drawer" role="dialog" aria-modal="true">…</div>
+</div>
+```
+
+配套三组进场动画（淡入 / 对话框上浮 / 抽屉右滑），都受 `prefers-reduced-motion` 保护。
+
+### 一个容易做错的地方：`hidden` 不能省
+
+用 `opacity: 0` 或 `visibility: hidden` 隐藏浮层，**里面的按钮仍然能被 Tab 到**。
+这是最常见的假模态 bug —— 看着关了，键盘用户还能摸到背后的控件。
+
+`.cb-scrim[hidden] { display: none }` 是硬要求，写进了配方注释，
+行为审计里也有一条专门测它（隐藏后 `display` 必须是 `none`）。
+
+### 配方：模态对话框与抽屉
+
+8 个配方里第 6 个带交互代码。同一套 JS 同时管对话框和抽屉 ——
+它们的交互行为完全一样，只是容器类不同。
+
+写清的规则：
+
+- **焦点陷阱**：Tab 到末尾回开头，Shift+Tab 到开头跳末尾
+- **关闭后焦点回触发按钮**。注意 `document.activeElement` 可能是 `body`
+  （程序化 click 不会聚焦按钮），要兜底
+- Esc 要监听在 `document` 上，不能挂在面板上 —— 焦点可能在任意子元素里
+- 点遮罩关闭要判断 `e.target === scrim`，否则点面板内部也会关
+
+### 焦点返回的兜底是被测试逼出来的
+
+第一版写的是 `lastFocus = document.activeElement`，测试结果：
+
+```
+open=true focusIn=true active=dlgInput closed=true restored=false
+```
+
+`restored=false` —— 关闭后焦点没回到触发按钮。
+
+原因：测试里用 `btn.click()` 打开，**程序化 click 不会让按钮获得焦点**，
+此时 `activeElement` 是 `body`。真实鼠标点击不会这样，但这个 bug 值得修：
+兜底成 `openBtn` 之后 `restoredTo=openDlg`。
+
+### 行为审计 32 → 58 项
+
+新增 26 项模态检查：打开/关闭、焦点进入、`display` 真的变 `none`、
+Tab 与 Shift+Tab 双向循环、Esc、焦点返回、危险操作确认在浮层里仍然生效。
+
+浏览器实测：**行为 PASS 58 / 渲染 PASS 31**。
+
+### 第四次栽在同一个坑上
+
+测抽屉位置时得到 `right=1710`、视口宽 1386 —— 看起来抽屉跑到屏幕外 324px。
+
+真相：**滑入动画还在进行中**，`translateX` 还没归零。关掉动画再测：
+`right=1370 / 视口 1370`，完全正确。
+
+这已经是第四次「测量到中间状态」：
+过渡色值（3.33 假对比度）、窗口失焦（假焦点失败）、后台节流（假卡死）、
+动画未完成（假错位）。
+
+> 凡是测「变化后的状态」，都要么等它稳定，要么**把变化本身关掉**。
+> 后者更可靠 —— 等待依赖时序，禁用不依赖。
+
+组件库现在 **1720 行 / 380 条规则 / 194 个类 / 54.6 KB**。
+
+---
+
 ## [2.13.0] — 2026-12-13
 
 ### 三个输入框键盘聚焦时毫无反馈

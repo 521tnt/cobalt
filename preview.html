@@ -872,7 +872,9 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <section class="group">
       <h2>ContentDialog</h2>
       <p class="desc">最大宽 548 · 圆角 8 · 遮罩 rgba(0,0,0,.30) · 危险操作用输入确认</p>
-      <div class="dialog-demo">
+      <button class="cb-btn cb-btn--accent" id="openDlg">打开对话框</button>
+      <p class="desc" style="margin-top:var(--space-2)">Esc 关闭 · 焦点锁在对话框内 · 关闭后焦点回到这个按钮</p>
+      <div class="dialog-demo" style="margin-top:var(--space-4)">
         <div class="cb-dialog">
           <h3>删除项目 "api-gateway"？</h3>
           <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
@@ -886,13 +888,31 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           </div>
         </div>
       </div>
+
+      <!-- 真浮层 -->
+      <div class="cb-scrim" id="dlgScrim" hidden>
+        <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+          <h3 id="dlgTitle">删除项目 "api-gateway"？</h3>
+          <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
+          <div class="cb-confirm-input cb-field" style="width:100%">
+            <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+            <input class="cb-textbox" id="dlgInput" placeholder="api-gateway">
+          </div>
+          <div class="cb-actions">
+            <button class="cb-btn" id="dlgCancel">取消</button>
+            <button class="cb-btn cb-btn--danger" id="dlgOk" disabled>删除项目</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 抽屉 -->
     <section class="group">
       <h2>Drawer</h2>
       <p class="desc">右侧滑出 · 宽 340–640 · 圆角 8 0 0 8 · 滑入 300ms decelerate</p>
-      <div class="drawer-demo">
+      <button class="cb-btn cb-btn--accent" id="openDrawer">打开抽屉</button>
+      <p class="desc" style="margin-top:var(--space-2)">右侧滑入 · Esc 关闭 · 焦点锁在抽屉内</p>
+      <div class="drawer-demo" style="margin-top:var(--space-4)">
         <div class="cb-drawer">
           <div class="cb-head">环境变量 <button class="cb-close">&#xE711;</button></div>
           <div class="cb-body">
@@ -901,6 +921,20 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
           <div class="cb-foot">
             <button class="cb-btn">取消</button>
             <button class="cb-btn cb-btn--accent">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真浮层 -->
+      <div class="cb-scrim cb-scrim--drawer" id="drawerScrim" hidden>
+        <div class="cb-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+          <div class="cb-head" id="drawerTitle">环境变量 <button class="cb-close" id="drawerClose" aria-label="关闭">&#xE711;</button></div>
+          <div class="cb-body">
+            环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。
+          </div>
+          <div class="cb-foot">
+            <button class="cb-btn" id="drawerCancel">取消</button>
+            <button class="cb-btn cb-btn--accent" id="drawerSave">保存</button>
           </div>
         </div>
       </div>
@@ -1091,6 +1125,96 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       const after = e.clientY > rect.top + rect.height / 2;
       list.insertBefore(dragging, after ? over.nextSibling : over);
     });
+  })();
+
+  // 对话框 / 抽屉 —— 和 REFERENCE.md「模态对话框」配方一致
+  (() => {
+    const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
+      'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function makeModal(openBtn, scrim, onClose) {
+      if (!openBtn || !scrim) return null;
+      const panel = scrim.querySelector('[role="dialog"]');
+      let lastFocus = null;
+
+      const focusables = () => [...panel.querySelectorAll(FOCUSABLE)]
+        .filter((el) => el.offsetParent !== null);
+
+      function close() {
+        scrim.hidden = true;
+        document.removeEventListener('keydown', onKey);
+        if (lastFocus) lastFocus.focus();
+        if (onClose) onClose();
+      }
+
+      // 焦点陷阱：Tab 到末尾时回到第一个，Shift+Tab 到开头时跳到最后一个。
+      // 不做这件事，用户按几次 Tab 就跑到遮罩背后的页面上了。
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+        if (e.key !== 'Tab') return;
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first.focus();
+        }
+      }
+
+      function open() {
+        // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。
+        // 直接用 body 当「返回目标」会让关闭后焦点落到页面开头。
+        lastFocus = (document.activeElement && document.activeElement !== document.body)
+          ? document.activeElement
+          : openBtn;
+        scrim.hidden = false;
+        document.addEventListener('keydown', onKey);
+        const items = focusables();
+        if (items.length) items[0].focus();
+      }
+
+      openBtn.addEventListener('click', open);
+      scrim.addEventListener('mousedown', (e) => {
+        // 点遮罩空白处关闭（点面板内部不关）
+        if (e.target === scrim) close();
+      });
+      scrim.querySelectorAll('[data-close]').forEach((b) =>
+        b.addEventListener('click', close));
+
+      return { open, close, scrim, panel };
+    }
+
+    const dlg = makeModal(
+      document.getElementById('openDlg'),
+      document.getElementById('dlgScrim'));
+    if (dlg) {
+      const input = document.getElementById('dlgInput');
+      const ok = document.getElementById('dlgOk');
+      input.addEventListener('input', () => { ok.disabled = input.value !== 'api-gateway'; });
+      ok.disabled = true;
+      document.getElementById('dlgCancel').setAttribute('data-close', '');
+      ok.setAttribute('data-close', '');
+      // 重新绑定（上面 makeModal 已经跑过一遍，这里补上新增的 data-close）
+      dlg.scrim.querySelectorAll('[data-close]').forEach((b) => {
+        if (!b.__bound) {
+          b.__bound = true;
+          b.addEventListener('click', () => dlg.close());
+        }
+      });
+    }
+
+    const drw = makeModal(
+      document.getElementById('openDrawer'),
+      document.getElementById('drawerScrim'));
+    if (drw) {
+      ['drawerClose', 'drawerCancel', 'drawerSave'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) { b.setAttribute('data-close', ''); b.addEventListener('click', () => drw.close()); }
+      });
+    }
+
+    window.__cobaltModal = { dlg, drw };
   })();
 
   // 分段控件键盘导航 —— 和 REFERENCE.md「分段控件的键盘导航」配方一致

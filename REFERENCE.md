@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **138** 个基础类，**54** 个变体。
+共 **139** 个基础类，**55** 个变体。
 
 ## 按钮
 
@@ -316,6 +316,24 @@
   <div class="cb-menu-sep"></div>
   <div class="cb-menu-item">
     <span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
+```
+
+### `.cb-scrim`
+
+变体：`.cb-scrim--drawer`
+子元素：`.cb-dialog`
+
+```html
+<div class="cb-scrim" id="dlgScrim" hidden>
+  <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">删除项目 "api-gateway"？</h3>
+    <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
+    <div class="cb-confirm-input cb-field">
+      <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+      <input class="cb-textbox" id="dlgInput" placeholder="api-gateway"></div>
+    <div class="cb-actions">
+      <button class="cb-btn" id="dlgCancel">取消</button>
+      <button class="cb-btn cb-btn--danger" id="dlgOk" disabled>删除项目</button></div></div></div>
 ```
 
 ### `.cb-tooltip`
@@ -1727,5 +1745,103 @@ group.addEventListener('click', (e) => {
 });
 
 select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
+```
+
+### 模态对话框与抽屉
+
+**什么时候用**：需要用户先处理完再回来的操作：确认删除、编辑详情、查看大图
+
+用到：`.cb-scrim` `.cb-dialog` `.cb-drawer` `.cb-btn`
+
+- 浮层容器用 `.cb-scrim`，抽屉再加 `.cb-scrim--drawer`。**两者的 JS 完全一样**，只是容器类不同
+- **必须用 `[hidden]` 而不是 opacity/visibility 隐藏**：`display:none` 才会让浮层里的元素脱离 Tab 顺序。用透明度隐藏的浮层仍然能被 Tab 到 —— 那是最常见的假模态 bug
+- `role="dialog"` + `aria-modal="true"` + `aria-labelledby` 指向标题。三个都要，少一个读屏软件就不知道这是个对话框
+- **焦点陷阱**：Tab 到最后一个元素时回到第一个，Shift+Tab 到第一个时跳到最后一个。不做这件事，按几次 Tab 就跑到背后的页面上了
+- **关闭后焦点要回到触发按钮**。注意 `document.activeElement` 可能是 `body`（程序化 click 不会聚焦按钮），要兜底
+- Esc 关闭要在 `document` 上监听，不能在面板上 —— 焦点可能落在任何一个子元素里
+- 点遮罩关闭时判断 `e.target === scrim`，否则点面板内部也会关
+
+```html
+<!-- 触发按钮 -->
+<button class="cb-btn cb-btn--accent" id="openDlg">删除项目</button>
+
+<!-- 浮层：默认 hidden -->
+<div class="cb-scrim" id="dlg" hidden>
+  <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">删除项目 "api-gateway"？</h3>
+    <p>这会永久删除 24 个部署记录。此操作不可撤销。</p>
+    <div class="cb-actions">
+      <button class="cb-btn" data-close>取消</button>
+      <button class="cb-btn cb-btn--danger" data-close>删除项目</button>
+    </div>
+  </div>
+</div>
+
+<!-- 抽屉：同一套代码，换个容器类 -->
+<div class="cb-scrim cb-scrim--drawer" id="drawer" hidden>
+  <div class="cb-drawer" role="dialog" aria-modal="true" aria-label="环境变量">
+    <div class="cb-head">环境变量 <button class="cb-close" data-close aria-label="关闭">&#xE711;</button></div>
+    <div class="cb-body">…</div>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+// 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
+  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function makeModal(openBtn, scrim) {
+  const panel = scrim.querySelector('[role="dialog"]');
+  let lastFocus = null;
+
+  // 只算真正可见的可聚焦元素（display:none 的拿不到 offsetParent）
+  const focusables = () => [...panel.querySelectorAll(FOCUSABLE)]
+    .filter((el) => el.offsetParent !== null);
+
+  function close() {
+    scrim.hidden = true;
+    document.removeEventListener('keydown', onKey);
+    // 焦点必须回到打开它的那个按钮，否则键盘用户会掉到页面开头
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    // 焦点陷阱：不拦 Tab 的话，按几次就跑到遮罩背后的页面上了
+    const items = focusables();
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  }
+
+  function open() {
+    // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。
+    // 直接拿 body 当返回目标，关闭后焦点会落到页面开头。
+    lastFocus = (document.activeElement && document.activeElement !== document.body)
+      ? document.activeElement
+      : openBtn;
+    scrim.hidden = false;
+    document.addEventListener('keydown', onKey);
+    const items = focusables();
+    if (items.length) items[0].focus();
+  }
+
+  openBtn.addEventListener('click', open);
+  // 点遮罩空白处关闭；点面板内部不关
+  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+  scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  return { open, close };
+}
+
+makeModal(document.getElementById('openDlg'), document.getElementById('dlg'));
+makeModal(document.getElementById('openDrawer'), document.getElementById('drawer'));
 ```
 

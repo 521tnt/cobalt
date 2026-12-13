@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "counts": {
-    "baseClasses": 138,
-    "variants": 54
+    "baseClasses": 139,
+    "variants": 55
   },
   "components": {
     "cb-accelerator": {
@@ -849,6 +849,17 @@
       "descendants": [],
       "states": [],
       "example": "<div class=\"cb-row mb-5\">\n  <button class=\"cb-btn cb-btn--accent\">部署</button>\n  <button class=\"cb-btn\">预览</button>\n  <button class=\"cb-btn cb-btn--subtle\">取消</button>\n  <button class=\"cb-btn cb-btn--danger\">回滚</button>\n  <button class=\"cb-btn\" disabled>禁用</button></div>"
+    },
+    "cb-scrim": {
+      "group": "容器",
+      "variants": [
+        "cb-scrim--drawer"
+      ],
+      "descendants": [
+        "cb-dialog"
+      ],
+      "states": [],
+      "example": "<div class=\"cb-scrim\" id=\"dlgScrim\" hidden>\n  <div class=\"cb-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dlgTitle\">\n    <h3 id=\"dlgTitle\">删除项目 \"api-gateway\"？</h3>\n    <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n    <div class=\"cb-confirm-input cb-field\">\n      <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n      <input class=\"cb-textbox\" id=\"dlgInput\" placeholder=\"api-gateway\"></div>\n    <div class=\"cb-actions\">\n      <button class=\"cb-btn\" id=\"dlgCancel\">取消</button>\n      <button class=\"cb-btn cb-btn--danger\" id=\"dlgOk\" disabled>删除项目</button></div></div></div>"
     },
     "cb-search": {
       "group": "通用子元素",

@@ -1107,6 +1107,60 @@ position: absolute; top: 0; right: 0; bottom: 0; width: 340px;
   box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
 }
 
+/* ==========================================================================
+   遮罩层 Scrim
+   --------------------------------------------------------------------------
+   对话框和抽屉之前只有静态样式 —— 摆在页面里能看，但没法弹出来。
+   这个组件提供真正的浮层容器：定位、遮罩、进场动画、层级。
+
+   用法：
+     <div class="cb-scrim" hidden>            ← 对话框
+       <div class="cb-dialog" role="dialog" aria-modal="true">…</div>
+     </div>
+     <div class="cb-scrim cb-scrim--drawer" hidden>   ← 抽屉（右侧滑入）
+       <div class="cb-drawer" role="dialog" aria-modal="true">…</div>
+     </div>
+
+   [hidden] 一定要留着：display:none 让浮层里的元素脱离 Tab 顺序。
+   用 opacity/visibility 隐藏的浮层仍然能被 Tab 到 —— 那是最常见的假模态 bug。
+   ========================================================================== */
+@keyframes cb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cb-dialog-in {
+from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cb-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+
+.cb-scrim {
+position: fixed; inset: 0; z-index: var(--z-dialog);
+  display: grid; place-items: center; padding: var(--space-6);
+  background: var(--smoke-fill-default);
+  animation: cb-fade-in var(--duration-fast) var(--curve-easy-ease);
+}
+
+/* 关键：隐藏时必须真的不显示，否则里面的按钮还能被 Tab 到 */
+.cb-scrim[hidden] { display: none; }
+
+.cb-scrim > .cb-dialog {
+width: 100%; animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
+}
+
+/* 抽屉：贴右边，纵向铺满 */
+.cb-scrim--drawer {
+place-items: stretch end; padding: 0; z-index: var(--z-drawer);
+}
+
+.cb-scrim--drawer > .cb-drawer {
+position: relative; height: 100%; animation: cb-drawer-in var(--duration-slow) var(--curve-decelerate-mid);
+}
+
+/* 对话框里的按钮顺序：主操作在右（WinUI 是「取消」在左、「确定」在右） */
+.cb-dialog .cb-actions .cb-btn--accent { order: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+.cb-scrim, .cb-scrim > .cb-dialog, .cb-scrim--drawer > .cb-drawer { animation: none; }
+}
+
 .cb-drawer .cb-head {
 height: 56px; display: flex; align-items: center; padding: 0 var(--space-6);
   border-bottom: 1px solid var(--divider-stroke-default);

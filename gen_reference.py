@@ -30,7 +30,7 @@ GROUPS = [
     ("输入", ["textbox", "searchbox", "combobox", "numberbox", "checkbox",
               "radio", "toggle", "taginput", "slider",
               "datepicker", "calendar"]),
-    ("容器", ["card", "chart-card", "dialog", "drawer", "flyout", "tooltip"]),
+    ("容器", ["card", "chart-card", "dialog", "drawer", "scrim", "flyout", "tooltip"]),
     ("列表与表格", ["listview", "list-item", "datagrid", "bulkbar",
               "pagination", "page-btn", "drag-handle", "sortable", "dropzone", "file-item"]),
     ("展示", ["badge", "chip", "tag", "avatar", "avatar-group", "status", "stat",
