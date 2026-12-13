@@ -9,19 +9,30 @@
 
 `cobalt-local/` 同时解决这两个。
 
-## 怎么用
+## 放在哪 —— 这一步很容易做错
 
-把这个目录复制成 `你的项目/cobalt/cobalt-local/`：
+工具链会按顺序找两个位置，先找到先用：
+
+| 引用方式 | `cobalt-local/` 放在 |
+|---|---|
+| **直接复制** `cobalt/` 到项目 | `你的项目/cobalt/cobalt-local/` |
+| **git submodule** | ⚠️ `你的项目/cobalt-local/`（**子模块外面**） |
+
+**为什么 submodule 必须放外面**：`cobalt/` 是别人的仓库，你在里面放文件，
+`git submodule update --remote` 或重新 clone 时就没了。放项目自己目录才安全。
 
 ```
-你的项目/cobalt/
-├── tokens.json          ← 上游基线，更新会覆盖
-├── rules.json           ← 上游基线，更新会覆盖
-├── ...
-└── cobalt-local/        ← 你的，永远不会被覆盖
-    ├── tokens.json      覆盖 token
-    └── rules.json       追加/覆盖/禁用 lint 规则
+你的项目/
+├── cobalt/               ← submodule（别人的仓库，随时会被更新）
+│   ├── tokens.css
+│   ├── components.css
+│   └── ...
+└── cobalt-local/         ← 你的，上游永远碰不到 ✓
+    ├── tokens.json
+    └── rules.json
 ```
+
+（直接复制的方式两个位置都能找到，但**放外面同样更安全**，建议统一放外面。）
 
 `cobalt.py`、`extract_core.py` 启动时会自动叠加 `cobalt-local/` 里的东西。
 **没有这个目录也照常工作**——它完全可选。
