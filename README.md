@@ -158,6 +158,16 @@ python cobalt.py init 你的项目目录
 
 打开 `index.html` 就能看到效果，所有交互都是能用的（不是截图）。
 
+**升级设计系统时**：
+
+```bash
+git pull && python cobalt.py build
+python cobalt.py init 你的项目目录 --update
+```
+
+`--update` 只刷新 `cobalt.css`，**绝不碰 `cobalt-local/` 和 `index.html`** ——
+那是你改过的东西。
+
 ### 浏览器 / Web
 
 **单文件**：

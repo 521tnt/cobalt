@@ -19,6 +19,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py render                   # 浏览器审计的入口（含线上直链）
     python cobalt.py init <目录>               # 把设计系统装进一个项目
+    python cobalt.py init <目录> --update      # 只刷新 cobalt.css，不动你的配置
     python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
     python cobalt.py rules                    # 列出全部 lint 规则
     python cobalt.py rules <文件>              # 试跑：这个文件会命中哪些
@@ -1289,8 +1290,14 @@ def cmd_init(args) -> int:
     """
     # args 里第一个是命令名自己（main() 传的是 sys.argv[1:]）
     rest = args[1:]
+    update_only = "--update" in rest
+    rest = [a for a in rest if not a.startswith("--")]
+
     if not rest:
-        print("用法：python cobalt.py init <目标目录>")
+        print("用法：python cobalt.py init <目标目录> [--update]")
+        print()
+        print("  （无参数）      首次接入：放 CSS、overlay 模板、起手页；已存在的文件不覆盖")
+        print("  --update        只刷新 cobalt.css，绝不碰 cobalt-local/ 和 index.html")
         return 1
     target = Path(rest[0]).expanduser()
     if not target.is_dir():
@@ -1302,31 +1309,44 @@ def cmd_init(args) -> int:
         print("✗ dist/cobalt.css 不存在，先跑 python cobalt.py build")
         return 1
 
-    made, skipped = [], []
+    made, skipped, overwritten = [], [], []
 
-    def put(rel, content: str):
+    def put(rel, content: str, overwrite: bool = False):
         p = target / rel
         if p.exists():
-            skipped.append(rel)
-            return
+            if not overwrite:
+                skipped.append(rel)
+                return
+            overwritten.append(rel)
+        else:
+            made.append(rel)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8", newline="\n")
-        made.append(rel)
 
-    put("cobalt.css", bundle.read_text(encoding="utf-8"))
+    # --update 只刷新生成的 CSS。cobalt-local/ 和 index.html 是用户的，
+    # 无论什么情况都不该被覆盖 —— 那是他们改过的东西。
+    put("cobalt.css", bundle.read_text(encoding="utf-8"), overwrite=update_only)
 
-    for name in ("tokens.json", "rules.json", "README.md"):
-        srcf = ROOT / "local-template" / name
-        if srcf.exists():
-            put(f"cobalt-local/{name}", srcf.read_text(encoding="utf-8"))
+    if not update_only:
+        for name in ("tokens.json", "rules.json", "README.md"):
+            srcf = ROOT / "local-template" / name
+            if srcf.exists():
+                put(f"cobalt-local/{name}", srcf.read_text(encoding="utf-8"))
+        put("index.html", STARTER_HTML)
 
-    put("index.html", STARTER_HTML)
-
-    print(f"目标：{target}")
+    print(f"目标：{target}" + ("（仅更新）" if update_only else ""))
     for m in made:
         print(f"  + {m}")
+    for o in overwritten:
+        print(f"  ↻ {o}（已更新）")
     for s in skipped:
         print(f"  · {s}（已存在，跳过）")
+
+    if update_only:
+        print()
+        print("  cobalt.css 已刷新。cobalt-local/ 里的覆盖配置原样保留。")
+        return 0
+
     print()
     print("下一步：")
     print("  1. 打开 index.html 看看效果")
@@ -1334,7 +1354,9 @@ def cmd_init(args) -> int:
     print("  3. 把 <link rel=\"stylesheet\" href=\"cobalt.css\"> 加进你的页面")
     print("  4. 查组件用法：REFERENCE.md（每个类都有 HTML 示例）")
     print()
-    print("  ⚠ cobalt.css 是生成产物；要升级就重新跑 python cobalt.py build 再复制一次。")
+    print("  升级设计系统时：")
+    print("    git pull && python cobalt.py build")
+    print("    python cobalt.py init 这个目录 --update     # 只换 CSS，不动你的配置")
     return 0
 
 
@@ -2340,7 +2362,7 @@ def cmd_test() -> int:
             _kb = len(_expect.encode()) / 1024
             ok(f"单文件包最新（{_kb:.1f} KB，tokens + components 已拼合）")
 
-    print("\n32. COMPONENTS.md 里的数值必须和 components.css 一致")
+    print("\n32. 文档里的数值必须和实现一致（COMPONENTS.md + SPEC.md）")
     # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
     # 这里从文档里**解析出数字**，再去 CSS 里取值比对 —— 不是两边各写一份常量。
     # 支持 var(--space-*) 这类 token：先换成 tokens.css 里的实际值再比。
@@ -2415,10 +2437,63 @@ def cmd_test() -> int:
         elif _dv6 != _cv6:
             _bad6.append(f"{_label6}：文档 {_dv6}，CSS {_cv6}")
 
-    if _bad6:
-        no(f"{len(_bad6)} 处文档与实现不一致", "; ".join(_bad6[:4]))
+    # ---- SPEC.md §3.1 尺寸基线：表格里的数值 vs tokens.json ----
+    _spec6 = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    _sec6 = re.search(r"(?s)## 3\.1 尺寸基线.*?(?=\n## )", _spec6)
+    _rows6 = {}
+    if _sec6:
+        for _ln6 in _sec6.group(0).splitlines():
+            _m6 = re.match(r"\|\s*(.+?)\s*\|\s*(.+?)\s*\|", _ln6)
+            if _m6 and "---" not in _m6.group(2):
+                _rows6[_m6.group(1).strip()] = [
+                    int(x) for x in re.findall(r"\d+", _m6.group(2))]
+
+    def _tok_num(path_keys, default=None):
+        v = t
+        for k in path_keys:
+            if not isinstance(v, dict) or k not in v:
+                return None
+            v = v[k]
+        if default is not None:
+            v = v.get(default) if isinstance(v, dict) else v
+        return int(str(v).replace("px", "")) if v is not None else None
+
+    _pairs7 = [
+        ("控件高度",
+         [t["density"]["default"]["controlHeight"],
+          t["density"]["default"]["controlHeightSm"],
+          t["density"]["default"]["controlHeightLg"]]),
+        ("列表项高度", [t["density"]["default"]["listItemHeight"]]),
+        ("NavigationView 项高", [t["density"]["default"]["navigationItemHeight"]]),
+        ("NavigationView 展开宽度", [t["size"]["navigationPaneWidth"]]),
+        ("NavigationView 收起宽度", [t["size"]["navigationPaneCompact"]]),
+        ("圆角 · 控件", [t["corner"]["control"]]),
+        ("描边宽度", [t["size"]["strokeThickness"]]),
+        ("焦点外圈 / 内圈",
+         [t["size"]["focusOuterThickness"], t["size"]["focusInnerThickness"]]),
+    ]
+    _bad7 = []
+    for _label7, _tokvals7 in _pairs7:
+        _want7 = [int(str(x).replace("px", "")) for x in _tokvals7]
+        if _label7 not in _rows6:
+            _bad7.append(f"SPEC {_label7}：表格里找不到这一行")
+            continue
+        _got7 = _rows6[_label7]
+        if _got7 != _want7:
+            _bad7.append(f"SPEC {_label7}：文档 {_got7}，token {_want7}")
+    # 圆角 · 浮层那行的标签带括号说明，单独取
+    _fly7 = next((v for k, v in _rows6.items() if k.startswith("圆角 · 浮层")), None)
+    _want_fly7 = [int(str(t["corner"]["overlay"]).replace("px", ""))]
+    if _fly7 is None:
+        _bad7.append("SPEC 圆角 · 浮层：表格里找不到这一行")
+    elif _fly7 != _want_fly7:
+        _bad7.append(f"SPEC 圆角 · 浮层：文档 {_fly7}，token {_want_fly7}")
+
+    if _bad6 or _bad7:
+        _all7 = _bad6 + _bad7
+        no(f"{len(_all7)} 处文档与实现不一致", "; ".join(_all7[:4]))
     else:
-        ok(f"{len(_pairs6)} 个关键数值文档与实现一致")
+        ok(f"{len(_pairs6)} 个关键数值 + SPEC §3.1 的 {len(_pairs7) + 1} 项尺寸基线，全部一致")
 
     print("\n31. 每处 outline: none 都必须有焦点兜底")
     # 这是第 16 轮发现的那个 bug：.cb-searchbox input 和 .cb-taginput input 写了

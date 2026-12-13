@@ -13,6 +13,57 @@
 
 ---
 
+## [2.25.0] — 2026-12-14
+
+### `init` 有个死胡同：装完就没法升级
+
+上一版的 `init` 只创建、不覆盖。这条规则本身是对的 ——
+你改过的 `cobalt-local/tokens.json` 和 `index.html` 不该被冲掉。
+
+但副作用是：**`cobalt.css` 也永远不会被更新**。装完之后再跑 `init`，
+五个文件全部「跳过」，用户没法升级设计系统。
+
+新增 `--update`：
+
+```bash
+python cobalt.py init 你的项目目录 --update
+```
+
+只刷新 `cobalt.css`，`cobalt-local/` 和 `index.html` 一动不动。
+实测：先把 `cobalt-local/tokens.json` 改成 `#FF0000`、把 `index.html` 换成
+用户自己的页面，再跑 `--update` —— 两个文件原样保留，只有 CSS 被刷新。
+
+### 检查 32 扩到 21 个数值，并开始管 `SPEC.md`
+
+之前只覆盖 `COMPONENTS.md` 的 12 项。现在加入 `SPEC.md` §3.1 尺寸基线的 9 项：
+
+| 项目 | 对应 token |
+|---|---|
+| 控件高度 | `density.default.controlHeight` / `Sm` / `Lg` |
+| 列表项高度 | `density.default.listItemHeight` |
+| NavigationView 项高 | `density.default.navigationItemHeight` |
+| NavigationView 展开宽度 | `size.navigationPaneWidth` |
+| NavigationView 收起宽度 | `size.navigationPaneCompact` |
+| 圆角 · 控件 | `corner.control` |
+| 圆角 · 浮层 | `corner.overlay` |
+| 描边宽度 | `size.strokeThickness` |
+| 焦点外圈 / 内圈 | `size.focusOuterThickness` / `InnerThickness` |
+
+做法是从 `SPEC.md` 的 markdown 表格里**解析出行和数字**，再和 `tokens.json` 比。
+不是两边各写一份常量。
+
+验证：把「NavigationView 项高」从 36 改成 40 →
+`SPEC NavigationView 项高：文档 [40]，token [36]` → 还原。
+
+### 检查标题改准了
+
+原来叫「COMPONENTS.md 里的数值必须和 components.css 一致」，
+现在管两份文档，改成「文档里的数值必须和实现一致（COMPONENTS.md + SPEC.md）」。
+
+> 检查的名字也是文档。名字不准，读的人就会以为它只管一件事。
+
+---
+
 ## [2.24.0] — 2026-12-14
 
 ### 一条命令装进一个项目

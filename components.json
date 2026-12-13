@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.24.0",
+  "version": "2.25.0",
   "counts": {
     "baseClasses": 143,
     "variants": 59
