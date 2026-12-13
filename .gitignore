@@ -3,10 +3,16 @@ __pycache__/
 *.pyc
 *.pyo
 
+# 临时脚本（以 _ 开头的是开发过程中的一次性工具，不该进仓库）
+_*
+!_tmp_ignore.css
+
 # 测试残留
 _t*.css
 _t*.html
 _out.txt
+*.orig
+*.bak
 
 # 编辑器
 .vscode/
@@ -15,5 +21,5 @@ _out.txt
 .DS_Store
 
 # 注意：以下都不要忽略 —— 它们是产物，必须进版本库
-#   tokens.css / components.css / core.json / dist/  (用户直接引用，不能要求他们跑构建)
-#   cobalt-local/                                     (下游项目自己的覆盖层，应该被提交)
+#   tokens.css / components.css / core.json / dist/   用户直接引用，不能要求他们跑构建
+#   cobalt-local/                                     下游项目自己的覆盖层，应该被提交
