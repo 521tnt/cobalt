@@ -626,15 +626,24 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     <!-- Tree -->
     <section class="group">
       <h2>TreeView</h2>
-      <p class="desc">每级缩进 16px · 展开箭头旋转 90° · 选中态与 ListView 一致</p>
+      <p class="desc">每级缩进 16px · 展开箭头旋转 90° · 用原生 &lt;details&gt;，零 JS</p>
       <div class="cb-card">
         <div class="cb-tree">
-          <div class="cb-tree-item"><span class="cb-tree-chevron">&#xE70D;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></div>
-          <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
-          <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
-          <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">service.yaml</span></div>
-          <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">auth-service</span></div>
-          <div class="cb-tree-item"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">infra</span><span class="cb-tree-count">12</span></div>
+          <details class="cb-tree-item" open>
+            <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></summary>
+            <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
+            <details class="cb-tree-item cb-tree-indent-1">
+              <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">manifests</span></summary>
+              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
+              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">service.yaml</span></div>
+            </details>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">auth-service</span></div>
+          </details>
+          <details class="cb-tree-item">
+            <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">infra</span><span class="cb-tree-count">12</span></summary>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">k8s</span></div>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">terraform</span></div>
+          </details>
         </div>
       </div>
     </section>

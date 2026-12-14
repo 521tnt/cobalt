@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.37.0",
+  "version": "2.38.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -315,6 +315,7 @@
     "cb-tree-indent-1",
     "cb-tree-indent-2",
     "cb-tree-item",
+    "cb-tree-summary",
     "cb-unit",
     "cb-val"
   ],
@@ -385,7 +386,7 @@
   ],
   "counts": {
     "cssVariables": 170,
-    "baseClasses": 143,
+    "baseClasses": 144,
     "variants": 59
   }
 }

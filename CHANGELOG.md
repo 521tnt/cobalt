@@ -13,6 +13,110 @@
 
 ---
 
+## [2.38.0] — 2026-12-14
+
+### TreeView 从来就没法展开
+
+预览页的 TreeView 描述写着：
+
+> 每级缩进 16px · **展开箭头旋转 90°** · 选中态与 ListView 一致
+
+浏览器实测：
+
+```
+.cb-tree details      → 0 个
+[aria-expanded]       → 0 个
+可点击的箭头           → 0 个
+```
+
+**六个 `.cb-tree-item` 纯静态**，箭头就是个 `<span>` 里塞了个字形。
+点它没有任何反应，永远不会旋转。
+
+描述里那句话，从写下的那天起就是假的。
+
+### 用原生 `<details>` 实现，不引入 JS
+
+这个库**不含任何 JS**（`Cobalt` 那个对象只活在 preview.html 里，是演示用的）。
+所以展开/折叠必须纯 CSS —— 而正确的答案其实是浏览器自带的：
+
+```html
+<details class="cb-tree-item" open>
+  <summary class="cb-tree-summary">
+    <span class="cb-tree-chevron">&#xE76C;</span>
+    ...
+  </summary>
+  <div class="cb-tree-item cb-tree-indent-1">…</div>
+</details>
+```
+
+拿到的东西：
+
+- 点标题行展开/折叠 —— 原生行为
+- Enter / Space 键盘操作 —— 原生行为
+- 屏幕阅读器自动播报“已展开/已折叠” —— 原生行为
+- 不用写一行 `aria-expanded`，也就不会写错
+
+**新增一个公开类 `.cb-tree-summary`**（分支的标题行），
+基础类从 143 → 144。API 快照检查立刻拦下来了，更新后才放行。
+
+### 顺手发现：文档里 3 个数值不对，4 个功能不存在
+
+写 `<details>` 支持时对了下表：
+
+| 文档写的 | 实际 | 处理 |
+|---|---|---|
+| 缩进每级 16px | 28 / 48 → 每级 20px | **改代码**，24 / 40 |
+| 箭头 16px | 12px 框 + 8px 字形 | **改代码**，16px 框 + 12px 字形 |
+| 旋转 150ms | `--duration-faster` = 100ms | **改代码**，`--duration-fast` = 150ms |
+
+| 文档写的 | 实际 |
+|---|---|
+| 引导线 1px | 没有对应规则 |
+| 连接线 1px | 没有对应规则 |
+| 多选 Ctrl / Shift | 需要 JS，本库没有 |
+| 拖拽放置指示 | 需要 JS，本库没有 |
+
+前三条**让代码符合文档**（文档写的是 WinUI 的规格，是对的）。
+后四条**让文档符合现实** —— 明写「未实现」，而不是留着让人以为有。
+
+### 自己踩的两个坑
+
+**1. 把行高套到了容器上**
+
+```css
+.cb-tree-item, .cb-tree-summary {
+  height: var(--list-item-height-dense);   /* 32px，但 details 也被套上了 */
+}
+```
+
+`<details>` 是容器不是一行。固定 32px 会把整棵子树压进去 ——
+子项还在 DOM 里，但被裁掉了。加一条 `details.cb-tree-item { height: auto; display: block; }` 才对。
+
+**2. 又一次读到过渡的中间值**
+
+测箭头旋转时得到「展开 90°、折叠也 90°」，一度以为规则没生效。真相是
+`open` 刚切到 false，过渡才刚开始，`getComputedStyle` 返回的还是起始值。
+
+**这是我前面自己记录过的坑，这轮又踩了。** 正确做法一直是：
+**关掉过渡再测，不要靠等。**
+
+```js
+const kill = document.createElement('style');
+kill.textContent = '.cb-tree-chevron{transition:none !important}';
+```
+
+### 行为审计 137 → 147
+
+新增 10 项：分支是 `<details>`、标题行是 `<summary>`、可聚焦、
+展开时箭头 90°、折叠时 0°、折叠后高度小于展开、折叠后正好一行 32px、
+点 summary 真的展开、再点真的折叠。
+
+浏览器实测：**行为 PASS 147 / 渲染 PASS 31**。
+
+### 检查项数 66（不变）
+
+---
+
 ## [2.37.0] — 2026-12-14
 
 ### 出厂的 components.css 里有一段乱码

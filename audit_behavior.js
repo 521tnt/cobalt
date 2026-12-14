@@ -561,6 +561,62 @@
     }
   }
 
+  // ---------- 12. TreeView 展开 / 折叠 ----------
+  {
+    const tree = document.querySelector('.cb-tree');
+    const branches = tree ? [...tree.querySelectorAll('details.cb-tree-item')] : [];
+    if (!tree) skip('TreeView（页面里没有）');
+    else if (!branches.length) skip('TreeView 分支（没有 <details> 结构）');
+    else {
+      // 过渡会让读数停在起始值 —— 全程关掉，别靠等
+      const kill = document.createElement('style');
+      kill.textContent = '.cb-tree-chevron{transition:none !important}';
+      document.head.appendChild(kill);
+      try {
+        const d = branches[0];
+        const chev = d.querySelector('.cb-tree-summary .cb-tree-chevron');
+        const rot = () => {
+          const m = getComputedStyle(chev).transform;
+          if (m === 'none') return 0;
+          const n = m.match(/matrix\(([^)]+)\)/);
+          if (!n) return 0;
+          const parts = n[1].split(',').map(Number);
+          return Math.round(Math.atan2(parts[1], parts[0]) * 180 / Math.PI);
+        };
+
+        ok();
+        eq('分支是 <details>', d.tagName, 'DETAILS');
+        eq('标题行是 <summary>', !!d.querySelector('.cb-tree-summary'), true);
+        eq('summary 可被键盘聚焦', d.querySelector('.cb-tree-summary').tabIndex >= -1, true);
+
+        d.open = true;
+        void d.offsetHeight;
+        const hOpen = d.getBoundingClientRect().height;
+        eq('展开时箭头旋转 90°', rot(), 90);
+
+        d.open = false;
+        void d.offsetHeight;
+        const hClosed = d.getBoundingClientRect().height;
+        eq('折叠时箭头回到 0°', rot(), 0);
+        eq('折叠后高度小于展开', hClosed < hOpen, true);
+        eq('折叠后只剩一行', Math.round(hClosed), 32);
+
+        // 点 <summary> 必须真的切换 —— 这是整棵树的交互入口
+        const sum = d.querySelector('.cb-tree-summary');
+        d.open = false;
+        void d.offsetHeight;
+        sum.click();
+        await Promise.resolve();
+        eq('点击 summary 后展开', d.open, true);
+        sum.click();
+        await Promise.resolve();
+        eq('再点一次折叠', d.open, false);
+      } finally {
+        kill.remove();
+      }
+    }
+  }
+
   // ---------- 11. 组件目录（预览页导航） ----------
   {
     const toc = window.__cobaltToc;

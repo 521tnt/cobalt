@@ -1,8 +1,8 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.37.0",
+  "version": "2.38.0",
   "counts": {
-    "baseClasses": 143,
+    "baseClasses": 144,
     "variants": 59
   },
   "components": {
@@ -1253,14 +1253,14 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tree\">\n  <div class=\"cb-tree-item\">\n    <span class=\"cb-tree-chevron\">&#xE70D;</span>\n    <span class=\"fluent-icon\">&#xE8B7;</span>\n    <span class=\"cb-lbl\">services</span>\n    <span class=\"cb-tree-count\">4</span></div>\n  <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n    <span class=\"cb-tree-chevron\">&#xE76C;</span>\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">api-gateway</span></div>\n  <div class=\"cb-tree-item cb-tree-indent-2\">\n    <span class=\"cb-tree-chevron\"></span>\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">deployment.yaml</span></div>\n  <!-- … 中间省略 -->\n</div>"
+      "example": "<div class=\"cb-tree\">\n  <details class=\"cb-tree-item\" open>\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\">&#xE76C;</span>\n      <span class=\"fluent-icon\">&#xE8B7;</span>\n      <span class=\"cb-lbl\">services</span>\n      <span class=\"cb-tree-count\">4</span></summary>\n    <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n      <span class=\"cb-tree-chevron\"></span>\n      <span class=\"fluent-icon\">&#xE8A5;</span>\n      <span class=\"cb-lbl\">api-gateway</span></div>\n    <details class=\"cb-tree-item cb-tree-indent-1\">\n      <summary class=\"cb-tree-summary\">\n        <span class=\"cb-tree-chevron\">&#xE76C;</span>\n        <!-- … 中间省略 -->\n      </summary>\n    </details>\n  </details>\n</div>"
     },
     "cb-tree-chevron": {
       "group": "树形",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<span class=\"cb-tree-chevron\">&#xE70D;</span>"
+      "example": "<span class=\"cb-tree-chevron\">&#xE76C;</span>"
     },
     "cb-tree-count": {
       "group": "树形",
@@ -1274,7 +1274,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n  <span class=\"cb-tree-chevron\">&#xE76C;</span>\n  <span class=\"fluent-icon\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">api-gateway</span></div>"
+      "example": "<div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n  <span class=\"cb-tree-chevron\"></span>\n  <span class=\"fluent-icon\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">api-gateway</span></div>"
     },
     "cb-tree-indent-2": {
       "group": "树形",
@@ -1289,13 +1289,23 @@
       "descendants": [
         "cb-lbl",
         "cb-tree-chevron",
-        "cb-tree-count"
+        "cb-tree-count",
+        "cb-tree-summary"
       ],
       "states": [
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-tree-item\">\n  <span class=\"cb-tree-chevron\">&#xE70D;</span>\n  <span class=\"fluent-icon\">&#xE8B7;</span>\n  <span class=\"cb-lbl\">services</span>\n  <span class=\"cb-tree-count\">4</span></div>"
+      "example": "<details class=\"cb-tree-item\" open>\n  <summary class=\"cb-tree-summary\">\n    <span class=\"cb-tree-chevron\">&#xE76C;</span>\n    <span class=\"fluent-icon\">&#xE8B7;</span>\n    <span class=\"cb-lbl\">services</span>\n    <span class=\"cb-tree-count\">4</span></summary>\n  <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n    <span class=\"cb-tree-chevron\"></span>\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">api-gateway</span></div>\n  <details class=\"cb-tree-item cb-tree-indent-1\">\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\">&#xE76C;</span>\n      <span class=\"fluent-icon\">&#xE8B7;</span>\n      <!-- … 中间省略 -->\n    </summary>\n  </details>\n</details>"
+    },
+    "cb-tree-summary": {
+      "group": "树形",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus"
+      ],
+      "example": "<summary class=\"cb-tree-summary\">\n  <span class=\"cb-tree-chevron\">&#xE76C;</span>\n  <span class=\"fluent-icon\">&#xE8B7;</span>\n  <span class=\"cb-lbl\">services</span>\n  <span class=\"cb-tree-count\">4</span></summary>"
     },
     "cb-unit": {
       "group": "展示",

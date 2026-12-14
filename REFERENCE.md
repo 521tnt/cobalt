@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **143** 个基础类，**59** 个变体。
+共 **144** 个基础类，**59** 个变体。
 
 ## 索引
 
@@ -60,7 +60,8 @@
 
 **树形** — [`cb-tree`](#cb-tree) · [`cb-tree-chevron`](#cb-tree-chevron) ·
   [`cb-tree-count`](#cb-tree-count) · [`cb-tree-indent-1`](#cb-tree-indent-1) ·
-  [`cb-tree-indent-2`](#cb-tree-indent-2) · [`cb-tree-item`](#cb-tree-item)
+  [`cb-tree-indent-2`](#cb-tree-indent-2) · [`cb-tree-item`](#cb-tree-item) ·
+  [`cb-tree-summary`](#cb-tree-summary)
 
 **布局** — [`cb-grid`](#cb-grid) · [`cb-page`](#cb-page) · [`cb-page-actions`](#cb-page-actions) ·
   [`cb-page-desc`](#cb-page-desc) · [`cb-page-head`](#cb-page-head) ·
@@ -1189,27 +1190,30 @@
 
 ```html
 <div class="cb-tree">
-  <div class="cb-tree-item">
-    <span class="cb-tree-chevron">&#xE70D;</span>
-    <span class="fluent-icon">&#xE8B7;</span>
-    <span class="cb-lbl">services</span>
-    <span class="cb-tree-count">4</span></div>
-  <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-    <span class="cb-tree-chevron">&#xE76C;</span>
-    <span class="fluent-icon">&#xE8A5;</span>
-    <span class="cb-lbl">api-gateway</span></div>
-  <div class="cb-tree-item cb-tree-indent-2">
-    <span class="cb-tree-chevron"></span>
-    <span class="fluent-icon">&#xE8A5;</span>
-    <span class="cb-lbl">deployment.yaml</span></div>
-  <!-- … 中间省略 -->
+  <details class="cb-tree-item" open>
+    <summary class="cb-tree-summary">
+      <span class="cb-tree-chevron">&#xE76C;</span>
+      <span class="fluent-icon">&#xE8B7;</span>
+      <span class="cb-lbl">services</span>
+      <span class="cb-tree-count">4</span></summary>
+    <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+      <span class="cb-tree-chevron"></span>
+      <span class="fluent-icon">&#xE8A5;</span>
+      <span class="cb-lbl">api-gateway</span></div>
+    <details class="cb-tree-item cb-tree-indent-1">
+      <summary class="cb-tree-summary">
+        <span class="cb-tree-chevron">&#xE76C;</span>
+        <!-- … 中间省略 -->
+      </summary>
+    </details>
+  </details>
 </div>
 ```
 
 ### `.cb-tree-chevron`
 
 ```html
-<span class="cb-tree-chevron">&#xE70D;</span>
+<span class="cb-tree-chevron">&#xE76C;</span>
 ```
 
 ### `.cb-tree-count`
@@ -1222,7 +1226,7 @@
 
 ```html
 <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-  <span class="cb-tree-chevron">&#xE76C;</span>
+  <span class="cb-tree-chevron"></span>
   <span class="fluent-icon">&#xE8A5;</span>
   <span class="cb-lbl">api-gateway</span></div>
 ```
@@ -1238,15 +1242,40 @@
 
 ### `.cb-tree-item`
 
-子元素：`.cb-lbl` `.cb-tree-chevron` `.cb-tree-count`
+子元素：`.cb-lbl` `.cb-tree-chevron` `.cb-tree-count` `.cb-tree-summary`
 状态：hover / selected
 
 ```html
-<div class="cb-tree-item">
-  <span class="cb-tree-chevron">&#xE70D;</span>
+<details class="cb-tree-item" open>
+  <summary class="cb-tree-summary">
+    <span class="cb-tree-chevron">&#xE76C;</span>
+    <span class="fluent-icon">&#xE8B7;</span>
+    <span class="cb-lbl">services</span>
+    <span class="cb-tree-count">4</span></summary>
+  <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+    <span class="cb-tree-chevron"></span>
+    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="cb-lbl">api-gateway</span></div>
+  <details class="cb-tree-item cb-tree-indent-1">
+    <summary class="cb-tree-summary">
+      <span class="cb-tree-chevron">&#xE76C;</span>
+      <span class="fluent-icon">&#xE8B7;</span>
+      <!-- … 中间省略 -->
+    </summary>
+  </details>
+</details>
+```
+
+### `.cb-tree-summary`
+
+状态：focus
+
+```html
+<summary class="cb-tree-summary">
+  <span class="cb-tree-chevron">&#xE76C;</span>
   <span class="fluent-icon">&#xE8B7;</span>
   <span class="cb-lbl">services</span>
-  <span class="cb-tree-count">4</span></div>
+  <span class="cb-tree-count">4</span></summary>
 ```
 
 ## 布局

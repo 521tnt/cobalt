@@ -1477,7 +1477,28 @@ font-size: 10px; color: var(--text-fill-secondary); cursor: pointer;
 font-size: var(--font-size-body);
 }
 
-.cb-tree-item {
+/* 可展开的分支用原生 <details>/<summary>：
+   零 JS、键盘可达、屏幕阅读器自带展开状态，不用手写 aria-expanded。
+   行样式同时作用在 .cb-tree-item（叶子）和 .cb-tree-summary（分支标题）上。 */
+.cb-tree-summary {
+  list-style: none; cursor: pointer;
+}
+.cb-tree-summary::-webkit-details-marker { display: none; }
+.cb-tree-summary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-tree-chevron {
+  transition: transform var(--duration-fast) var(--curve-easy-ease);
+}
+/* 展开时箭头转 90° —— 描述里一直写着这句，之前没有任何规则实现它 */
+details.cb-tree-item[open] > .cb-tree-summary .cb-tree-chevron {
+  transform: rotate(90deg);
+}
+/* 分支是容器，不是一行：行高/横向 flex 只能作用在 summary 上。
+   套到 details 上会把整棵子树压进 32px（子项还在，但被裁掉）。 */
+details.cb-tree-item {
+  height: auto; display: block;
+}
+
+.cb-tree-item, .cb-tree-summary {
 height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px;
   padding: 0 12px 0 8px; border-radius: var(--corner-control); position: relative;
 }
@@ -1497,8 +1518,8 @@ content: ""; position: absolute; left: 0; top: 50%;
 }
 
 .cb-tree-item .cb-tree-chevron {
-font-family: var(--font-family-icon); font-size: 8px;
-  color: var(--text-fill-secondary); width: 12px; text-align: center;
+font-family: var(--font-family-icon); font-size: 12px;
+  color: var(--text-fill-secondary); width: 16px; text-align: center;
 }
 
 .cb-tree-item .fluent-icon {
@@ -1514,11 +1535,11 @@ font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-tree-indent-1 {
-padding-left: 28px;
+padding-left: 24px;
 }
 
 .cb-tree-indent-2 {
-padding-left: 48px;
+padding-left: 40px;
 }
 
 .cb-skel-row {

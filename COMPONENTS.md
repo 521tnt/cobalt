@@ -278,16 +278,45 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 ## B4 TreeView 【Cobalt】
 
 ```
-项高 32（compact 24）
-缩进 每级 16px
-展开箭头 16px，旋转 90° 表示展开，150ms
-选中 同 ListView（微填充 + 左侧胶囊）
-引导线 可选，1px divider-stroke-default，缩进位置垂直
-连接线（可选）1px control-stroke-default，圆角转折
-多选 支持 Ctrl / Shift
-拖拽 放置位置指示：项上/下边缘 2px 强调色线，或项内高亮表示"放入"
+结构      分支用原生 <details class="cb-tree-item">，标题行是 <summary class="cb-tree-summary">
+          零 JS：展开状态、键盘（Enter/Space）、屏幕阅读器播报全部由浏览器提供
+项高      32（compact 24 · spacious 40），跟随 --list-item-height-dense
+缩进      每级 16px（.cb-tree-indent-1 = 24，.cb-tree-indent-2 = 40，基准 8）
+展开箭头  16px 框内 12px 字形，展开时旋转 90°，150ms（--duration-fast）
+选中      同 ListView（微填充 + 左侧 3×16 强调色胶囊）
+分支折叠  子项由 <details> 原生隐藏，容器高度从 n 行收回 1 行
 ```
 
+```html
+<div class="cb-tree">
+  <details class="cb-tree-item" open>
+    <summary class="cb-tree-summary">
+      <span class="cb-tree-chevron">&#xE76C;</span>
+      <span class="fluent-icon">&#xE8B7;</span>
+      <span class="cb-lbl">services</span>
+      <span class="cb-tree-count">4</span>
+    </summary>
+    <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+      <span class="cb-tree-chevron" style="visibility:hidden"></span>
+      <span class="fluent-icon">&#xE8A5;</span>
+      <span class="cb-lbl">api-gateway</span>
+    </div>
+  </details>
+</div>
+```
+
+叶子行可以是不带 `<details>` 的普通 `.cb-tree-item`，但要放一个
+`visibility:hidden` 的箭头占位，否则文字会和有箭头的兄弟行错位。
+
+**未实现**（文档以前写着，代码里没有 —— 现在明说）：
+
+```
+引导线 / 连接线   没有对应规则
+多选（Ctrl / Shift）需要 JS 维护选择集，而本库不含 JS
+拖拽放置指示      同上
+```
+
+要做这些，得在应用层自己加 —— 组件库只给静态外观。
 ## B5 Avatar 【Cobalt】
 
 ```
