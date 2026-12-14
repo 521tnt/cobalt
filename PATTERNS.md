@@ -331,10 +331,15 @@ L3 对话框文案：
 /* 1. tokens.css —— 变量，唯一事实来源的产物 */
 @import "./tokens.css";
 
-/* 2. base —— 重置与全局 */
-/* 3. components —— 组件样式，按 COMPONENTS.md */
+/* 2. components.css —— 组件外观（库自带，不用自己写） */
+@import "./components.css";
+
+/* 3. base —— 你自己的重置与全局（少量） */
 /* 4. utilities —— 少量工具类 */
 ```
+
+> 只引 `tokens.css` 会得到一堆变量和没有任何样式的元素 ——
+> 组件规则全在 `components.css` 里。想引一个文件就用 `dist/cobalt.css`。
 
 用 `@layer` 明确优先级：
 

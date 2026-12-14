@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.63.0 | 2026-12-15 | 整篇接入指南教人只引一个文件，而那个文件里没有组件 |
 | 2.62.0 | 2026-12-15 | dashboard 里那个搜索框，我应该用库自带的 |
 | 2.61.0 | 2026-12-15 | dashboard 加了主题切换 |
 | 2.60.0 | 2026-12-15 | 示例页没有说明书 |
@@ -83,6 +84,48 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.63.0] — 2026-12-15
+
+### 整篇接入指南教人只引一个文件，而那个文件里没有组件
+
+`integrations/stacks.md` 开头：
+
+> **核心事实：只需要一个 CSS 文件。**
+> （示例就是在 HTML 里链接一个 `tokens.css` —— 就这一个文件。）
+
+数了一下：**26 处 `tokens.css`，0 处 `components.css`，0 处 `cobalt.css`。**
+
+而 `tokens.css` 里：**0 个 `.cb-` 类，15 条规则** —— 全是变量。
+照着这篇文档做的每一个人，都会得到一个有变量、但按钮完全没样式的页面。
+
+这是第 42 轮那次拆分留下的债：组件从 `tokens.css` 挪到 `components.css` 之后，
+接入指南没跟着改。检查 21（tokens.css 不得包含类选择器）保证了拆分是对的，
+但没有任何东西保证**文档也知道拆分发生了**。
+
+### 22 行补成对，4 处措辞重写
+
+- 所有 `<link ... tokens.css>` 都补上对应的 `components.css`（22 处）
+- WordPress 的 `wp_enqueue_style` 是**跨行调用**，机械复制会拆出语法错误 —— 手工修成两个完整调用
+- Rails 的 `stylesheet_link_tag "cobalt/tokens"` 没有 `.css` 后缀，没被匹配到 —— 手工补
+- 「把 tokens.css 和 RECIPES.md 里的组件 CSS 复制进项目」——
+  `RECIPES.md` 里**没有 CSS**，改成「把 tokens.css 和 components.css 复制进项目」
+- `ONBOARDING.md` 4 处（含「tokens.css 是已生成好的完整产物」）
+- `PATTERNS.md` 的层叠顺序示例补上 `@import "./components.css"`
+
+### 新增检查 55
+
+```
+✓ 文档里没有「只引 tokens.css」的示例（都带了 components.css 或单文件包）
+```
+
+只抓「看起来像引入那一行」：`link` / `import` / `@import` /
+`stylesheet_link_tag` / `wp_enqueue_style` —— 文件树和命令注释不算。
+验证：删掉 ONBOARDING 里一行 components.css → `✗ 有 1 个示例只引了 tokens.css`
+
+### 检查项数 78 → 79（四处）
 
 ---
 

@@ -3150,6 +3150,41 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("55. 文档里「只引 tokens.css」的写法必须改掉");
+    # tokens.css 只有变量、没有一条组件规则（检查 21 保证它不含类选择器）。
+    # 但 26 处文档还在教用户只链接它 —— 照着做会得到一堆没有样式的元素。
+    # 这条检查专门找「看起来像引入那一行」：link / import / @import /
+    # stylesheet_link_tag / wp_enqueue_style，且同一代码块里没有 components.css
+    # 或单文件包 cobalt.css。
+    _inc55 = re.compile(
+        r"(?:<link[^>]*tokens\.css|import\s+['\"][^'\"]*tokens\.css|"
+        r"@import[^;]*tokens\.css|stylesheet_link_tag[^\n]*tokens|"
+        r"wp_enqueue_style[^\n]*tokens)", re.I)
+    _bad55 = []
+    for _p55 in sorted(ROOT.rglob("*.md")):
+        if ".git" in _p55.parts or "node_modules" in _p55.parts:
+            continue
+        # CHANGELOG 是历史记录：引用「当时写错的那句」是它的职责，
+        # 不是「在教用户这么做」。
+        if _p55.name == "CHANGELOG.md":
+            continue
+        _txt55 = _p55.read_text(encoding="utf-8", errors="replace")
+        for _m55 in re.finditer(r"```[^\n]*\n(.*?)```", _txt55, re.S):
+            _blk55 = _m55.group(1)
+            if "tokens.css" not in _blk55:
+                continue
+            if "components.css" in _blk55 or "cobalt.css" in _blk55:
+                continue
+            if _inc55.search(_blk55):
+                _line55 = _txt55[: _m55.start()].count("\n") + 1
+                _bad55.append(f"{_p55.name}:{_line55}")
+
+    if _bad55:
+        no(f"有 {len(_bad55)} 个示例只引了 tokens.css",
+           "只有变量没有组件 —— " + "、".join(_bad55[:5]))
+    else:
+        ok("文档里没有「只引 tokens.css」的示例（都带了 components.css 或单文件包）")
+
     _section("54. README 的目录树必须和仓库实际对得上");
     # 树是新人认识仓库的第一张地图。它漂了有两种坏法：
     #   列了不存在的文件（跟着找，找不到）

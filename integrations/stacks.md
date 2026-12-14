@@ -1,12 +1,19 @@
 # 在各技术栈里使用 Cobalt
 
-**核心事实：只需要一个 CSS 文件。**
+**核心事实：只需要 CSS 文件，不需要运行时。**
 
-```
+```html
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
 ```
 
-`tokens.css` 是纯 CSS，无构建、无依赖、无运行时。下面所有栈的用法都只是"怎么把这个文件放进去"。
+两个文件分工：`tokens.css` 只有变量（颜色/字号/间距/圆角/动效），
+`components.css` 才是组件外观。**只引 tokens.css 会得到一堆变量和没有任何样式的元素。**
+
+想只引一个文件：用 `dist/cobalt.css`（`python cobalt.py build` 会把两者拼好）。
+
+两个文件都是纯 CSS，无构建、无依赖、无运行时。
+下面所有栈的用法都只是"怎么把这两个文件放进去"。
 
 ---
 
@@ -18,6 +25,7 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="/assets/cobalt/tokens.css">
+  <link rel="stylesheet" href="/assets/cobalt/components.css">
 </head>
 <body>
   <button class="cb-btn cb-btn--accent">部署</button>
@@ -25,7 +33,7 @@
 </html>
 ```
 
-把 `tokens.css` 和 `RECIPES.md` 里的组件 CSS 复制进项目即可。
+把 `tokens.css` 和 `components.css` 复制进项目即可（`RECIPES.md` 里没有 CSS）。
 
 ---
 
@@ -43,6 +51,7 @@ myapp/
 └── static/
     └── cobalt/
         └── tokens.css
+        └── components.css
 ```
 
 ```django
@@ -54,6 +63,7 @@ myapp/
       data-density="{{ request.COOKIES.cobalt_density|default:'default' }}">
 <head>
   <link rel="stylesheet" href="{% static 'cobalt/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'cobalt/components.css' %}">
 </head>
 ```
 
@@ -70,6 +80,7 @@ def index():
 
 ```jinja
 <link rel="stylesheet" href="{{ url_for('static', filename='cobalt/tokens.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='cobalt/components.css') }}">
 ```
 
 ### FastAPI + Jinja2
@@ -87,6 +98,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 import streamlit as st
 
 with open("cobalt/tokens.css") as f:
+with open("cobalt/components.css") as f:
     st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 # 再用 st.markdown 输出带 cb-* 类的 HTML
@@ -100,6 +112,7 @@ with open("cobalt/tokens.css") as f:
 
 ```go
 //go:embed static/cobalt/tokens.css
+//go:embed static/cobalt/components.css
 var staticFS embed.FS
 
 func main() {
@@ -110,6 +123,7 @@ func main() {
 ```html
 {{define "head"}}
 <link rel="stylesheet" href="/static/cobalt/tokens.css">
+<link rel="stylesheet" href="/static/cobalt/components.css">
 {{end}}
 
 <html data-theme="{{.Theme}}" data-density="{{.Density}}">
@@ -132,10 +146,12 @@ r.Static("/static", "./static")
 ```php
 // resources/views/layouts/app.blade.php
 <link rel="stylesheet" href="{{ asset('css/cobalt/tokens.css') }}">
+<link rel="stylesheet" href="{{ asset('css/cobalt/components.css') }}">
 ```
 
 ```
 public/css/cobalt/tokens.css
+public/css/cobalt/components.css
 ```
 
 配合 Vite 也可以，但**没必要**——纯 CSS 直接放 `public/` 更简单。
@@ -147,6 +163,8 @@ public/css/cobalt/tokens.css
 function cobalt_enqueue() {
     wp_enqueue_style('cobalt-tokens',
         get_template_directory_uri() . '/assets/cobalt/tokens.css', [], '1.0.0');
+    wp_enqueue_style('cobalt-components',
+        get_template_directory_uri() . '/assets/cobalt/components.css', [], '1.0.0');
 }
 add_action('wp_enqueue_scripts', 'cobalt_enqueue');
 ```
@@ -158,10 +176,12 @@ add_action('wp_enqueue_scripts', 'cobalt_enqueue');
 ```erb
 <%# app/views/layouts/application.html.erb %>
 <%= stylesheet_link_tag "cobalt/tokens", "data-turbo-track": "reload" %>
+<%= stylesheet_link_tag "cobalt/components", "data-turbo-track": "reload" %>
 ```
 
 ```
 app/assets/stylesheets/cobalt/tokens.css
+app/assets/stylesheets/cobalt/components.css
 ```
 
 Rails 的 asset pipeline 会直接处理纯 CSS，无需配置。
@@ -174,10 +194,12 @@ Rails 的 asset pipeline 会直接处理纯 CSS，无需配置。
 
 ```html
 <link rel="stylesheet" href="~/css/cobalt/tokens.css">
+<link rel="stylesheet" href="~/css/cobalt/components.css">
 ```
 
 ```
 wwwroot/css/cobalt/tokens.css
+wwwroot/css/cobalt/components.css
 ```
 
 ### Blazor
@@ -185,6 +207,7 @@ wwwroot/css/cobalt/tokens.css
 ```razor
 @* wwwroot/index.html 或 _Layout.cshtml *@
 <link rel="stylesheet" href="css/cobalt/tokens.css" />
+<link rel="stylesheet" href="css/cobalt/components.css" />
 ```
 
 Blazor 组件里用 `class` 而非内联样式：
@@ -201,16 +224,19 @@ Blazor 组件里用 `class` 而非内联样式：
 
 ```html
 <link rel="stylesheet" th:href="@{/css/cobalt/tokens.css}">
+<link rel="stylesheet" th:href="@{/css/cobalt/components.css}">
 ```
 
 ```
 src/main/resources/static/css/cobalt/tokens.css
+src/main/resources/static/css/cobalt/components.css
 ```
 
 ### JSP
 
 ```jsp
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/cobalt/tokens.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/cobalt/components.css">
 ```
 
 ---
@@ -221,12 +247,14 @@ src/main/resources/static/css/cobalt/tokens.css
 
 ```js
 import './cobalt/tokens.css'
+import './cobalt/components.css'
 ```
 
 ### React
 
 ```jsx
 import './cobalt/tokens.css'
+import './cobalt/components.css'
 
 export function DeployButton({ onClick }) {
   return (
@@ -249,6 +277,7 @@ import styles from './DeployButton.module.css'
 ```vue
 <script setup>
 import './cobalt/tokens.css'
+import './cobalt/components.css'
 </script>
 
 <template>
@@ -261,6 +290,7 @@ import './cobalt/tokens.css'
 ```svelte
 <script>
   import './cobalt/tokens.css'
+  import './cobalt/components.css'
 </script>
 
 <button class="cb-btn cb-btn--accent">部署</button>
@@ -291,7 +321,7 @@ export default {
 
 ### Electron / Tauri
 
-同 Web，`tokens.css` 直接引入。窗口背景用 `var(--solid-background-base)`。
+同 Web，两个 CSS 直接引入。窗口背景用 `var(--solid-background-base)`。
 
 ### React Native
 
@@ -332,7 +362,7 @@ class CobaltTokens {
 
 | 你的栈 | 需要做什么 |
 |---|---|
-| 任何 Web 栈 | `<link rel="stylesheet" href="tokens.css">` |
+| 任何 Web 栈 | `<link tokens.css>` + `<link components.css>`（或单文件 `dist/cobalt.css`） |
 | 需要 Tailwind | 引入 `dist/tailwind.config.js` |
 | 需要 Figma | 导入 `dist/figma-variables.json` |
 | 原生 / 移动 / 游戏 | 读 `tokens.json` 的色值 |

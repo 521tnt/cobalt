@@ -28,7 +28,8 @@ cp -r <cobalt仓库>/cobalt 你的项目/cobalt
 git submodule add <cobalt仓库地址> 你的项目/cobalt
 ```
 
-**不需要 `npm install`，不需要构建。** `tokens.css` 是已生成好的完整产物。
+**不需要 `npm install`，不需要构建。** `tokens.css`（变量）和 `components.css`
+（组件外观）都是已生成好的产物，直接可用。
 
 ---
 
@@ -98,6 +99,7 @@ git submodule add <cobalt仓库地址> 你的项目/cobalt
 
 ## 硬性要求
 - `<link rel="stylesheet" href="/cobalt/tokens.css">`
+- `<link rel="stylesheet" href="/cobalt/components.css">`
 - `<html data-density="default">`，切 compact 不能破版
 - 所有颜色/间距/尺寸/圆角/阴影引用 `var(--token)`
 - 字重只用 `var(--font-weight-regular)` / `var(--font-weight-semibold)`
@@ -229,10 +231,11 @@ python cobalt/smoke.py templates/orders.html --root static/
 <html lang="zh-CN" data-density="default">
 <head>
   <link rel="stylesheet" href="{% static 'cobalt/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'cobalt/components.css' %}">
 </head>
 ```
 
-把 `tokens.css` 拷到 `static/cobalt/` 下（Django 的静态文件机制需要）。
+把 `tokens.css` 和 `components.css` 拷到 `static/cobalt/` 下（Django 的静态文件机制需要）。
 
 ---
 
