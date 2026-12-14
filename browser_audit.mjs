@@ -15,6 +15,7 @@
  *   node browser_audit.mjs                       # 自动找 Chrome，测仓库的 preview.html
  *   node browser_audit.mjs --url <地址>           # 测别的页面（跨域也行，审计是内联注入的）
  *   node browser_audit.mjs --chrome <路径>        # 指定浏览器
+ *   node browser_audit.mjs --reduced-motion      # 强制模拟「减少动效」再跑一遍
  *   node browser_audit.mjs --keep                # 失败时截图，存到系统临时目录
  *
  * 退出码：0 = 全过（或本机没浏览器，跳过），1 = 有失败。
@@ -152,6 +153,7 @@ async function waitForPort(port, ms) {
 const args = process.argv.slice(2);
 const keep = args.includes('--keep');
 const customUrl = args.includes('--url') ? args[args.indexOf('--url') + 1] : null;
+const forceReduced = args.includes('--reduced-motion');
 const chromePath = findChrome(
   args.includes('--chrome') ? args[args.indexOf('--chrome') + 1] : null);
 
@@ -214,6 +216,15 @@ try {
     };
     cdp.ws.addEventListener('message', on);
   });
+  // 强制模拟「减少动效」。headless 在部分平台默认就是这个，
+  // 于是组件走「直接移除」而不是「渐隐后移除」——
+  // 两条路径都得能过审计，所以给一个显式开关。
+  if (forceReduced) {
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+  }
+
   await cdp.send('Page.navigate', { url: target });
   await loaded;
 
@@ -237,7 +248,10 @@ try {
   await evaluate('window.focus(); document.hasFocus()');
 
   console.log(`浏览器: ${ver.Browser}`);
-  console.log(`页面:   ${target}\n`);
+  console.log(`页面:   ${target}`);
+  const motion = await evaluate(
+    "matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce（减少动效）' : 'no-preference（正常动效）'");
+  console.log(`动效:   ${motion}\n`);
 
   const results = [];
   for (const [label, file, key] of [

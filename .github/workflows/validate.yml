@@ -72,12 +72,19 @@ jobs:
           node test.mjs
 
       - name: 浏览器审计（headless Chrome，零依赖）
-        # 渲染 31 项 + 行为 148 项是唯一「必须真浏览器」的两层。
+        # 渲染 31 项 + 行为 149 项是唯一「必须真浏览器」的两层。
         # 之前只能手动跑；现在用 Chrome 自带的 DevTools Protocol 驱动，
         # 一行 npm 都不装（Node 22+ 自带 WebSocket 和 fetch）。
         # macOS 上 Chrome 路径不稳定，先只在 Linux / Windows 跑。
         if: runner.os != 'macOS'
         run: node browser_audit.mjs
+
+      - name: 浏览器审计 · 减少动效
+        # 两条路径必须都能过：正常动效走「渐隐后移除」，
+        # 减少动效走「直接移除」。CI 的 headless 常默认 reduce，
+        # 第一次接 CI 就因此红了 3 项 —— 现在两种都显式跑一遍。
+        if: runner.os != 'macOS'
+        run: node browser_audit.mjs --reduced-motion
 
       - name: 产物必须与源同步
         run: |

@@ -13,6 +13,86 @@
 
 ---
 
+## [2.46.0] — 2026-12-15
+
+### CI 第一次跑浏览器审计，红了 3 项
+
+上轮把浏览器审计接进 CI。第一次跑：
+
+```
+浏览器: Chrome/158.0.8127.108
+渲染：✓ 31/31
+行为：✗ 145/148
+```
+
+三条全在 toast：
+
+```
+· dismiss 后透明度归零: 实际 ""，期望 "0"
+· 点关闭后立即开始消失: 实际 ""，期望 "0"
+· 条数没变（过渡结束后才移除）: 实际 2，期望 3
+```
+
+### 组件是对的，断言是错的
+
+`dismiss()` 里本来就写了：
+
+```js
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+```
+
+**headless Chrome 默认就把 `prefers-reduced-motion` 报成 `reduce`。**
+所以组件走「直接移除」——不设 opacity、不等过渡。这三条断言假设
+「一定会渐隐」，在无动效环境里必然失败。
+
+> 这不是组件 bug，是**断言写死了某一种环境**。
+> 本地 Chrome 有动效，所以一直是绿的；CI 的 headless 没有。
+
+### 修法：把两条路径都当成正确行为
+
+```js
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+a.dismiss();
+if (reduced) {
+  eq('减少动效时直接移除（不走渐变）', a.el.isConnected, false);
+} else {
+  eq('dismiss 后透明度归零', a.el.style.opacity, '0');
+}
+```
+
+并且补了一条**两种模式下都成立**的断言：
+
+```
+最终一定从 DOM 移除（含兜时）
+```
+
+这条才是真正要守的不变量 —— 组件里那个 `setTimeout(remove, 600)` 兜时
+就是为了防止元素永久留在 DOM。之前的断言只覆盖了「有动效时」，没覆盖「没动效时」。
+
+### `--reduced-motion`：让两条路径都能主动测
+
+```bash
+node browser_audit.mjs                    # 正常动效 → 31/31 + 149/149
+node browser_audit.mjs --reduced-motion   # 减少动效 → 31/31 + 148/148
+```
+
+（148 不是少了一项失败，是「过渡期间条数不变」这条在无动效时本来就不适用。）
+
+CI 里两个都跑：
+
+```yaml
+- run: node browser_audit.mjs
+- run: node browser_audit.mjs --reduced-motion
+```
+
+### 行为的条数随环境变，这是个设计问题
+
+`total` 会因为分支不同而不同（149 或 148）。这跟前面「项数必须固定」的原则
+有冲突 —— 但这里是对的：**项数是「这次实际断言了多少」，不是「应当有多少」**。
+文档里写的是两者都接受的范围，而不是一个假精确的数字。
+
+---
+
 ## [2.45.0] — 2026-12-15
 
 ### 「第 2、3 层跑不进 CI」——这句话我信了很久

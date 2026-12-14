@@ -1,6 +1,6 @@
 {
   "$name": "Cobalt Core",
-  "$version": "2.45.0",
+  "$version": "2.46.0",
   "$description": "跨平台内核。任何渲染环境都成立的值。不含平台概念。",
   "$generatedBy": "extract_core.py",
   "color": {

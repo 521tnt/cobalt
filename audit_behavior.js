@@ -312,10 +312,18 @@
 
       eq('宿主容器只有一个', document.querySelectorAll('.cb-toast-host').length, 1);
 
-      // 关闭按钮要真的能关
+      // 关闭按钮要真的能关。
+      // 注意：headless / CI 环境常把 prefers-reduced-motion 报成 reduce，
+      // 这时组件是「直接移除」而不是「渐隐后移除」—— 两条路径都对，
+      // 断言必须同时容纳，否则本地绿、CI 红（真的踩过）。
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       a.dismiss();
       await Promise.resolve();
-      eq('dismiss 后透明度归零', a.el.style.opacity, '0');
+      if (reduced) {
+        eq('减少动效时直接移除（不走渐变）', a.el.isConnected, false);
+      } else {
+        eq('dismiss 后透明度归零', a.el.style.opacity, '0');
+      }
 
       // 最多同时 3 条
       clear();
@@ -331,8 +339,20 @@
         const before = host().children.length;
         closeBtn.click();
         await Promise.resolve();
-        eq('点关闭后立即开始消失', first.style.opacity, '0');
-        eq('条数没变（过渡结束后才移除）', host().children.length, before);
+        if (reduced) {
+          eq('减少动效时点关闭直接移除', first.isConnected, false);
+        } else {
+          eq('点关闭后立即开始消失', first.style.opacity, '0');
+          eq('条数没变（过渡结束后才移除）', host().children.length, before);
+        }
+        // 两种模式下都必须保证「最终从 DOM 里消失」——
+        // 元素永久留在 DOM 是这个组件最需要防的失效（600ms 兜时就是为它写的）
+        let gone = false;
+        for (let i = 0; i < 40; i++) {
+          if (!host().contains(first)) { gone = true; break; }
+          await new Promise((r) => setTimeout(r, 25));
+        }
+        eq('最终一定从 DOM 移除（含兜时）', gone, true);
       }
 
       clear();
