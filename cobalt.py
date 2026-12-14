@@ -1308,9 +1308,14 @@ def cmd_init(args) -> int:
         print("  --update        只刷新 cobalt.css，绝不碰 cobalt-local/ 和 index.html")
         return 1
     target = Path(rest[0]).expanduser()
-    if not target.is_dir():
-        print(f"✗ 目标目录不存在：{target}")
+    # init 的用途就是「建一个新项目」—— 目标目录不存在是正常情况，不是错误。
+    # 旧版在这里直接退出，等于要求用户先手动 mkdir 再来 init。
+    if target.exists() and not target.is_dir():
+        print(f"✗ 目标已存在，但不是目录：{target}")
         return 1
+    if not target.exists():
+        target.mkdir(parents=True)
+        print(f"  → 新建目录 {target}")
 
     bundle = DIST / "cobalt.css"
     if not bundle.exists():
@@ -3116,6 +3121,52 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("47. init 必须能建出一个能直接打开的起手项目");
+    # 起因：init 要求目标目录**已经存在**，否则报「目标目录不存在」并退出。
+    # 但 init 的用途就是建新项目 —— 用户的第一条命令就失败，而文档里
+    # 写的是 `python cobalt.py init <目录>`。
+    import contextlib as _ctx47
+    import io as _io47
+    import tempfile as _tf47
+    with _tf47.TemporaryDirectory(prefix="cobalt_init47_") as _td47:
+        _site47 = Path(_td47) / "brand-new"      # 故意不先 mkdir
+        _buf47 = _io47.StringIO()
+        with _ctx47.redirect_stdout(_buf47):
+            _rc47 = cmd_init(["init", str(_site47)])
+        _want47 = ["cobalt.css", "index.html",
+                   "cobalt-local/tokens.json", "cobalt-local/rules.json"]
+        _miss47 = [f for f in _want47 if not (_site47 / f).exists()]
+        # 起手页引用的本地文件必须真的存在，否则打开就是白页
+        _dead47 = []
+        if (_site47 / "index.html").exists():
+            _html47 = (_site47 / "index.html").read_text(encoding="utf-8")
+            for _ref47 in re.findall(r'(?:href|src)="([^"#?]+)"', _html47):
+                if _ref47.startswith(("http", "//", "data:")):
+                    continue
+                if not (_site47 / _ref47).exists():
+                    _dead47.append(_ref47)
+        # 二次 init 不能覆盖用户改过的文件
+        _over47 = False
+        if (_site47 / "index.html").exists():
+            _ip47 = _site47 / "index.html"
+            _orig47 = _ip47.read_text(encoding="utf-8")
+            _ip47.write_text(_orig47.replace("</title>", " 改过</title>", 1),
+                             encoding="utf-8", newline="\n")
+            with _ctx47.redirect_stdout(_io47.StringIO()):
+                cmd_init(["init", str(_site47)])
+            _over47 = "改过" not in _ip47.read_text(encoding="utf-8")
+
+    if _rc47 != 0:
+        no("init 在目标目录不存在时失败", "用户的第一条命令就报错 —— 应该自己建目录")
+    elif _miss47:
+        no("init 没有产出这些文件", "、".join(_miss47))
+    elif _dead47:
+        no("起手页引用了不存在的文件", "、".join(_dead47) + " —— 打开就是白页")
+    elif _over47:
+        no("二次 init 覆盖了用户改过的文件", "init 只能补缺，不能覆盖")
+    else:
+        ok("init 能建出完整起手项目，引用都能解析，二次运行不覆盖用户文件")
 
     _section("46. 每个可聚焦控件都必须有焦点视觉");
     # 键盘用户靠焦点环判断自己在哪。缺一个就是一个用键盘走不过去的控件 ——
