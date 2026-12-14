@@ -301,6 +301,8 @@ export const breakpoints = { sm: 0, md: 640, lg: 1024, xl: 1440, xxl: 1920 };
 
 **窗格宽度**：`--pane-min` 240 · `--pane-max` 480，可拖拽时默认 320。
 
+> **需 JS**：这里的「可拖拽」是布局建议。`--pane-min` / `--pane-max` 已定义，但拖动改变宽度要应用层实现 —— `.cb-splitter` 只负责「看起来可以拖」。
+
 ---
 
 # 四、焦点与交互状态
@@ -339,14 +341,18 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 
 ## 4.3 指针与光标 【Cobalt】
 
-| 元素 | 光标 |
-|---|---|
-| 按钮、链接、菜单项、可点卡片 | `pointer` |
-| 文本、输入框 | `text` |
-| 可拖拽手柄 | `grab` / `grabbing` |
-| 禁用 | `not-allowed` |
-| 可调整大小的分隔条 | `col-resize` / `row-resize` |
-| 表格列分隔 | `col-resize` |
+| 元素 | 光标 | 本库是否已应用 |
+|---|---|---|
+| 按钮、链接、菜单项、可点卡片 | `pointer` | 是 —— `.cb-btn` / `.cb-nav-item` / `.cb-tab` / `.cb-tree-summary` 等 24 处 |
+| 文本、输入框 | `text` | 由浏览器默认提供，不用写 |
+| 可拖拽手柄 | `grab` / `grabbing` | 是 —— `.cb-drag-handle`（`:active` 切 `grabbing`） |
+| 禁用 | `not-allowed` | 是 —— `.cb-btn[disabled]` 等 |
+| 竖向分隔条 | `col-resize` | 是 —— `.cb-splitter::before`（8px 命中区） |
+| 横向分隔条 | `row-resize` | **无对应组件** —— 要横向分隔得自己写 |
+| 表格列分隔 | `col-resize` | **未实现** —— 列宽拖拽需要 JS |
+
+**需 JS**：表格列宽拖拽、横向分隔条、以及所有「拖动」行为 ——
+本库只给光标和外观，真正的拖动逻辑由应用层实现。
 
 ---
 

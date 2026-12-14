@@ -2828,26 +2828,39 @@ def cmd_test(argv=None) -> int:
             except Exception:
                 continue
         if _node:
+            # 一次进程检查全部片段。原来是每段起一个 node --check，
+            # 8 段就是 8 次进程启动 —— Windows 上每次 ~0.16s，光这里就 1.3 秒。
+            # vm.Script 只解析不执行，和 --check 等价。
             import tempfile as _tf4
-            for _r in _list:
-                if not _r.get("js"):
-                    continue
-                _js_count += 1
-                with _tf4.NamedTemporaryFile("w", suffix=".js", delete=False,
-                                             encoding="utf-8", newline="\n") as _f:
-                    _f.write(_r["js"])
-                    _tmpjs = _f.name
-                try:
-                    _chk = subprocess.run([_node, "--check", _tmpjs],
-                                          capture_output=True, text=True,
-                                          encoding="utf-8", errors="replace")
+            with _tf4.TemporaryDirectory(prefix="cobalt_js_") as _td4:
+                _jobs = []
+                for _r in _list:
+                    if not _r.get("js"):
+                        continue
+                    _js_count += 1
+                    _p4 = Path(_td4) / (_r["id"] + ".js")
+                    _p4.write_text(_r["js"], encoding="utf-8", newline="\n")
+                    _jobs.append(str(_p4))
+                if _jobs:
+                    _chk_runner = Path(_td4) / "_check.js"
+                    _chk_runner.write_text(
+                        "const fs = require('fs'), vm = require('vm'), p = require('path');\n"
+                        "const bad = [];\n"
+                        "for (const f of process.argv.slice(2)) {\n"
+                        "  try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); }\n"
+                        "  catch (e) { bad.push(p.basename(f, '.js') + ': ' + e.message); }\n"
+                        "}\n"
+                        "console.log(bad.join('\\n'));\n"
+                        "process.exit(bad.length ? 1 : 0);\n",
+                        encoding="utf-8", newline="\n")
+                    _chk = subprocess.run(
+                        [_node, str(_chk_runner), *_jobs],
+                        capture_output=True, text=True, encoding="utf-8",
+                        errors="replace")
                     if _chk.returncode != 0:
-                        _js_bad.append(f"{_r['id']}: {(_chk.stderr or '').strip()[:80]}")
-                finally:
-                    try:
-                        Path(_tmpjs).unlink()
-                    except OSError:
-                        pass
+                        for _ln4 in (_chk.stdout or "").strip().splitlines():
+                            if _ln4.strip():
+                                _js_bad.append(_ln4.strip()[:100])
         if _js_bad:
             _bad.extend(_js_bad)
 
@@ -3109,20 +3122,26 @@ def cmd_test(argv=None) -> int:
         r"提交时校验", r"滚动到第一个错误",
         r"折叠为「…」",
     ]
-    _comp43 = (ROOT / "COMPONENTS.md").read_text(encoding="utf-8")
     _missing43 = []
     _n43 = 0
-    for _m43 in re.finditer(r"(?m)^## ([A-C]\d+ [^\n]+)$", _comp43):
-        _hdr43 = _m43.group(1).strip()
-        _start43 = _m43.end()
-        _next43 = _comp43.find("\n## ", _start43)
-        _body43 = _comp43[_start43: _next43 if _next43 != -1 else len(_comp43)]
-        _hits43 = [p for p in _JS_ONLY if re.search(p, _body43)]
-        if not _hits43:
-            continue
-        _n43 += 1
-        if "需 JS" not in _body43 and "未实现" not in _body43:
-            _missing43.append(f"{_hdr43}（提到 {'、'.join(_hits43[:3])} 但没写需 JS）")
+    # 两份文档都要查：COMPONENTS.md 讲组件外观，SPEC.md 讲规范和约定 ——
+    # 后者更容易写出「可拖拽」这种听起来像已实现的话。
+    for _doc43, _pat43 in (
+            ("COMPONENTS.md", r"(?m)^## ([A-C]\d+ [^\n]+)$"),
+            ("SPEC.md", r"(?m)^## (\d+\.\d+ [^\n]+)$")):
+        _text43 = (ROOT / _doc43).read_text(encoding="utf-8")
+        for _m43 in re.finditer(_pat43, _text43):
+            _hdr43 = _m43.group(1).strip()
+            _start43 = _m43.end()
+            _next43 = _text43.find("\n## ", _start43)
+            _body43 = _text43[_start43: _next43 if _next43 != -1 else len(_text43)]
+            _hits43 = [p for p in _JS_ONLY if re.search(p, _body43)]
+            if not _hits43:
+                continue
+            _n43 += 1
+            if "需 JS" not in _body43 and "未实现" not in _body43:
+                _missing43.append(
+                    f"{_doc43} {_hdr43}（提到 {'、'.join(_hits43[:3])} 但没写需 JS）")
 
     if _missing43:
         no(f"{len(_missing43)} 个段落声称了需要 JS 的行为却没写明",
@@ -3159,7 +3178,9 @@ def cmd_test(argv=None) -> int:
             continue
         _n42 += 1
         for _i42, _ln42 in enumerate(_txt42.splitlines(), 1):
-            if not _ln42.strip():
+            # 纯 ASCII 行不可能是编码乱码 —— 先跳掉，省掉两次编解码。
+            # 54 个文件 2.8 万行，这个快路把这条检查从 0.24s 降到 0.11s。
+            if not _ln42.strip() or _ln42.isascii():
                 continue
             # 私有区字符和 U+FFFD（替换符）都不可能合法出现 ——
             # 前者是 GBK 把未定义字节映射过去的结果，后者是解码失败的痕迹。
@@ -3598,16 +3619,52 @@ def cmd_test(argv=None) -> int:
             ok(f"{len(_js_files)} 个 JS 文件（没有 node，跳过语法检查）")
         else:
             _jsbad = []
+            # 分两批：
+            #   .js  —— 用一次 node 进程 + vm.Script 全部解析（不执行）
+            #   .mjs —— 走 node --check，因为 vm.Script 不认识 import 语法
+            # 不能只看扩展名：dist/tailwind.config.js 虽然叫 .js，
+            # 里面写的是 `export default`。vm.Script 按 CJS 解析会直接报错。
+            # 所以按内容判断 —— 有顶层 import/export 的就是 ESM。
+            _cjs, _esm = [], []
             for _f in _js_files:
+                _src = (ROOT / _f).read_text(encoding="utf-8", errors="replace")
+                _is_esm = (re.search(r"(?m)^\s*(?:import|export)\s", _src) is not None
+                           or _f.endswith(".mjs"))
+                (_esm if _is_esm else _cjs).append(_f)
+            if _cjs:
+                import tempfile as _tf36
+                with _tf36.TemporaryDirectory(prefix="cobalt_js36_") as _td36:
+                    _runner36 = Path(_td36) / "_check.js"
+                    _runner36.write_text(
+                        "const fs = require('fs'), vm = require('vm'), p = require('path');\n"
+                        "const bad = [];\n"
+                        "for (const f of process.argv.slice(2)) {\n"
+                        "  try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); }\n"
+                        "  catch (e) { bad.push(p.basename(f) + ': ' + e.message); }\n"
+                        "}\n"
+                        "console.log(bad.join('\\n'));\n"
+                        "process.exit(bad.length ? 1 : 0);\n",
+                        encoding="utf-8", newline="\n")
+                    _r36 = subprocess.run(
+                        [_node, str(_runner36), *[str(ROOT / f) for f in _cjs]],
+                        capture_output=True, text=True, encoding="utf-8",
+                        errors="replace")
+                    if _r36.returncode != 0:
+                        for _ln36 in (_r36.stdout or "").strip().splitlines():
+                            if _ln36.strip():
+                                _jsbad.append(_ln36.strip()[:100])
+            for _f in _esm:
                 _r = subprocess.run([_node, "--check", str(ROOT / _f)],
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace")
                 if _r.returncode != 0:
                     _err = (_r.stderr or "").strip().splitlines()
                     _jsbad.append(f"{_f}: {_err[0] if _err else '?'}")
             if _jsbad:
                 no(f"{len(_jsbad)} 个 JS 文件语法错误", "; ".join(_jsbad[:3]))
             else:
-                ok(f"{len(_js_files)} 个 JS 文件语法全部通过（node --check）")
+                ok(f"{len(_js_files)} 个 JS 文件语法全部通过"
+               f"（{len(_cjs)} 个 CJS 用 vm.Script 一次解析，{len(_esm)} 个 ESM 走 --check）")
 
     _section("35. REFERENCE.md 索引里的每个链接都必须有对应标题")
     # 索引是自动生成的，锚点也是。类名改了、分组挪了，锚点就可能对不上 ——
