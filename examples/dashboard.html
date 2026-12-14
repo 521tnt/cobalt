@@ -31,10 +31,6 @@
     padding: var(--density-page-padding);
     display: flex; flex-direction: column; gap: var(--space-5);
   }
-  .stat-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--space-4);
-  }
   .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); align-items: start; }
   /* 窄屏：内容区塌成一列。
      再窄也不去改 .cb-navview 的样式 —— 那是组件库的职责，
@@ -43,9 +39,6 @@
      所以这里让整个外壳横向滚动，至少所有内容都还够得着。 */
   @media (max-width: 1023px) { .split { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .app { overflow-x: auto; } }
-  .stack { display: flex; flex-direction: column; gap: var(--space-3); }
-  .row { display: flex; align-items: center; gap: var(--space-2); }
-  .row-end { display: flex; gap: var(--space-2); justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -79,12 +72,13 @@
   <div class="main">
 
     <!-- 命令栏 -->
-    <header class="bar">
+    <header class="bar cb-toolbar">
       <div class="bar-search cb-searchbox">
         <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
         <input type="search" placeholder="搜索部署…" aria-label="搜索部署">
       </div>
-      <div class="row" style="margin-left: auto">
+      <span class="cb-toolbar-spacer"></span>
+      <div class="cb-row">
         <button class="cb-btn cb-btn--subtle" type="button" id="themeBtn">
           <span class="fluent-icon" aria-hidden="true">&#xE793;</span>主题
         </button>
@@ -120,7 +114,7 @@
       </div>
 
       <!-- 指标卡 -->
-      <section class="stat-grid" aria-label="关键指标">
+      <section class="cb-grid cb-grid--wide" aria-label="关键指标">
         <div class="cb-card">
           <div class="cb-stat">
             <div class="cb-lbl">在线服务</div>
@@ -207,7 +201,7 @@
         </div>
 
         <!-- 右：侧栏信息 -->
-        <div class="stack">
+        <div class="cb-stack cb-stack--loose">
           <div class="cb-card">
             <div class="cb-card-title">最近部署</div>
             <div class="cb-kv">
@@ -225,7 +219,7 @@
               <div class="cb-kv-item"><span class="cb-kv-key">区域</span><span class="cb-kv-val">ap-east-1</span></div>
               <div class="cb-kv-item"><span class="cb-kv-key">规格</span><span class="cb-kv-val">4 vCPU · 16 GiB</span></div>
             </div>
-            <div class="row-end" style="margin-top: var(--space-3)">
+            <div class="cb-row--end" style="margin-top: var(--space-3)">
               <button class="cb-btn cb-btn--danger" type="button">回滚</button>
             </div>
           </div>

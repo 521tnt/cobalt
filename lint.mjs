@@ -335,7 +335,10 @@ const RULES = [
     checkFile: (content, file) => {
       if (!/\.(html|vue|svelte|jsx|tsx)$/.test(file)) return null;
       if (content.length < 2000) return null;  // 小文件跳过
-      if (/--density-/.test(content)) return null;
+      // 用了库里的布局原语也算 —— cb-page / cb-row / cb-stack / cb-grid /
+      // cb-toolbar 内部本来就消费 --density-* token，页面不用再抄一遍。
+      if (/--density-/.test(content) ||
+          /\bcb-(page|row|stack|grid|toolbar)\b/.test(content)) return null;
       return `${file}: 未使用任何 --density-* token，密度切换可能失效`;
     }
   }

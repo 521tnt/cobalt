@@ -185,7 +185,7 @@
       "message": "页面未使用密度 token",
       "hint": "页面内边距用 var(--density-page-padding)，字号用 var(--density-font-size)",
       "whenFile": "\\.(html|vue|svelte|jsx|tsx|erb|twig|jinja|j2|tmpl|gohtml)$",
-      "require": "--density-",
+      "require": "--density-|\\bcb-(page|row|stack|grid|toolbar)\\b",
       "minLength": 2000
     }
   ]

@@ -12,35 +12,18 @@
      所有组件的外观（按钮/卡片/表格/状态/输入框…）全部来自 components.css，
      本页没有重写任何一个组件的颜色、圆角、阴影、字号。
      ------------------------------------------------------------------ */
-  .page {
-    padding: var(--density-page-padding);
-    max-width: var(--content-max);
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-  .page-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-  .stat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--space-4);
-  }
-  .stack-2 { display: flex; flex-direction: column; gap: var(--space-3); }
+  /* 这些本该用布局原语（cb-page / cb-page-head / cb-grid / cb-row…），
+     之前自己写了一遍 —— 第 67 轮发现库里本来就有，改回来了。 */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); }
 </style>
 </head>
 <body>
 
-<div class="page">
+<main class="cb-page">
 
   <!-- 页面头：用 h1 + 按钮，按钮全部来自组件库 -->
-  <header class="page-head">
-    <div class="stack-2">
+  <header class="cb-page-head">
+    <div class="cb-stack cb-stack--tight">
       <div class="cb-card-title" style="font-size: var(--font-size-title); line-height: var(--line-height-title)">服务监控</div>
       <div class="cb-lbl">实时查看所有服务的健康状态与流量指标。</div>
     </div>
@@ -153,13 +136,13 @@
   </div>
 
   <!-- 底部操作：三种按钮变体 -->
-  <div style="display: flex; gap: var(--space-2); justify-content: flex-end">
+  <div class="cb-row--end">
     <button class="cb-btn" type="button">查看日志</button>
     <button class="cb-btn cb-btn--subtle" type="button">稍后处理</button>
     <button class="cb-btn cb-btn--danger" type="button">回滚</button>
   </div>
 
-</div>
+</main>
 
 <script src="../audit_runner.js" defer></script>
 </body>

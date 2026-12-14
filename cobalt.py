@@ -2381,7 +2381,8 @@ def cmd_test(argv=None) -> int:
             pused = set()
             for _m in _re.findall(r'class\s*=\s*"([^"]*)"', ptext):
                 pused |= set(_m.split())
-            # 布局原语是结构性的，不适合做视觉陈列；它们由 index.html / examples 演示
+            # 布局原语是结构性的，不适合做视觉陈列；它们由 examples/ 演示
+            # （检查 57 保证这一点：每个类都必须在某个页面出现过）
             LAYOUT_PRIMITIVES = {
                 "cb-page", "cb-page-head", "cb-page-title", "cb-page-desc",
                 "cb-page-actions", "cb-toolbar", "cb-toolbar-spacer",
@@ -3200,6 +3201,32 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("57. 每个 cb- 类都必须至少在一个页面里出现过");
+    # 布局原语（cb-page / cb-stack / cb-row / cb-grid / cb-toolbar …）曾长期
+    # 被检查白名单豁免，理由是「它们由 index.html / examples 演示」——
+    # 实际上没有任何页面用过它们：示例页自己写了 .page / .stack / .row。
+    # 没被任何页面用过的组件最容易腐坏 —— 改了没人发现。
+    _css57 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _all57 = {m.group(1) for m in re.finditer(r"\.(cb-[\w-]+)", _css57)}
+
+    _pages57 = ["preview.html", "index.html", "verify.html"]
+    _pages57 += [str(f.relative_to(ROOT)).replace("\\", "/")
+                 for f in sorted((ROOT / "examples").glob("*.html"))]
+    _used57 = set()
+    for _rel57 in _pages57:
+        _fp57 = ROOT / _rel57
+        if _fp57.exists():
+            _used57 |= set(re.findall(
+                r"\b(cb-[a-z][\w-]*)\b", _fp57.read_text(encoding="utf-8")))
+
+    _orphan57 = sorted(_all57 - _used57)
+    if _orphan57:
+        no(f"{len(_orphan57)} 个类在没有任何页面里出现过",
+           "、" + "、".join(_orphan57[:6]) + " —— 没人用就没人会发现它坏了")
+    else:
+        ok(f"{len(_all57)} 个类全部在页面里出现过（preview + {len(_pages57) - 3} 个示例页）")
 
     _section("56. PLATFORMS.md 里的平台必须和 platform/ 目录一致");
     # 上一版顶部画了 8 个适配器（qt.qss / winui.xaml / compose.kt / …），

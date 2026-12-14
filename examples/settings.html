@@ -9,36 +9,39 @@
 <style>
   /* 只有排版：页面容器、分节、字段列。组件外观全部来自 components.css。 */
   body { margin: 0; background: var(--solid-background-base); color: var(--text-fill-primary); }
-  .page {
-    max-width: 720px; margin: 0 auto; padding: var(--density-page-padding);
-    display: flex; flex-direction: column; gap: var(--space-6);
-  }
-  .head { display: flex; align-items: center; gap: var(--space-3); }
+  /* 页面专属的只有下面这三个；容器/栅格/行用库里的布局原语 */
+  .page-narrow { max-width: 720px; }
   section { display: flex; flex-direction: column; gap: var(--space-4); }
-  .fields { display: flex; flex-direction: column; gap: var(--space-4); }
-  .pairs { display: flex; flex-direction: column; gap: var(--space-3); }
   .pair { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
   .pair-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .inline { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
-  .foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
   .danger { border-color: var(--system-critical); }
 </style>
 </head>
 <body>
 
-<div class="page">
+<main class="cb-page page-narrow">
 
-  <header class="head">
-    <h1 class="cb-page-title">设置</h1>
-    <span class="cb-spacer"></span>
-    <button class="cb-btn" type="button" id="themeBtn">主题：跟随系统</button>
+  <header class="cb-page-head">
+    <div>
+      <h1 class="cb-page-title">设置</h1>
+      <p class="cb-page-desc">工作区的基本信息与通知偏好。</p>
+    </div>
+    <div class="cb-page-actions">
+      <button class="cb-btn" type="button" id="themeBtn">主题：跟随系统</button>
+    </div>
   </header>
+
+  <section class="cb-grid cb-grid--narrow" aria-label="工作区概况">
+    <div class="cb-card"><div class="cb-stat"><div class="cb-lbl">存储</div><div class="cb-val">12<span class="cb-unit">GB</span></div></div></div>
+    <div class="cb-card"><div class="cb-stat"><div class="cb-lbl">成员</div><div class="cb-val">8</div></div></div>
+    <div class="cb-card"><div class="cb-stat"><div class="cb-lbl">部署</div><div class="cb-val">142</div></div></div>
+  </section>
 
   <!-- 常规 -->
   <section aria-labelledby="sec-general">
     <h2 class="cb-title" id="sec-general">常规</h2>
 
-    <div class="fields">
+    <div class="cb-stack">
       <div class="cb-field">
         <label for="wsName">工作区名称</label>
         <input class="cb-textbox" id="wsName" value="acme-prod" placeholder="请输入名称">
@@ -81,22 +84,22 @@
   <section aria-labelledby="sec-notify">
     <h2 class="cb-title" id="sec-notify">通知</h2>
 
-    <div class="pairs">
-      <div class="pair">
+    <div class="cb-stack">
+      <div class="cb-row cb-row--between">
         <div class="pair-copy">
           <span class="cb-lbl">部署失败</span>
           <span class="cb-caption">每次部署失败时通知</span>
         </div>
         <label class="cb-toggle"><input type="checkbox" checked aria-label="部署失败通知"> </label>
       </div>
-      <div class="pair">
+      <div class="cb-row cb-row--between">
         <div class="pair-copy">
           <span class="cb-lbl">部署成功</span>
           <span class="cb-caption">只在生产环境通知</span>
         </div>
         <label class="cb-toggle"><input type="checkbox" aria-label="部署成功通知"> </label>
       </div>
-      <div class="pair">
+      <div class="cb-row cb-row--between">
         <div class="pair-copy">
           <span class="cb-lbl">周报</span>
           <span class="cb-caption">每周一早上汇总</span>
@@ -105,10 +108,10 @@
       </div>
     </div>
 
-    <div class="fields">
+    <div class="cb-stack">
       <div class="cb-field">
-        <label>通知方式</label>
-        <div class="inline">
+        <span class="cb-lbl">通知方式</span>
+        <div class="cb-row">
           <label class="cb-radio"><input type="radio" name="notify" checked> 邮件</label>
           <label class="cb-radio"><input type="radio" name="notify"> Webhook</label>
           <label class="cb-radio"><input type="radio" name="notify"> 不通知</label>
@@ -116,7 +119,7 @@
       </div>
       <div class="cb-field">
         <label>同时抄送</label>
-        <div class="inline">
+        <div class="cb-row">
           <label class="cb-checkbox"><input type="checkbox" checked> 值班负责人</label>
           <label class="cb-checkbox"><input type="checkbox"> 团队频道</label>
           <label class="cb-checkbox"><input type="checkbox" disabled> 审计邮箱（不可改）</label>
@@ -131,18 +134,18 @@
     <div class="cb-card danger">
       <div class="cb-card-title">删除工作区</div>
       <p class="cb-caption">删除后所有部署记录、环境变量和成员关系都会丢失，且无法恢复。</p>
-      <div class="foot">
+      <div class="cb-row--end">
         <button class="cb-btn cb-btn--danger" type="button">删除工作区</button>
       </div>
     </div>
   </section>
 
-  <div class="foot">
+  <div class="cb-row--end">
     <button class="cb-btn" type="button">取消</button>
     <button class="cb-btn cb-btn--accent" type="button">保存</button>
   </div>
 
-</div>
+</main>
 
 <script>
 (() => {

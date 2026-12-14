@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.66.0 | 2026-12-15 | 13 个布局原语，没有任何页面用过 |
 | 2.65.0 | 2026-12-15 | 验证要敲四条命令，加一条 `verify` |
 | 2.64.0 | 2026-12-15 | PLATFORMS.md 上下两截在说反话 |
 | 2.63.0 | 2026-12-15 | 整篇接入指南教人只引一个文件，而那个文件里没有组件 |
@@ -86,6 +87,73 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.66.0] — 2026-12-15
+
+### 13 个布局原语，没有任何页面用过
+
+检查里有一份白名单，理由是：
+
+```
+# 布局原语是结构性的，不适合做视觉陈列；它们由 index.html / examples 演示
+LAYOUT_PRIMITIVES = { cb-page, cb-page-head, cb-row, cb-stack, cb-grid, cb-toolbar, … }
+```
+
+数了一下：`preview.html` 用了 200/213 个类，剩下的 13 个**全部**是布局原语。
+再数 index.html + 三个示例页 —— **一个都没用**。
+
+**那句话是假的：它们哪里都没被演示。**
+
+更糟的是，三个示例页各自手写了 `.page { max-width; margin: 0 auto; gap }`、
+`.stack { flex column }`、`.row { flex }` —— 和库里的原语一模一样。
+
+### 全部改用库里的原语
+
+| 示例页原来写的 | 改用 |
+|---|---|
+| `.page` | `cb-page` |
+| `.page-head` / `.head` | `cb-page-head` |
+| `.stat-grid` | `cb-grid`（dashboard 用 `cb-grid--wide`，settings 用 `cb-grid--narrow`） |
+| `.stack` / `.fields` / `.pairs` | `cb-stack`（dashboard 用 `--loose`） |
+| `.row` / `.inline` | `cb-row` |
+| `.row-end` / `.foot` | `cb-row--end` |
+| `.pair`（space-between） | `cb-row--between` |
+| `style="margin-left: auto"` | `cb-toolbar-spacer` |
+
+示例页的 `<style>` 因此更短了 —— **这才是"只用类名搭页面"的样子**。
+
+### 顺带修了一条 lint 误报
+
+改完之后 monitor.html 开始报警告：
+
+```
+! 页面未使用密度 token
+```
+
+因为它删掉手写的 `.page` 之后，页面文本里不再出现 `--density-` ——
+**而 `cb-page` 内部本来就在用 `--density-page-padding`。**
+
+规则放宽成：用了 `cb-page` / `cb-row` / `cb-stack` / `cb-grid` / `cb-toolbar`
+也算密度合规（和 `table-numeric-alignment` 接受 `cb-num` 是同一个道理）。
+rules.json 与 lint.mjs 两处同步改。
+
+> 这条误报本身说明一件事：**用了组件库反而被规则判违规，规则就该改。**
+
+### 新增检查 57
+
+```
+✓ 213 个类全部在页面里出现过（preview + 3 个示例页）
+```
+
+验证：把 dashboard 里的 `cb-toolbar-spacer` 换成不存在的类 →
+
+```
+✗ 1 个类在没有任何页面里出现过：cb-toolbar-spacer
+```
+
+### 检查项数 80 → 81（四处）
 
 ---
 
