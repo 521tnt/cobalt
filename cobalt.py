@@ -3150,6 +3150,47 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("53. README 里写的规模数字必须和 CSS 实际一致");
+    # README 里有一行「N 行 / M 个规则 / K 个类」——它长期停在 1869/410/202，
+    # 而实际早就变了。这种数字没人会主动去数，只有检查能守住。
+    _raw53 = (ROOT / "components.css").read_text(encoding="utf-8")
+    _nc53 = re.sub(r"/\*.*?\*/", "", _raw53, flags=re.S)
+    _lines53 = len(_raw53.splitlines())
+    _rules53 = len(re.findall(r"\{", _nc53))
+    _names53 = set(re.findall(r"\.(cb-[\w-]+)", _nc53))
+    _base53 = len([x for x in _names53 if "--" not in x])
+    _var53 = len([x for x in _names53 if "--" in x])
+    _total53 = _base53 + _var53
+
+    _rd53 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _m53 = re.search(
+        r"\*\*([\d,]+) 行 / ([\d,]+) 个规则 / ([\d,]+) 个类\*\*"
+        r"（([\d,]+) 基础 \+ ([\d,]+) 变体）", _rd53)
+    if not _m53:
+        no("README 里找不到规模数字那一行",
+           "格式可能变了：期望「**N 行 / M 个规则 / K 个类**（B 基础 + V 变体）」")
+    else:
+        _got53 = tuple(int(x.replace(",", "")) for x in _m53.groups())
+        _want53 = (_lines53, _rules53, _total53, _base53, _var53)
+        if _got53 != _want53:
+            _diff53 = [f"{a}→{b}" for a, b in zip(_got53, _want53) if a != b]
+            no("README 的规模数字和实际不符",
+               f"写的是 {'/'.join(str(x) for x in _got53)}，"
+               f"实际是 {'/'.join(str(x) for x in _want53)}（差 {', '.join(_diff53)}）")
+        else:
+            # 同一份 README 里还有别处提到类数（仓库结构树、文档说明）。
+            # 两处数字曾经一个改了另一个没改 —— 全部一起验。
+            _stale53 = []
+            for _mm53 in re.finditer(r"(\d+)\s*个类", _rd53):
+                if int(_mm53.group(1)) != _total53:
+                    _stale53.append(_mm53.group(0))
+            if _stale53:
+                no(f"README 里还有 {len(_stale53)} 处类数过时",
+                   "、".join(_stale53[:4]) + f" —— 实际 {_total53} 个")
+            else:
+                ok(f"README 规模数字一致：{_lines53} 行 / {_rules53} 规则 / "
+                   f"{_total53} 类（{_base53} + {_var53}），全文类数无过时")
+
     _section("52. CHANGELOG 的索引必须和版本小节一致");
     # 59 个版本、130 KB，没有索引根本找不着。索引一旦和正文漂移，
     # 比没有索引更糟 —— 人会按索引去找，然后发现那节不存在。

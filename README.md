@@ -39,7 +39,9 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 16 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**1869 行 / 410 个规则 / 202 个类**，零硬编码颜色，全部走 token。
+`components.css`：**2010 行 / 441 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
+
+> 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
 ---
 
@@ -107,7 +109,7 @@ curl -O <raw地址>/components.css
 检查 33 会验证它没有过期。
 
 > 所有方式都**不需要** npm、不需要构建。
-> 单文件版约 79 KB，gzip 后约 15 KB —— 服务器开 gzip 就行，不需要预压缩。
+> 单文件版约 85 KB，gzip 后约 16 KB —— 服务器开 gzip 就行，不需要预压缩。
 
 ---
 
@@ -210,7 +212,7 @@ python adapt.py umg      # → dist/umg-tokens.json
 ```
 cobalt/
 ├── README.md              本文件
-├── components.css         ★ 组件库：202 个类，40+ 组件，直接用
+├── components.css         ★ 组件库：213 个类，40+ 组件，直接用
 ├── tokens.css             ★ 设计变量：色值/字号/间距/圆角/动效/阴影
 ├── tokens.json            ★ 唯一事实来源（生成上面两个 + 各平台产物）
 ├── AI-CONTRACT.md         ★ AI 协作约束（不占用项目的 AGENTS.md）
@@ -218,7 +220,7 @@ cobalt/
 ├── components.json        机器可读的组件清单（给 AI 查，自动生成）
 ├── PLATFORMS.md           多平台架构：内核/平台边界、降级阶梯、怎么加平台
 ├── SPEC.md                基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标
-├── COMPONENTS.md          约 202 个类的视觉规格参数
+├── COMPONENTS.md          约 213 个类的视觉规格参数
 ├── PATTERNS.md            交互模式 / 键盘 / 文案术语 / 无障碍
 ├── RECIPES.md             结构与交互模板（HTML + JS，无 CSS）
 ├── rules.json             lint 规则（数据驱动，可被本地覆盖）
@@ -292,7 +294,7 @@ python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑�
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
-python cobalt.py test       # 自检（76 项）
+python cobalt.py test       # 自检（77 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -430,7 +432,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 76 项
+python cobalt.py test      # 77 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
