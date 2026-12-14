@@ -293,6 +293,7 @@ python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py test       # 自检（67 项）
+python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
 ```
@@ -431,6 +432,13 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ```bash
 python cobalt.py test      # 67 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
+```
+
+跑一遍约 5 秒，**其中 70% 花在起子进程上**（doctor / 两个 linter / node 语法检查），
+检查逻辑本身不到 2 秒。想知道具体哪段慢：
+
+```bash
+python cobalt.py test --timing
 ```
 
 | 关注点 | 防的是什么 |

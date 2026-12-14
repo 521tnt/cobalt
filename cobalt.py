@@ -16,6 +16,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint --json src/         # JSON 输出
     python cobalt.py test                     # 自检
     python cobalt.py test --only api          # 只跑标题含 api 的段落
+    python cobalt.py test --timing            # 附上每个段落的耗时
     python cobalt.py doctor                   # 体检：接入有没有配错
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py render                   # 浏览器审计的入口（含线上直链）
@@ -36,6 +37,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -1778,8 +1780,14 @@ def cmd_test(argv=None) -> int:
             _only.append(_a.split("=", 1)[1].lower())
 
     _active = [True]
+    _want_timing = "--timing" in (argv or [])
+    _sections = []          # [(秒, 标题)]，给 --timing 用
+    _last = [time.time(), "（准备）"]
 
     def _section(title):
+        _now = time.time()
+        _sections.append((_now - _last[0], _last[1]))
+        _last[0], _last[1] = _now, title
         _active[0] = (not _only) or any(k in title.lower() for k in _only)
         print("\n" + title)
 
@@ -3708,6 +3716,15 @@ def cmd_test(argv=None) -> int:
             print(f"    {_f}:{_ln}  写 {_n} 项，实际 {passed} 项   「{_s}」")
         print("    改了检查数量就同步改文档，或者直接用 python cobalt.py test 的输出")
         return 1
+
+    _sections.append((time.time() - _last[0], _last[1]))
+    if _want_timing:
+        print("\n" + "─" * 50)
+        print("分段耗时（秒，取前 12）")
+        for _dt, _name in sorted(_sections, reverse=True)[:12]:
+            if _dt >= 0.005:
+                print(f"  {_dt:6.2f}  {_name[:56]}")
+        print(f"  {sum(d for d, _ in _sections):6.2f}  合计")
 
     print("\n" + "─" * 50)
     if failed == 0:

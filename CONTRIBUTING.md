@@ -199,7 +199,10 @@ examples/          用法示例（零手写样式的完整页面）
 
 ## 9. 自检包含什么
 
-跑 `python cobalt.py test`，67 项：
+跑 `python cobalt.py test`，67 项。
+改一个组件时只想看相关的几条：`python cobalt.py test --only 文档`
+（`--only` 只过滤输出、不跳过执行，所以项数会变但耗时不变）。
+卡在哪一段：`python cobalt.py test --timing`。：
 
 - token 完整性、亮暗对称、间距 4 倍数、圆角上限
 - 产物与源同步（`tokens.css` ↔ `tokens.json`）
