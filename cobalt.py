@@ -1588,6 +1588,34 @@ def cmd_doctor() -> int:
         if issues == 0:
             print(f"  ✓ 检查了 {min(len(htmls), 20)} 个 HTML，引用正常")
 
+    # ---- 8. 浏览器审计能不能跑 ----
+    print("\n[8] 浏览器审计")
+    if not (ROOT / "browser_audit.mjs").exists():
+        print("  · 没有 browser_audit.mjs（不是分发文件，克隆完整仓库才有）")
+    else:
+        _browsers = [
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "/usr/bin/google-chrome",
+            "/usr/bin/google-chrome-stable",
+            "/usr/bin/chromium",
+            "/usr/bin/chromium-browser",
+        ]
+        _found = next((b for b in _browsers if Path(b).exists()), None)
+        if _found:
+            print(f"  ✓ 找到浏览器：{Path(_found).name}")
+            print("    渲染 31 项 + 行为 149 项可以跑：node browser_audit.mjs")
+            print("    两个示例页都会测：preview.html、examples/monitor.html")
+        else:
+            print("  · 本机没找到 Chrome / Edge / Chromium")
+            print("    这两层审计需要真浏览器 —— 不影响在项目里用这个库，")
+            print("    CI 的 Linux / Windows 任务自带 Chrome，会完整跑。")
+        if not node:
+            print("  · 没有 node，跑不了（node 只用来启动审计，不是运行时依赖）")
+
     # ---- 结论 ----
     print("\n" + "─" * 56)
     if problems:
@@ -3121,6 +3149,36 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("49. 用 backdrop-filter 的地方必须和 SPEC §6.2 的清单一致");
+    # backdrop-filter 很贵（每个元素单独合成一层）。它该出现在哪是有规格的，
+    # 但规格里长期只写「e3 / e5 / e7」，而实际用了 5 处、其中导航窗格
+    # 根本不在这个范围里 —— 文档和实现各说各的。
+    _spec49 = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    _i49 = _spec49.find("## 6.2")
+    _j49 = _spec49.find("\n## ", _i49 + 5)
+    _sec49 = _spec49[_i49: _j49 if _j49 != -1 else len(_spec49)]
+    _listed49 = {m.group(1) for m in re.finditer(r"`\.(cb-[\w-]+)`", _sec49)}
+
+    _css49 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _blur49 = set()
+    for _m49 in re.finditer(r"(?m)^([^\n{}]+)\{([^}]*backdrop-filter[^}]*)\}", _css49):
+        for _c49 in re.findall(r"\.(cb-[\w-]+)", _m49.group(1)):
+            _blur49.add(_c49)
+
+    _unlisted49 = sorted(_blur49 - _listed49)
+    _stale49 = sorted(_listed49 - _blur49)
+    if _unlisted49:
+        no(f"{len(_unlisted49)} 处用了 backdrop-filter 但没写进 §6.2",
+           "、" + "、".join(_unlisted49[:4]) + " —— backdrop-filter 很贵，用到哪必须登记")
+    elif _stale49:
+        no(f"§6.2 列了 {len(_stale49)} 个没用 backdrop-filter 的类",
+           "、" + "、".join(_stale49[:4]) + " —— 文档超前于实现")
+    elif not _blur49:
+        no("一个 backdrop-filter 都没找到", "检查词或 CSS 结构变了")
+    else:
+        ok(f"{len(_blur49)} 处 backdrop-filter 与 §6.2 清单完全一致")
 
     _section("48. 代码里用到的图标码位必须都在 SPEC §7.3 里");
     # 起因：预览页把「网格」视图的图标写成了 E80A —— 那是 TiltDown（倾斜箭头），

@@ -508,7 +508,22 @@ background: var(--acrylic-background-default);
 backdrop-filter: var(--acrylic-blur);   /* blur(30px) saturate(125%) */
 ```
 
-用于 e3 / e5 / e7 层。**不要给卡片和按钮用亚克力。**
+**实际用亚克力的地方（共 5 处，检查 49 强制这份清单和 CSS 一致）：**
+
+| 元素 | 海拔 | 背景 |
+|---|---|---|
+| `.cb-flyout` | e3 | `acrylic-background-default` |
+| `.cb-calendar` | e3 | `acrylic-background-default` |
+| `.cb-toast` | e3 | `acrylic-background-default` |
+| `.cb-palette` | e7 | `acrylic-background-default` |
+| `.cb-navview` | e1 | `layer-fill-default` |
+
+`.cb-navview` 是个例外：按海拔表 e1 只该有 `layer-fill-default`、不该有亚克力。
+但 Web 上做不到真 Mica，导航窗格如果完全不透明，整页的层次感就塌了 ——
+所以这里给它加了 `backdrop-filter`，**作为 Mica 的近似**，背景色仍用 e1 的
+`layer-fill-default`。这是本项目唯一一处偏离海拔表的地方，单独记在这里。
+
+**不要给卡片和按钮用亚克力。**
 
 **遮罩 Smoke**：`rgba(0,0,0,.30)`，两个主题相同。**不要用 backdrop-filter 模糊遮罩。**
 
