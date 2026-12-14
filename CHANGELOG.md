@@ -13,6 +13,72 @@
 
 ---
 
+## [2.48.0] — 2026-12-15
+
+### 「每个可交互控件必须实现完整五态，缺一不可」
+
+SPEC §4.2 原话。照着核了 23 个交互控件：
+
+```
+cb-btn          hover ✓  press ✓  focus ✓  disab ✓   ← 唯一齐全的
+cb-tab          hover ✓  press ·  focus ·  disab ·
+cb-list-item    hover ✓  press ·  focus ·  disab ·
+cb-combobox     hover ✓  press ·  focus ·  disab ·
+cb-chip         hover ✓  press ·  focus ·  disab ·
+```
+
+**23 个里只有 1 个真的五态齐全。**
+
+### 但不是所有缺失都是漏洞
+
+多行输入框没有「按下」态，只读标签没有「禁用」态。
+为了那句「缺一不可」去硬凑五态，做出来的就是假反馈 —— 这正是前面十几轮
+一直在删的东西。
+
+所以 §4.2 改成按控件类型分级：
+
+| 类型 | Rest | Hover | Pressed | Focus | Disabled |
+|---|---|---|---|---|---|
+| 按钮类 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 输入类 | ✓ | ✓ | — | ✓ | ✓ |
+| 行与标签类 | ✓ | ✓ | — | ✓ | 视情况 |
+| 只读展示 | ✓ | — | — | — | — |
+
+### 但焦点这一条是真缺口
+
+`.cb-list-item` / `.cb-tab` / `.cb-combobox` / `.cb-chip` **连焦点环都没有**。
+
+这四个都能聚焦 —— 键盘用户 Tab 到它们上面，屏幕上什么变化都没有，
+根本不知道自己停在哪。而鼠标测试完全看不出来。
+
+补上：
+
+```css
+/* 独立控件：外扩双圈 */
+.cb-combobox:focus-visible, .cb-chip:focus-visible { box-shadow: var(--focus-ring); }
+
+/* 行式控件：inset，否则外扩的环会被容器裁掉 */
+.cb-list-item:focus-visible, .cb-tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+}
+```
+
+浏览器实测：四个都从 `none` 变成有值，`document.activeElement` 也都对。
+
+### 新增检查 46
+
+```
+✓ 23 个可聚焦控件都有 :focus-visible 规则
+```
+
+验证：删掉 `.cb-combobox:focus-visible` → `✗ 1 个可聚焦控件没有焦点视觉`
+
+这条检查以后会挡住「新加一个可聚焦控件但忘了写焦点环」。
+
+### 检查项数 69 → 70（四处）
+
+---
+
 ## [2.47.0] — 2026-12-15
 
 ### §5.2 动效库：19 条声明，逐条对了一遍

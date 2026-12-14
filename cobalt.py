@@ -3117,6 +3117,34 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("46. 每个可聚焦控件都必须有焦点视觉");
+    # 键盘用户靠焦点环判断自己在哪。缺一个就是一个用键盘走不过去的控件 ——
+    # 而这种缺失在鼠标测试下完全看不出来。
+    # 起因：核 SPEC §4.2「五态缺一不可」时发现 23 个控件里只有 .cb-btn 真齐全，
+    # 其中 .cb-list-item / .cb-tab / .cb-combobox / .cb-chip 连焦点环都没有。
+    _css46 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _FOCUS46 = [
+        "cb-btn", "cb-textbox", "cb-checkbox", "cb-radio", "cb-toggle",
+        "cb-datepicker", "cb-calendar-nav", "cb-calendar-day", "cb-sort-btn",
+        "cb-nav-item", "cb-palette-item", "cb-page-btn", "cb-drag-handle",
+        "cb-rating-star", "cb-segmented", "cb-tree-summary", "cb-breadcrumb-item",
+        "cb-expander", "cb-combobox", "cb-chip", "cb-list-item", "cb-tab",
+        "cb-close",
+    ]
+    _sels46 = [" ".join(m.group(1).split())
+               for m in re.finditer(r"(?m)^([^\n{}@/][^\n{}]*)\{", _css46)]
+    _nofocus46 = []
+    for _c46 in _FOCUS46:
+        if not any(_c46 in s and ":focus" in s for s in _sels46):
+            _nofocus46.append(_c46)
+
+    if _nofocus46:
+        no(f"{len(_nofocus46)} 个可聚焦控件没有焦点视觉",
+           "、" + "、".join(_nofocus46[:6]) + " —— 键盘用户走不到它们")
+    else:
+        ok(f"{len(_FOCUS46)} 个可聚焦控件都有 :focus-visible 规则")
+
     _section("45. SPEC §5.2 动效表里的每一行都必须真在 CSS 里");
     # 旧版 §5.2 写着「展开/收起 height 200ms decelerate-mid」，
     # 而 components.css 里从来没有这条规则 —— 而且也不该有（过渡 height 会逐帧 reflow）。

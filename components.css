@@ -205,6 +205,12 @@ height: var(--control-height); display: inline-flex; align-items: center; gap: v
   border-radius: var(--corner-control); cursor: pointer;
 }
 
+.cb-combobox:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+
 .cb-combobox:hover {
 background: var(--control-fill-secondary);
 }
@@ -574,6 +580,13 @@ height: var(--list-item-height); display: flex; align-items: center; gap: var(--
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 
+/* 行式控件用 inset 焦点环：外扩的环会被列表容器裁掉 */
+.cb-list-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+}
+
+
 .cb-list-item:hover {
 background: var(--subtle-fill-secondary);
 }
@@ -837,6 +850,12 @@ background: var(--system-critical-background); color: var(--system-critical);
   background: var(--control-fill-default); color: var(--text-fill-primary);
   border: 1px solid var(--control-stroke-default); cursor: pointer;
 }
+
+.cb-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 
 .cb-chip:hover {
 background: var(--control-fill-secondary);
@@ -1397,6 +1416,13 @@ height: var(--control-height); padding: 0 var(--space-3);
   background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
+
+/* 行式控件用 inset 焦点环：外扩的环会被列表容器裁掉 */
+.cb-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+}
+
 
 .cb-tab:hover {
 background: var(--subtle-fill-secondary);

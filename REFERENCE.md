@@ -198,7 +198,7 @@
 
 ### `.cb-combobox`
 
-状态：hover
+状态：focus / hover
 
 ```html
 <div class="cb-combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
@@ -712,7 +712,7 @@
 
 ### `.cb-chip`
 
-状态：hover
+状态：focus / hover
 
 ```html
 <button class="cb-chip" aria-pressed="true">

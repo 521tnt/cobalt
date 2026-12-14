@@ -325,19 +325,44 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 
 只用 `:focus-visible`，鼠标点击不显示焦点环。**任何情况下不要 `outline: none` 而不给替代。**
 
-## 4.2 状态阶梯 【Fluent】
+## 4.2 状态阶梯 【Cobalt】
 
-每个可交互控件必须实现完整五态，缺一不可：
+**旧版这里写的是「每个可交互控件必须实现完整五态，缺一不可」。**
+照着核了一遍：23 个交互控件里只有 `.cb-btn` 一个真的五态齐全。
 
-| 状态 | 视觉 |
-|---|---|
-| Rest | `control-fill-default` |
-| Hover | `control-fill-secondary`，100ms |
-| Pressed | `control-fill-tertiary`，50ms |
-| Focus | 双圈焦点环 |
-| Disabled | `control-fill-disabled` + `text-fill-disabled`，`cursor: not-allowed` |
+但那不全是漏洞 —— **有些状态本来就不该有**：
+多行输入框没有「按下」态，只读标签没有「禁用」态。
+为了让表格好看去硬凑，做出来的就是假反馈。
 
-**Hover 用 `--duration-faster`（100ms），Press 用 `--duration-ultra-fast`（50ms）。** 不要一律用 200ms。
+按控件类型分：
+
+| 类型 | Rest | Hover | Pressed | Focus | Disabled | 例子 |
+|---|---|---|---|---|---|---|
+| 按钮类 | ✓ | ✓ | ✓ | ✓ | ✓ | `.cb-btn` / `.cb-page-btn` / `.cb-segmented` |
+| 输入类 | ✓ | ✓ | — | ✓ | ✓ | `.cb-textbox` / `.cb-datepicker` / `.cb-calendar-day` |
+| 行与标签类 | ✓ | ✓ | — | ✓ | 视情况 | `.cb-list-item` / `.cb-nav-item` / `.cb-tab` / `.cb-chip` |
+| 只读展示 | ✓ | — | — | — | — | `.cb-badge` / `.cb-tag` |
+
+### 底线只有一条：可聚焦就必须有焦点视觉
+
+没有焦点环，键盘用户就不知道自己在哪。这条**不分类、不视情况**，
+由检查 46 强制 —— 每一个可聚焦控件都必须有 `:focus-visible` 规则。
+
+焦点环的写法有两种，按元素位置选：
+
+```css
+/* 独立控件：外扩双圈 */
+.cb-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* 行式控件：inset，否则外扩的环会被列表 / 标签栏裁掉 */
+.cb-list-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+}
+```
+
+**Hover 用 `--duration-faster`（100ms），Press 用 `--duration-ultra-fast`（50ms）。**
+不要一律用 200ms。
 
 ## 4.3 指针与光标 【Cobalt】
 
