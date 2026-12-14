@@ -1148,6 +1148,44 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     </section>
 
     <div style="height:var(--space-16)"></div>
+    <!-- 多行输入 / 折叠 / 分隔 / 键值 -->
+    <section class="group">
+      <h2>多行输入 · 折叠 · 分隔 · 键值</h2>
+      <p class="desc">TextArea 复用 TextBox 的四态 · Expander 用原生 &lt;details&gt;，零 JS · Splitter 只给外观和命中区</p>
+
+      <div class="cb-card">
+        <textarea class="cb-textbox" rows="3" placeholder="多行输入：悬停、聚焦、错误、禁用四态和单行框一致"></textarea>
+      </div>
+
+      <details class="cb-expander" open>
+        <summary>部署说明<span class="cb-expander-chevron">&#xE70D;</span></summary>
+        <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>
+      </details>
+
+      <div style="display:flex;height:120px;border:1px solid var(--card-stroke-default);border-radius:var(--corner-control);overflow:hidden">
+        <div style="flex:1;padding:12px">左窗格</div>
+        <div class="cb-splitter" title="拖动调整宽度"></div>
+        <div style="flex:1;padding:12px">右窗格</div>
+      </div>
+
+      <div class="cb-kv">
+        <div class="cb-kv-item"><span class="cb-kv-key">镜像</span><span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span></div>
+        <div class="cb-kv-item"><span class="cb-kv-key">副本数</span><span class="cb-kv-val">3</span></div>
+        <div class="cb-kv-item"><span class="cb-kv-key">更新策略</span><span class="cb-kv-val">RollingUpdate，最大不可用 1</span></div>
+      </div>
+
+      <div class="cb-kv cb-kv--inline">
+        <div class="cb-kv-item"><span class="cb-kv-key">区域</span><span class="cb-kv-val">ap-east-1</span></div>
+        <div class="cb-kv-item"><span class="cb-kv-key">规格</span><span class="cb-kv-val">4 vCPU · 16 GiB</span></div>
+      </div>
+
+      <div style="display:flex;height:72px;border:1px solid var(--card-stroke-default);border-radius:var(--corner-control);overflow:hidden">
+        <div style="flex:1;padding:12px;color:var(--text-fill-secondary)">拖动中</div>
+        <div class="cb-splitter cb-splitter--active" title="拖动中的分隔条"></div>
+        <div style="flex:1;padding:12px;color:var(--text-fill-secondary)">保持强调色</div>
+      </div>
+    </section>
+
   </main>
 </div>
 

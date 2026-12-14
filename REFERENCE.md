@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **144** 个基础类，**59** 个变体。
+共 **152** 个基础类，**61** 个变体。
 
 ## 索引
 
@@ -21,8 +21,10 @@
 **容器** — [`cb-card`](#cb-card) · [`cb-card-body`](#cb-card-body) ·
   [`cb-card-head`](#cb-card-head) · [`cb-card-title`](#cb-card-title) ·
   [`cb-chart-card`](#cb-chart-card) · [`cb-dialog`](#cb-dialog) · [`cb-drawer`](#cb-drawer) ·
-  [`cb-flyout`](#cb-flyout) · [`cb-flyout-anchor`](#cb-flyout-anchor) · [`cb-scrim`](#cb-scrim) ·
-  [`cb-tooltip`](#cb-tooltip) · [`cb-tooltip-anchor`](#cb-tooltip-anchor)
+  [`cb-expander`](#cb-expander) · [`cb-expander-body`](#cb-expander-body) ·
+  [`cb-expander-chevron`](#cb-expander-chevron) · [`cb-flyout`](#cb-flyout) ·
+  [`cb-flyout-anchor`](#cb-flyout-anchor) · [`cb-scrim`](#cb-scrim) · [`cb-tooltip`](#cb-tooltip) ·
+  [`cb-tooltip-anchor`](#cb-tooltip-anchor)
 
 **列表与表格** — [`cb-bulkbar`](#cb-bulkbar) · [`cb-datagrid`](#cb-datagrid) ·
   [`cb-drag-handle`](#cb-drag-handle) · [`cb-dropzone`](#cb-dropzone) ·
@@ -36,8 +38,9 @@
 **展示** — [`cb-avatar`](#cb-avatar) · [`cb-avatar-group`](#cb-avatar-group) ·
   [`cb-badge`](#cb-badge) · [`cb-chart-head`](#cb-chart-head) ·
   [`cb-chart-label`](#cb-chart-label) · [`cb-chip`](#cb-chip) · [`cb-count`](#cb-count) ·
-  [`cb-delta`](#cb-delta) · [`cb-dot`](#cb-dot) · [`cb-empty`](#cb-empty) · [`cb-lbl`](#cb-lbl) ·
-  [`cb-progressbar`](#cb-progressbar) · [`cb-rating`](#cb-rating) ·
+  [`cb-delta`](#cb-delta) · [`cb-dot`](#cb-dot) · [`cb-empty`](#cb-empty) · [`cb-kv`](#cb-kv) ·
+  [`cb-kv-item`](#cb-kv-item) · [`cb-kv-key`](#cb-kv-key) · [`cb-kv-val`](#cb-kv-val) ·
+  [`cb-lbl`](#cb-lbl) · [`cb-progressbar`](#cb-progressbar) · [`cb-rating`](#cb-rating) ·
   [`cb-rating-star`](#cb-rating-star) · [`cb-rating-value`](#cb-rating-value) ·
   [`cb-ring`](#cb-ring) · [`cb-skel-av`](#cb-skel-av) · [`cb-skel-l1`](#cb-skel-l1) ·
   [`cb-skel-l2`](#cb-skel-l2) · [`cb-skel-lines`](#cb-skel-lines) · [`cb-skel-row`](#cb-skel-row) ·
@@ -65,8 +68,8 @@
 
 **布局** — [`cb-grid`](#cb-grid) · [`cb-page`](#cb-page) · [`cb-page-actions`](#cb-page-actions) ·
   [`cb-page-desc`](#cb-page-desc) · [`cb-page-head`](#cb-page-head) ·
-  [`cb-page-title`](#cb-page-title) · [`cb-row`](#cb-row) · [`cb-stack`](#cb-stack) ·
-  [`cb-toolbar`](#cb-toolbar) · [`cb-toolbar-spacer`](#cb-toolbar-spacer)
+  [`cb-page-title`](#cb-page-title) · [`cb-row`](#cb-row) · [`cb-splitter`](#cb-splitter) ·
+  [`cb-stack`](#cb-stack) · [`cb-toolbar`](#cb-toolbar) · [`cb-toolbar-spacer`](#cb-toolbar-spacer)
 
 **通用子元素** — [`cb-accelerator`](#cb-accelerator) · [`cb-actions`](#cb-actions) · [`cb-bg`](#cb-bg) ·
   [`cb-body`](#cb-body) · [`cb-caption`](#cb-caption) · [`cb-close`](#cb-close) ·
@@ -381,6 +384,29 @@
   <div class="cb-foot">
     <button class="cb-btn">取消</button>
     <button class="cb-btn cb-btn--accent">保存</button></div></div>
+```
+
+### `.cb-expander`
+
+子元素：`.cb-expander-chevron`
+状态：focus / hover
+
+```html
+<details class="cb-expander" open>
+  <summary>部署说明<span class="cb-expander-chevron">&#xE70D;</span></summary>
+  <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div></details>
+```
+
+### `.cb-expander-body`
+
+```html
+<div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>
+```
+
+### `.cb-expander-chevron`
+
+```html
+<span class="cb-expander-chevron">&#xE70D;</span>
 ```
 
 ### `.cb-flyout`
@@ -722,6 +748,43 @@
   <div class="cb-title">还没有部署记录</div>
   <div class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
   <button class="cb-btn cb-btn--accent">连接仓库</button></div>
+```
+
+### `.cb-kv`
+
+变体：`.cb-kv--inline`
+
+```html
+<div class="cb-kv">
+  <div class="cb-kv-item">
+    <span class="cb-kv-key">镜像</span>
+    <span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span></div>
+  <div class="cb-kv-item">
+    <span class="cb-kv-key">副本数</span>
+    <span class="cb-kv-val">3</span></div>
+  <div class="cb-kv-item">
+    <span class="cb-kv-key">更新策略</span>
+    <span class="cb-kv-val">RollingUpdate，最大不可用 1</span></div></div>
+```
+
+### `.cb-kv-item`
+
+```html
+<div class="cb-kv-item">
+  <span class="cb-kv-key">镜像</span>
+  <span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span></div>
+```
+
+### `.cb-kv-key`
+
+```html
+<span class="cb-kv-key">镜像</span>
+```
+
+### `.cb-kv-val`
+
+```html
+<span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span>
 ```
 
 ### `.cb-lbl`
@@ -1361,6 +1424,15 @@
   <button class="cb-btn cb-btn--subtle">取消</button>
   <button class="cb-btn cb-btn--danger">回滚</button>
   <button class="cb-btn" disabled>禁用</button></div>
+```
+
+### `.cb-splitter`
+
+变体：`.cb-splitter--active`
+状态：hover
+
+```html
+<div class="cb-splitter" title="拖动调整宽度"></div>
 ```
 
 ### `.cb-stack`

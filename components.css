@@ -1767,6 +1767,90 @@ to { transform: rotate(360deg); }
 }
 
 /* ==========================================================================
+   TextArea（多行输入）/ Expander（折叠面板）/ Splitter（分隔条）/ KeyValueList
+   --------------------------------------------------------------------------
+   这四样 COMPONENTS.md 一直写着，但 CSS 里从来没有对应规则。
+   现在补上；能力边界也写清楚：Splitter 只给外观和命中区，拖动由应用实现。
+   ========================================================================== */
+
+/* 多行输入直接复用 .cb-textbox —— 写 <textarea class="cb-textbox"> 即可，
+   悬停/聚焦/错误/禁用四态全部继承，不用再维护第二套状态规则。 */
+textarea.cb-textbox {
+  height: auto; min-height: 64px; padding: 8px 10px;
+  display: block; width: 100%; resize: vertical;
+  line-height: var(--line-height-body);
+}
+
+/* ---- 折叠面板 Expander：原生 <details>，零 JS ---- */
+.cb-expander {
+  border: 1px solid var(--card-stroke-default);
+  border-radius: var(--corner-control);
+  background: var(--card-background-default);
+}
+.cb-expander > summary {
+  height: 48px; display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-4); cursor: pointer; list-style: none;
+  border-radius: var(--corner-control);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  color: var(--text-fill-primary);
+}
+.cb-expander > summary::-webkit-details-marker { display: none; }
+.cb-expander > summary:hover { background: var(--subtle-fill-secondary); }
+.cb-expander > summary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb-expander-chevron {
+  margin-left: auto; font-family: var(--font-family-icon); font-size: 12px;
+  color: var(--text-fill-secondary);
+  transition: transform var(--duration-normal) var(--curve-decelerate-mid);
+}
+.cb-expander[open] > summary .cb-expander-chevron { transform: rotate(180deg); }
+.cb-expander-body { padding: 0 var(--space-4) var(--space-4); }
+
+/* ---- 分隔条 Splitter ----
+   视觉和命中区分开：可见 1px，可抓 8px。
+   悬停/拖动用 box-shadow 加粗到 2px，不改 width —— 改宽度会触发 reflow，
+   而且会让两侧窗格在拖动时抖动。
+   真正的拖动、双击重置、方向键微调需要应用自己接（本库不含 JS）。 */
+.cb-splitter {
+  position: relative; flex: none; width: 1px; align-self: stretch;
+  background: var(--divider-stroke-default);
+  transition: background-color var(--duration-faster) var(--curve-easy-ease),
+              box-shadow var(--duration-faster) var(--curve-easy-ease);
+}
+.cb-splitter::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -4px; right: -4px;
+  cursor: col-resize;
+}
+.cb-splitter:hover, .cb-splitter--active {
+  background: var(--accent-fill-default);
+  box-shadow: 0 0 0 1px var(--accent-fill-default);
+}
+
+/* ---- 键值列表 KeyValueList ---- */
+.cb-kv {
+  border-top: 1px solid var(--divider-stroke-default);
+}
+.cb-kv-item {
+  display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3);
+  align-items: center; min-height: var(--list-item-height-dense);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--divider-stroke-default);
+}
+.cb-kv-key {
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
+}
+.cb-kv-val {
+  font-size: var(--font-size-body); color: var(--text-fill-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* 紧凑模式：键值内联，用「 · 」分隔 */
+.cb-kv--inline .cb-kv-item {
+  display: block; border: 0; min-height: 0; padding: 0;
+}
+.cb-kv--inline .cb-kv-key { display: inline; }
+.cb-kv--inline .cb-kv-key::after { content: " · "; color: var(--text-fill-tertiary); }
+.cb-kv--inline .cb-kv-val { display: inline; }
+
+/* ==========================================================================
    布局原语 Layout
    --------------------------------------------------------------------------
    页面骨架用这些，不要自己写栅格和间距。

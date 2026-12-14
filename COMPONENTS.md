@@ -45,7 +45,20 @@ placeholder text-fill-secondary
 
 > **聚焦时只有底边变强调色并加粗到 2px。** 不要做成四边描边——这是最容易做错的地方。
 
-多行 TextArea：最小高 64px，内边距 8px 10px，右下角拖拽手柄 12×12。
+**多行输入不另起一套类名**：直接给 `<textarea>` 加上 `.cb-textbox`，
+悬停 / 聚焦 / 错误 / 禁用四态全部继承，不用维护第二份状态规则。
+
+```html
+<textarea class="cb-textbox" rows="3"></textarea>
+```
+
+```
+最小高 64 · 内边距 8 10 · resize: vertical（右下角手柄由浏览器提供）
+行高跟随 --line-height-body
+```
+
+> 早先这里写的是一堆具体数值，但 CSS 里**没有任何 textarea 规则** ——
+> 照字面理解去写多行输入的人，拿到的是一个 32px 高、被裁掉的框。
 
 ## A3 ComboBox 【Fluent】
 
@@ -464,22 +477,55 @@ Chip（可选中标签）
 ## B15 Expander 【Fluent】
 
 ```
-圆角 4 · 边框 1px card-stroke-default · 背景 card-background-default
-头部高 48 · 标题 Body 14 · 右侧 ChevronDown 12px
-展开：ChevronDown 旋转 180°，内容高度 200ms decelerate-mid
-悬停头部 背景 subtle-fill-secondary
+结构      原生 <details class="cb-expander">，标题行是 <summary>
+圆角      4 · 边框 1px card-stroke-default · 背景 card-background-default
+头部高    48 · 标题 Body 14 · 右侧 ChevronDown 12px（.cb-expander-chevron）
+展开      ChevronDown 旋转 180°，200ms decelerate-mid
+悬停头部  背景 subtle-fill-secondary
+内容区    .cb-expander-body，内边距 0 16 16
 ```
+
+```html
+<details class="cb-expander" open>
+  <summary>标题<span class="cb-expander-chevron">&#xE70D;</span></summary>
+  <div class="cb-expander-body">内容</div>
+</details>
+```
+
+零 JS：展开状态、键盘、屏幕阅读器播报都由浏览器提供。
 
 ## B16 Splitter / 可调整窗格 【Cobalt】
 
 ```
-分隔条宽 1px（可见），命中区 8px（不可见，居中）
-悬停 分隔条变 2px accent-fill-default
-拖动 保持 2px 强调色，`col-resize` 光标
-双击 重置为默认宽度
-键盘 ←→ 调整 8px，Shift+←→ 调整 32px
-最小宽 pane-min 240 · 最大宽 pane-max 480（可按需覆盖）
+可见宽度   1px（.cb-splitter）
+命中区     8px（::before 向两侧各扩 4px，不可见，居中）
+颜色       divider-stroke-default
+悬停       accent-fill-default，box-shadow 向外 1px 凑成 2px 观感
+拖动中     加 .cb-splitter--active 保持强调色
+光标       col-resize（在命中区上）
 ```
+
+```html
+<div style="display:flex">
+  <div style="flex:1">左</div>
+  <div class="cb-splitter"></div>
+  <div style="flex:1">右</div>
+</div>
+```
+
+**宽度为什么用 box-shadow 加粗而不是改 width**：改 width 会让两侧窗格在拖动时
+反复 reflow，帧率直接掉；box-shadow 只走绘制。
+
+**未实现**（需要 JS 才能做，本库不含 JS）：
+
+```
+拖动实际调整窗格宽度
+双击重置为默认宽度
+键盘 ←→ 调整 8px / Shift+←→ 调整 32px
+pane-min 240 / pane-max 480 的范围约束
+```
+
+CSS 只负责「看起来可以拖」。真正的拖动交给应用层。
 
 ## B17 CodeBlock 【Cobalt】
 
@@ -496,15 +542,22 @@ Chip（可选中标签）
 ## B18 KeyValueList 【Cobalt】
 
 ```
-两列：键 140px（或 30%）· 值自适应
-行高 32 · 底边 1px divider-stroke-default
-键 Body 14 text-fill-secondary
-值 Body 14 text-fill-primary
-值可复制：悬停显示 24×24 复制按钮
-紧凑模式：键值同行内联，用「 · 」分隔
+容器       .cb-kv，顶边 1px divider-stroke-default
+行         .cb-kv-item，两列 grid 140px + 1fr，行高 ≥ 32，底边 1px 分隔
+键         .cb-kv-key，Body 14 text-fill-secondary
+值         .cb-kv-val，Body 14 text-fill-primary，超长省略
+紧凑       .cb-kv--inline：键值同行，用「 · 」分隔
 ```
 
----
+```html
+<div class="cb-kv">
+  <div class="cb-kv-item"><span class="cb-kv-key">镜像</span><span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span></div>
+  <div class="cb-kv-item"><span class="cb-kv-key">副本数</span><span class="cb-kv-val">3</span></div>
+</div>
+```
+
+**未实现**：文档以前写「值可复制：悬停显示 24×24 复制按钮」——
+那需要 JS 写剪贴板，本库不含 JS。要复制请应用层自己加按钮。
 
 ## B19 Scrim / 遮罩层 【Cobalt】
 

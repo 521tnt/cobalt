@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.38.0",
+  "version": "2.39.0",
   "counts": {
-    "baseClasses": 144,
-    "variants": 59
+    "baseClasses": 152,
+    "variants": 61
   },
   "components": {
     "cb-accelerator": {
@@ -438,6 +438,32 @@
       "states": [],
       "example": "<span class=\"cb-err\">\n  <span class=\"fluent-icon\">&#xE783;</span>该标签在仓库中不存在</span>"
     },
+    "cb-expander": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [
+        "cb-expander-chevron"
+      ],
+      "states": [
+        "focus",
+        "hover"
+      ],
+      "example": "<details class=\"cb-expander\" open>\n  <summary>部署说明<span class=\"cb-expander-chevron\">&#xE70D;</span></summary>\n  <div class=\"cb-expander-body\">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div></details>"
+    },
+    "cb-expander-body": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-expander-body\">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>"
+    },
+    "cb-expander-chevron": {
+      "group": "容器",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-expander-chevron\">&#xE70D;</span>"
+    },
     "cb-fg": {
       "group": "通用子元素",
       "variants": [],
@@ -545,6 +571,36 @@
         "hover"
       ],
       "example": "<div class=\"cb-infobar cb-infobar--info\">\n  <span class=\"fluent-icon\">&#xE946;</span>\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\">&#xE711;</button></div>"
+    },
+    "cb-kv": {
+      "group": "展示",
+      "variants": [
+        "cb-kv--inline"
+      ],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-kv\">\n  <div class=\"cb-kv-item\">\n    <span class=\"cb-kv-key\">镜像</span>\n    <span class=\"cb-kv-val\">ghcr.io/acme/gateway:rev_8f3a91</span></div>\n  <div class=\"cb-kv-item\">\n    <span class=\"cb-kv-key\">副本数</span>\n    <span class=\"cb-kv-val\">3</span></div>\n  <div class=\"cb-kv-item\">\n    <span class=\"cb-kv-key\">更新策略</span>\n    <span class=\"cb-kv-val\">RollingUpdate，最大不可用 1</span></div></div>"
+    },
+    "cb-kv-item": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<div class=\"cb-kv-item\">\n  <span class=\"cb-kv-key\">镜像</span>\n  <span class=\"cb-kv-val\">ghcr.io/acme/gateway:rev_8f3a91</span></div>"
+    },
+    "cb-kv-key": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-kv-key\">镜像</span>"
+    },
+    "cb-kv-val": {
+      "group": "展示",
+      "variants": [],
+      "descendants": [],
+      "states": [],
+      "example": "<span class=\"cb-kv-val\">ghcr.io/acme/gateway:rev_8f3a91</span>"
     },
     "cb-lbl": {
       "group": "展示",
@@ -1001,6 +1057,17 @@
       "descendants": [],
       "states": [],
       "example": "<span class=\"cb-spacer\"></span>"
+    },
+    "cb-splitter": {
+      "group": "布局",
+      "variants": [
+        "cb-splitter--active"
+      ],
+      "descendants": [],
+      "states": [
+        "hover"
+      ],
+      "example": "<div class=\"cb-splitter\" title=\"拖动调整宽度\"></div>"
     },
     "cb-stack": {
       "group": "布局",

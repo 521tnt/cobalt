@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.38.0",
+  "version": "2.39.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -222,6 +222,9 @@
     "cb-dropzone-title",
     "cb-empty",
     "cb-err",
+    "cb-expander",
+    "cb-expander-body",
+    "cb-expander-chevron",
     "cb-fg",
     "cb-field",
     "cb-file-item",
@@ -234,6 +237,10 @@
     "cb-help",
     "cb-icon-end",
     "cb-infobar",
+    "cb-kv",
+    "cb-kv-item",
+    "cb-kv-key",
+    "cb-kv-val",
     "cb-lbl",
     "cb-list-item",
     "cb-listview",
@@ -285,6 +292,7 @@
     "cb-sort",
     "cb-sort-btn",
     "cb-spacer",
+    "cb-splitter",
     "cb-stack",
     "cb-stat",
     "cb-status",
@@ -346,6 +354,7 @@
     "cb-infobar--info",
     "cb-infobar--ok",
     "cb-infobar--warn",
+    "cb-kv--inline",
     "cb-list-item--dragging",
     "cb-list-item--placeholder",
     "cb-page-btn--current",
@@ -359,6 +368,7 @@
     "cb-segmented--block",
     "cb-segmented--icons",
     "cb-segmented--sm",
+    "cb-splitter--active",
     "cb-stack--loose",
     "cb-stack--tight",
     "cb-status--err",
@@ -386,7 +396,7 @@
   ],
   "counts": {
     "cssVariables": 170,
-    "baseClasses": 144,
-    "variants": 59
+    "baseClasses": 152,
+    "variants": 61
   }
 }

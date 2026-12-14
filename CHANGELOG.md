@@ -13,6 +13,94 @@
 
 ---
 
+## [2.39.0] — 2026-12-14
+
+### 四个组件，文档写了，代码里一个字节都没有
+
+上轮修 TreeView 时发现它的交互从没实现。顺着这个线索把 42 个小节全扫了一遍 ——
+凡是声明里带「拖拽 / 多选 / 动画 / 折叠」的都查对应的 CSS 规则，结果：
+
+```
+cb-textarea   ✗ 不存在
+cb-expander   ✗ 不存在
+cb-splitter   ✗ 不存在
+cb-kv         ✗ 不存在
+```
+
+文档把它们当既有组件在描述，**CSS 里连类名都没有**。
+照文档写 `<div class="cb-expander">` 的人，拿到的是一个没有任何样式的 `div`。
+
+### 四个都补上了
+
+**TextArea —— 不另起类名**
+
+```html
+<textarea class="cb-textbox" rows="3"></textarea>
+```
+
+只加了一条 `textarea.cb-textbox` 覆盖尺寸，**悬停 / 聚焦 / 错误 / 禁用四态全部继承**。
+不新建 `.cb-textarea` 的理由很实际：那样就得把五条状态规则抄一遍，
+抄完就开始漂移。
+
+浏览器实测：高 78 · `min-height` 64 · `padding` 8 10 · `resize: vertical`。
+
+**Expander —— 原生 `<details>`**
+
+```html
+<details class="cb-expander" open>
+  <summary>标题<span class="cb-expander-chevron">&#xE70D;</span></summary>
+  <div class="cb-expander-body">内容</div>
+</details>
+```
+
+实测：头部 48 · 展开 86 · 折叠 50（48 + 2px 边框）· 箭头 0° ↔ 180°。
+
+**Splitter —— 只给外观，拖动归应用**
+
+```
+可见 1px · 命中区 8px（::before 左右各扩 4px）· col-resize 光标
+悬停/拖动 accent-fill-default，box-shadow 向外 1px 凑成 2px 观感
+```
+
+**宽度为什么用 box-shadow 加粗而不是改 width**：改 width 会让两侧窗格在拖动时
+反复 reflow，帧率直接掉；box-shadow 只走绘制。
+
+拖动、双击重置、方向键微调**没有做** —— 那需要 JS，而本库不含 JS。文档里明写了。
+
+**KeyValueList**
+
+实测：`grid-template-columns: 140px 1fr` · 行高 32 · `.cb-kv--inline` 切 inline。
+
+### 文档改了两处口径
+
+1. **删掉不存在的类名** —— 我在历史说明里写了一句 `class="cb-textarea"`，
+   但那个类从来不存在。检查 24 立刻报错。**用不存在的类名去解释「以前不存在」，
+   等于把错误又写了一遍。**
+2. **明写「未实现」** —— Splitter 的拖动、KeyValueList 的复制按钮，
+   以前是平铺直叙的规格，读起来像已经支持了。现在单独列一段「未实现」。
+
+### 检查当场抓到我自己两个疏漏
+
+```
+✗ preview.html 落后于组件库（2 个组件没展示）
+    cb-kv--inline、cb-splitter--active
+✗ 文档里有 1 个不存在的类名
+    COMPONENTS.md: cb-textarea
+```
+
+两个都是这轮新写的东西造成的，都在提交前被拦住。
+
+### 数字
+
+```
+基础类    144 → 152
+变体       59 → 61
+浏览器    行为 PASS 147 · 渲染 PASS 31
+检查项    66（不变）
+```
+
+---
+
 ## [2.38.0] — 2026-12-14
 
 ### TreeView 从来就没法展开
