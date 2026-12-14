@@ -134,7 +134,16 @@ curl -O <raw地址>/components.css
 <span class="cb-status cb-status--ok">运行中</span>
 ```
 
-**没有一行样式。** 完整可跑的页面见 [`examples/monitor.html`](examples/monitor.html)。
+**没有一行样式。**
+
+完整可跑的两个页面：
+
+| 文件 | 演示什么 | 规模 |
+|---|---|---|
+| [`examples/dashboard.html`](examples/dashboard.html) | **完整应用外壳**：导航窗格 + 命令栏 + 标签栏 + 指标卡 + 表格 + 侧栏 | 11 项渲染审计 |
+| [`examples/monitor.html`](examples/monitor.html) | 单列页面：指标卡 + 提示条 + 表格 | 9 项渲染审计 |
+
+两页都通过了渲染审计和行为审计，`<style>` 里只有排版，没有一行组件外观。
 
 ---
 
@@ -256,6 +265,7 @@ cobalt/
 │   ├── index.html         落地页
 │   ├── verify.html        产物验证
 │   └── examples/
+│       ├── README.md      每个示例演示什么
 │       ├── dashboard.html ★ 完整应用外壳：导航 + 命令栏 + 标签 + 卡片 + 表格 + 侧栏
 │       ├── monitor.html   单列页面（表格 + 提示条 + 指标卡）
 │       └── task-brief.md  给 AI 的任务简报，可当模板改
