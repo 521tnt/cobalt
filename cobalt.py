@@ -3202,6 +3202,20 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("58. 每个子命令都必须出现在 README 里");
+    # 有命令但没人知道 = 没有这个命令。render / contrast 两个曾经只在
+    # --help 里存在，README 从头到尾没提过。
+    _ct58 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
+    _disp58 = sorted(set(re.findall(r'if cmd == "(\w+)"', _ct58)))
+    _rd58 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _miss58 = [c for c in _disp58 if f"cobalt.py {c}" not in _rd58]
+
+    if _miss58:
+        no(f"{len(_miss58)} 个子命令没写进 README",
+           "、" + "、".join(_miss58) + " —— 有命令但没人知道 = 没有这个命令")
+    else:
+        ok(f"{len(_disp58)} 个子命令全部在 README 里有说明")
+
     _section("57. 每个 cb- 类都必须至少在一个页面里出现过");
     # 布局原语（cb-page / cb-stack / cb-row / cb-grid / cb-toolbar …）曾长期
     # 被检查白名单豁免，理由是「它们由 index.html / examples 演示」——
