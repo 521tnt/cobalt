@@ -3150,6 +3150,34 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("52. CHANGELOG 的索引必须和版本小节一致");
+    # 59 个版本、130 KB，没有索引根本找不着。索引一旦和正文漂移，
+    # 比没有索引更糟 —— 人会按索引去找，然后发现那节不存在。
+    _cl52 = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    _heads52 = [(m.group(1), m.group(2)) for m in
+                re.finditer(r"(?m)^## \[([\d.]+)\] — (\S+)$", _cl52)]
+    _i52 = _cl52.find("**版本索引**")
+    if _i52 == -1:
+        no("CHANGELOG 没有版本索引", "59 个版本该有个目录了")
+    else:
+        _j52 = _cl52.find("---\n\n## ", _i52)
+        _blk52 = _cl52[_i52: _j52 if _j52 != -1 else len(_cl52)]
+        _rows52 = [(m.group(1), m.group(2)) for m in
+                   re.finditer(r"(?m)^\| ([\d.]+) \| (\S+) \|", _blk52)]
+        if _rows52 != _heads52:
+            _miss52 = [f"{v}" for v, d in _heads52 if (v, d) not in _rows52]
+            _extra52 = [f"{v}" for v, d in _rows52 if (v, d) not in _heads52]
+            _bits = []
+            if _miss52:
+                _bits.append("索引缺 " + "、".join(_miss52[:5]))
+            if _extra52:
+                _bits.append("索引多 " + "、".join(_extra52[:5]))
+            if not _bits:
+                _bits.append("顺序不一致")
+            no("索引和小节对不上", "; ".join(_bits))
+        else:
+            ok(f"索引 {len(_rows52)} 条，与版本小节完全一致（含顺序）")
+
     _section("51. 对话框背景必须不透明（§8.3 承诺了文字对比度）");
     # §8.3 写「对话框 → 实色（保证文字对比度）」。如果哪天有人把它换成
     # card-background-default（rgba .7）或亚克力，铺垫一复杂，对话框里的
