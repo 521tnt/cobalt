@@ -211,42 +211,64 @@ python adapt.py umg      # → dist/umg-tokens.json
 
 ```
 cobalt/
-├── README.md              本文件
-├── components.css         ★ 组件库：213 个类，40+ 组件，直接用
-├── tokens.css             ★ 设计变量：色值/字号/间距/圆角/动效/阴影
-├── tokens.json            ★ 唯一事实来源（生成上面两个 + 各平台产物）
-├── AI-CONTRACT.md         ★ AI 协作约束（不占用项目的 AGENTS.md）
-├── REFERENCE.md           ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
-├── components.json        机器可读的组件清单（给 AI 查，自动生成）
-├── PLATFORMS.md           多平台架构：内核/平台边界、降级阶梯、怎么加平台
-├── SPEC.md                基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标
-├── COMPONENTS.md          约 213 个类的视觉规格参数
-├── PATTERNS.md            交互模式 / 键盘 / 文案术语 / 无障碍
-├── RECIPES.md             结构与交互模板（HTML + JS，无 CSS）
-├── rules.json             lint 规则（数据驱动，可被本地覆盖）
-├── names.json             命名映射（显式查表，不启发式推导）
-├── core.json              跨平台内核（生成物）
-├── platform/
-│   ├── web.json           Web 能力与降级
-│   └── umg.json           UE5 能力与降级
-├── local-template/        ★ 复制成 cobalt-local/ 来扩展，永不被上游覆盖
-│   ├── README.md          为什么要它、怎么用
-│   ├── tokens.json        token 覆盖模板
-│   └── rules.json         规则追加模板
-├── extract_core.py        提取内核
-├── adapt.py               平台适配器
-├── local_overlay.py       cobalt-local/ 的叠加逻辑
-├── cobalt.py              ★ 工具链（Python，零依赖）
-├── lint.mjs / test.mjs    Node 版检查工具（与 Python 版结论一致）
-├── integrations/
-│   ├── stacks.md          各语言/框架接入方式
-│   └── ai-snippet.md      粘到你项目 AI 配置里的几行
-├── examples/              ★ 示例：可直接参考的成品页面 + 任务简报模板
-│   ├── monitor.html       示例页面（已通过 lint + smoke）
-│   └── task-brief.md      给 AI 的任务简报，可当模板改
-├── preview.html           组件预览（全部组件可视化）
-├── verify.html            产物验证
-├── smoke.py               运行时体检（资源可达性，lint 管不到的部分）
+├── 核心产物
+│   ├── components.css     ★ 组件库：213 个类，40+ 组件，直接用
+│   ├── tokens.css         ★ 设计变量：色值/字号/间距/圆角/动效/阴影
+│   ├── tokens.json        ★ 唯一事实来源（生成上面两个 + 各平台产物）
+│   ├── core.json          跨平台内核（生成物）
+│   └── VERSION            版本号（四处之一）
+├── 文档
+│   ├── README.md          本文件
+│   ├── AI-CONTRACT.md     ★ AI 协作约束（不占用项目的 AGENTS.md）
+│   ├── REFERENCE.md       ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
+│   ├── SPEC.md            基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标/主题
+│   ├── COMPONENTS.md      约 213 个类的视觉规格参数
+│   ├── PATTERNS.md        交互模式 / 键盘 / 文案术语 / 无障碍
+│   ├── RECIPES.md         结构与交互模板（HTML + JS，无 CSS）
+│   ├── PLATFORMS.md       多平台架构：内核/平台边界、降级阶梯、怎么加平台
+│   ├── ONBOARDING.md      从零到这个仓库能跑的完整路径
+│   ├── CONTRIBUTING.md    改动流程、三条铁律、什么 PR 会被拒
+│   └── CHANGELOG.md       变更记录（带版本索引）
+├── 数据
+│   ├── components.json    机器可读的组件清单（给 AI 查，自动生成）
+│   ├── recipes.json       组合配方清单
+│   ├── rules.json         lint 规则（数据驱动，可被本地覆盖）
+│   ├── names.json         命名映射（显式查表，不启发式推导）
+│   ├── api.snapshot.json  公共 API 契约快照
+│   └── repo-layout.json   根目录白名单（防止随手扔文件）
+├── 工具链（Python，零依赖）
+│   ├── cobalt.py          ★ build / test / lint / doctor / init / ref / api
+│   ├── extract_core.py    提取内核
+│   ├── adapt.py           平台适配器
+│   ├── local_overlay.py   cobalt-local/ 的叠加逻辑
+│   ├── gen_reference.py   生成 REFERENCE.md + components.json
+│   ├── api_snapshot.py    公共 API 快照
+│   ├── contrast.py        对比度计算
+│   └── smoke.py           运行时体检（资源可达性，lint 管不到的部分）
+├── 浏览器审计（零依赖，两套实现）
+│   ├── audit_render.js    渲染审计（读 getComputedStyle）
+│   ├── audit_behavior.js  行为审计（真的派发事件）
+│   ├── audit_runner.js    页面里的一行接入
+│   ├── browser_audit.mjs  ★ CI 用：headless Chrome + CDP 跑上面两份
+│   └── lint.mjs / test.mjs  Node 版检查（与 Python 版结论一致）
+├── 示例
+│   ├── preview.html       组件预览（全部组件可视化）
+│   ├── index.html         落地页
+│   ├── verify.html        产物验证
+│   └── examples/
+│       ├── monitor.html   示例页面（已通过 lint + 审计）
+│       └── task-brief.md  给 AI 的任务简报，可当模板改
+├── 接入
+│   ├── integrations/
+│   │   ├── stacks.md      各语言/框架接入方式
+│   │   └── ai-snippet.md  粘到你项目 AI 配置里的几行
+│   ├── local-template/    ★ 复制成 cobalt-local/ 来扩展，永不被上游覆盖
+│   │   ├── README.md      为什么要它、怎么用
+│   │   ├── tokens.json    token 覆盖模板
+│   │   └── rules.json     规则追加模板
+│   └── platform/
+│       ├── web.json       Web 能力与降级
+│       └── umg.json       UE5 能力与降级
 └── dist/                  次生产物（由 build 生成）
     ├── cobalt.css         ★ 单文件包：tokens + components 拼合
     ├── tokens.d.ts        TypeScript 类型
@@ -294,7 +316,7 @@ python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑�
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
-python cobalt.py test       # 自检（77 项）
+python cobalt.py test       # 自检（78 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -432,7 +454,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 77 项
+python cobalt.py test      # 78 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 

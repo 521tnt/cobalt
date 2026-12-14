@@ -3150,6 +3150,52 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("54. README 的目录树必须和仓库实际对得上");
+    # 树是新人认识仓库的第一张地图。它漂了有两种坏法：
+    #   列了不存在的文件（跟着找，找不到）
+    #   漏了重要文件（browser_audit.mjs 加了 10 轮都没进树）
+    _rd54 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _i54 = _rd54.find("## 目录")
+    _j54 = _rd54.find("```", _i54)
+    _k54 = _rd54.find("```", _j54 + 3)
+    _tree54 = _rd54[_j54 + 3:_k54] if _i54 != -1 and _j54 != -1 and _k54 != -1 else ""
+    _listed54 = set()
+    for _ln54 in _tree54.splitlines():
+        if "── " not in _ln54:
+            continue
+        # 只看「文件名」那一列。描述是中文，会在里面提到别的文件名
+        # （比如 AI-CONTRACT.md 的描述写着「不占用项目的 AGENTS.md」）——
+        # 遇到第一个中文字符或 ★ 就截断，才不会把描述里的名字当成条目。
+        _body54 = re.split(r"[\u4e00-\u9fff\u2605]", _ln54.split("── ", 1)[1])[0]
+        for _n54 in re.findall(
+                r"[A-Za-z0-9_][\w.-]*\.(?:css|json|md|py|mjs|js|html|ts|yml)\b"
+                r"|(?<![A-Za-z0-9_])VERSION\b", _body54):
+            _listed54.add(_n54)
+
+    if not _listed54:
+        no("README 里解析不出目录树", "树的结构或代码块标记变了")
+    else:
+        _tracked54 = subprocess.run(["git", "ls-files"], cwd=ROOT,
+                                    capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace"
+                                    ).stdout.splitlines()
+        _names54 = {Path(f).name for f in _tracked54}
+        # 树里列了但没有
+        _ghost54 = sorted(_listed54 - _names54)
+        # 根目录跟踪的文件（少数元文件不算）必须都进树
+        _skip54 = {".gitignore", ".gitattributes", "LICENSE", ".nojekyll",
+                   "package.json"}
+        _root54 = [f for f in _tracked54
+                   if "/" not in f and f not in _skip54 and f not in _listed54]
+        if _ghost54:
+            no(f"README 目录树列了 {len(_ghost54)} 个仓库里没有的文件",
+               "、" + "、".join(_ghost54[:5]))
+        elif _root54:
+            no(f"README 目录树漏了 {len(_root54)} 个根目录文件",
+               "、" + "、".join(_root54[:6]))
+        else:
+            ok(f"目录树 {len(_listed54)} 个文件，无幽灵条目，根目录文件全覆盖")
+
     _section("53. README 里写的规模数字必须和 CSS 实际一致");
     # README 里有一行「N 行 / M 个规则 / K 个类」——它长期停在 1869/410/202，
     # 而实际早就变了。这种数字没人会主动去数，只有检查能守住。
