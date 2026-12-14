@@ -85,6 +85,9 @@
         <input type="search" placeholder="搜索部署…" aria-label="搜索部署">
       </div>
       <div class="row" style="margin-left: auto">
+        <button class="cb-btn cb-btn--subtle" type="button" id="themeBtn">
+          <span class="fluent-icon" aria-hidden="true">&#xE793;</span>主题
+        </button>
         <button class="cb-btn cb-btn--subtle" type="button">
           <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>刷新
         </button>
@@ -234,6 +237,23 @@
   </div>
 </div>
 
+<script>
+// 主题切换：跟随系统 → 亮色 → 暗色 → 跟随系统
+// 只是演示；换成你自己的状态管理也行，组件库不关心你怎么存这个值。
+(() => {
+  const root = document.documentElement;
+  const order = [null, 'light', 'dark'];
+  const label = ['跟随系统', '亮色', '暗色'];
+  let i = 0;
+  const btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    i = (i + 1) % order.length;
+    if (order[i]) root.setAttribute('data-theme', order[i]);
+    else root.removeAttribute('data-theme');
+    btn.lastChild.textContent = label[i];
+  });
+})();
+</script>
 <script src="../audit_runner.js" defer></script>
 </body>
 </html>

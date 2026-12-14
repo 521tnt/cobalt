@@ -3194,14 +3194,24 @@ def cmd_test(argv=None) -> int:
                    "package.json"}
         _root54 = [f for f in sorted(_tracked54)
                    if "/" not in f and f not in _skip54 and f not in _listed54]
+        # 每个带 README 的子目录也必须在树里出现 —— 子目录的说明书
+        # 如果连地图上都没有，等于不存在。
+        _dirs54 = sorted({str(f.parent.relative_to(ROOT)).replace("\\", "/")
+                          for f in ROOT.rglob("README.md")
+                          if f.parent != ROOT and not (_skipdirs54 & set(f.parts))})
+        _dirs_miss54 = [d for d in _dirs54 if (d + "/") not in _tree54]
         if _ghost54:
             no(f"README 目录树列了 {len(_ghost54)} 个仓库里没有的文件",
                "、" + "、".join(_ghost54[:5]))
         elif _root54:
             no(f"README 目录树漏了 {len(_root54)} 个根目录文件",
                "、" + "、".join(_root54[:6]))
+        elif _dirs_miss54:
+            no(f"有 {len(_dirs_miss54)} 个带 README 的子目录没进目录树",
+               "、" + "、".join(d + "/" for d in _dirs_miss54[:5]))
         else:
-            ok(f"目录树 {len(_listed54)} 个文件，无幽灵条目，根目录文件全覆盖")
+            ok(f"目录树 {len(_listed54)} 个文件，无幽灵条目，"
+               f"根目录文件与 {len(_dirs54)} 个文档子目录全覆盖")
 
     _section("53. README 里写的规模数字必须和 CSS 实际一致");
     # README 里有一行「N 行 / M 个规则 / K 个类」——它长期停在 1869/410/202，
