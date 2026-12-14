@@ -107,7 +107,9 @@
     <span>四</span>
     <span>五</span>
     <span>六</span>
-    <!-- … -->
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-calendar-day`
@@ -136,7 +138,8 @@
   <button class="cb-calendar-day cb-calendar-day--today" type="button">10</button>
   <button class="cb-calendar-day" type="button">11</button>
   <button class="cb-calendar-day" type="button">12</button>
-  <!-- … -->
+  <!-- … 中间省略 -->
+</div>
 ```
 
 ### `.cb-calendar-head`
@@ -303,7 +306,9 @@
     <span class="spec-key">Subtitle 20/28 · 600</span>
     <span>服务健康度</span></div>
   <div class="spec-row">
-    <!-- … -->
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-card-body`
@@ -343,7 +348,9 @@
     <div class="b">
       <div class="bar"></div>
       <div class="bl">三</div></div>
-    <!-- … -->
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-dialog`
@@ -430,7 +437,11 @@
         <span class="cb-accelerator">Ctrl+D</span></div>
       <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
         <span class="fluent-icon">&#xE72C;</span>
-        <!-- … -->
+        <!-- … 中间省略 -->
+      </div>
+    </div>
+  </div>
+</div>
 ```
 
 ### `.cb-tooltip`
@@ -489,7 +500,11 @@
           <input type="checkbox" checked></th>
         <th aria-sort="ascending" data-col="1">
           <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
-        <!-- … -->
+        <!-- … 中间省略 -->
+      </tr>
+    </thead>
+  </table>
+</div>
 ```
 
 ### `.cb-drag-handle`
@@ -582,7 +597,9 @@
   <div class="cb-list-item">
     <span class="fluent-icon">&#xE8A5;</span>
     <span class="cb-name">billing-worker</span>
-    <!-- … -->
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-page-btn`
@@ -1008,7 +1025,8 @@
   <a class="cb-nav-item">
     <span class="fluent-icon">&#xE8FD;</span>
     <span>日志</span></a>
-  <!-- … -->
+  <!-- … 中间省略 -->
+</nav>
 ```
 
 ### `.cb-palette`
@@ -1031,7 +1049,10 @@
     <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
       <span class="fluent-icon">&#xE72C;</span>
       <span>重新 <mark>deploy</mark> 上次修订</span>
-      <!-- … -->
+      <!-- … 中间省略 -->
+    </div>
+  </div>
+</div>
 ```
 
 ### `.cb-palette-empty`
@@ -1075,7 +1096,8 @@
   <div class="cb-palette-item" role="option" aria-selected="false" data-label="取消进行中的 deploy">
     <span class="fluent-icon">&#xE71A;</span>
     <span>取消进行中的 <mark>deploy</mark></span></div>
-  <!-- … -->
+  <!-- … 中间省略 -->
+</div>
 ```
 
 ### `.cb-segmented`
@@ -1180,7 +1202,8 @@
     <span class="cb-tree-chevron"></span>
     <span class="fluent-icon">&#xE8A5;</span>
     <span class="cb-lbl">deployment.yaml</span></div>
-  <!-- … -->
+  <!-- … 中间省略 -->
+</div>
 ```
 
 ### `.cb-tree-chevron`
@@ -1247,7 +1270,9 @@
     <div class="cb-val">0.02<span class="cb-unit">%</span></div>
     <div class="cb-delta cb-delta--up">&#x25BC; 0.03pp 较昨日</div></div>
   <div class="cb-card cb-stat">
-    <!-- … -->
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-page`

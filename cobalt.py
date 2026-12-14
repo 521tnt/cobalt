@@ -3096,6 +3096,59 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("41. REFERENCE.md 里每段 HTML 示例必须是良构的")
+    # 这些示例是给人**复制粘贴**用的。截断处没补闭合标签时，
+    # 浏览器会自己兜底 —— 所以预览里看起来完全正常，
+    # 但用户粘到自己项目里就是一段断掉的 HTML。
+    # 原来 tidy() 截到 14 行后直接加 `<!-- … -->`，12 段示例是断的。
+    from html.parser import HTMLParser as _HP41
+    _VOID41 = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+               "link", "meta", "param", "source", "track", "wbr"}
+
+    class _C41(_HP41):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.stack = []
+            self.errors = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag not in _VOID41:
+                self.stack.append(tag)
+
+        def handle_endtag(self, tag):
+            if tag in _VOID41:
+                return
+            if not self.stack:
+                self.errors.append(f"多余的 </{tag}>")
+            elif self.stack[-1] != tag:
+                self.errors.append(f"</{tag}> 与 <{self.stack[-1]}> 不匹配")
+            else:
+                self.stack.pop()
+
+    _ref41 = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+    _fence41 = "`" * 3
+    _blocks41 = re.findall(
+        r"(?ms)^" + _fence41 + r"html\n(.*?)^" + _fence41, _ref41)
+    _bad41 = []
+    for _b41 in _blocks41:
+        _c41 = _C41()
+        _c41.feed(_b41)
+        _c41.close()
+        if _c41.errors or _c41.stack:
+            _cls41 = re.search(r'class="([^"]+)"', _b41)
+            _why41 = (_c41.errors[:1] or
+                      ["未闭合: " + ", ".join(_c41.stack[:3])])[0]
+            _bad41.append(f"{_cls41.group(1) if _cls41 else '?'}：{_why41}")
+
+    if not _blocks41:
+        no("REFERENCE.md 里一段 html 示例都没找到",
+           "生成器可能改了代码块标记")
+    elif _bad41:
+        no(f"{len(_bad41)} / {len(_blocks41)} 段示例不是良构 HTML",
+           "; ".join(_bad41[:3]))
+    else:
+        ok(f"{len(_blocks41)} 段示例全部良构（标签闭合、嵌套正确）")
+
     _section("40. SPEC.md 海拔表引用的 token 必须存在，阴影必须是两段式")
     # §6.1 那张表里写的是 token 名字（不带 --），例如 shadow-card。
     # 检查 7 只认 var(--x) 的写法，管不到这种 —— 所以单独查一遍。

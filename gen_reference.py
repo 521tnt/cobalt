@@ -218,7 +218,27 @@ def tidy(snippet: str, library: set) -> str:
     s = re.sub(r">\n\s*</", "></", s)
     raw = [ln.strip() for ln in s.split("\n") if ln.strip()]
     if len(raw) > 14:
-        raw = raw[:14] + ["<!-- … -->"]
+        # 截断时必须补上闭合标签。否则用户复制到的是一段断掉的 HTML ——
+        # 浏览器会自己兜底，所以「看起来能用」，但复制出去就是错的。
+        _VOID2 = {"input", "img", "br", "hr", "meta", "link", "source",
+                  "area", "col", "wbr"}
+        _head = raw[:14]
+        _stack = []
+        for _ln in _head:
+            for _m in re.finditer(r"<(/?)([a-zA-Z][\w-]*)([^>]*)>", _ln):
+                _closing, _tag, _rest = _m.group(1), _m.group(2).lower(), _m.group(3)
+                if _tag in _VOID2 or _rest.rstrip().endswith("/"):
+                    continue
+                if _closing:
+                    if _stack and _stack[-1] == _tag:
+                        _stack.pop()
+                    elif _tag in _stack:
+                        while _stack and _stack.pop() != _tag:
+                            pass
+                else:
+                    _stack.append(_tag)
+        raw = _head + ["<!-- … 中间省略 -->"] + [
+            "</" + _tg + ">" for _tg in reversed(_stack)]
 
     # 按标签深度缩进，让嵌套结构一眼能看出来
     VOID = {"input", "img", "br", "hr", "meta", "link", "source", "area", "col"}
