@@ -488,9 +488,26 @@ https://521tnt.github.io/cobalt/preview.html?audit
 配方里的 JS 真的跑一遍：拖放高亮、确认框精确匹配、批量计数、
 拖拽排序真的换了位置、键盘导航真的移动选中、对话框真的关掉且焦点回到触发按钮。
 
-> **第 2、3 层跑不进 CI** —— 不想为此引入 Playwright 这类重依赖。
-> 它们是人工 / 代理验证工具，不是自动门禁。CI 只做第 1 层。
-> 这个分工是明确的，不假装覆盖了。
+**第 2、3 层也在 CI 里跑** —— 而且没有引入 Playwright 这类重依赖：
+
+```bash
+node browser_audit.mjs
+```
+
+做法是直接驱动 Chrome 自带的 DevTools Protocol：Node 22+ 自带
+WebSocket 和 fetch，`browser_audit.mjs` 内置一个极简静态服务器，
+拉起 headless Chrome，把两份审计注入页面，读结果、定退出码。
+
+**一行 npm 都不用装**，和库本身的零依赖哲学一致。
+CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算失败）。
+
+`browser_audit.mjs` 也可以指向你自己的页面：
+
+```bash
+node browser_audit.mjs --url http://你的页面
+```
+
+（`--url` 是给审计脚本用的，详见脚本头注释。）
 
 ### 关于检查编号
 
@@ -530,6 +547,8 @@ CI 会跑同一套检查，**红了不会合并**。
 
 ```
 python cobalt.py test                     全套自检
+node test.mjs                             Node 版交叉验证
+node browser_audit.mjs                    渲染 31 + 行为 148（headless Chrome）
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步
 python cobalt.py api                      公共 API 必须是快照里的样子

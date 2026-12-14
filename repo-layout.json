@@ -40,7 +40,8 @@
     "contrast.py",
     "audit_render.js",
     "audit_behavior.js",
-    "audit_runner.js"
+    "audit_runner.js",
+    "browser_audit.mjs"
   ],
   "allowedDirs": [
     "dist",
