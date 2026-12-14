@@ -566,6 +566,14 @@ WinUI 只有 Segoe Fluent Icons 字体。Web 项目需要跨平台，Cobalt 定�
 | Mail | `E715` | Link | `E71B` | Code | `E943` |
 | Play | `E768` | Pause | `E769` | Stop | `E71A` |
 | ZoomIn | `E8A3` | ZoomOut | `E71F` | FullScreen | `E740` |
+| GlobalNavButton | `E700` | ChevronUp | `E70E` | KeyboardClassic | `E765` |
+| Light | `E793` | Page | `E7C3` | ViewAll | `E8A9` |
+| Message | `E8BD` | ChromeMinimize | `E921` | ChromeMaximize | `E922` |
+| ChromeClose | `E8BB` | Diagnostic | `E9D9` | ReportDocument | `E9F9` |
+
+> **这张表只管图标字体的码位（U+E000–U+F8FF）。**
+> 页面里还用 `▲`(U+25B2) `▼`(U+25BC) 做 KPI 涨跌指示 —— 那是正文字体里的
+> 几何字符，不是图标码位，不要往这张表里塞。
 
 完整列表见微软文档 [Segoe Fluent Icons](https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font)。
 

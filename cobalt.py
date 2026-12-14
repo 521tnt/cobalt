@@ -3122,6 +3122,44 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("48. 代码里用到的图标码位必须都在 SPEC §7.3 里");
+    # 起因：预览页把「网格」视图的图标写成了 E80A —— 那是 TiltDown（倾斜箭头），
+    # 网格该用 E8A9（ViewAll）。码位写错不会报错，只会默默显示成另一个图形。
+    # 所以要求：代码里出现的每个码位，都必须在 §7.3 的常用表里登记过 ——
+    # 登记的时候人会去看它到底叫什么。
+    _spec48 = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    _i48 = _spec48.find("## 7.3")
+    _j48 = _spec48.find("\n## ", _i48 + 5)
+    _sec48 = _spec48[_i48: _j48 if _j48 != -1 else len(_spec48)]
+    _doc48 = {c.upper() for c in re.findall(r"`([0-9A-F]{4})`", _sec48)}
+
+    _used48 = {}
+    for _f48 in ("components.css", "preview.html", "index.html",
+                 "examples/monitor.html", "cobalt.py",
+                 "audit_render.js", "audit_behavior.js"):
+        _p48 = ROOT / _f48
+        if not _p48.exists():
+            continue
+        _txt48 = _p48.read_text(encoding="utf-8", errors="replace")
+        _cps48 = {c.upper() for c in
+                  re.findall(r"&#x([0-9A-Fa-f]{4,5});", _txt48)}
+        if _cps48:
+            _used48[_f48] = _cps48
+
+    _all48 = set().union(*_used48.values()) if _used48 else set()
+    # 只看 Segoe Fluent Icons 的 PUA 区间。
+    # 页面里还用 ▲(25B2) ▼(25BC) 这类几何字符做涨跌指示 —— 它们来自正文字体，
+    # 不是图标码位，不该出现在 §7.3 里。
+    _all48 = {c for c in _all48 if "E000" <= c <= "F8FF"}
+    _extra48 = sorted(_all48 - _doc48)
+    if _extra48:
+        _where48 = [f"{c}（{', '.join(f for f, s in _used48.items() if c in s)}）"
+                    for c in _extra48[:4]]
+        no(f"有 {len(_extra48)} 个码位没登记在 §7.3",
+           "; ".join(_where48) + " —— 登记一下，顺便确认它到底是什么图标")
+    else:
+        ok(f"代码里用的 {len(_all48)} 个码位都在 §7.3 里登记过")
+
     _section("47. init 必须能建出一个能直接打开的起手项目");
     # 起因：init 要求目标目录**已经存在**，否则报「目标目录不存在」并退出。
     # 但 init 的用途就是建新项目 —— 用户的第一条命令就失败，而文档里
