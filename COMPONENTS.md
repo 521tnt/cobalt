@@ -105,7 +105,7 @@ placeholder text-fill-secondary
 轨道高 4 · 圆角 2
 已填充 accent-fill-default · 未填充 control-fill-secondary
 滑块 20px 圆形，accent-fill-default + 1px control-stroke-on-accent-secondary
-悬停 / 拖动 滑块放大到 24px
+悬停 / 按住 滑块放大到 24px（:hover / :active，纯 CSS，用 scale 不改宽高）
 刻度标记 4×4 圆点，control-stroke-secondary
 ```
 
@@ -254,6 +254,10 @@ Hex 输入框 + RGB/HSV 切换
 分隔线 1px divider-stroke-default（可关闭）
 ```
 
+**需 JS**：多选本身（选择集、Ctrl/Shift 语义、全选）由应用维护。
+CSS 只提供「行被标记为选中时，左侧出现 CheckBox」的外观。
+
+
 ## B3 DataGrid 【Cobalt】
 
 WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后台最核心的组件。
@@ -287,6 +291,18 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 | 空态 | 表头保留，表体区显示 EmptyState |
 | 虚拟滚动 | > 100 行必须虚拟化；行高固定以便计算 |
 | 键盘 | ↑↓ 移行 · ←→ 移列 · Enter 编辑 · Esc 取消 · Space 选中 · Ctrl+A 全选 |
+
+**需 JS**：以下全部由应用实现 —— 组件库只给外观。
+
+```
+排序的点击处理与数据重排（.cb-sort-btn 的外观和 aria-sort 三态是 CSS）
+列宽拖拽（8px 手柄、col-resize 光标、2px 指示线）
+行选择（单击 / Shift 范围 / Ctrl 增量 / 表头全选）
+行展开的展开逻辑（16px ChevronRight 与旋转是 CSS）
+虚拟滚动（> 100 行）
+键盘导航（↑↓←→ / Enter / Esc / Space / Ctrl+A）
+```
+
 
 ## B4 TreeView 【Cobalt】
 
@@ -474,6 +490,10 @@ Chip（可选中标签）
 超过 4 级时中间折叠为「…」按钮，点击弹出 Flyout 显示被折叠层级
 ```
 
+**需 JS**：「超过 4 级折叠为「…」」需要应用决定折叠哪几级、并挂 Flyout。
+CSS 只提供 .cb-breadcrumb-sep 这类静态外观。
+
+
 ## B15 Expander 【Fluent】
 
 ```
@@ -538,6 +558,10 @@ CSS 只负责「看起来可以拖」。真正的拖动交给应用层。
 语言标签 左上角 Caption 12 text-fill-secondary
 横向滚动，不换行
 ```
+
+**需 JS**：复制按钮要写剪贴板，本库不含 JS。
+CSS 只提供按钮本身的 28×28 Subtle 外观和右上角定位。
+
 
 ## B18 KeyValueList 【Cobalt】
 
@@ -624,6 +648,10 @@ WinUI 只有 InfoBar（常驻），Cobalt 补充瞬时反馈。
 - 结果在当前页且需要用户注意 → InfoBar
 - 表单局部错误 → 内联提示（都不用）
 
+**需 JS**：「最多 3 条、超出时最早的自动出队」是队列逻辑，必须在应用层。
+CSS 只负责堆叠定位和进出动画（`@keyframes` 定义在 components.css 里）。
+
+
 ## C3 ContentDialog 【Fluent】
 
 ```
@@ -708,6 +736,10 @@ Label 可选，在控件右侧，Caption 12 text-fill-secondary
 - 失焦时校验该字段
 - 提交时校验全部，滚动到第一个错误并聚焦
 - **不要在用户输入过程中实时报错**（除非是异步唯一性检查，且需 500ms 防抖）
+
+**需 JS**：「提交时校验全部、滚动到第一个错误并聚焦」是流程控制。
+CSS 只负责错误态的边色和文字色。
+
 
 ## C8 Banner 【Cobalt】
 

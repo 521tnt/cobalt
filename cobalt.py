@@ -3096,6 +3096,43 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("43. 声明了需要 JS 的行为，必须写明「需 JS」")
+    # 这个库不含任何 JS。但 COMPONENTS.md 里长期写着「列宽可拖拽」「虚拟滚动」
+    # 「复制按钮」这类只有脚本才能做的事 —— 读的人会以为已经支持了。
+    # 这条检查要求：凡是出现这类措辞的段落，必须同时有一句「需 JS」或「未实现」。
+    _JS_ONLY = [
+        r"虚拟滚动", r"懒加载", r"加载更多",
+        r"Ctrl", r"Shift", r"多选",
+        r"复制", r"剪贴板",
+        r"拖拽", r"拖动", r"col-resize", r"row-resize",
+        r"自动出队", r"自动关闭", r"最多同时",
+        r"提交时校验", r"滚动到第一个错误",
+        r"折叠为「…」",
+    ]
+    _comp43 = (ROOT / "COMPONENTS.md").read_text(encoding="utf-8")
+    _missing43 = []
+    _n43 = 0
+    for _m43 in re.finditer(r"(?m)^## ([A-C]\d+ [^\n]+)$", _comp43):
+        _hdr43 = _m43.group(1).strip()
+        _start43 = _m43.end()
+        _next43 = _comp43.find("\n## ", _start43)
+        _body43 = _comp43[_start43: _next43 if _next43 != -1 else len(_comp43)]
+        _hits43 = [p for p in _JS_ONLY if re.search(p, _body43)]
+        if not _hits43:
+            continue
+        _n43 += 1
+        if "需 JS" not in _body43 and "未实现" not in _body43:
+            _missing43.append(f"{_hdr43}（提到 {'、'.join(_hits43[:3])} 但没写需 JS）")
+
+    if _missing43:
+        no(f"{len(_missing43)} 个段落声称了需要 JS 的行为却没写明",
+           "; ".join(_missing43[:3]))
+    elif not _n43:
+        no("一个提到 JS-only 行为的段落都没找到",
+           "检查词表可能和文档脱节了")
+    else:
+        ok(f"{_n43} 个涉及 JS 行为的段落都写明了「需 JS / 未实现」")
+
     _section("42. 所有文本文件必须是合法 UTF-8，且没有编码乱码")
     # 这轮真的出现了：components.css 的「布局原语」整段变成
     # 「椤甸潰楠ㄦ灦鐢ㄨ繖浜涳紝…」—— 一次用内联 python -c 写文件，

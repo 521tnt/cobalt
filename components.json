@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.39.0",
+  "version": "2.40.0",
   "counts": {
     "baseClasses": 152,
     "variants": 61
@@ -1028,10 +1028,14 @@
       "variants": [],
       "descendants": [
         "cb-fill",
+        "cb-slider",
         "cb-thumb",
         "cb-track"
       ],
-      "states": [],
+      "states": [
+        "active",
+        "hover"
+      ],
       "example": "<div class=\"cb-slider\">\n  <div class=\"cb-track\"></div>\n  <div class=\"cb-fill\"></div>\n  <div class=\"cb-thumb\"></div></div>"
     },
     "cb-sort": {
@@ -1188,7 +1192,10 @@
       "group": "通用子元素",
       "variants": [],
       "descendants": [],
-      "states": [],
+      "states": [
+        "active",
+        "hover"
+      ],
       "example": "<div class=\"cb-thumb\"></div>"
     },
     "cb-timeline": {

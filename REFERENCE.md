@@ -251,7 +251,8 @@
 
 ### `.cb-slider`
 
-子元素：`.cb-fill` `.cb-thumb` `.cb-track`
+子元素：`.cb-fill` `.cb-slider` `.cb-thumb` `.cb-track`
+状态：active / hover
 
 ```html
 <div class="cb-slider">
@@ -1638,6 +1639,8 @@
 ```
 
 ### `.cb-thumb`
+
+状态：active / hover
 
 ```html
 <div class="cb-thumb"></div>
