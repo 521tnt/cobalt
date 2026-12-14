@@ -200,22 +200,34 @@ try {
   await cdp.send('Runtime.enable');
   await cdp.send('Page.enable');
 
-  const target = customUrl || `http://127.0.0.1:${port}/preview.html`;
-  // headless 里窗口默认没有焦点，:focus 类断言会假失败 ——
-  // bringToFront 在部分平台能让 document.hasFocus() 变 true。
-  await cdp.send('Page.bringToFront');
-  await new Promise((r) => setTimeout(r, 300));
+  const targets = customUrl
+    ? [customUrl]
+    // 默认测两个页面：preview.html 是组件全集，examples/monitor.html
+    // 是「拿这个库搭出来的普通页面」—— 两个都要能过审计。
+    : [`http://127.0.0.1:${port}/preview.html`,
+       `http://127.0.0.1:${port}/examples/monitor.html`];
 
-  const loaded = new Promise((res) => {
-    const on = (ev) => {
-      const m = JSON.parse(ev.data);
-      if (m.method === 'Page.loadEventFired') {
-        cdp.ws.removeEventListener('message', on);
-        res();
-      }
-    };
-    cdp.ws.addEventListener('message', on);
-  });
+  const navigateTo = async (url) => {
+    const loaded = new Promise((res) => {
+      const on = (ev) => {
+        const m = JSON.parse(ev.data);
+        if (m.method === 'Page.loadEventFired') {
+          cdp.ws.removeEventListener('message', on);
+          res();
+        }
+      };
+      cdp.ws.addEventListener('message', on);
+    });
+    await cdp.send('Page.navigate', { url });
+    await loaded;
+    // headless 里窗口默认没有焦点，:focus 类断言会假失败 ——
+    // bringToFront 能让 document.hasFocus() 变 true，不调的话
+    // 渲染审计会静默跳过「焦点可见性」那几项。
+    await cdp.send('Page.bringToFront');
+    // 等页面自己的脚本跑完（密度切换、命令面板等绑定在这里）
+    await new Promise((r) => setTimeout(r, 400));
+  };
+
   // 强制模拟「减少动效」。headless 在部分平台默认就是这个，
   // 于是组件走「直接移除」而不是「渐隐后移除」——
   // 两条路径都得能过审计，所以给一个显式开关。
@@ -224,12 +236,6 @@ try {
       features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
     });
   }
-
-  await cdp.send('Page.navigate', { url: target });
-  await loaded;
-
-  // 等预览页自己的脚本跑完（密度切换、命令面板等绑定在这里）
-  await new Promise((r) => setTimeout(r, 400));
 
   const evaluate = async (expr) => {
     const r = await cdp.send('Runtime.evaluate', {
@@ -244,68 +250,87 @@ try {
     return r.result?.result?.value;
   };
 
+  await navigateTo(targets[0]);
+
   // 焦点必须真的在这个页面上，否则 :focus 类断言会假失败
   await evaluate('window.focus(); document.hasFocus()');
 
   console.log(`浏览器: ${ver.Browser}`);
-  console.log(`页面:   ${target}`);
   const motion = await evaluate(
     "matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce（减少动效）' : 'no-preference（正常动效）'");
   console.log(`动效:   ${motion}\n`);
 
-  const results = [];
-  for (const [label, file, key] of [
-    ['渲染', 'audit_render.js', '__cobaltAudit'],
-    ['行为', 'audit_behavior.js', '__cobaltBehavior'],
-  ]) {
-    await evaluate(`delete window.${key}`);
-    // 内联注入而不是 <script src>：审计要能指向别人的页面，
-    // 跨域时相对路径取不到文件，而内联没有这个限制。
-    const src = await readFile(join(ROOT, file), 'utf8');
-    await evaluate(`(() => {
-      const s = document.createElement('script');
-      s.textContent = ${JSON.stringify(src)};
-      document.head.appendChild(s);
-      return true;
-    })()`);
+  let anyFailed = false;
 
-    // 轮询等结果：脚本是 async IIFE，onload 不代表跑完
-    let r = null;
-    for (let i = 0; i < 240; i++) {          // 最多 60 秒
-      r = await evaluate(`window.${key} || null`);
-      if (r) break;
-      await new Promise((x) => setTimeout(x, 250));
+  for (const target of targets) {
+    if (target !== targets[0]) await navigateTo(target);
+    console.log(`页面:   ${target}`);
+
+    const results = [];
+    for (const [label, file, key] of [
+      ['渲染', 'audit_render.js', '__cobaltAudit'],
+      ['行为', 'audit_behavior.js', '__cobaltBehavior'],
+    ]) {
+      await evaluate(`delete window.${key}`);
+      // 内联注入而不是 <script src>：审计要能指向别人的页面，
+      // 跨域时相对路径取不到文件，而内联没有这个限制。
+      const src = await readFile(join(ROOT, file), 'utf8');
+      await evaluate(`(() => {
+        const s = document.createElement('script');
+        s.textContent = ${JSON.stringify(src)};
+        document.head.appendChild(s);
+        return true;
+      })()`);
+
+      // 轮询等结果：脚本是 async IIFE，onload 不代表跑完
+      let r = null;
+      for (let i = 0; i < 240; i++) {          // 最多 60 秒
+        r = await evaluate(`window.${key} || null`);
+        if (r) break;
+        await new Promise((x) => setTimeout(x, 250));
+      }
+      if (!r) {
+        results.push({ label, total: 0, fails: ['60 秒内没有返回结果'], skips: [] });
+        continue;
+      }
+      results.push({ label, ...r });
     }
-    if (!r) {
-      results.push({ label, total: 0, fails: ['60 秒内没有返回结果'], skips: [] });
-      continue;
+
+    let failed = 0;
+    const lines = [];
+    for (const r of results) {
+      const pass = r.total - r.fails.length;
+      lines.push(`  ${r.label}：${r.fails.length ? '✗' : '✓'} ${pass}/${r.total}`);
+      if (r.fails.length) {
+        failed += r.fails.length;
+        for (const f of r.fails) lines.push('    · ' + f);
+      }
+      if (r.skips && r.skips.length) {
+        lines.push(`    ⚠ 跳过 ${r.skips.length} 项：` +
+          r.skips.slice(0, 3).join('、') + (r.skips.length > 3 ? ' …' : ''));
+      }
     }
-    results.push({ label, ...r });
+    console.log(lines.join('\n'));
+    console.log();
+    if (failed) {
+      anyFailed = true;
+      if (keep) {
+        // 写到系统临时目录，不往仓库里扔东西 ——
+        // 一个「检查失败时会在仓库根目录建文件夹」的工具很难信任。
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        const out = join(tmpdir(), `cobalt-audit-failure-${target.replace(/\W/g, '_')}.png`);
+        writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
+        console.log(`截图已保存: ${out}`);
+      }
+    }
   }
 
-  let failed = 0;
-  const lines = [];
-  for (const r of results) {
-    const pass = r.total - r.fails.length;
-    lines.push(`${r.label}：${r.fails.length ? '✗' : '✓'} ${pass}/${r.total}`);
-    if (r.fails.length) {
-      failed += r.fails.length;
-      for (const f of r.fails) lines.push('   · ' + f);
-    }
-    if (r.skips && r.skips.length) {
-      lines.push(`   ⚠ 跳过 ${r.skips.length} 项：` +
-        r.skips.slice(0, 3).join('、') + (r.skips.length > 3 ? ' …' : ''));
-    }
-  }
-  console.log(lines.join('\n'));
-  console.log();
-  if (failed) {
-    console.log(`\x1b[31m✗ ${failed} 项失败\x1b[0m`);
+  if (anyFailed) {
+    console.log(`\x1b[31m✗ 浏览器审计有失败\x1b[0m`);
     process.exitCode = 1;
   } else {
-    console.log('\x1b[32m✓ 浏览器审计全部通过\x1b[0m');
+    console.log('\x1b[32m✓ 浏览器审计全部通过（' + targets.length + ' 个页面）\x1b[0m');
   }
-
   if (keep && failed) {
     // 写到系统临时目录，不往仓库里扔东西 ——
     // 一个「检查失败时会在仓库根目录建文件夹」的工具很难信任。

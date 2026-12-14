@@ -501,13 +501,16 @@ WebSocket 和 fetch，`browser_audit.mjs` 内置一个极简静态服务器，
 **一行 npm 都不用装**，和库本身的零依赖哲学一致。
 CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算失败）。
 
-`browser_audit.mjs` 也可以指向你自己的页面：
+默认会跑**两个页面**：`preview.html`（组件全集）和 `examples/monitor.html`
+（拿这个库搭出来的普通页面）。两个都要绿 —— 只测组件预览是不够的，
+真正会出问题的是「组件都对，拼起来不对」。
+
+也可以指向你自己的页面（跨域也行，审计是内联注入的）：
 
 ```bash
 node browser_audit.mjs --url http://你的页面
+node browser_audit.mjs --reduced-motion      # 强制模拟"减少动效"再跑一遍
 ```
-
-（`--url` 是给审计脚本用的，详见脚本头注释。）
 
 ### 关于检查编号
 
