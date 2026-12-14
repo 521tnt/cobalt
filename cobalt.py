@@ -3150,6 +3150,37 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("51. 对话框背景必须不透明（§8.3 承诺了文字对比度）");
+    # §8.3 写「对话框 → 实色（保证文字对比度）」。如果哪天有人把它换成
+    # card-background-default（rgba .7）或亚克力，铺垫一复杂，对话框里的
+    # 文字对比度就直接塌了 —— 而这在浅色背景上肉眼看不出来。
+    _css51 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _tk51 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    _m51 = re.search(r"(?m)^\.cb-dialog\s*\{([^}]*)\}", _css51)
+    if not _m51:
+        no("找不到 .cb-dialog 规则", "组件改名了？")
+    else:
+        _bg51 = re.search(r"background:\s*var\((--[\w-]+)\)", _m51.group(1))
+        if not _bg51:
+            no(".cb-dialog 的 background 不是 token 形式",
+               "对话框背景必须来自 token，否则主题切换会漏掉它")
+        else:
+            _tok51 = _bg51.group(1)
+            _val51 = re.search(rf"{_tok51}:\s*([^;]+);", _tk51)
+            _v51 = _val51.group(1).strip() if _val51 else ""
+            _alpha51 = 1.0
+            _am51 = re.search(r"rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)", _v51)
+            if _am51:
+                _alpha51 = float(_am51.group(1))
+            elif re.fullmatch(r"#[0-9A-Fa-f]{8}", _v51):
+                _alpha51 = int(_v51[7:9], 16) / 255
+            if _alpha51 < 0.999:
+                no(f"对话框背景 {_tok51} 是半透明的（alpha {_alpha51:.2f}）",
+                   "§8.3 承诺「实色，保证文字对比度」—— 换成 solid-background 系列")
+            else:
+                ok(f"对话框用 {_tok51}（{_v51}），不透明")
+
     _section("50. 高对比度模式必须移除组件实际在用的每一个阴影");
     # 起因：SPEC §8.2 写「全部阴影移除，层级改用描边表达」，
     # 而 tokens.css 的高对比度块只移除了 4 个 —— 对话框和抽屉的阴影还在。
