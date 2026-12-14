@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobalt · 设置</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* 只有排版：页面容器、分节、字段列。组件外观全部来自 components.css。 */
+  body { margin: 0; background: var(--solid-background-base); color: var(--text-fill-primary); }
+  .page {
+    max-width: 720px; margin: 0 auto; padding: var(--density-page-padding);
+    display: flex; flex-direction: column; gap: var(--space-6);
+  }
+  .head { display: flex; align-items: center; gap: var(--space-3); }
+  section { display: flex; flex-direction: column; gap: var(--space-4); }
+  .fields { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pairs { display: flex; flex-direction: column; gap: var(--space-3); }
+  .pair { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .pair-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .inline { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
+  .foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
+  .danger { border-color: var(--system-critical); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="head">
+    <h1 class="cb-page-title">设置</h1>
+    <span class="cb-spacer"></span>
+    <button class="cb-btn" type="button" id="themeBtn">主题：跟随系统</button>
+  </header>
+
+  <!-- 常规 -->
+  <section aria-labelledby="sec-general">
+    <h2 class="cb-title" id="sec-general">常规</h2>
+
+    <div class="fields">
+      <div class="cb-field">
+        <label for="wsName">工作区名称</label>
+        <input class="cb-textbox" id="wsName" value="acme-prod" placeholder="请输入名称">
+        <span class="cb-help">显示在侧栏顶部，最多 32 个字符。</span>
+      </div>
+
+      <div class="cb-field">
+        <label for="slug">标识符</label>
+        <input class="cb-textbox cb-textbox--error" id="slug" value="acme prod" aria-invalid="true">
+        <span class="cb-err"><span class="fluent-icon" aria-hidden="true">&#xE783;</span>不能包含空格</span>
+      </div>
+
+      <div class="cb-field">
+        <span class="cb-lbl" id="regionLbl">区域</span>
+        <div class="cb-combobox" aria-labelledby="regionLbl">ap-east-1 <span class="fluent-icon">&#xE70D;</span></div>
+        <span class="cb-help">决定数据驻留位置，创建后不可更改。</span>
+      </div>
+
+      <div class="cb-field">
+        <span class="cb-lbl" id="seatsLbl">席位数</span>
+        <div class="cb-numberbox" role="group" aria-labelledby="seatsLbl">
+          <button type="button" aria-label="减少">&#xE70E;</button>
+          <div class="cb-val">12<span class="cb-unit">人</span></div>
+          <button type="button" aria-label="增加">&#xE70D;</button>
+        </div>
+      </div>
+
+      <div class="cb-field">
+        <label>标签</label>
+        <div class="cb-taginput">
+          <span class="cb-title">production <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
+          <span class="cb-title">ap-east-1 <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
+          <input placeholder="添加标签…" aria-label="添加标签">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 通知 -->
+  <section aria-labelledby="sec-notify">
+    <h2 class="cb-title" id="sec-notify">通知</h2>
+
+    <div class="pairs">
+      <div class="pair">
+        <div class="pair-copy">
+          <span class="cb-lbl">部署失败</span>
+          <span class="cb-caption">每次部署失败时通知</span>
+        </div>
+        <label class="cb-toggle"><input type="checkbox" checked aria-label="部署失败通知"> </label>
+      </div>
+      <div class="pair">
+        <div class="pair-copy">
+          <span class="cb-lbl">部署成功</span>
+          <span class="cb-caption">只在生产环境通知</span>
+        </div>
+        <label class="cb-toggle"><input type="checkbox" aria-label="部署成功通知"> </label>
+      </div>
+      <div class="pair">
+        <div class="pair-copy">
+          <span class="cb-lbl">周报</span>
+          <span class="cb-caption">每周一早上汇总</span>
+        </div>
+        <label class="cb-toggle"><input type="checkbox" aria-label="周报通知"> </label>
+      </div>
+    </div>
+
+    <div class="fields">
+      <div class="cb-field">
+        <label>通知方式</label>
+        <div class="inline">
+          <label class="cb-radio"><input type="radio" name="notify" checked> 邮件</label>
+          <label class="cb-radio"><input type="radio" name="notify"> Webhook</label>
+          <label class="cb-radio"><input type="radio" name="notify"> 不通知</label>
+        </div>
+      </div>
+      <div class="cb-field">
+        <label>同时抄送</label>
+        <div class="inline">
+          <label class="cb-checkbox"><input type="checkbox" checked> 值班负责人</label>
+          <label class="cb-checkbox"><input type="checkbox"> 团队频道</label>
+          <label class="cb-checkbox"><input type="checkbox" disabled> 审计邮箱（不可改）</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 危险区域 -->
+  <section aria-labelledby="sec-danger">
+    <h2 class="cb-title" id="sec-danger">危险区域</h2>
+    <div class="cb-card danger">
+      <div class="cb-card-title">删除工作区</div>
+      <p class="cb-caption">删除后所有部署记录、环境变量和成员关系都会丢失，且无法恢复。</p>
+      <div class="foot">
+        <button class="cb-btn cb-btn--danger" type="button">删除工作区</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <button class="cb-btn" type="button">取消</button>
+    <button class="cb-btn cb-btn--accent" type="button">保存</button>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const order = [null, 'light', 'dark'];
+  const label = ['跟随系统', '亮色', '暗色'];
+  let i = 0;
+  const btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    i = (i + 1) % order.length;
+    if (order[i]) root.setAttribute('data-theme', order[i]);
+    else root.removeAttribute('data-theme');
+    btn.textContent = '主题：' + label[i];
+  });
+})();
+</script>
+<script src="../audit_runner.js" defer></script>
+</body>
+</html>

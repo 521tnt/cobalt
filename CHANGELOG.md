@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.62.0 | 2026-12-15 | dashboard 里那个搜索框，我应该用库自带的 |
 | 2.61.0 | 2026-12-15 | dashboard 加了主题切换 |
 | 2.60.0 | 2026-12-15 | 示例页没有说明书 |
 | 2.59.0 | 2026-12-15 | 示例页只有单列，看不出这个库能干什么 |
@@ -82,6 +83,90 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.62.0] — 2026-12-15
+
+### dashboard 里那个搜索框，我应该用库自带的
+
+上轮做 dashboard 时我手搓了一个搜索框：
+
+```html
+<div class="bar-search cb-textbox">
+  <span class="fluent-icon">…</span>
+  <input type="search" placeholder="搜索部署…">
+</div>
+```
+
+它坏掉了，我以为是 `.cb-textbox` 缺 `:focus-within`，于是补了一条。
+
+这轮写设置页时翻预览页才发现：**库里早就有 `.cb-searchbox`** ——
+那个组件本来就有 `:focus-within`，就是给「图标 + 输入框」这个组合用的。
+
+所以两件事同时成立：
+
+```
+.cb-textbox:focus-within   是对的补充（容器写法也得有焦点视觉）
+.cb-searchbox              才是那页该用的组件
+```
+
+dashboard 已改用 `.cb-searchbox`。渲染审计从 11 降到 10 项 ——
+`.cb-textbox` 不在那页了，对应的焦点断言被跳过（不是少了一项通过）。
+
+> **补一个口子之前，先确认库里是不是已经有现成的。**
+
+### 新增 examples/settings.html
+
+表单页，把输入类组件都用上：
+
+```
+cb-textbox 五态  默认 / 聚焦 / 错误（带 cb-err）/ 禁用 / 带 cb-help
+cb-combobox      区域选择
+cb-numberbox     席位数
+cb-taginput      标签
+cb-toggle ×3     通知开关
+cb-radio ×3      通知方式
+cb-checkbox ×3   抄送（含禁用态）
+cb-card + 危险区域
+```
+
+`<style>` 里仍然只有排版（页面容器、分节、字段列、左右对齐）。
+
+审计 13/13 通过。
+
+### 自己抓了一个无障碍错
+
+写完发现我写了：
+
+```html
+<label for="region">区域</label>
+<div class="cb-combobox">ap-east-1 …</div>
+```
+
+**`for` 只对可标注元素（input/select/textarea/button）有效。** 一个 div 永远
+不会通过 `for` 关联到 label —— 屏幕阅读器读到这个输入控件时没有名字。
+
+改成 `aria-labelledby`：
+
+```html
+<span class="cb-lbl" id="regionLbl">区域</span>
+<div class="cb-combobox" aria-labelledby="regionLbl">…
+```
+
+`cb-numberbox` 那处同样处理，还补了 `role="group"`。
+
+> `for` 指向不存在的 id 不会报错，也不会被 lint 抓到 ——
+> 它只是**静默地什么也不做**。
+
+### 审计现在默认测四个页面
+
+```
+preview.html             31/31  149/149
+examples/dashboard.html  10/10    1/1
+examples/settings.html   13/13    0/0
+examples/monitor.html     9/9     1/1
+```
 
 ---
 

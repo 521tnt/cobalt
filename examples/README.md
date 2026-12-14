@@ -5,6 +5,7 @@
 | 文件 | 演示什么 |
 |---|---|
 | [`dashboard.html`](dashboard.html) | 完整应用外壳：导航窗格、命令栏、标签栏、指标卡、数据表格、键值侧栏 |
+| [`settings.html`](settings.html) | 表单页：输入框五态、开关、单选、复选、数字框、标签输入、危险区域 |
 | [`monitor.html`](monitor.html) | 单列页面：指标卡、提示条、服务表格 |
 | [`task-brief.md`](task-brief.md) | 给 AI 的任务简报模板 |
 
@@ -23,7 +24,8 @@
 
 ```
 preview.html             组件全集        渲染 31 项 + 行为 149 项
-examples/dashboard.html  完整应用外壳    渲染 11 项 + 行为 1 项
+examples/dashboard.html  完整应用外壳    渲染 10 项 + 行为 1 项
+examples/settings.html   表单页          渲染 13 项 + 行为 0 项
 examples/monitor.html    单列页面        渲染 9 项  + 行为 1 项
 ```
 

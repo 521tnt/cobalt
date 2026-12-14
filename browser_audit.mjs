@@ -216,10 +216,11 @@ try {
 
   const targets = customUrl
     ? [customUrl]
-    // 默认测三个页面：preview.html 是组件全集，examples/ 下两个是
+    // 默认测四个页面：preview.html 是组件全集，examples/ 下三个是
     // 「拿这个库搭出来的真实页面」—— 都要能过审计。
     : [`http://127.0.0.1:${port}/preview.html`,
        `http://127.0.0.1:${port}/examples/dashboard.html`,
+       `http://127.0.0.1:${port}/examples/settings.html`,
        `http://127.0.0.1:${port}/examples/monitor.html`];
 
   const navigateTo = async (url) => {
