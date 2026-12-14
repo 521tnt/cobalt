@@ -13,6 +13,75 @@
 
 ---
 
+## [2.47.0] — 2026-12-15
+
+### §5.2 动效库：19 条声明，逐条对了一遍
+
+把 CSS 里所有 `transition` / `animation` 抽出来（18 处过渡 + 7 个 keyframes），
+和 SPEC 的动效表逐条比对。
+
+```
+悬停变色   100ms easy-ease       ✓ 12 处都这么写
+按下反馈    50ms easy-ease       ~ 只有 2 处用 ultra-fast
+对话框出现 200ms decel-mid       ✓
+Drawer 滑入 300ms decel-mid      ✓
+Toast 进入 200ms decel-mid       ✓
+骨架屏 1.6s linear               ✓
+进度条 2s linear                 ✓
+ProgressRing 1.5s/圈             ✓
+Flyout 出现 150ms decel-mid      ✗ 实际用 decelerate-min
+遮罩淡入   150ms decel-min       ✗ 实际用 easy-ease
+展开/收起  height 200ms decel-mid ✗ 根本没有这条规则
+各「消失」 100–200ms accel-*     ✗ CSS 里没有退出动画
+```
+
+### 最值得说的那条：展开/收起
+
+旧版 §5.2 写着「`height 200ms decelerate-mid`」。CSS 里从来没有这条规则。
+
+**而且也不该有**：过渡 `height` 会让每一帧都触发 reflow，树形列表展开时
+能明显掉帧。折叠现在由原生 `<details>` 完成，瞬时——这是第 41 轮刻意做的选择。
+
+规格和性能约束在这里是冲突的，**规格该让路**。新版明写：
+
+> 展开 / 收起不做高度过渡……需要滚动或高度动画的地方，用 `transform` 或
+> `opacity`，不要动布局属性。
+
+### 退出动画为什么也不做
+
+对话框 / Flyout / Drawer 关闭时直接 `display: none`。纯 CSS 的退出动画必须等
+过渡结束才隐藏元素——一旦过渡没触发（无动效、元素已脱离文档流），
+元素就会永久留在屏幕上。
+
+`display` 过渡 + `@starting-style` 能做到，但那是新特性，加了就得处理兼容分支。
+
+> Toast 是唯一有退出的：它的进出由演示脚本接管，脚本里同时写了
+> `transitionend` 和 600ms 兜时。
+
+### 新增检查 45：这张表现在自我校验
+
+每行声明使用的时长 / 曲线 token，检查会验证 components.css 里真有规则同时用它们。
+
+```
+✓ §5.2 的 15 行动效参数都能在 components.css 里找到对应声明
+```
+
+验证：把 Drawer 行的曲线改成 `--curve-accelerate-max`（没有任何规则这么配对）→
+
+```
+✗ §5.2 有 1 行声明的动效在 CSS 里找不到
+   Drawer 滑入（--duration-slow + --curve-accelerate-max）
+```
+
+### 顺手改掉两处曲线不符
+
+Flyout 与遮罩的曲线和表里对不上。**改表而不是改代码**——现有曲线是照着
+WinUI 的实际观感调的，为了对上文档去动它是本末倒置。
+
+### 检查项数 68 → 69（四处）
+
+---
+
 ## [2.46.0] — 2026-12-15
 
 ### CI 第一次跑浏览器审计，红了 3 项

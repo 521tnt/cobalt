@@ -3117,6 +3117,53 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("45. SPEC §5.2 动效表里的每一行都必须真在 CSS 里");
+    # 旧版 §5.2 写着「展开/收起 height 200ms decelerate-mid」，
+    # 而 components.css 里从来没有这条规则 —— 而且也不该有（过渡 height 会逐帧 reflow）。
+    # 表里只要写了参数，就必须有规则真的用它，否则删掉或改成「需 JS」。
+    _spec45 = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    _i45 = _spec45.find("## 5.2 动效模式库")
+    _j45 = _spec45.find("## 5.3", _i45)
+    _sec45 = _spec45[_i45: _j45 if _j45 != -1 else len(_spec45)]
+    _css45 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+
+    # 把所有 transition / animation 声明拼在一起，找 token 共现
+    _decls45 = []
+    for _m45 in re.finditer(r"(?:transition|animation)\s*:\s*([^;}]+)", _css45):
+        _decls45.append(_m45.group(1))
+
+    _rows45 = []
+    for _ln45 in _sec45.splitlines():
+        _s45 = _ln45.strip()
+        if not _s45.startswith("|") or _s45.startswith("|---") or "模式" in _s45:
+            continue
+        _cells45 = [c.strip() for c in _s45.strip("|").split("|")]
+        if len(_cells45) < 2:
+            continue
+        _param45 = _cells45[1]
+        _toks45 = re.findall(r"--(?:duration|curve)-[\w-]+", _param45)
+        _lit45 = re.findall(r"\b\d+(?:\.\d+)?s\b", _param45)
+        if _toks45 or _lit45:
+            _rows45.append((_cells45[0], _toks45 + _lit45))
+
+    _bad45 = []
+    for _name45, _want45 in _rows45:
+        # 每个 token / 字面时长都要在同一个声明里出现（成对才有意义）
+        _hit45 = any(all(w.replace("--", "") in d.replace("--", "") for w in _want45)
+                     for d in _decls45)
+        if not _hit45:
+            _bad45.append(f"{_name45}（{' + '.join(_want45)}）")
+
+    if not _rows45:
+        no("§5.2 动效表里没解析出任何带参数的条目",
+           "表格式可能变了，检查需要同步")
+    elif _bad45:
+        no(f"§5.2 有 {len(_bad45)} 行声明的动效在 CSS 里找不到",
+           "; ".join(_bad45[:3]) + " —— 要么补规则，要么改成「需 JS」")
+    else:
+        ok(f"§5.2 的 {len(_rows45)} 行动效参数都能在 components.css 里找到对应声明")
+
     _section("44. cobalt-local/ 覆盖必须真的进入产物")
     # 检查 15 测的是合并函数本身。这条测**整条 build 流水线**：
     # 用户唯一的定制入口就是 cobalt-local/tokens.json，它失效时的表现是

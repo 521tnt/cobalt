@@ -385,27 +385,49 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 
 ## 5.2 动效模式库 【Cobalt】
 
-| 模式 | 参数 |
-|---|---|
-| 悬停变色 | `background-color 100ms easy-ease` |
-| 按下反馈 | `background-color 50ms easy-ease` |
-| 展开 / 收起 | `height 200ms decelerate-mid`（进入）/ `accelerate-mid`（离开） |
-| 淡入 | `opacity 0→1 150ms decelerate-min` |
-| 对话框出现 | `opacity + scale(0.97→1) 200ms decelerate-mid` |
-| 对话框消失 | `opacity + scale(1→0.97) 150ms accelerate-min` |
-| Flyout 出现 | `opacity + translateY(8px→0) 150ms decelerate-mid` |
-| Flyout 消失 | `opacity + translateY(0→8px) 100ms accelerate-min` |
-| Drawer 滑入 | `translateX(100%→0) 300ms decelerate-mid` |
-| Drawer 滑出 | `translateX(0→100%) 200ms accelerate-mid` |
-| Toast 进入 | `opacity + translateY(16px→0) 200ms decelerate-mid` |
-| Toast 退出 | `opacity + translateX(0→8px) 150ms accelerate-min` |
-| 列表项入场 | `opacity + translateY(4px→0) 150ms decelerate-min`，同屏最多错峰 5 项 × 30ms |
-| 列表重排 | `transform 200ms decelerate-mid`（FLIP 技术） |
-| 骨架屏微光 | `background-position 1.6s linear infinite` |
-| 页面转场 | `opacity 150ms decelerate-min`，不用横向滑动 |
-| 数字滚动 | `200ms easy-ease`，仅用于 KPI 变化 |
-| 进度条不确定态 | 两段式往复 2s linear |
-| ProgressRing | 旋转 1.5s/圈 |
+**这张表是可校验的**：每一行声明使用的时长 / 曲线 token，检查 45 会验证
+components.css 里真有规则在用它们。改了 token 却忘了改表，检查会红。
+
+| 模式 | 参数 | 用在哪 |
+|---|---|---|
+| 悬停变色 | `--duration-faster` + `--curve-easy-ease` | `.cb-btn` / `.cb-nav-item` / `.cb-tab` / `.cb-list-item` 等 12 处 |
+| 按下反馈 | `--duration-ultra-fast` + `--curve-easy-ease` | `.cb-calendar-day` / `.cb-rating-star` |
+| 开关滑动 | `--duration-fast` + `--curve-easy-ease` | `.cb-toggle input::after` |
+| 对话框出现 | `--duration-normal` + `--curve-decelerate-mid` | `.cb-scrim > .cb-dialog` |
+| 命令面板出现 | `--duration-normal` + `--curve-decelerate-mid` | `.cb-scrim--palette > .cb-palette` |
+| Flyout 出现 | `--duration-fast` + `--curve-decelerate-min` | `.cb-flyout-anchor > .cb-flyout` |
+| Drawer 滑入 | `--duration-slow` + `--curve-decelerate-mid` | `.cb-scrim--drawer > .cb-drawer` |
+| 遮罩淡入 | `--duration-fast` + `--curve-easy-ease` | `.cb-scrim` / `.cb-scrim--palette` |
+| Toast 进入 | `--duration-normal` + `--curve-decelerate-mid` | `.cb-toast` |
+| 折叠面板箭头 | `--duration-normal` + `--curve-decelerate-mid` | `.cb-expander-chevron` |
+| 树形展开箭头 | `--duration-fast` + `--curve-easy-ease` | `.cb-tree-chevron` |
+| 分隔条悬停 | `--duration-faster` + `--curve-easy-ease` | `.cb-splitter` |
+| 骨架屏微光 | `1.6s` + `--curve-linear` | `.cb-skeleton` |
+| 进度条不确定态 | `2s` + `--curve-linear` | `.cb-progressbar--ind .cb-fill` |
+| ProgressRing | `1.5s` + `linear` | `.cb-ring` |
+
+**退出动画一律没做。** 对话框 / Flyout / Drawer 关闭时直接 `display: none`，
+没有「淡出 → 再移除」。原因很实际：本库不含 JS，而纯 CSS 的退出动画要等
+过渡结束才能隐藏元素，一旦过渡不触发元素就会永久留在屏幕上。
+`display` 过渡 + `@starting-style` 能做到，但那是新特性，加了就得处理兼容分支。
+
+> Toast 是唯一有退出动画的 —— 因为它的进出由演示脚本接管，脚本里同时写了
+> `transitionend` 和 600ms 兜时。
+
+**展开 / 收起不做高度过渡。** 旧版这里写着「`height 200ms decelerate-mid`」，
+但 CSS 里从来没有这条规则 —— 而且**也不该有**：过渡 `height` 会让每一帧都
+触发 reflow，树形列表展开时能明显掉帧。折叠由原生 `<details>` 完成，瞬时。
+
+需要滚动 / 高度动画的地方，用 `transform` 或 `opacity`，不要动布局属性。
+
+**以下需要应用层自己实现**（本库不含 JS）：
+
+```
+列表项入场（错峰 30ms × 5）    需要 JS 逐个设置 animation-delay
+列表重排（FLIP）              需要 JS 记录首尾位置并反转 transform
+页面转场                       需要路由层
+数字滚动                       需要 JS 插值
+```
 
 ## 5.3 动效禁令 【Cobalt】
 
