@@ -187,12 +187,26 @@ try {
     '--disable-gpu',
     '--no-sandbox',
     '--disable-dev-shm-usage',
+    '--disable-extensions',
+    '--disable-background-networking',
+    '--disable-component-update',
+    '--disable-sync',
+    '--disable-default-apps',
+    '--metrics-recording-only',
+    '--mute-audio',
     '--window-size=1280,900',
     'about:blank',
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
 
-  const ver = await waitForPort(dbgPort, 20000);
-  if (!ver) bail('Chrome 20 秒内没有就绪');
+  // 45 秒而不是 20 秒：CI runner 经常在跑并行任务，冷启动一个
+  // headless Chrome 超过 20 秒是常事 —— 那会让审计随机红一次。
+  let chromeErr = '';
+  chrome.stderr.on('data', (d) => { chromeErr += d.toString(); });
+  const ver = await waitForPort(dbgPort, 45000);
+  if (!ver) {
+    bail('Chrome 45 秒内没有就绪（' + chromePath + '）\n' +
+      (chromeErr ? '  stderr: ' + chromeErr.slice(-300) : '  没有 stderr 输出'));
+  }
 
   const tab = await (await fetch(`http://127.0.0.1:${dbgPort}/json/new?about:blank`,
     { method: 'PUT' })).json();
@@ -219,7 +233,12 @@ try {
       cdp.ws.addEventListener('message', on);
     });
     await cdp.send('Page.navigate', { url });
-    await loaded;
+    // loadEventFired 偶尔不来（页面在 CI 上卡住 / 网络挂起），别无限等
+    await Promise.race([
+      loaded,
+      new Promise((_, rej) =>
+        setTimeout(() => rej(new Error('页面 30 秒内没有加载完成: ' + url)), 30000)),
+    ]);
     // headless 里窗口默认没有焦点，:focus 类断言会假失败 ——
     // bringToFront 能让 document.hasFocus() 变 true，不调的话
     // 渲染审计会静默跳过「焦点可见性」那几项。
