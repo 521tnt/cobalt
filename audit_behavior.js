@@ -651,6 +651,9 @@
       eq('点击条目后关闭面板', toc.panel.hidden, true);
       eq('点击条目后发生滚动', y !== before, true);
       eq('目标章节对齐到视口顶部', Math.abs(sec.getBoundingClientRect().top) < 3, true);
+      // 地址栏要跟着走 —— 否则当前章节不可分享、刷新回到顶部
+      eq('点击后地址栏锚点更新', location.hash,
+        '#' + target.getAttribute('href').slice(1));
 
       // 收尾：滚回顶部，避免影响后面的手动检查
       window.scrollTo(0, 0);

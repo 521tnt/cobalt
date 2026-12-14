@@ -1465,7 +1465,16 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
       const a = document.createElement('a');
       a.href = '#' + h.id;
       a.textContent = h.textContent.trim();
-      a.addEventListener('click', () => close());
+      a.addEventListener('click', (e) => {
+        // 不用浏览器默认跳转：默认跳转会把标题顶到最上面（被 titlebar 压住），
+        // 而且我们希望面板先关掉、焦点回按钮。
+        e.preventDefault();
+        h.scrollIntoView({ block: 'start' });
+        // 更新地址栏，让当前章节可分享 / 可刷新回到原位。
+        // replaceState 而不是 pushState：翻 26 个章节不该在历史里留 26 条。
+        history.replaceState(null, '', '#' + h.id);
+        close();
+      });
       panel.appendChild(a);
     });
 
@@ -1491,6 +1500,14 @@ te-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
     }
 
     btn.addEventListener('click', () => { panel.hidden ? open() : close(); });
+
+    // 直接带 #sec-N 打开时，回到那一节
+    if (location.hash) {
+      const target = document.querySelector(location.hash);
+      if (target && target.tagName === 'H2') {
+        requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+      }
+    }
     window.__cobaltToc = { open, close, panel, btn, count: panel.children.length };
   })();
 
