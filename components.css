@@ -161,7 +161,11 @@ color: var(--text-fill-secondary);
 background: var(--control-fill-secondary);
 }
 
-.cb-textbox:focus, .cb-textbox.cb-textbox--focused {
+.cb-textbox:focus,
+/* 外层容器包内层 input 的写法（前面带图标、后面带单位）很常见，
+   这时焦点落在 input 上，容器自己永远不会有 :focus —— 必须用 :focus-within。 */
+.cb-textbox:focus-within,
+.cb-textbox.cb-textbox--focused {
 outline: none;
   background: var(--control-fill-input-active);
   border-bottom-color: var(--accent-fill-default);

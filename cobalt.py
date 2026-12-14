@@ -3175,17 +3175,24 @@ def cmd_test(argv=None) -> int:
     if not _listed54:
         no("README 里解析不出目录树", "树的结构或代码块标记变了")
     else:
-        _tracked54 = subprocess.run(["git", "ls-files"], cwd=ROOT,
-                                    capture_output=True, text=True,
-                                    encoding="utf-8", errors="replace"
-                                    ).stdout.splitlines()
-        _names54 = {Path(f).name for f in _tracked54}
+        # 用文件系统而不是 git ls-files：新加的文件还没 git add 时，
+        # ls-files 里没有它 —— 检查会把刚加进树的正确条目报成幽灵。
+        _skipdirs54 = {".git", "__pycache__", "node_modules", ".github"}
+        # .gitignore 里有 `_*`（开发时的临时脚本）—— 它们不算仓库内容，
+        # 不能让「忘了删临时脚本」变成 README 的错。
+        def _f54(f):
+            return (f.is_file()
+                    and not (_skipdirs54 & set(f.parts))
+                    and not f.name.startswith("_"))
+        _names54 = {f.name for f in ROOT.rglob("*") if _f54(f)}
+        _tracked54 = [str(f.relative_to(ROOT)).replace("\\", "/")
+                      for f in ROOT.rglob("*") if _f54(f)]
         # 树里列了但没有
         _ghost54 = sorted(_listed54 - _names54)
         # 根目录跟踪的文件（少数元文件不算）必须都进树
         _skip54 = {".gitignore", ".gitattributes", "LICENSE", ".nojekyll",
                    "package.json"}
-        _root54 = [f for f in _tracked54
+        _root54 = [f for f in sorted(_tracked54)
                    if "/" not in f and f not in _skip54 and f not in _listed54]
         if _ghost54:
             no(f"README 目录树列了 {len(_ghost54)} 个仓库里没有的文件",

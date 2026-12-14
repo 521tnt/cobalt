@@ -253,13 +253,20 @@
       const f = document.querySelector(focusSel);
       const s = document.querySelector(styleSel);
       if (!f || !s) { skip(`${label}（页面里没有）`); continue; }
-      f.blur();
+      // 焦点目标不一定是选中的那个元素：
+      // 「一个 .cb-textbox 容器包着内部 <input>」是合法写法（带前置图标/单位时很常见），
+      // 这时容器自己不可聚焦，直接 focus() 是空操作，样式当然不变。
+      // 找它内部第一个可聚焦元素，样式仍然比对 styleSel 那个元素。
+      const ft = f.matches('input,textarea,select,button,a[href],[tabindex]')
+        ? f
+        : (f.querySelector('input,textarea,select,button,a[href],[tabindex]') || f);
+      ft.blur();
       const before = sig(s);
-      f.focus();
+      ft.focus();
       // 强制一次样式刷新
       void s.offsetHeight;
       const after = sig(s);
-      f.blur();
+      ft.blur();
       void s.offsetHeight;
       checkTrue(`${label} 聚焦时外观有变化`, before !== after,
         `聚焦前后样式完全相同（${before.slice(0, 40)}）`);

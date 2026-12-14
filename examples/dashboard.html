@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobalt · 部署控制台</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  /* ------------------------------------------------------------------
+     这里只有「排版」——外壳栅格、页面容器、内容间距。
+     所有组件的外观（导航/标签/卡片/表格/提示条/按钮/输入框）全部来自
+     components.css，本页没有重写任何一个组件的颜色、圆角、阴影、字号。
+
+     想验证这句话：把本页的 <style> 整段删掉，组件依然是对的，
+     只是不再左右分栏、不再居中。
+     ------------------------------------------------------------------ */
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--solid-background-base); color: var(--text-fill-primary); }
+  .app { display: flex; height: 100%; overflow: hidden; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .bar {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--density-page-padding);
+    border-bottom: 1px solid var(--divider-stroke-default);
+    background: var(--layer-fill-default);
+  }
+  .bar-search { flex: 1; max-width: 320px; }
+  .content {
+    flex: 1; overflow: auto;
+    padding: var(--density-page-padding);
+    display: flex; flex-direction: column; gap: var(--space-5);
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+  }
+  .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); align-items: start; }
+  /* 窄屏：内容区塌成一列。
+     再窄也不去改 .cb-navview 的样式 —— 那是组件库的职责，
+     在这里重写它就会变成两份真相（lint 会拦下来，我第一次就被拦了）。
+     纯 CSS 也做不到 WinUI 那种「只剩图标的紧凑导航」，那需要 JS 记住状态。
+     所以这里让整个外壳横向滚动，至少所有内容都还够得着。 */
+  @media (max-width: 1023px) { .split { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .app { overflow-x: auto; } }
+  .stack { display: flex; flex-direction: column; gap: var(--space-3); }
+  .row { display: flex; align-items: center; gap: var(--space-2); }
+  .row-end { display: flex; gap: var(--space-2); justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 导航窗格：外观全部来自 cb-navview -->
+  <nav class="cb-navview" aria-label="主导航">
+    <div class="cb-nav-header">
+      <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>部署控制台</span>
+    </div>
+    <a class="cb-nav-item" aria-selected="true">
+      <span class="fluent-icon" aria-hidden="true">&#xE80F;</span><span>概览</span>
+    </a>
+    <a class="cb-nav-item">
+      <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span>部署记录</span>
+    </a>
+    <a class="cb-nav-item">
+      <span class="fluent-icon" aria-hidden="true">&#xE7C3;</span><span>日志</span>
+    </a>
+    <div class="cb-nav-sep"></div>
+    <div class="cb-nav-group">资源</div>
+    <a class="cb-nav-item">
+      <span class="fluent-icon" aria-hidden="true">&#xE716;</span><span>成员</span>
+    </a>
+    <a class="cb-nav-item">
+      <span class="fluent-icon" aria-hidden="true">&#xE713;</span><span>设置</span>
+    </a>
+  </nav>
+
+  <div class="main">
+
+    <!-- 命令栏 -->
+    <header class="bar">
+      <div class="bar-search cb-textbox">
+        <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
+        <input type="search" placeholder="搜索部署…" aria-label="搜索部署">
+      </div>
+      <div class="row" style="margin-left: auto">
+        <button class="cb-btn cb-btn--subtle" type="button">
+          <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>刷新
+        </button>
+        <button class="cb-btn cb-btn--accent" type="button">
+          <span class="fluent-icon" aria-hidden="true">&#xE710;</span>新建部署
+        </button>
+      </div>
+    </header>
+
+    <!-- 标签栏 -->
+    <div class="cb-tabs" role="tablist" aria-label="部署视图" style="padding: 0 var(--density-page-padding)">
+      <button class="cb-tab" role="tab" aria-selected="true" type="button">概览</button>
+      <button class="cb-tab" role="tab" aria-selected="false" type="button">指标</button>
+      <button class="cb-tab" role="tab" aria-selected="false" type="button">环境变量</button>
+    </div>
+
+    <main class="content">
+
+      <!-- 提示条 -->
+      <div class="cb-infobar cb-infobar--warn" role="status">
+        <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
+        <div class="cb-body">
+          <strong>search-indexer 已失败 12 分钟</strong>
+          <div>最近三次部署都卡在建立索引连接这一步。</div>
+        </div>
+        <button class="cb-btn cb-btn--subtle" type="button">查看详情</button>
+        <button class="cb-close" type="button" aria-label="关闭提示">
+          <span class="fluent-icon" aria-hidden="true">&#xE711;</span>
+        </button>
+      </div>
+
+      <!-- 指标卡 -->
+      <section class="stat-grid" aria-label="关键指标">
+        <div class="cb-card">
+          <div class="cb-stat">
+            <div class="cb-lbl">在线服务</div>
+            <div class="cb-val">11<span class="cb-unit">/ 12</span></div>
+            <div class="cb-delta cb-delta--flat">1 个异常</div>
+          </div>
+        </div>
+        <div class="cb-card">
+          <div class="cb-stat">
+            <div class="cb-lbl">请求速率</div>
+            <div class="cb-val">1,284<span class="cb-unit">req/s</span></div>
+            <div class="cb-delta cb-delta--up">&#x25B2; 12.4% 较昨日</div>
+          </div>
+        </div>
+        <div class="cb-card">
+          <div class="cb-stat">
+            <div class="cb-lbl">平均延迟</div>
+            <div class="cb-val">248<span class="cb-unit">ms</span></div>
+            <div class="cb-delta cb-delta--up">&#x25BC; 8.1% 较昨日</div>
+          </div>
+        </div>
+        <div class="cb-card">
+          <div class="cb-stat">
+            <div class="cb-lbl">错误率</div>
+            <div class="cb-val">0.02<span class="cb-unit">%</span></div>
+            <div class="cb-delta cb-delta--up">&#x25BC; 0.03pp 较昨日</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="split">
+
+        <!-- 左：服务表格 -->
+        <div class="cb-datagrid">
+          <table>
+            <caption class="sr-only">服务健康状态</caption>
+            <thead>
+              <tr>
+                <th scope="col">服务</th>
+                <th scope="col">状态</th>
+                <th scope="col">版本</th>
+                <th scope="col" class="cb-num">请求数</th>
+                <th scope="col" class="cb-num">延迟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>api-gateway</td>
+                <td><span class="cb-status cb-status--ok">运行中</span></td>
+                <td class="cb-mono">rev_8f3a91</td>
+                <td class="cb-num">1,284,930</td>
+                <td class="cb-num">124 ms</td>
+              </tr>
+              <tr>
+                <td>auth-service</td>
+                <td><span class="cb-status cb-status--ok">运行中</span></td>
+                <td class="cb-mono">rev_8f3a8c</td>
+                <td class="cb-num">482,104</td>
+                <td class="cb-num">86 ms</td>
+              </tr>
+              <tr>
+                <td>billing-worker</td>
+                <td><span class="cb-status cb-status--warn">降级</span></td>
+                <td class="cb-mono">rev_8f3a7f</td>
+                <td class="cb-num">94,201</td>
+                <td class="cb-num">3,810 ms</td>
+              </tr>
+              <tr aria-selected="true">
+                <td>search-indexer</td>
+                <td><span class="cb-status cb-status--err">失败</span></td>
+                <td class="cb-mono">rev_8f3a71</td>
+                <td class="cb-num">0</td>
+                <td class="cb-num">—</td>
+              </tr>
+              <tr>
+                <td>notification-svc</td>
+                <td><span class="cb-status cb-status--ok">运行中</span></td>
+                <td class="cb-mono">rev_8f3a55</td>
+                <td class="cb-num">231,887</td>
+                <td class="cb-num">67 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 右：侧栏信息 -->
+        <div class="stack">
+          <div class="cb-card">
+            <div class="cb-card-title">最近部署</div>
+            <div class="cb-kv">
+              <div class="cb-kv-item"><span class="cb-kv-key">rev_8f3a91</span><span class="cb-kv-val">3 分钟前</span></div>
+              <div class="cb-kv-item"><span class="cb-kv-key">rev_8f3a8c</span><span class="cb-kv-val">26 分钟前</span></div>
+              <div class="cb-kv-item"><span class="cb-kv-key">rev_8f3a7f</span><span class="cb-kv-val">1 小时前</span></div>
+              <div class="cb-kv-item"><span class="cb-kv-key">rev_8f3a71</span><span class="cb-kv-val">2 小时前</span></div>
+            </div>
+          </div>
+
+          <div class="cb-card">
+            <div class="cb-card-title">当前版本</div>
+            <div class="cb-kv cb-kv--inline">
+              <div class="cb-kv-item"><span class="cb-kv-key">镜像</span><span class="cb-kv-val cb-mono">gateway:8f3a91</span></div>
+              <div class="cb-kv-item"><span class="cb-kv-key">区域</span><span class="cb-kv-val">ap-east-1</span></div>
+              <div class="cb-kv-item"><span class="cb-kv-key">规格</span><span class="cb-kv-val">4 vCPU · 16 GiB</span></div>
+            </div>
+            <div class="row-end" style="margin-top: var(--space-3)">
+              <button class="cb-btn cb-btn--danger" type="button">回滚</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="../audit_runner.js" defer></script>
+</body>
+</html>

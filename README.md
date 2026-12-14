@@ -39,7 +39,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 16 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2010 行 / 441 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
+`components.css`：**2014 行 / 441 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -256,7 +256,8 @@ cobalt/
 │   ├── index.html         落地页
 │   ├── verify.html        产物验证
 │   └── examples/
-│       ├── monitor.html   示例页面（已通过 lint + 审计）
+│       ├── dashboard.html ★ 完整应用外壳：导航 + 命令栏 + 标签 + 卡片 + 表格 + 侧栏
+│       ├── monitor.html   单列页面（表格 + 提示条 + 指标卡）
 │       └── task-brief.md  给 AI 的任务简报，可当模板改
 ├── 接入
 │   ├── integrations/
