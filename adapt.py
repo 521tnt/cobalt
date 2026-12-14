@@ -303,6 +303,8 @@ def gen_web(plat: dict) -> dict:
     --text-fill-secondary: var(--text-fill-primary);
     --text-fill-tertiary: var(--text-fill-primary);
     --shadow-card: none;
+    --shadow-dialog: none;
+    --shadow-drawer: none;
     --shadow-flyout: none;
     --shadow-tooltip: none;
     --shadow-sticky: none;

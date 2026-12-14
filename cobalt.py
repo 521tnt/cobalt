@@ -3150,6 +3150,41 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("50. 高对比度模式必须移除组件实际在用的每一个阴影");
+    # 起因：SPEC §8.2 写「全部阴影移除，层级改用描边表达」，
+    # 而 tokens.css 的高对比度块只移除了 4 个 —— 对话框和抽屉的阴影还在。
+    # 高对比度用户（视力障碍）看到的是阴影，而不是描边层级。
+    _tk50 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    _css50 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _used50 = set(re.findall(r"var\((--shadow-[\w-]+)\)", _css50))
+
+    _i50 = _tk50.find("@media (prefers-contrast: more)")
+    if _i50 == -1:
+        no("tokens.css 里没有 prefers-contrast: more 块",
+           "SPEC §8.2 承诺了高对比度支持")
+        _removed50 = set()
+    else:
+        _d50, _j50 = 0, _i50
+        while _j50 < len(_tk50):
+            if _tk50[_j50] == "{":
+                _d50 += 1
+            elif _tk50[_j50] == "}":
+                _d50 -= 1
+                if _d50 == 0:
+                    _j50 += 1
+                    break
+            _j50 += 1
+        _blk50 = _tk50[_i50:_j50]
+        _removed50 = set(re.findall(r"(--shadow-[\w-]+):\s*none;", _blk50))
+
+    _left50 = sorted(_used50 - _removed50)
+    if _i50 != -1 and _left50:
+        no(f"高对比度下仍有 {len(_left50)} 个阴影没移除",
+           "、" + "、".join(_left50[:4]) + " —— 这些元素在高对比度下靠阴影表达层级")
+    elif _i50 != -1:
+        ok(f"高对比度移除了组件在用的全部 {len(_used50)} 个阴影")
+
     _section("49. 用 backdrop-filter 的地方必须和 SPEC §6.2 的清单一致");
     # backdrop-filter 很贵（每个元素单独合成一层）。它该出现在哪是有规格的，
     # 但规格里长期只写「e3 / e5 / e7」，而实际用了 5 处、其中导航窗格
