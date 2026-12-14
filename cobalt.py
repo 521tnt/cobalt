@@ -3150,6 +3150,35 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("56. PLATFORMS.md 里的平台必须和 platform/ 目录一致");
+    # 上一版顶部画了 8 个适配器（qt.qss / winui.xaml / compose.kt / …），
+    # 而 platform/ 里只有 web.json 和 umg.json —— 底部「当前状态」还写着
+    # 「未实现：其他平台的生成器」。两边都在描述同一件事，却互相矛盾。
+    _pl56 = (ROOT / "PLATFORMS.md").read_text(encoding="utf-8")
+    _have56 = {f.stem for f in (ROOT / "platform").glob("*.json")}
+    _mentioned56 = {m.group(1) for m in
+                    re.finditer(r"platform/(\w+)\.json", _pl56)}
+
+    _ghost56 = sorted(_mentioned56 - _have56)
+    _unlisted56 = sorted(_have56 - _mentioned56)
+
+    # 每个平台声明都必须有对应的生成器函数 gen_<name>
+    _adapt56 = (ROOT / "adapt.py").read_text(encoding="utf-8")
+    _gen56 = set(re.findall(r"def gen_(\w+)", _adapt56))
+    _nogen56 = sorted(_have56 - _gen56)
+
+    if _ghost56:
+        no(f"PLATFORMS.md 提到 {len(_ghost56)} 个不存在的平台",
+           "platform/" + "、platform/".join(_ghost56) + ".json 都不存在")
+    elif _unlisted56:
+        no(f"有 {len(_unlisted56)} 个平台声明没写进 PLATFORMS.md",
+           "、" + "、".join(_unlisted56))
+    elif _nogen56:
+        no(f"{len(_nogen56)} 个平台声明没有生成器",
+           "adapt.py 里缺 def gen_<name>：" + "、".join(_nogen56))
+    else:
+        ok(f"platform/ 的 {len(_have56)} 个平台都有声明 + 生成器，且都在文档里")
+
     _section("55. 文档里「只引 tokens.css」的写法必须改掉");
     # tokens.css 只有变量、没有一条组件规则（检查 21 保证它不含类选择器）。
     # 但 26 处文档还在教用户只链接它 —— 照着做会得到一堆没有样式的元素。

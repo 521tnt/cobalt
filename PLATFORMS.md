@@ -11,16 +11,13 @@ tokens.json                     ← 唯一事实来源（语言中立、平台�
    │
    ├─ core.json                 ← 跨平台内核：色值、字号、间距、圆角、尺寸、动效
    ├─ platform/*.json           ← 每个平台的降级规则（声明式，不是代码）
-   └─ adapters/                 ← 由 core + platform 生成目标平台产物
-        ├── web.css             Web（浏览器）
-        ├── qt.qss              Qt 样式表
-        ├── winui.xaml          WinUI 3 资源字典
-        ├── umg.json            UE5 UMG 数据表
-        ├── compose.kt          Android Compose
-        ├── swift.swift         SwiftUI
-        ├── flutter.dart        Flutter
-        └── ...                 （新平台只需加一个声明，不改内核）
+   └─ adapt.py                  ← 由 core + platform 生成目标平台产物
+        ├── tokens.css          Web（浏览器）—— tokens.json 的 CSS 变量输出
+        └── umg-tokens.json     UE5 UMG 数据表
 ```
+
+**当前只有 web 和 umg 两个适配器。**
+Qt / WinUI / Compose / SwiftUI / Flutter **还没有生成器** —— 按需再加，不预先造。
 
 **加一个新平台 = 加一个 JSON 声明 + 一个生成器函数。不动 tokens.json，不动其他平台的产物。**
 
@@ -143,9 +140,9 @@ tokens.json                     ← 唯一事实来源（语言中立、平台�
 
 ## 三、新平台怎么加
 
-假设你明天要用 Godot。你需要的只有两步：
+假设你明天要用 Godot —— **它现在还没有适配器**，下面只是照现有两个（web / umg）的写法示范：
 
-**第一步：写 `platform/godot.json`**
+**第一步：写 `platform/<你的平台>.json`**
 
 ```json
 {
@@ -171,13 +168,13 @@ tokens.json                     ← 唯一事实来源（语言中立、平台�
       "map": { "mica": "{solid-background-base}", "acrylic": "{acrylic-background-solid}" }
     }
   },
-  "output": { "format": "tres", "target": "Theme 资源" }
+  "output": { "format": "tres", "target": "Theme 资源" }   /* 示例：Godot 还没有适配器 */
 }
 ```
 
 **第二步：加一个生成器**
 
-在 `adapters/` 里加 `godot.mjs`，读 `core.json` + `platform/godot.json` → 输出 `.tres`。
+在 `adapt.py` 里加一个 `def gen_<你的平台>(core, platform):`，读 `core.json` + `platform/<你的平台>.json` → 输出目标格式。
 
 **就这样。** 不用碰 `tokens.json`，不用碰 Web / Qt / UE 的产物，不用改规范文档。
 
@@ -228,7 +225,18 @@ tokens.json                     ← 唯一事实来源（语言中立、平台�
 
 ## 六、当前状态
 
-已实现：内核提取 + Web 适配器 + 平台声明机制（`platform/web.json` 作为范例）。
-未实现：其他平台的生成器——**按需再加，不预先造**。
+```
+已实现
+  core.json                 内核提取（色值/字号/间距/圆角/尺寸/动效）
+  adapt.py                  两个生成器：gen_web / gen_umg
+  platform/web.json         Web 能力声明
+  platform/umg.json         UE5 UMG 能力声明（含降级理由）
+  dist/tokens.css           Web 产物
+  dist/umg-tokens.json      UE5 产物
 
-因为你的技术栈是开放的，所以架构的价值在于"加平台便宜"，而不是"预置很多平台"。
+未实现
+  Qt / WinUI / Compose / SwiftUI / Flutter 的生成器
+```
+
+**按需再加，不预先造。** 因为你的技术栈是开放的，所以架构的价值在于
+"加平台便宜"，而不是"预置很多平台"

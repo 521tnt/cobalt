@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.64.0 | 2026-12-15 | PLATFORMS.md 上下两截在说反话 |
 | 2.63.0 | 2026-12-15 | 整篇接入指南教人只引一个文件，而那个文件里没有组件 |
 | 2.62.0 | 2026-12-15 | dashboard 里那个搜索框，我应该用库自带的 |
 | 2.61.0 | 2026-12-15 | dashboard 加了主题切换 |
@@ -84,6 +85,68 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.64.0] — 2026-12-15
+
+### PLATFORMS.md 上下两截在说反话
+
+顶部那张树：
+
+```
+├─ adapters/                 ← 由 core + platform 生成目标平台产物
+│    ├── web.css             Web（浏览器）
+│    ├── qt.qss              Qt 样式表
+│    ├── winui.xaml          WinUI 3 资源字典
+│    ├── umg.json            UE5 UMG 数据表
+│    ├── compose.kt          Android Compose
+│    ├── swift.swift         SwiftUI
+│    └── flutter.dart        Flutter
+```
+
+底部「当前状态」：
+
+```
+已实现：内核提取 + Web 适配器 + 平台声明机制
+未实现：其他平台的生成器——按需再加，不预先造
+```
+
+**实际**：`platform/` 里只有 `web.json` 和 `umg.json`，`adapt.py` 里只有
+`gen_web` 和 `gen_umg`。所以：
+
+- 顶部**多了五个不存在的适配器**
+- 底部**少了一个已实现的 UMG**
+
+### 三处改动
+
+1. 顶部树改成真实内容（web + umg），并明写「Qt / WinUI / Compose / SwiftUI /
+   Flutter 还没有生成器」
+2. 底部「当前状态」改成已实现/未实现两段清单，含 umg
+3. §3「新平台怎么加」里写的是「在 `adapters/` 里加 `godot.mjs`」——
+   **`adapters/` 目录不存在**，实际是 `adapt.py` 里加 `def gen_<name>`。
+   示例路径也改成 `platform/<你的平台>.json`，避免让人以为 Godot 已经支持了。
+
+### 新增检查 56
+
+```
+✓ platform/ 的 2 个平台都有声明 + 生成器，且都在文档里
+```
+
+三段：文档提到的 platform/*.json 必须存在；存在的必须写进文档；
+每个声明必须在 adapt.py 里有 `def gen_<name>`。
+
+验证：往文档里加一行不存在的 `platform/qt.json` →
+
+```
+✗ PLATFORMS.md 提到 1 个不存在的平台：platform/qt.json 都不存在
+```
+
+### 顺带：ai-snippet.md 是对的
+
+它链接了 `tokens.css` + `components.css` 两个文件。不用改。
+
+### 检查项数 79 → 80（四处）
 
 ---
 
