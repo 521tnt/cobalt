@@ -3117,6 +3117,47 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("44. cobalt-local/ 覆盖必须真的进入产物")
+    # 检查 15 测的是合并函数本身。这条测**整条 build 流水线**：
+    # 用户唯一的定制入口就是 cobalt-local/tokens.json，它失效时的表现是
+    # 「改了没反应」—— 不会报错，最容易被忽略。
+    #
+    # 在临时副本里跑，不在仓库里跑：build 会写 tokens.css / dist/*，
+    # 检查如果留下任何残留，后面所有「产物同步」类检查都会连锁失败。
+    import shutil as _sh44
+    import tempfile as _tf44
+    with _tf44.TemporaryDirectory(prefix="cobalt_e2e_") as _td44:
+        _tmp44 = Path(_td44) / "repo"
+        _sh44.copytree(ROOT, _tmp44,
+                       ignore=_sh44.ignore_patterns(".git", "node_modules",
+                                                    "__pycache__", "cobalt-local"))
+        _lv44 = _tmp44 / "cobalt-local"
+        _lv44.mkdir()
+        _j44 = json.loads((ROOT / "local-template" / "tokens.json")
+                          .read_text(encoding="utf-8-sig"))
+        _j44.setdefault("light", {})["accentFillColorDefault"] = "#123456"
+        (_lv44 / "tokens.json").write_text(
+            json.dumps(_j44, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8", newline="\n")
+        _r44 = subprocess.run([sys.executable, "cobalt.py", "build"],
+                              cwd=_tmp44, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+        _t44 = (_tmp44 / "tokens.css").read_text(encoding="utf-8")
+        _mark44 = "--accent-fill-default: #123456" in _t44
+        # 深合并：没覆盖的键必须保持基线值，不能被覆盖文件「清空」
+        _base44 = re.search(r"--text-fill-primary:\s*([^;]+);", _t44)
+        _keep44 = bool(_base44)
+        if _r44.returncode != 0:
+            no("在临时副本里跑 build 失败",
+               ((_r44.stdout or "") + (_r44.stderr or "")).strip()[-200:])
+        elif not _mark44:
+            no("本地覆盖没有进入 build 产物",
+               "改 cobalt-local/tokens.json 后产物没变 —— 检查 build 是否用了 load_tokens_with_local")
+        elif not _keep44:
+            no("覆盖时把未覆盖的键弄丢了", "--text-fill-primary 在产物里找不到")
+        else:
+            ok("cobalt-local/ 覆盖经完整 build 进入产物，未覆盖的键保持基线")
+
     _section("43. 声明了需要 JS 的行为，必须写明「需 JS」")
     # 这个库不含任何 JS。但 COMPONENTS.md 里长期写着「列宽可拖拽」「虚拟滚动」
     # 「复制按钮」这类只有脚本才能做的事 —— 读的人会以为已经支持了。
