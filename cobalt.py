@@ -3096,6 +3096,53 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("42. 所有文本文件必须是合法 UTF-8，且没有编码乱码")
+    # 这轮真的出现了：components.css 的「布局原语」整段变成
+    # 「椤甸潰楠ㄦ灦鐢ㄨ繖浜涳紝…」—— 一次用内联 python -c 写文件，
+    # Windows 控制台按 GBK 处理了 UTF-8 字节，把注释就地毁了。
+    # 乱码不会让任何检查失败，但它会留在仓库里，而且越长越难认。
+    _TEXT_EXT = (".css", ".py", ".md", ".json", ".html", ".js", ".mjs", ".yml")
+    _SKIP_DIR = ("node_modules", ".git", "dist")
+    _bad42 = []
+    _n42 = 0
+
+    def _is_cjk(ch):
+        return "\u4e00" <= ch <= "\u9fff"
+
+    for _fp in sorted(ROOT.rglob("*")):
+        if not _fp.is_file() or _fp.suffix not in _TEXT_EXT:
+            continue
+        if any(_x in _fp.parts for _x in _SKIP_DIR):
+            continue
+        _rel42 = str(_fp.relative_to(ROOT))
+        try:
+            _txt42 = _fp.read_text(encoding="utf-8")
+        except UnicodeDecodeError as _e:
+            _bad42.append(f"{_rel42}：不是合法 UTF-8（{_e.reason}）")
+            continue
+        _n42 += 1
+        for _i42, _ln42 in enumerate(_txt42.splitlines(), 1):
+            if not _ln42.strip():
+                continue
+            # 私有区字符和 U+FFFD（替换符）都不可能合法出现 ——
+            # 前者是 GBK 把未定义字节映射过去的结果，后者是解码失败的痕迹。
+            if any("\ue000" <= _c <= "\uf8ff" or _c == "\ufffd" for _c in _ln42):
+                _bad42.append(f"{_rel42}:{_i42} 含非法字符（私有区或替换符）")
+                continue
+            # 再反推一次：能编回 gb18030、再按 utf-8 解出中文，基本可以断定是乱码
+            try:
+                _back42 = _ln42.encode("gb18030").decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                continue
+            if sum(1 for _c in _back42 if _is_cjk(_c)) >= 2 and \
+                    sum(1 for _c in _ln42 if _is_cjk(_c)) >= 2:
+                _bad42.append(f"{_rel42}:{_i42} 疑似乱码")
+
+    if _bad42:
+        no(f"{len(_bad42)} 处编码问题", "; ".join(_bad42[:4]))
+    else:
+        ok(f"{_n42} 个文本文件都是合法 UTF-8，没有乱码")
+
     _section("41. REFERENCE.md 里每段 HTML 示例必须是良构的")
     # 这些示例是给人**复制粘贴**用的。截断处没补闭合标签时，
     # 浏览器会自己兜底 —— 所以预览里看起来完全正常，

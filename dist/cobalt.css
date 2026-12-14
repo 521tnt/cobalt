@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.36.0 — 单文件构建
+ * Cobalt 2.37.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -2256,9 +2256,10 @@ to { transform: rotate(360deg); }
 }
 
 /* ==========================================================================
-   甯冨眬鍘熻 Layout
+   布局原语 Layout
    --------------------------------------------------------------------------
-   椤甸潰楠ㄦ灦鐢ㄨ繖浜涳紝涓嶈鑷繁鍐欐爡鏍煎拰闂磋窛銆?   ========================================================================== */
+   页面骨架用这些，不要自己写栅格和间距。
+   ========================================================================== */
 
 .cb-page {
   padding: var(--density-page-padding);
@@ -2306,12 +2307,12 @@ to { transform: rotate(360deg); }
 
 .cb-toolbar-spacer { flex: 1; }
 
-/* 绾靛悜鍫嗗彔锛屾寜闂磋窛闃舵 */
+/* 纵向堆叠，按间距阶梯 */
 .cb-stack { display: flex; flex-direction: column; gap: var(--density-gap); }
 .cb-stack--tight { gap: var(--space-1); }
 .cb-stack--loose { gap: var(--space-6); }
 
-/* 妯悜鎺掑垪 */
+/* 横向排列 */
 .cb-row {
   display: flex;
   align-items: center;
@@ -2321,7 +2322,7 @@ to { transform: rotate(360deg); }
 .cb-row--between { justify-content: space-between; }
 .cb-row--end { justify-content: flex-end; }
 
-/* 鑷€傚簲鏍呮牸锛氬垪瀹戒笉灏忎簬 180px */
+/* 自适应栅格：列宽不小于 180px */
 .cb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -2330,7 +2331,7 @@ to { transform: rotate(360deg); }
 .cb-grid--wide { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .cb-grid--narrow { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 
-/* 灞忓箷闃呰鍣ㄤ笓鐢?*/
+/* 屏幕阅读器专用 */
 .sr-only {
   position: absolute;
   width: 1px;
