@@ -14,6 +14,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint <路径...>            # 检查代码是否符合规范
     python cobalt.py lint --strict src/       # warning 也算失败
     python cobalt.py lint --json src/         # JSON 输出
+    python cobalt.py verify                   # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
     python cobalt.py test                     # 自检
     python cobalt.py test --only api          # 只跑标题含 api 的段落
     python cobalt.py test --timing            # 附上每个段落的耗时
@@ -1794,6 +1795,56 @@ def cmd_lint(args) -> int:
     if not as_json:
         print("\n\033[31m✗ 未通过\033[0m" if failed else "\n\033[32m✓ 通过\033[0m")
     return 1 if failed else 0
+
+
+def cmd_verify(args) -> int:
+    """一条命令跑完所有能跑的验证。
+
+    四层里前三层需要一个工具（python / node / 浏览器），缺哪个跳过哪个 ——
+    跳过要明说，不能静默算通过。
+    """
+    import shutil as _sh
+    steps = []
+    py = sys.executable
+
+    def run(label, cmd, timeout=300):
+        print(f"\n── {label} " + "─" * 30)
+        try:
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=timeout)
+        except FileNotFoundError:
+            print("  · 跳过（命令不存在）")
+            steps.append((label, None))
+            return
+        except subprocess.TimeoutExpired:
+            print(f"  ✗ 超时（{timeout}s）")
+            steps.append((label, False))
+            return
+        out = (r.stdout or "").strip()
+        # 只显示尾部：完整输出太长
+        if out:
+            for ln in out.splitlines()[-6:]:
+                print("  " + ln)
+        if r.returncode != 0:
+            print("  ✗ 失败")
+        steps.append((label, r.returncode == 0))
+
+    run("源码自检", [py, "cobalt.py", "test"])
+    if _sh.which("node"):
+        run("Node 交叉验证", ["node", "test.mjs"])
+        run("浏览器审计", ["node", "browser_audit.mjs"])
+    else:
+        print("\n── Node 交叉验证 / 浏览器审计 " + "─" * 16)
+        print("  · 跳过（没装 node；这两层需要 node 启动）")
+        steps.append(("Node 交叉验证", None))
+        steps.append(("浏览器审计", None))
+
+    print("\n" + "─" * 56)
+    ok_n = sum(1 for _, s in steps if s)
+    skip_n = sum(1 for _, s in steps if s is None)
+    bad_n = sum(1 for _, s in steps if s is False)
+    print(f"  {ok_n} 通过 / {bad_n} 失败 / {skip_n} 跳过")
+    return 1 if bad_n else 0
 
 
 def cmd_test(argv=None) -> int:
@@ -4320,6 +4371,9 @@ def main():
         if r.stderr:
             print(r.stderr, end="", file=sys.stderr)
         return r.returncode
+
+    if cmd == "verify":
+        return cmd_verify(args)
 
     if cmd == "test":
         return cmd_test(args)
