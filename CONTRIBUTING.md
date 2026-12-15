@@ -42,7 +42,7 @@ Cobalt 是**一个组件库**，被多个项目通过 git submodule 或直接复
 python cobalt.py test
 ```
 
-86 项检查，任何一项红都不许提交。CI 会再跑一遍。
+87 项检查，任何一项红都不许提交。CI 会再跑一遍。
 
 ---
 
@@ -106,6 +106,7 @@ python cobalt.py test
 | 引入 npm 依赖 | Cobalt 的原则是零依赖 |
 | 在仓库根加 `AGENTS.md` | 那会污染引用它的下游项目 |
 | 裸写 `subprocess.run(...)` 不加超时 | 卡死的子进程会永远等下去，CI 上表现为「跑很久然后被取消」，什么也说明不了。用 `run_cmd()`，默认 120 秒超时 |
+| `transition: all` / `:has()` / 裸通配 `*` / `filter:` / `will-change` | 性能守则，检查 63 禁止（`> *` 这种直接子元素除外） |
 
 ---
 
@@ -200,7 +201,7 @@ examples/          用法示例（零手写样式的完整页面）
 
 ## 9. 自检包含什么
 
-跑 `python cobalt.py test`，86 项。
+跑 `python cobalt.py test`，87 项。
 
 省事版：`python cobalt.py verify` —— 一次跑完自检 + 规范检查 + Node 交叉验证
 + 浏览器审计（4 个页面）。缺工具会跳过并写出来，不算静默通过。

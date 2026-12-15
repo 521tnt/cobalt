@@ -3271,6 +3271,30 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("63. 组件库的性能守则（不许退化）");
+    # 这些写法会拖慢样式计算 / 重排，库里目前一条都没有 —— 加检查防止以后退化。
+    _pc63 = re.sub(r"/\*.*?\*/", "", (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _perf_bad = []
+
+    if re.search(r"transition:\s*all\b", _pc63):
+        _perf_bad.append("transition: all（会过渡所有属性）")
+    if ":has(" in _pc63:
+        _perf_bad.append(":has()（父选择器，样式计算最贵的伪类）")
+    if re.search(r"(?<!backdrop-)filter\s*:", _pc63):
+        _perf_bad.append("filter:（逐帧合成，库用 backdrop-filter 代替）")
+    # 允许「> *」（只匹配直接子元素，如 .cb-toast-host > *）；裸通配才危险
+    for _s63 in re.findall(r"([^{}]+)\{", _pc63):
+        if "*" in _s63.replace("> *", ""):
+            _perf_bad.append("通配选择器 *（会匹配每个元素）")
+            break
+    if re.search(r"will-change", _pc63):
+        _perf_bad.append("will-change（常驻合成层，内存换速度）")
+
+    if _perf_bad:
+        no(f"{len(_perf_bad)} 处性能守则被破坏", "、".join(_perf_bad))
+    else:
+        ok("组件库没有 transition: all / :has() / 通配符 / filter / will-change")
+
     _section("62. 示例页里的手写 CSS 不能有没人用的类");
     # 第 67 轮把 .stack/.row/.page 换成布局原语后，.pair 的规则留在了 settings 里没人用。
     # 死 CSS 会一直留着，改它的人以为它还在生效。
