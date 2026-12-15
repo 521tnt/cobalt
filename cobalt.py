@@ -1635,13 +1635,51 @@ def cmd_doctor() -> int:
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
             print("    渲染 31 项 + 行为 149 项可以跑：node browser_audit.mjs")
-            print("    两个示例页都会测：preview.html、examples/monitor.html")
+            print("    会测 4 个页面：preview.html + examples/dashboard.html、")
+            print("    examples/settings.html、examples/monitor.html")
         else:
             print("  · 本机没找到 Chrome / Edge / Chromium")
             print("    这两层审计需要真浏览器 —— 不影响在项目里用这个库，")
             print("    CI 的 Linux / Windows 任务自带 Chrome，会完整跑。")
         if not node:
             print("  · 没有 node，跑不了（node 只用来启动审计，不是运行时依赖）")
+
+    # ---- 9. 规范检查 ----
+    print("\n[9] 规范检查")
+    _lint_files = []
+    if (ROOT / "components.css").exists():
+        _lint_files.append(ROOT / "components.css")
+    # 只 lint 真正引了 Cobalt 的页面 —— 父目录里可能还有别的项目，
+    # 拿我们的规则去判它们是误报。
+    for _h in htmls[:20]:
+        _htxt = _h.read_text(encoding="utf-8", errors="replace")
+        if "components.css" in _htxt or "tokens.css" in _htxt or "cb-" in _htxt:
+            _lint_files.append(_h)
+    if not _lint_files:
+        print("  · 跳过（没有可检查的文件）")
+    else:
+        _err_n = _warn_n = 0
+        _hit = []
+        for _f in _lint_files:
+            try:
+                _issues = lint_file(_f, ROOT)
+            except Exception as _e:      # 单个文件读失败不该让整个 doctor 崩
+                print(f"  · {_f.name}: 检查失败（{_e}）")
+                continue
+            for _i in _issues:
+                if _i["severity"] == "error":
+                    _err_n += 1
+                    _hit.append(_i)
+                elif _i["severity"] == "warning":
+                    _warn_n += 1
+        if _err_n:
+            problems.append((f"{_err_n} 处 lint error", "python cobalt.py lint <路径>"))
+            print(f"  ✗ {_err_n} 个 error、{_warn_n} 个 warning")
+            for _i in _hit[:3]:
+                print(f"    {_i['message']}（{Path(_i['file']).name}:{_i['line']}）")
+        else:
+            print(f"  ✓ {len(_lint_files)} 个文件没有 error"
+                  + (f"（{_warn_n} 个 warning）" if _warn_n else ""))
 
     # ---- 结论 ----
     print("\n" + "─" * 56)
@@ -3232,6 +3270,35 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("61. 所有文本文件必须是 LF 换行（不能有 CRLF）");
+    # CI 有一个 shell 步骤做这件事（git ls-files --eol），但 `test` 里没有 ——
+    # 也就是说 verify / 本地自检会通过，CI 却可能因为换行红。
+    _crlf61 = []
+    _skip_dirs61 = {".git", "node_modules", "__pycache__", ".venv"}
+    for _p61 in ROOT.rglob("*"):
+        if not _p61.is_file():
+            continue
+        if _skip_dirs61 & set(_p61.relative_to(ROOT).parts):
+            continue
+        if _p61.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp",
+                                    ".ico", ".pdf", ".zip", ".gz", ".woff",
+                                    ".woff2", ".ttf", ".otf", ".pyc"):
+            continue
+        try:
+            _b61 = _p61.read_bytes()
+        except OSError:
+            continue
+        if b"\x00" in _b61[:4096]:          # 看起来是二进制，跳过
+            continue
+        if b"\r\n" in _b61:
+            _crlf61.append(str(_p61.relative_to(ROOT)).replace("\\", "/"))
+
+    if _crlf61:
+        no(f"{len(_crlf61)} 个文件是 CRLF 换行",
+           "、".join(sorted(_crlf61)[:5]) + " —— 会绕过 .gitattributes 的 LF 规则")
+    else:
+        ok("全部文本文件都是 LF 换行")
 
     _section("60. 每个页面必须有且只有一个 h1");
     # 屏幕阅读器靠 h1 判断「这是什么页面」。dashboard 和 monitor 之前
