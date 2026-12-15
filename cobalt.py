@@ -3271,6 +3271,30 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("62. 示例页里的手写 CSS 不能有没人用的类");
+    # 第 67 轮把 .stack/.row/.page 换成布局原语后，.pair 的规则留在了 settings 里没人用。
+    # 死 CSS 会一直留着，改它的人以为它还在生效。
+    _dead62 = []
+    for _f62 in sorted((ROOT / "examples").glob("*.html")):
+        _txt62 = _f62.read_text(encoding="utf-8")
+        _m62 = re.search(r"<style>(.*?)</style>", _txt62, re.S)
+        if not _m62:
+            continue
+        _css62 = re.sub(r"/\*.*?\*/", "", _m62.group(1), flags=re.S)
+        _body62 = _txt62.replace(_m62.group(1), "")
+        _sels62 = set(re.findall(r"\.([a-zA-Z][\w-]*)", _css62))
+        for _c62 in sorted(_sels62):
+            if _c62.startswith("cb-"):
+                continue          # 组件库的类，由检查 14/21 管
+            if not re.search(r'class\s*=\s*"[^"]*\b' + re.escape(_c62) + r"\b", _body62):
+                _dead62.append(f"{_f62.name}: .{_c62}")
+
+    if _dead62:
+        no(f"{len(_dead62)} 处手写 CSS 没人用",
+           "、" + "、".join(_dead62[:5]) + " —— 改它的人以为它还在生效")
+    else:
+        ok("示例页的手写 CSS 都在用（没有死规则）")
+
     _section("61. 所有文本文件必须是 LF 换行（不能有 CRLF）");
     # CI 有一个 shell 步骤做这件事（git ls-files --eol），但 `test` 里没有 ——
     # 也就是说 verify / 本地自检会通过，CI 却可能因为换行红。
