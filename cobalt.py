@@ -3320,43 +3320,72 @@ def cmd_test(argv=None) -> int:
         ok(f"{len(_pages60)} 个页面每页恰好一个 h1")
 
     _section("59. verify 必须覆盖 CI 跑的每一条命令");
-    # 「verify 说全过、CI 还红」发生过一次（少串了 lint）。
+    # 「verify 说全过、CI 还红」发生过三次（lint / --reduced-motion / LF 换行）。
     # CI 的步骤列表才是「什么是必须跑的」的权威定义 —— 拿它对照 verify。
     _wf59 = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
-    _ci59 = []
+
+    # 按步骤切分：[(步骤名, [行, ...])]
+    _steps59 = []
     for _ln59 in _wf59.splitlines():
         _s59 = _ln59.strip()
-        _s59 = re.sub(r"^run:\s*", "", _s59)
-        if not _s59.startswith(("python ", "node ")):
-            continue
-        if "--version" in _s59:
-            continue                      # 版本探测，不算验证步骤
-        _s59 = _s59.split("||")[0].split("#")[0].strip()
-        _toks59 = _s59.split()
-        _toks59 = _toks59[1:]             # 去掉解释器
-        if _toks59:
-            _ci59.append(tuple(_toks59))
+        if _s59.startswith("- name:"):
+            _steps59.append((_s59.split(":", 1)[1].strip(), []))
+        elif _steps59:
+            _steps59[-1][1].append(_s59)
 
-    # 这些由 `cobalt.py test` 内部的检查覆盖，verify 不必重复跑
-    _covered59 = {
-        ("extract_core.py",),
-        ("adapt.py", "web"),
-        ("cobalt.py", "api"),          # 检查 16
+    # 含 shell 逻辑的步骤 → 它由哪几条检查覆盖（键是步骤名原文）
+    _shell59 = {
+        "产物必须与源同步": "2 / 23 / 33",
+        "版本号必须与 CHANGELOG 一致": "17",
+        "文件必须是 LF 换行": "61",
     }
-    _verify59 = {tuple(_v59) for _, _, _v59 in VERIFY_STEPS}
+    # 这些步骤由 verify 直接跑（命令级对照已经覆盖），无需在 _shell59 里登记
+    _direct59 = {
+        "全套自检", "Node 版交叉验证（独立实现）",
+        "浏览器审计（headless Chrome，零依赖）", "浏览器审计 · 减少动效",
+        "公共 API 必须是快照里的样子", "组件库必须 lint-clean",
+    }
+    # 不是验证步骤的（探测环境、checkout、setup）
+    _skip59 = {"环境信息", "Set up job", "Complete job", "检查矩阵结果"}
 
-    _miss59 = []
-    for _c59 in _ci59:
-        if _c59 in _verify59 or _c59 in _covered59:
+    _verify59 = {tuple(_v59) for _, _, _v59 in VERIFY_STEPS}
+    _in_test59 = {("extract_core.py",), ("adapt.py", "web"), ("cobalt.py", "api")}
+    _sec59 = set(re.findall(r'_section\("(\d+)\.', (ROOT / "cobalt.py").read_text(encoding="utf-8")))
+
+    _miss59 = []       # CI 里有、verify 没跑的命令
+    _unmapped59 = []   # shell 步骤没写清由谁覆盖
+
+    for _name59, _body59 in _steps59:
+        if _name59 in _skip59:
             continue
-        _miss59.append(" ".join(_c59))
+        for _b59 in _body59:
+            _c59 = re.sub(r"^run:\s*", "", _b59)
+            if not _c59.startswith(("python ", "node ")):
+                continue
+            if "--version" in _c59 or _c59.startswith("python -c "):
+                continue
+            _toks59 = _c59.split("||")[0].split("#")[0].strip().split()[1:]
+            if not _toks59:
+                continue
+            _t59 = tuple(_toks59)
+            if _t59 not in _verify59 and _t59 not in _in_test59:
+                _miss59.append(" ".join(_toks59))
+
+        if _name59 in _shell59:
+            for _n59 in re.findall(r"\d+", _shell59[_name59]):
+                if _n59 not in _sec59:
+                    _unmapped59.append(f"{_name59}→检查 {_n59}（不存在）")
+        elif _name59 not in _direct59:
+            _unmapped59.append(_name59)
 
     if _miss59:
         no(f"{len(_miss59)} 条 CI 命令没在 verify 里跑",
            "; ".join(_miss59[:4]) + " —— verify 会假报「全过」")
+    elif _unmapped59:
+        no(f"{len(_unmapped59)} 个 CI 步骤没写清谁覆盖",
+           "; ".join(_unmapped59[:4]) + " —— 加 CI 步骤就得说明它由哪条检查覆盖")
     else:
-        ok(f"CI 的 {len(_ci59)} 条命令都被 verify 覆盖（{len(_verify59)} 步 + "
-           f"{len(_covered59)} 条由 test 内部检查）")
+        ok(f"CI 的 {len(_steps59)} 个步骤都有覆盖（verify 直接跑 / test 内部检查）")
 
     _section("58. 每个子命令都必须出现在 README 里");
     # 有命令但没人知道 = 没有这个命令。render / contrast 两个曾经只在
