@@ -13,7 +13,6 @@
   .page-narrow { max-width: 720px; }
   section { display: flex; flex-direction: column; gap: var(--space-4); }
   .pair { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-  .pair-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .danger { border-color: var(--system-critical); }
 </style>
 </head>
@@ -86,21 +85,21 @@
 
     <div class="cb-stack">
       <div class="cb-row cb-row--between">
-        <div class="pair-copy">
+        <div class="cb-stack cb-stack--tight">
           <span class="cb-lbl">部署失败</span>
           <span class="cb-caption">每次部署失败时通知</span>
         </div>
         <label class="cb-toggle"><input type="checkbox" checked aria-label="部署失败通知"> </label>
       </div>
       <div class="cb-row cb-row--between">
-        <div class="pair-copy">
+        <div class="cb-stack cb-stack--tight">
           <span class="cb-lbl">部署成功</span>
           <span class="cb-caption">只在生产环境通知</span>
         </div>
         <label class="cb-toggle"><input type="checkbox" aria-label="部署成功通知"> </label>
       </div>
       <div class="cb-row cb-row--between">
-        <div class="pair-copy">
+        <div class="cb-stack cb-stack--tight">
           <span class="cb-lbl">周报</span>
           <span class="cb-caption">每周一早上汇总</span>
         </div>

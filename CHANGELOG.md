@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.71.0 | 2026-12-15 | 两个示例页没有 h1 |
 | 2.70.0 | 2026-12-15 | verify 又漏了一步（这次是减少动效） |
 | 2.69.0 | 2026-12-15 | verify 少了 lint 这一步 |
 | 2.68.0 | 2026-12-15 | macOS 任务跑了 15 分钟然后被取消 |
@@ -91,6 +92,58 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.71.0] — 2026-12-15
+
+### 两个示例页没有 h1
+
+```
+preview.html          h1=1  h2=28
+index.html            h1=1  h2=3
+verify.html           h1=1  h2=4
+examples/dashboard    h1=0  h2=0     ← 没有标题
+examples/settings     h1=1  h2=3
+examples/monitor      h1=0  h2=0     ← 没有标题，还用了假的
+```
+
+monitor 更糟：它用 `div.cb-card-title` 加**行内 font-size** 假装标题：
+
+```html
+<div class="cb-card-title" style="font-size: var(--font-size-title); line-height: var(--line-height-title)">服务监控</div>
+```
+
+**屏幕阅读器靠 h1 判断「这是什么页面」** —— 一个都没有等于没告诉你。
+
+### 修
+
+- monitor：假标题 → `<h1 class="cb-page-title">服务监控</h1>` + `<p class="cb-page-desc">…</p>`
+- dashboard：内容区顶部补 `cb-page-head` + h1「概览」+ desc
+
+实测两页：h1 字号 28px / 字重 600，desc 用次级文字色，无溢出。
+
+### 连锁反应：检查 57 抓到了我
+
+改完 monitor 的页头后，`cb-stack--tight` 从所有页面消失了（它原来只在那页头里用过）。
+检查 57「每个类都必须至少在一个页面出现过」立刻报：
+
+```
+✗ 1 个类在没有任何页面里出现过：cb-stack--tight
+```
+
+把它用到 settings 的「标签 + 说明」组上（那组本来就是 `flex column; gap: 2px`，
+正好是 `cb-stack--tight` 的定义），并删掉被它替代的 `.pair-copy` 样式。
+
+> **改一个页面，会把另一个类的"唯一一次出现"也改掉。** 这条检查防的是这个。
+
+### 新增检查 60
+
+```
+✓ 6 个页面每页恰好一个 h1
+```
+
+### 检查项数 83 → 84（四处）
 
 ---
 

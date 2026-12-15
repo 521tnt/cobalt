@@ -3233,6 +3233,25 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("60. 每个页面必须有且只有一个 h1");
+    # 屏幕阅读器靠 h1 判断「这是什么页面」。dashboard 和 monitor 之前
+    # 一个 h1 都没有 —— monitor 甚至用 div + 行内 font-size 假扮标题。
+    _pages60 = [ROOT / "preview.html", ROOT / "index.html", ROOT / "verify.html"]
+    _pages60 += sorted((ROOT / "examples").glob("*.html"))
+    _bad60 = []
+    for _p60 in _pages60:
+        if not _p60.exists():
+            continue
+        _txt60 = _p60.read_text(encoding="utf-8")
+        _n60 = len(re.findall(r"<h1\b", _txt60))
+        if _n60 != 1:
+            _bad60.append(f"{_p60.name}（{_n60} 个）")
+    if _bad60:
+        no(f"{len(_bad60)} 个页面的 h1 数量不对",
+           "、".join(_bad60[:5]) + " —— 每页应当恰好一个 h1")
+    else:
+        ok(f"{len(_pages60)} 个页面每页恰好一个 h1")
+
     _section("59. verify 必须覆盖 CI 跑的每一条命令");
     # 「verify 说全过、CI 还红」发生过一次（少串了 lint）。
     # CI 的步骤列表才是「什么是必须跑的」的权威定义 —— 拿它对照 verify。

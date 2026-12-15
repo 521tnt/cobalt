@@ -342,7 +342,7 @@ python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py init <目录> # 把设计系统装进一个项目
 python cobalt.py verify     # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
-python cobalt.py test       # 自检（83 项）
+python cobalt.py test       # 自检（84 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -484,7 +484,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 83 项
+python cobalt.py test      # 84 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
