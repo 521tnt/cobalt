@@ -23,6 +23,9 @@ jobs:
   validate:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    # 之前 macOS 那个任务跑了 15 分钟后被基础设施取消 —— 表现是「取消」不是「失败」，
+    # 没法判断是代码卡死还是 runner 掉了。给它一个明确的上限：卡死就是失败。
+    timeout-minutes: 15
     strategy:
       fail-fast: false          # 一个平台挂了，其他平台照常跑完，一次看全
       matrix:

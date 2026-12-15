@@ -73,6 +73,32 @@ def print(*args, **kwargs):  # noqa: A001
     _print(*(_ascii(str(a)) for a in args), **kwargs)
 
 ROOT = Path(__file__).resolve().parent
+
+
+class _TimeoutResult:
+    """给超时的子进程一个和 CompletedProcess 一样的形状。"""
+    returncode = 124
+    stdout = ""
+
+    def __init__(self, cmd, secs):
+        self.stderr = f"子进程超时（{secs}s）：{' '.join(str(c) for c in cmd)[:120]}"
+
+
+def run_cmd(cmd, **kw):
+    """subprocess.run 的包装：**默认 120 秒超时**。
+
+    没有超时的子进程会永远等下去 —— CI 上表现为「跑了 15 分钟然后被取消」，
+    什么也说明不了。卡死要比失败更难查，所以这里必须给它一个上限。
+    """
+    kw.setdefault("timeout", 120)
+    kw.setdefault("capture_output", True)
+    kw.setdefault("text", True)
+    kw.setdefault("encoding", "utf-8")
+    kw.setdefault("errors", "replace")
+    try:
+        return subprocess.run(cmd, **kw)
+    except subprocess.TimeoutExpired:
+        return _TimeoutResult(cmd, kw["timeout"])
 TOKENS_JSON = ROOT / "tokens.json"
 TOKENS_CSS = ROOT / "tokens.css"
 DIST = ROOT / "dist"
@@ -1462,7 +1488,7 @@ def cmd_doctor() -> int:
     node = None
     for cand in ("node", "node.exe"):
         try:
-            r = subprocess.run([cand, "--version"], capture_output=True,
+            r = run_cmd([cand, "--version"], capture_output=True,
                                text=True, encoding="utf-8", errors="replace")
             if r.returncode == 0:
                 node = (cand, r.stdout.strip())
@@ -1810,7 +1836,7 @@ def cmd_verify(args) -> int:
     def run(label, cmd, timeout=300):
         print(f"\n── {label} " + "─" * 30)
         try:
-            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+            r = run_cmd(cmd, cwd=ROOT, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=timeout)
         except FileNotFoundError:
             print("  · 跳过（命令不存在）")
@@ -2084,7 +2110,7 @@ def cmd_test(argv=None) -> int:
         import tempfile as _tf3
         with _tf3.TemporaryDirectory(prefix="cobalt_core_") as _td3:
             _dest3 = Path(_td3) / "core.json"
-            subprocess.run([sys.executable, "extract_core.py", "--out", str(_dest3)],
+            run_cmd([sys.executable, "extract_core.py", "--out", str(_dest3)],
                            cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
             before = (ROOT / "core.json").read_text(encoding="utf-8-sig")
@@ -2096,7 +2122,7 @@ def cmd_test(argv=None) -> int:
 
         # 10b. 平台声明合法
         if (ROOT / "platform").exists():
-            r = subprocess.run([sys.executable, "adapt.py", "--check"], cwd=ROOT,
+            r = run_cmd([sys.executable, "adapt.py", "--check"], cwd=ROOT,
                                capture_output=True, text=True, encoding="utf-8",
                                errors="replace")
             if r.returncode == 0:
@@ -2116,7 +2142,7 @@ def cmd_test(argv=None) -> int:
             # 不写仓库里的 tokens.css —— 检查不该有副作用。
             import tempfile as _tf2
             with _tf2.TemporaryDirectory(prefix="cobalt_vars_") as _td2:
-                subprocess.run([sys.executable, "adapt.py", "web", "--out", _td2],
+                run_cmd([sys.executable, "adapt.py", "web", "--out", _td2],
                                cwd=ROOT, capture_output=True, text=True,
                                encoding="utf-8", errors="replace")
                 _gen2 = Path(_td2) / "tokens.css"
@@ -2240,7 +2266,7 @@ def cmd_test(argv=None) -> int:
 <body><button class="btn">x</button></body>
 </html>
 """)
-        r = subprocess.run([sys.executable, "smoke.py", str(bad), "--root", str(ROOT)],
+        r = run_cmd([sys.executable, "smoke.py", str(bad), "--root", str(ROOT)],
                            cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         if r.returncode != 0 and "404" in (r.stdout or ""):
@@ -2259,7 +2285,7 @@ def cmd_test(argv=None) -> int:
 <body><p>纯内容，没有组件类</p></body>
 </html>
 """)
-        r2 = subprocess.run([sys.executable, "smoke.py", str(good), "--root", str(ROOT)],
+        r2 = run_cmd([sys.executable, "smoke.py", str(good), "--root", str(ROOT)],
                             cwd=ROOT, capture_output=True, text=True,
                             encoding="utf-8", errors="replace")
         if r2.returncode == 0:
@@ -2761,7 +2787,7 @@ def cmd_test(argv=None) -> int:
     _pys = []
     for _cand in ("py", "python3.11", "python3.10"):
         try:
-            _v = subprocess.run([_cand, "-3.11", "--version"] if _cand == "py"
+            _v = run_cmd([_cand, "-3.11", "--version"] if _cand == "py"
                                 else [_cand, "--version"],
                                 capture_output=True, text=True, encoding="utf-8",
                                 errors="replace")
@@ -2789,7 +2815,7 @@ def cmd_test(argv=None) -> int:
                    "    except SyntaxError as e: bad.append(f'{f}:{e.lineno} {e.msg}')\n"
                    "print('\\n'.join(bad))\n"
                    "sys.exit(1 if bad else 0)\n")
-        _r = subprocess.run([_ver, *_args, "-c", _script, *_files],
+        _r = run_cmd([_ver, *_args, "-c", _script, *_files],
                             capture_output=True, text=True, encoding="utf-8",
                             errors="replace")
         if _r.returncode != 0:
@@ -2913,7 +2939,7 @@ def cmd_test(argv=None) -> int:
         _node = None
         for _cand in ("node", "node.exe"):
             try:
-                _r = subprocess.run([_cand, "--version"], capture_output=True,
+                _r = run_cmd([_cand, "--version"], capture_output=True,
                                     text=True, encoding="utf-8", errors="replace")
                 if _r.returncode == 0:
                     _node = _cand
@@ -2946,7 +2972,7 @@ def cmd_test(argv=None) -> int:
                         "console.log(bad.join('\\n'));\n"
                         "process.exit(bad.length ? 1 : 0);\n",
                         encoding="utf-8", newline="\n")
-                    _chk = subprocess.run(
+                    _chk = run_cmd(
                         [_node, str(_chk_runner), *_jobs],
                         capture_output=True, text=True, encoding="utf-8",
                         errors="replace")
@@ -3038,7 +3064,7 @@ def cmd_test(argv=None) -> int:
     if TOKENS_CSS.exists():
         import tempfile as _tf
         with _tf.TemporaryDirectory(prefix="cobalt_out_") as _td:
-            _r = subprocess.run([sys.executable, "adapt.py", "web", "--out", _td],
+            _r = run_cmd([sys.executable, "adapt.py", "web", "--out", _td],
                                 cwd=ROOT, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
             _gen = Path(_td) / "tokens.css"
@@ -3062,7 +3088,7 @@ def cmd_test(argv=None) -> int:
     if not ref_md.exists() or not comp_json.exists():
         no("REFERENCE.md 或 components.json 不存在", "python cobalt.py ref")
     else:
-        r = subprocess.run([sys.executable, "gen_reference.py", "--check"],
+        r = run_cmd([sys.executable, "gen_reference.py", "--check"],
                            cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         out = (r.stdout or "").strip()
@@ -3083,7 +3109,7 @@ def cmd_test(argv=None) -> int:
             ok("每个组件都有 HTML 用法示例")
 
     _section("18. doctor 在当前仓库应无阻塞问题")
-    r = subprocess.run([sys.executable, "cobalt.py", "doctor"], cwd=ROOT,
+    r = run_cmd([sys.executable, "cobalt.py", "doctor"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     if r.returncode == 0:
@@ -3121,7 +3147,7 @@ def cmd_test(argv=None) -> int:
             ok(f"版本 {v} 三处一致（VERSION / tokens.json / CHANGELOG / 快照）")
 
     _section("16. 公共 API 契约")
-    r = subprocess.run([sys.executable, "api_snapshot.py"], cwd=ROOT,
+    r = run_cmd([sys.executable, "api_snapshot.py"], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     if r.returncode == 0:
@@ -3715,7 +3741,7 @@ def cmd_test(argv=None) -> int:
         (_lv44 / "tokens.json").write_text(
             json.dumps(_j44, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8", newline="\n")
-        _r44 = subprocess.run([sys.executable, "cobalt.py", "build"],
+        _r44 = run_cmd([sys.executable, "cobalt.py", "build"],
                               cwd=_tmp44, capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         _t44 = (_tmp44 / "tokens.css").read_text(encoding="utf-8")
@@ -4187,7 +4213,7 @@ def cmd_test(argv=None) -> int:
             _f37.write_text(_probe37, encoding="utf-8")
 
             def _rules(cmd):
-                _r = subprocess.run(cmd, cwd=ROOT, capture_output=True,
+                _r = run_cmd(cmd, cwd=ROOT, capture_output=True,
                                     text=True, encoding="utf-8", errors="replace")
                 _raw = (_r.stdout or "").strip()
                 try:
@@ -4270,7 +4296,7 @@ def cmd_test(argv=None) -> int:
                         "console.log(bad.join('\\n'));\n"
                         "process.exit(bad.length ? 1 : 0);\n",
                         encoding="utf-8", newline="\n")
-                    _r36 = subprocess.run(
+                    _r36 = run_cmd(
                         [_node, str(_runner36), *[str(ROOT / f) for f in _cjs]],
                         capture_output=True, text=True, encoding="utf-8",
                         errors="replace")
@@ -4279,7 +4305,7 @@ def cmd_test(argv=None) -> int:
                             if _ln36.strip():
                                 _jsbad.append(_ln36.strip()[:100])
             for _f in _esm:
-                _r = subprocess.run([_node, "--check", str(ROOT / _f)],
+                _r = run_cmd([_node, "--check", str(ROOT / _f)],
                                     capture_output=True, text=True,
                                     encoding="utf-8", errors="replace")
                 if _r.returncode != 0:
