@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.70.0 | 2026-12-15 | verify 又漏了一步（这次是减少动效） |
 | 2.69.0 | 2026-12-15 | verify 少了 lint 这一步 |
 | 2.68.0 | 2026-12-15 | macOS 任务跑了 15 分钟然后被取消 |
 | 2.67.0 | 2026-12-15 | 两个子命令只在 `--help` 里存在 |
@@ -90,6 +91,62 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.70.0] — 2026-12-15
+
+### verify 又漏了一步（这次是减少动效）
+
+上一轮刚说「verify 少了 lint」，这轮拿 CI 的步骤列表逐条对，又发现：
+
+```
+CI:  python cobalt.py test
+CI:  node test.mjs
+CI:  node browser_audit.mjs
+CI:  node browser_audit.mjs --reduced-motion   ← verify 没跑
+CI:  python cobalt.py lint …
+```
+
+**`--reduced-motion` 那一遍 verify 没跑。** 也就是说，减少动效路径上的回归
+本地 `verify` 是看不见的。
+
+### 把 verify 的步骤改成数据
+
+```python
+VERIFY_STEPS = [
+    ("源码自检", "py", ["cobalt.py", "test"]),
+    ("规范检查", "py", ["cobalt.py", "lint", "components.css", …]),
+    ("Node 交叉验证", "node", ["test.mjs"]),
+    ("浏览器审计", "node", ["browser_audit.mjs"]),
+    ("浏览器审计 · 减少动效", "node", ["browser_audit.mjs", "--reduced-motion"]),
+]
+```
+
+写成数据而不是代码，是为了让检查能拿它和 CI 对照。
+
+### 新增检查 59
+
+```
+✓ CI 的 8 条命令都被 verify 覆盖（5 步 + 3 条由 test 内部检查）
+```
+
+那 3 条（`extract_core.py` / `adapt.py web` / `cobalt.py api`）由 `test` 内部的
+检查覆盖，不必重复跑 —— 列在一个显式的 `_covered59` 集合里，带注释说明是哪条检查。
+
+验证：把 `--reduced-motion` 那步删掉 →
+
+```
+✗ 1 条 CI 命令没在 verify 里跑：browser_audit.mjs --reduced-motion
+```
+
+### 这一步的意义
+
+**CI 的步骤列表才是「什么是必须跑的」的权威定义。**
+
+以后加 CI 步骤时，这条检查会提醒：verify 也得跟上。
+
+### 检查项数 82 → 83（四处）
 
 ---
 

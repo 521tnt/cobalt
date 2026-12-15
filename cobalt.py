@@ -1823,31 +1823,43 @@ def cmd_lint(args) -> int:
     return 1 if failed else 0
 
 
+# verify 跑的每一步。写成数据而不是代码，是为了让检查 59 能拿它和 CI 对照 ——
+# 之前「verify 说全过、CI 还红」就是因为少串了一步。
+VERIFY_STEPS = [
+    ("源码自检", "py", ["cobalt.py", "test"]),
+    ("规范检查", "py", ["cobalt.py", "lint", "components.css", "examples/",
+                        "preview.html", "index.html", "verify.html"]),
+    ("Node 交叉验证", "node", ["test.mjs"]),
+    ("浏览器审计", "node", ["browser_audit.mjs"]),
+    ("浏览器审计 · 减少动效", "node", ["browser_audit.mjs", "--reduced-motion"]),
+]
+
+
 def cmd_verify(args) -> int:
     """一条命令跑完所有能跑的验证。
 
-    四层里前三层需要一个工具（python / node / 浏览器），缺哪个跳过哪个 ——
+    步骤写在 VERIFY_STEPS 里（数据），每一步缺工具就跳过 ——
     跳过要明说，不能静默算通过。
     """
     import shutil as _sh
     steps = []
     py = sys.executable
+    have_node = bool(_sh.which("node"))
 
-    def run(label, cmd, timeout=300):
+    def run(label, runner, argv):
+        cmd = [py] + argv if runner == "py" else ["node"] + argv
         print(f"\n── {label} " + "─" * 30)
+        if runner == "node" and not have_node:
+            print("  · 跳过（没装 node）")
+            steps.append((label, None))
+            return
         try:
-            r = run_cmd(cmd, cwd=ROOT, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=timeout)
+            r = run_cmd(cmd, cwd=ROOT, timeout=300)
         except FileNotFoundError:
             print("  · 跳过（命令不存在）")
             steps.append((label, None))
             return
-        except subprocess.TimeoutExpired:
-            print(f"  ✗ 超时（{timeout}s）")
-            steps.append((label, False))
-            return
         out = (r.stdout or "").strip()
-        # 只显示尾部：完整输出太长
         if out:
             for ln in out.splitlines()[-6:]:
                 print("  " + ln)
@@ -1855,18 +1867,8 @@ def cmd_verify(args) -> int:
             print("  ✗ 失败")
         steps.append((label, r.returncode == 0))
 
-    run("源码自检", [py, "cobalt.py", "test"])
-    # 和 CI 跑同一组文件 —— 少了这一步，verify 说「全过」但 CI 还会挂 lint。
-    run("规范检查", [py, "cobalt.py", "lint", "components.css", "examples/",
-                     "preview.html", "index.html", "verify.html"])
-    if _sh.which("node"):
-        run("Node 交叉验证", ["node", "test.mjs"])
-        run("浏览器审计", ["node", "browser_audit.mjs"])
-    else:
-        print("\n── Node 交叉验证 / 浏览器审计 " + "─" * 16)
-        print("  · 跳过（没装 node；这两层需要 node 启动）")
-        steps.append(("Node 交叉验证", None))
-        steps.append(("浏览器审计", None))
+    for label, runner, argv in VERIFY_STEPS:
+        run(label, runner, argv)
 
     print("\n" + "─" * 56)
     ok_n = sum(1 for _, s in steps if s)
@@ -3230,6 +3232,45 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("59. verify 必须覆盖 CI 跑的每一条命令");
+    # 「verify 说全过、CI 还红」发生过一次（少串了 lint）。
+    # CI 的步骤列表才是「什么是必须跑的」的权威定义 —— 拿它对照 verify。
+    _wf59 = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+    _ci59 = []
+    for _ln59 in _wf59.splitlines():
+        _s59 = _ln59.strip()
+        _s59 = re.sub(r"^run:\s*", "", _s59)
+        if not _s59.startswith(("python ", "node ")):
+            continue
+        if "--version" in _s59:
+            continue                      # 版本探测，不算验证步骤
+        _s59 = _s59.split("||")[0].split("#")[0].strip()
+        _toks59 = _s59.split()
+        _toks59 = _toks59[1:]             # 去掉解释器
+        if _toks59:
+            _ci59.append(tuple(_toks59))
+
+    # 这些由 `cobalt.py test` 内部的检查覆盖，verify 不必重复跑
+    _covered59 = {
+        ("extract_core.py",),
+        ("adapt.py", "web"),
+        ("cobalt.py", "api"),          # 检查 16
+    }
+    _verify59 = {tuple(_v59) for _, _, _v59 in VERIFY_STEPS}
+
+    _miss59 = []
+    for _c59 in _ci59:
+        if _c59 in _verify59 or _c59 in _covered59:
+            continue
+        _miss59.append(" ".join(_c59))
+
+    if _miss59:
+        no(f"{len(_miss59)} 条 CI 命令没在 verify 里跑",
+           "; ".join(_miss59[:4]) + " —— verify 会假报「全过」")
+    else:
+        ok(f"CI 的 {len(_ci59)} 条命令都被 verify 覆盖（{len(_verify59)} 步 + "
+           f"{len(_covered59)} 条由 test 内部检查）")
 
     _section("58. 每个子命令都必须出现在 README 里");
     # 有命令但没人知道 = 没有这个命令。render / contrast 两个曾经只在
