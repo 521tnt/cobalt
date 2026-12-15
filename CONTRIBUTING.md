@@ -105,6 +105,7 @@ python cobalt.py test
 | 在 `components.css` 里硬编码颜色 | 自检会失败 |
 | 引入 npm 依赖 | Cobalt 的原则是零依赖 |
 | 在仓库根加 `AGENTS.md` | 那会污染引用它的下游项目 |
+| 裸写 `subprocess.run(...)` 不加超时 | 卡死的子进程会永远等下去，CI 上表现为「跑很久然后被取消」，什么也说明不了。用 `run_cmd()`，默认 120 秒超时 |
 
 ---
 
@@ -200,9 +201,12 @@ examples/          用法示例（零手写样式的完整页面）
 ## 9. 自检包含什么
 
 跑 `python cobalt.py test`，82 项。
+
+省事版：`python cobalt.py verify` —— 一次跑完自检 + 规范检查 + Node 交叉验证
++ 浏览器审计（4 个页面）。缺工具会跳过并写出来，不算静默通过。
 改一个组件时只想看相关的几条：`python cobalt.py test --only 文档`
 （`--only` 只过滤输出、不跳过执行，所以项数会变但耗时不变）。
-卡在哪一段：`python cobalt.py test --timing`。：
+卡在哪一段：`python cobalt.py test --timing`。
 
 - token 完整性、亮暗对称、间距 4 倍数、圆角上限
 - 产物与源同步（`tokens.css` ↔ `tokens.json`）

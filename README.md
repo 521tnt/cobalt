@@ -22,6 +22,17 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 > 两个文件，一行类名。**不写任何样式** —— 颜色、圆角、阴影、悬停、焦点、禁用态
 > 都已经在 `components.css` 里了。
 
+**30 秒看懂**
+
+| | |
+|---|---|
+| 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
+| 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
+| 有什么 | 213 个类（152 基础 + 61 变体）· 441 条规则 · gzip 12.9 KB |
+| 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
+| 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
+| 怎么验 | `python cobalt.py verify` —— 82 + 17 + 31 + 149 项，全在 CI |
+
 ## 为什么是组件库
 
 目标不是"有规范"，是**做出来的东西真的统一**。

@@ -1856,6 +1856,9 @@ def cmd_verify(args) -> int:
         steps.append((label, r.returncode == 0))
 
     run("源码自检", [py, "cobalt.py", "test"])
+    # 和 CI 跑同一组文件 —— 少了这一步，verify 说「全过」但 CI 还会挂 lint。
+    run("规范检查", [py, "cobalt.py", "lint", "components.css", "examples/",
+                     "preview.html", "index.html", "verify.html"])
     if _sh.which("node"):
         run("Node 交叉验证", ["node", "test.mjs"])
         run("浏览器审计", ["node", "browser_audit.mjs"])
@@ -3429,9 +3432,14 @@ def cmd_test(argv=None) -> int:
             for _mm53 in re.finditer(r"(\d+)\s*个类", _rd53):
                 if int(_mm53.group(1)) != _total53:
                     _stale53.append(_mm53.group(0))
+            # 「N 条规则」也一样 —— README 里不只一处写规则数
+            for _mm53 in re.finditer(r"(\d+)\s*条规则", _rd53):
+                if int(_mm53.group(1)) != _rules53:
+                    _stale53.append(_mm53.group(0))
             if _stale53:
-                no(f"README 里还有 {len(_stale53)} 处类数过时",
-                   "、".join(_stale53[:4]) + f" —— 实际 {_total53} 个")
+                no(f"README 里还有 {len(_stale53)} 处规模数字过时",
+                   "、".join(_stale53[:4]) +
+                   f" —— 实际 {_total53} 个类 / {_rules53} 条规则")
             else:
                 ok(f"README 规模数字一致：{_lines53} 行 / {_rules53} 规则 / "
                    f"{_total53} 类（{_base53} + {_var53}），全文类数无过时")
