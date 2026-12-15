@@ -42,7 +42,7 @@ Cobalt 是**一个组件库**，被多个项目通过 git submodule 或直接复
 python cobalt.py test
 ```
 
-87 项检查，任何一项红都不许提交。CI 会再跑一遍。
+88 项检查，任何一项红都不许提交。CI 会再跑一遍。
 
 ---
 
@@ -201,7 +201,7 @@ examples/          用法示例（零手写样式的完整页面）
 
 ## 9. 自检包含什么
 
-跑 `python cobalt.py test`，87 项。
+跑 `python cobalt.py test`，88 项。
 
 省事版：`python cobalt.py verify` —— 一次跑完自检 + 规范检查 + Node 交叉验证
 + 浏览器审计（4 个页面）。缺工具会跳过并写出来，不算静默通过。

@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.76.0 | 2026-12-15 | 起手页还在自己写 .page / .head / .row |
 | 2.75.0 | 2026-12-15 | 组件库的性能现状 |
 | 2.74.0 | 2026-12-15 | README 说自检「约 5 秒、70% 是子进程」 |
 | 2.73.0 | 2026-12-15 | 检查 59 看得到 python/node，看不到 shell |
@@ -96,6 +97,66 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.76.0] — 2026-12-15
+
+### 起手页还在自己写 .page / .head / .row
+
+第 67 轮清掉了三个示例页里手写的 `.page` / `.stack` / `.row`。
+**`STARTER_HTML` 里还留着一份** —— 那是用户 `cobalt.py init` 之后照抄的模板。
+
+```html
+<style>
+  .page { padding: …; max-width: …; margin: 0 auto; display: flex; … }
+  .head { display: flex; align-items: center; gap: …; }
+  .row  { display: flex; gap: …; flex-wrap: wrap; }
+</style>
+<body>
+<div class="page">
+  <div class="head">
+```
+
+改成库里的布局原语：
+
+```html
+<style>
+  /* 页面容器/页头/横排用库里的布局原语（cb-page / cb-page-head / cb-row），
+     连这几个 flex 都不用自己写。 */
+</style>
+<body>
+<main class="cb-page">
+  <header class="cb-page-head">
+```
+
+**起手页是用户照抄的模板 —— 它手写，用户也会手写。**
+
+### 验证生成出来的页面
+
+```
+init → index.html
+  h1: 1   手写类: []
+  lint index.html: 0 error 0 warning
+  浏览器审计: 渲染 7/7 + 行为 1/1
+```
+
+（`cobalt.py lint <目录>` 会顺带 lint `cobalt.css` 这个构建产物 ——
+152 个 error 全来自 bundle 里的字面值，本来就不该 lint。`index.html` 本身 0 error。）
+
+### 新增检查 34b
+
+```
+✓ 起手页用的是 cb-page / cb-page-head / cb-row，没有自写布局类
+```
+
+验证：把 `cb-page` 改回 `.page` 并加一条 `.page {` 规则 →
+
+```
+✗ 起手页在 <style> 里自己定义了 1 个布局类
+```
+
+### 检查项数 87 → 88（五处）
 
 ---
 

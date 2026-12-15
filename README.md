@@ -342,7 +342,7 @@ python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py init <目录> # 把设计系统装进一个项目
 python cobalt.py verify     # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
-python cobalt.py test       # 自检（87 项）
+python cobalt.py test       # 自检（88 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -484,7 +484,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 87 项
+python cobalt.py test      # 88 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
@@ -494,7 +494,7 @@ node test.mjs              # 17 项（独立实现，用于交叉验证）
 python cobalt.py verify
 ```
 
-87 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
+88 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
 大头是起子进程（doctor / 两个 linter / node 语法检查）和逐文件扫描
 （UTF-8 / 换行 / 目录树），纯逻辑检查本身不到 2 秒。
 想知道具体哪段慢：

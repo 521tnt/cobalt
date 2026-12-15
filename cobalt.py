@@ -1162,26 +1162,24 @@ STARTER_HTML = """<!doctype html>
 <link rel="stylesheet" href="cobalt.css">
 <style>
   /* 这里只写「排版」：栅格、间距、页面容器。
-     按钮/卡片/表格/输入框的外观全部来自 cobalt.css，不要在这里重写。 */
-  .page { padding: var(--density-page-padding); max-width: var(--content-max);
-          margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6); }
-  .head { display: flex; align-items: center; gap: var(--space-3); }
-  .row  { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+     按钮/卡片/表格/输入框的外观全部来自 cobalt.css，不要在这里重写。
+     页面容器/页头/横排用库里的布局原语（cb-page / cb-page-head / cb-row），
+     连这几个 flex 都不用自己写。 */
 </style>
 </head>
 <body>
-<div class="page">
+<main class="cb-page">
 
-  <div class="head">
+  <header class="cb-page-head">
     <h1 class="cb-page-title">我的项目</h1>
     <span class="cb-spacer"></span>
     <button class="cb-btn" id="themeBtn">切换主题</button>
-  </div>
+  </header>
 
   <div class="cb-card">
     <h3>示例卡片</h3>
     <p>这一页只用了一个 CSS 文件。改样式请改 cobalt-local/tokens.json。</p>
-    <div class="row" style="margin-top: var(--space-4)">
+    <div class="cb-row" style="margin-top: var(--space-4)">
       <button class="cb-btn cb-btn--accent" id="openDlg">打开对话框</button>
       <button class="cb-btn" id="toastBtn">弹一条提示</button>
       <span class="cb-status cb-status--ok">运行中</span>
@@ -1218,7 +1216,7 @@ STARTER_HTML = """<!doctype html>
     </div>
   </div>
 
-</div>
+</main>
 
 <script>
 // 主题切换
@@ -2511,6 +2509,32 @@ def cmd_test(argv=None) -> int:
                 no(f"preview 内联 CSS 重新定义了 {len(leaked)} 个组件类",
                    ", ".join(leaked[:6]) + "  —— 组件样式只能写在 components.css"
                    "（确有必要的演示微调要标 demo-override）")
+
+    _section("34b. 起手页必须用库里的布局原语，不许自己写 .page / .head / .row");
+    # 第 67 轮清掉了三个示例页里手写的 .page/.stack/.row；起手页还留着一份。
+    # 起手页是用户照抄的模板 —— 它手写，用户也会手写。
+    _s34b = re.search(r'STARTER_HTML = """(.*?)"""',
+                      (ROOT / "cobalt.py").read_text(encoding="utf-8"), re.S)
+    if not _s34b:
+        no("找不到 STARTER_HTML 模板")
+    else:
+        _st34b = _s34b.group(1)
+        _style34b = re.search(r"<style>(.*?)</style>", _st34b, re.S)
+        _css34b = _style34b.group(1) if _style34b else ""
+        _hand34b = []
+        for _c34b in ("page", "head", "row", "stack", "grid", "toolbar"):
+            if re.search(r"\." + _c34b + r"\s*\{", _css34b):
+                _hand34b.append("." + _c34b)
+        _pre34b = [c for c in ("cb-page", "cb-page-head", "cb-row")
+                   if c not in _st34b]
+        if _hand34b:
+            no(f"起手页在 <style> 里自己定义了 {len(_hand34b)} 个布局类",
+               "、".join(_hand34b) + " —— 用 cb-page / cb-page-head / cb-row")
+        elif _pre34b:
+            no("起手页没用库里的布局原语",
+               "缺 " + "、".join(_pre34b) + " —— 用户会照抄它的风格")
+        else:
+            ok("起手页用的是 cb-page / cb-page-head / cb-row，没有自写布局类")
 
     _section("34. cobalt.py init 的起手页只能引用真实存在的类")
     # 起手页是用户第一次接触这个库时看到的东西。它引用了不存在的类，
