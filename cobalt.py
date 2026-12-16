@@ -3800,6 +3800,27 @@ def cmd_test(argv=None) -> int:
                 ok(f"README 规模数字一致：{_lines53} 行 / {_rules53} 规则 / "
                    f"{_total53} 类（{_base53} + {_var53}），全文类数无过时")
 
+    # index.html 的「组件库规模」卡片也写死了三个数字 ——
+    # 曾经停在 192 个类 / 354 条规则 / 51 KB，实际 213 / 441 / 67。
+    # 检查 53 原来只覆盖 README。
+    _ix53 = (ROOT / "index.html").read_text(encoding="utf-8")
+    _ixbad53 = []
+    for _mm53 in re.finditer(r'cb-val">(\d+)<span class="cb-unit">个类', _ix53):
+        if int(_mm53.group(1)) != _total53:
+            _ixbad53.append(f"{_mm53.group(1)} 个类")
+    for _mm53 in re.finditer(r"(\d+)\s*条规则", _ix53):
+        if int(_mm53.group(1)) != _rules53:
+            _ixbad53.append(f"{_mm53.group(1)} 条规则")
+    _kb53 = round(len(_raw53.encode("utf-8")) / 1024)
+    for _mm53 in re.finditer(r"条规则\s*/\s*(\d+)\s*KB", _ix53):
+        if int(_mm53.group(1)) != _kb53:
+            _ixbad53.append(f"{_mm53.group(1)} KB")
+    if _ixbad53:
+        no("index.html 的规模数字和实际不符", "、".join(_ixbad53[:4]) +
+           f" —— 实际 {_total53} 类 / {_rules53} 规则 / {_kb53} KB")
+    else:
+        ok(f"index.html 的规模数字一致（{_total53} 类 / {_rules53} 规则 / {_kb53} KB）")
+
     _section("52. CHANGELOG 的索引必须和版本小节一致");
     # 59 个版本、130 KB，没有索引根本找不着。索引一旦和正文漂移，
     # 比没有索引更糟 —— 人会按索引去找，然后发现那节不存在。
