@@ -3243,6 +3243,32 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("69. 文档里写的脚本选项必须真的存在");
+    # ONBOARDING 让用户跑 `smoke.py … --verbose`，而 smoke.py 当时只有 --root ——
+    # 未知选项被静默忽略，用户照着敲会得到和没加一样的结果。
+    _src69 = {x.name: x.read_text(encoding="utf-8") for x in ROOT.glob("*.py")}
+    _docs69 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs69 += list((ROOT / "examples").glob("*.md"))
+    _bad69 = []
+    for _d69 in _docs69:
+        for _i69, _ln69 in enumerate(_d69.read_text(encoding="utf-8").splitlines(), 1):
+            _m69 = re.search(r"python\s+(?:[\w./]+/)?(\w+\.py)(.*)$", _ln69)
+            if not _m69:
+                continue
+            _scr69, _rest69 = _m69.group(1), _m69.group(2)
+            _code69 = _src69.get(_scr69)
+            if _code69 is None:
+                continue
+            for _o69 in re.findall(r"--[a-z][a-z-]+", _rest69):
+                if _o69 not in _code69:
+                    _bad69.append(f"{_d69.name}:{_i69} {_scr69} {_o69}")
+
+    if _bad69:
+        no(f"{len(_bad69)} 处文档写了脚本不支持的选项",
+           "、".join(_bad69[:5]) + " —— 会被静默忽略")
+    else:
+        ok("文档里写的脚本选项都真实存在")
+
     _section("68. --help 必须列出代码真正解析的每一个选项");
     # --accent（build）和 --port（render）被解析，但 --help 里没有 ——
     # 不读源码就不知道有这两个开关。
