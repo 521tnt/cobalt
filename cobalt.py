@@ -3295,6 +3295,43 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("66. README 的 CI 代码块必须列出 workflow 的每条命令");
+    # README 里「## CI」下面那个代码块是给人看的 CI 摘要。
+    # 它曾经漏掉 --reduced-motion、lint 目标也是旧的（少了三个 html）——
+    # 谁照着它复现 CI 就复现不全。跟 validate.yml 的 python/node 命令逐条对。
+    _rd66 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _i66 = _rd66.find("## CI")
+    _blk66 = ""
+    if _i66 != -1:
+        _s66 = _rd66.find("```", _i66)
+        if _s66 != -1:
+            _e66 = _rd66.find("```", _s66 + 3)
+            if _e66 != -1:
+                _blk66 = _rd66[_s66 + 3:_e66]
+
+    _wf66 = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+    _cmds66 = []
+    for _l66 in _wf66.splitlines():
+        _c66 = re.sub(r"^run:\s*", "", _l66.strip())
+        if not _c66.startswith(("python ", "node ")):
+            continue
+        if "--version" in _c66 or _c66.startswith("python -c "):
+            continue
+        _c66 = _c66.split("||")[0].split("#")[0].strip()
+        _cmds66.append(_c66)
+
+    _miss66 = [c for c in _cmds66 if c not in _blk66]
+    # 去重（workflow 里同一条命令可能出现不止一次）
+    _miss66 = list(dict.fromkeys(_miss66))
+
+    if not _blk66:
+        no("README 里找不到「## CI」代码块")
+    elif _miss66:
+        no(f"README 的 CI 块漏了 {len(_miss66)} 条 workflow 命令",
+           " | ".join(_miss66[:3]) + " —— 照它复现 CI 会不全")
+    else:
+        ok(f"README 的 CI 块列出了 workflow 的 {len(_cmds66)} 条命令")
+
     _section("65. 文档里引用的「§X.Y」小节必须存在");
     # 和检查 64 同一类：文档互相引用小节（"见 SPEC.md §3.4"）——
     # 章节编号改过之后，这些引用会静默地指到别处。

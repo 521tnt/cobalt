@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.80.0 | 2026-12-16 | README 的 CI 摘要和真的 CI 不是一回事 |
 | 2.79.0 | 2026-12-16 | 「见 SPEC.md §3.4」—— 那个小节还在吗 |
 | 2.78.0 | 2026-12-16 | 文档里说「由检查 46 强制」—— 谁去查 46 还在不在？ |
 | 2.77.0 | 2026-12-16 | 三个示例页的间距，量出来不一样 |
@@ -100,6 +101,39 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.80.0] — 2026-12-16
+
+### README 的 CI 摘要和真的 CI 不是一回事
+
+README 里「## CI」下面那个代码块是给人看的 CI 摘要。拿 validate.yml 逐条对：
+
+```
+缺：node browser_audit.mjs --reduced-motion   （CI 一直在跑，README 没写）
+错：python cobalt.py lint components.css examples/
+    → 实际是 … examples/ preview.html index.html verify.html
+错：行为 148 → 应该是 149（148 是 reduced-motion 那一遍的数）
+```
+
+**谁照着它复现 CI 就复现不全。**
+
+已修：加 reduced-motion 行、lint 目标补全、行为数改 149（reduced 那行写 148）。
+
+### 新增检查 66
+
+```
+✓ README 的 CI 块列出了 workflow 的 8 条命令
+```
+
+读 README 的 `## CI` 代码块，把 validate.yml 里每条 python/node 命令
+（去掉 --version 和 python -c）拿来查 —— 必须出现在块里。
+
+验证：删掉 README 里 --reduced-motion 那行 →
+`✗ 1 条 …：node browser_audit.mjs --reduced-motion —— 照它复现 CI 会不全`
+
+### 检查项数 90 → 91（五处）
 
 ---
 
