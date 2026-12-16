@@ -3295,6 +3295,31 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("64. 文档里引用的「检查 N」必须真的存在");
+    # 检查编号是稳定 ID，文档（SPEC / README / CONTRIBUTING）会引用它们，
+    # 比如「由检查 46 强制」。写错了（或那个检查被删了）读者就去不了。
+    _sec64 = set(re.findall(r'_section\("(\d+[a-z]?)\.',
+                            (ROOT / "cobalt.py").read_text(encoding="utf-8")))
+    _bad64 = []
+    _docs64 = [ROOT / n for n in ("README.md", "CONTRIBUTING.md", "ONBOARDING.md",
+                                   "SPEC.md", "COMPONENTS.md", "PATTERNS.md",
+                                   "AI-CONTRACT.md")]
+    _docs64 += sorted((ROOT / "examples").glob("*.md"))
+    for _p64 in _docs64:
+        if not _p64.exists():
+            continue
+        _t64 = _p64.read_text(encoding="utf-8")
+        for _m64 in re.finditer(r"检查\s*(\d+[a-z]?)", _t64):
+            if _m64.group(1) not in _sec64:
+                _ln64 = _t64[:_m64.start()].count("\n") + 1
+                _bad64.append(f"{_p64.name}:{_ln64} 检查 {_m64.group(1)}")
+
+    if _bad64:
+        no(f"{len(_bad64)} 处引用了不存在的检查",
+           "、".join(_bad64[:5]) + " —— 读者会找不到那条检查")
+    else:
+        ok("文档里引用的检查编号都存在")
+
     _section("63. 组件库的性能守则（不许退化）");
     # 这些写法会拖慢样式计算 / 重排，库里目前一条都没有 —— 加检查防止以后退化。
     _pc63 = re.sub(r"/\*.*?\*/", "", (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
