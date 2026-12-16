@@ -1896,10 +1896,16 @@ def cmd_verify(args) -> int:
             steps.append((label, None))
             return
         out = (r.stdout or "").strip()
-        if out:
-            for ln in out.splitlines()[-6:]:
+        lines = [ln for ln in out.splitlines() if ln.strip()]
+        if r.returncode == 0:
+            # 成功只留最后一行摘要（「✓ 全部通过 (93 项)」这种）——
+            # 之前每步都打 6 行尾巴，30+ 行输出把结论淹了。
+            if lines:
+                print("  " + lines[-1].strip())
+        else:
+            # 失败时才展开细节：最多 8 行尾巴 + 明确说失败
+            for ln in lines[-8:]:
                 print("  " + ln)
-        if r.returncode != 0:
             print("  ✗ 失败")
         steps.append((label, r.returncode == 0))
 
