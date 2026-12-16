@@ -3295,6 +3295,43 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("65. 文档里引用的「§X.Y」小节必须存在");
+    # 和检查 64 同一类：文档互相引用小节（"见 SPEC.md §3.4"）——
+    # 章节编号改过之后，这些引用会静默地指到别处。
+    # 目标文件按同一行里最近的 `XXX.md` 判断；没写文件名就是自引用。
+    _cn65 = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5",
+             "六": "6", "七": "7", "八": "8", "九": "9"}
+
+    def _nums65(_path):
+        _tx = _path.read_text(encoding="utf-8")
+        _s = set(re.findall(r"(?m)^#{1,3} *(\d+(?:\.\d+)?)", _tx))
+        for _m in re.finditer(r"(?m)^## *([一二三四五六七八九十]+)、", _tx):
+            _s.add("".join(_cn65.get(_ch, _ch) for _ch in _m.group(1)))
+        return _s
+
+    _bad65 = []
+    _docs65 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs65 += list((ROOT / "examples").glob("*.md"))
+    for _p65 in _docs65:
+        _t65 = _p65.read_text(encoding="utf-8")
+        for _i65, _ln65 in enumerate(_t65.splitlines(), 1):
+            for _m65 in re.finditer(r"§\s*([\d.]+)", _ln65):
+                _num65 = _m65.group(1).rstrip(".")
+                _ctx65 = _ln65[max(0, _m65.start() - 30):_m65.start()]
+                _dm65 = re.findall(r"([A-Za-z-]+\.md)", _ctx65)
+                _tgt65 = ROOT / _dm65[-1] if _dm65 else _p65
+                if not _tgt65.exists():
+                    continue
+                _have65 = _nums65(_tgt65)
+                if _num65 in _have65 or any(h.startswith(_num65 + ".") for h in _have65):
+                    continue
+                _bad65.append(f"{_p65.name}:{_i65} §{_num65} → {_tgt65.name}")
+
+    if _bad65:
+        no(f"{len(_bad65)} 处 § 引用指向不存在的小节", "、".join(_bad65[:5]))
+    else:
+        ok("文档里引用的 § 小节都存在")
+
     _section("64. 文档里引用的「检查 N」必须真的存在");
     # 检查编号是稳定 ID，文档（SPEC / README / CONTRIBUTING）会引用它们，
     # 比如「由检查 46 强制」。写错了（或那个检查被删了）读者就去不了。
