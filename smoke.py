@@ -3,7 +3,9 @@
 lint 检查的是代码合规性，不检查运行时。这个脚本补上后者。
 
 用法：
-    python smoke.py <html文件或目录...> [--root <web根目录>]
+    python smoke.py <html文件或目录...> [--root <web根目录>] [--verbose]
+
+--verbose 会额外打印每个文件「检查了什么」（样式表引用等）。
 
 --root 用于解析绝对路径引用（href="/xxx"）。
 Web 根目录只有你知道，所以必须显式给出，或用 --root . 表示当前目录。
@@ -36,7 +38,7 @@ def find_html(targets):
     return out
 
 
-def check(path: Path, web_root: Path | None) -> list:
+def check(path: Path, web_root: Path | None, notes: list | None = None) -> list:
     """返回问题列表。每个问题是 (级别, 说明)。
 
     web_root 用于解析 href="/xxx" 这类绝对路径。
@@ -45,6 +47,11 @@ def check(path: Path, web_root: Path | None) -> list:
     """
     issues = []
     text = path.read_text(encoding="utf-8", errors="replace")
+
+    def note(msg: str) -> None:
+        """--verbose 时才显示：这条检查看了什么。"""
+        if notes is not None:
+            notes.append(msg)
 
     # ---- 1. stylesheet 链接是否可达 ----
     links = re.findall(r'<link[^>]+rel=["\']stylesheet["\'][^>]*>', text)
@@ -84,6 +91,8 @@ def check(path: Path, web_root: Path | None) -> list:
                     "error",
                     f'样式表无法解析：href="{href}" → {target}（会 404，页面将完全无样式）'
                 ))
+
+    note(f"样式表引用 {len(hrefs)} 个：{', '.join(hrefs) if hrefs else '（无）'}")
 
     # ---- 2. 用了 Cobalt token 却没引 tokens.css ----
     uses_cobalt = bool(re.search(r"var\(--(accent|text-fill|control-fill|space|corner|density)", text))
@@ -154,6 +163,9 @@ def check(path: Path, web_root: Path | None) -> list:
 def main():
     argv = sys.argv[1:]
     web_root = None
+    verbose = "--verbose" in argv
+    if verbose:
+        argv = [a for a in argv if a != "--verbose"]
     if "--root" in argv:
         i = argv.index("--root")
         if i + 1 >= len(argv):
@@ -174,7 +186,8 @@ def main():
 
     total_err = total_warn = total_info = 0
     for f in files:
-        issues = check(f, web_root)
+        notes = [] if verbose else None
+        issues = check(f, web_root, notes)
         try:
             rel = f.relative_to(ROOT)
         except ValueError:
@@ -188,6 +201,8 @@ def main():
 
         if not issues:
             print(f"  \033[32m✓\033[0m {rel}")
+            for n in (notes or []):
+                print(f"      \033[2m· {n}\033[0m")
             continue
 
         print(f"\n{rel}")
