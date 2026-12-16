@@ -3243,6 +3243,31 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("70. README 的 bash 块里不能有重复命令");
+    # `python cobalt.py doctor` 在「工具命令」块里写了两遍（一次在开头一次在结尾）——
+    # 删一个就好，但没人会去看。
+    _rd70 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _dup70 = []
+    for _m70 in re.finditer(r"```bash\n(.*?)```", _rd70, re.S):
+        # 含「…」的块是「步骤序列」而不是「命令清单」：
+        # 「python cobalt.py test  # 改之前确认基线 / …改动… / python cobalt.py test  # 必须全绿」
+        # 同一个命令跑两次是流程的一部分，不算重复。
+        if "…" in _m70.group(1) or "..." in _m70.group(1):
+            continue
+        _seen70 = {}
+        for _ln70 in _m70.group(1).splitlines():
+            _c70 = _ln70.split("#")[0].strip()
+            if not _c70:
+                continue
+            if _c70 in _seen70:
+                _dup70.append(_c70[:60])
+            _seen70[_c70] = True
+
+    if _dup70:
+        no(f"{len(_dup70)} 条命令在 README 的同一个 bash 块里重复", "、".join(_dup70[:4]))
+    else:
+        ok("README 的 bash 块里没有重复命令")
+
     _section("69. 文档里写的脚本选项必须真的存在");
     # ONBOARDING 让用户跑 `smoke.py … --verbose`，而 smoke.py 当时只有 --root ——
     # 未知选项被静默忽略，用户照着敲会得到和没加一样的结果。
