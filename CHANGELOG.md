@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.84.0 | 2026-12-16 | 5 个函数没人调用 |
 | 2.83.0 | 2026-12-16 | verify 的输出：35 行里 30 行是尾巴 |
 | 2.82.0 | 2026-12-16 | index.html 的「组件库规模」卡片停在 192 个类 |
 | 2.81.0 | 2026-12-16 | 两处「多大」说错了 |
@@ -104,6 +105,43 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.84.0] — 2026-12-16
+
+### 5 个函数没人调用
+
+用 ast 扫了所有 .py 的顶层函数，函数名在整个文件里只出现一次（就是定义）的：
+
+```
+cobalt.py:262  def kebab_safe
+cobalt.py:306  def theme_block
+cobalt.py:316  def density_block
+cobalt.py:898  def parse_css_rules
+adapt.py:37    def css_var
+```
+
+（`local_overlay.load_tokens_with_local` 也命中了，但它是被 import 的 ——
+扫单个文件看不出来，得看跨文件。）
+
+这些是 `adapt.py` 还住在 `cobalt.py` 里时的遗留：`adapt.py` 自己有
+`theme_block` / `density_block`（不同签名），`kebab_safe` 的 docstring 写着
+「仅供诊断用」，`parse_css_rules` 是「比较两个文件实质内容」的旧工具 ——
+现在没有任何地方用它。
+
+删了：**65 行**（cobalt.py 60，adapt.py 5）。`cobalt.py test` 93 项仍全过。
+
+### 怎么找的
+
+```python
+for node in ast.parse(src).body:
+    if isinstance(node, ast.FunctionDef) and src.count(node.name) <= 1:
+        print(node.name)
+```
+
+「定义处之外一次都没出现」≈ 没人调用 —— 粗糙但对本仓库够用
+（没有 getattr / eval 动态调用，已确认）。
 
 ---
 

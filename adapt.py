@@ -34,11 +34,6 @@ core = json.loads((ROOT / "core.json").read_text(encoding="utf-8-sig"))
 NAMES = json.loads((ROOT / "names.json").read_text(encoding="utf-8-sig"))
 
 
-def css_var(name: str) -> str:
-    """core.json 里的键名 → CSS 变量名。core 已经是 kebab-case，直接加前缀。"""
-    return f"--{name}"
-
-
 def size_var(k: str) -> str:
     """size 的键名也走 names.json，避免 navigationPaneWidth 之类被改坏。"""
     return "--" + NAMES["size"].get(k, re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", k).lower())

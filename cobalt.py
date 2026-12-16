@@ -259,12 +259,6 @@ def css_name(k: str) -> str:
     )
 
 
-def kebab_safe(k: str) -> str:
-    """仅供诊断用：kebab 结果不参与产物生成。"""
-    return kebab(k)
-
-
-
 DENSITY_NAME = {
     "controlHeightSm": "--control-height-sm",
     "controlHeight": "--control-height",
@@ -301,25 +295,6 @@ def load_tokens() -> dict:
         return merged
     except ImportError:
         return json.loads(TOKENS_JSON.read_text(encoding="utf-8-sig"))
-
-
-def theme_block(t: dict, mode: str, indent: str = "  ") -> str:
-    """亮色/暗色主题块。强调色直接用 tokens.json 的权威值，不派生。"""
-    lines = []
-    for k, v in t[mode].items():
-        if k.startswith("$"):
-            continue
-        lines.append(f"{indent}{css_name(k)}: {v};")
-    return "\n".join(lines)
-
-
-def density_block(t: dict, name: str) -> str:
-    out = []
-    for k, v in t["density"][name].items():
-        if k.startswith("$"):
-            continue
-        out.append(f"  {DENSITY_NAME.get(k, '--' + kebab(k))}: {v};")
-    return "\n".join(out)
 
 
 def gen_tailwind(t: dict) -> str:
@@ -893,41 +868,6 @@ def get_component_classes(root: Path):
             css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
             _COMPONENT_CLASSES = set(re.findall(r"\.(cb-[\w-]+)", css))
     return _COMPONENT_CLASSES
-
-
-def parse_css_rules(css: str) -> dict:
-    """把 CSS 解析成 {selector: {property: value}}。
-
-    只用于比较两个文件的「实质内容」，忽略顺序和空白。
-    """
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    out = {}
-    i, n = 0, len(css)
-    while i < n:
-        brace = css.find("{", i)
-        if brace == -1:
-            break
-        sel = css[i:brace].strip()
-        depth, j = 1, brace + 1
-        while j < n and depth:
-            if css[j] == "{":
-                depth += 1
-            elif css[j] == "}":
-                depth -= 1
-            j += 1
-        body = css[brace + 1:j - 1]
-        if sel and not sel.startswith("@"):
-            decls = {}
-            for d in body.split(";"):
-                if ":" not in d:
-                    continue
-                k, v = d.split(":", 1)
-                k, v = k.strip().lower(), v.strip()
-                if k:
-                    decls[k] = re.sub(r"\s+", " ", v)
-            out.setdefault(sel, {}).update(decls)
-        i = j
-    return out
 
 
 _RULES_CACHE = None
