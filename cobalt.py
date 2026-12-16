@@ -4584,6 +4584,11 @@ def cmd_test(argv=None) -> int:
         for _m in re.finditer(r"(\d+)\s*项检查", _dt):
             _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
                                 int(_m.group(1)), _m.group(0)[:40]))
+        # 「verify —— N + 17 + 31 + 149 项」这种写法以前抓不到：
+        # README 那里写 82 一直没人发现（当时实际是 88）。
+        for _m in re.finditer(r"(?m)^.*cobalt\.py verify.*?(\d+)\s*\+", _dt):
+            _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
+                                int(_m.group(1)), _m.group(0).strip()[:60]))
     # --only 模式下列表是残缺的，这个数字没有意义，不能拿去和文档比
     if not _only:
         _doc_bad = [(f, ln, n, s) for f, ln, n, s in _doc_claims if n != passed]

@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.77.0 | 2026-12-16 | 三个示例页的间距，量出来不一样 |
 | 2.76.0 | 2026-12-15 | 起手页还在自己写 .page / .head / .row |
 | 2.75.0 | 2026-12-15 | 组件库的性能现状 |
 | 2.74.0 | 2026-12-15 | README 说自检「约 5 秒、70% 是子进程」 |
@@ -97,6 +98,70 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.77.0] — 2026-12-16
+
+### 三个示例页的间距，量出来不一样
+
+用 getComputedStyle 量了三页的同一批元素：
+
+```
+              dashboard  settings  monitor
+h1            28px/600   28px/600  28px/600    ✓
+desc          14px       14px      14px        ✓
+headGap       16px       16px      16px        ✓
+cardPad       12px       12px      12px        ✓
+mainPad       24px       24px      24px        ✓
+mainGap       20px  ←    24px      24px        ✗
+```
+
+**dashboard 的 `.content` 用的是 `--space-5`（20px），另外两页 `cb-page` 是
+`--space-6`（24px）。** 肉眼几乎看不出来，只有量才有。
+
+改成 `--space-6`。修正后三页 mainPad 24 / mainGap 24 完全一致。
+
+### 把测量变成检查（audit_render.js 加 2 项）
+
+```
+页头容器 gap 与 --space-6 一致
+页头 h1 用 cb-page-title
+```
+
+只对 `.cb-page-head` 存在的页面跑（preview 没有 → 跳过）。
+
+```
+preview      31/31      （不变）
+dashboard    10→12/12
+settings     13→15/15
+monitor       9→11/11
+```
+
+验证：把 dashboard 的 gap 改回 --space-5 →
+
+```
+渲染：✗ 11/12
+· 页头容器 gap 与 --space-6 一致: 实际 20，期望 24±0.5
+```
+
+### 又发现一个没人管的数字
+
+README 第 34 行：
+
+> | 怎么验 | `python cobalt.py verify` —— **82** + 17 + 31 + 149 项，全在 CI |
+
+**82 早就该是 88 了。** 原因是「文档项数」检查的 regex 只认
+`cobalt.py test … N 项` 和 `N 项检查` 两种写法，这一行都不匹配。
+
+- 改成 88
+- regex 加了第三种：`cobalt.py verify … N +` —— 验证：改回 82 → 抓到了
+
+### 顺便清掉「两个页面」
+
+settings 加进来后一直是 3 个示例页，但 README 里还写着「完整可跑的两个页面」
+「两页都通过了」「默认会跑两个页面：preview.html 和 examples/monitor.html」。
+改成三个 / 四个（四个 = preview + dashboard + settings + monitor）。
 
 ---
 

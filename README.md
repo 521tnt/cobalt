@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 213 个类（152 基础 + 61 变体）· 441 条规则 · gzip 12.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 82 + 17 + 31 + 149 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 88 + 17 + 31 + 149 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -147,15 +147,15 @@ curl -O <raw地址>/components.css
 
 **没有一行样式。**
 
-完整可跑的两个页面：
+完整可跑的三个页面：
 
 | 文件 | 演示什么 | 规模 |
 |---|---|---|
-| [`examples/dashboard.html`](examples/dashboard.html) | **完整应用外壳**：导航窗格 + 命令栏 + 标签栏 + 指标卡 + 表格 + 侧栏 | 10 项渲染审计 |
-| [`examples/settings.html`](examples/settings.html) | 表单页：输入框五态 + 开关 + 单选 + 复选 + 数字框 + 标签输入 | 13 项渲染审计 |
-| [`examples/monitor.html`](examples/monitor.html) | 单列页面：指标卡 + 提示条 + 表格 | 9 项渲染审计 |
+| [`examples/dashboard.html`](examples/dashboard.html) | **完整应用外壳**：导航窗格 + 命令栏 + 标签栏 + 指标卡 + 表格 + 侧栏 | 12 项渲染审计 |
+| [`examples/settings.html`](examples/settings.html) | 表单页：输入框五态 + 开关 + 单选 + 复选 + 数字框 + 标签输入 | 15 项渲染审计 |
+| [`examples/monitor.html`](examples/monitor.html) | 单列页面：指标卡 + 提示条 + 表格 | 11 项渲染审计 |
 
-两页都通过了渲染审计和行为审计，`<style>` 里只有排版，没有一行组件外观。
+三页都通过了渲染审计和行为审计，`<style>` 里只有排版，没有一行组件外观。
 
 ---
 
@@ -563,8 +563,8 @@ WebSocket 和 fetch，`browser_audit.mjs` 内置一个极简静态服务器，
 **一行 npm 都不用装**，和库本身的零依赖哲学一致。
 CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算失败）。
 
-默认会跑**两个页面**：`preview.html`（组件全集）和 `examples/monitor.html`
-（拿这个库搭出来的普通页面）。两个都要绿 —— 只测组件预览是不够的，
+默认会跑**四个页面**：`preview.html`（组件全集）和 `examples/` 下的三个示例页
+（dashboard / settings / monitor —— 拿这个库搭出来的完整页面）。都要绿 —— 只测组件预览是不够的，
 真正会出问题的是「组件都对，拼起来不对」。
 
 也可以指向你自己的页面（跨域也行，审计是内联注入的）：

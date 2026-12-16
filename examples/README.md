@@ -9,14 +9,14 @@
 | [`monitor.html`](monitor.html) | 单列页面：指标卡、提示条、服务表格 |
 | [`task-brief.md`](task-brief.md) | 给 AI 的任务简报模板 |
 
-## 这两页的 `<style>` 里有什么
+## 这三个页面的 `<style>` 里有什么
 
 只有**排版** —— 外壳栅格、页面容器、元素间距。判断标准很简单：
 
 > 把 `<style>` 整段删掉，组件看起来应该还是对的，只是不再分栏、不再居中。
 
-两页都没有重写任何一个组件的颜色、圆角、阴影、字号。
-`cobalt.py lint` 会拦住"顺手改一下组件样式"的行为 —— 写这两页的时候我自己被拦过一次。
+三页都没有重写任何一个组件的颜色、圆角、阴影、字号。
+`cobalt.py lint` 会拦住"顺手改一下组件样式"的行为 —— 写这三页的时候我自己被拦过一次。
 
 ## 它们在 CI 里
 
@@ -24,9 +24,9 @@
 
 ```
 preview.html             组件全集        渲染 31 项 + 行为 149 项
-examples/dashboard.html  完整应用外壳    渲染 10 项 + 行为 1 项
-examples/settings.html   表单页          渲染 13 项 + 行为 0 项
-examples/monitor.html    单列页面        渲染 9 项  + 行为 1 项
+examples/dashboard.html  完整应用外壳    渲染 12 项 + 行为 1 项
+examples/settings.html   表单页          渲染 15 项 + 行为 0 项
+examples/monitor.html    单列页面        渲染 11 项 + 行为 1 项
 ```
 
 页面里没有的组件会被跳过，跳过多少会明确写出来。

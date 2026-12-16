@@ -273,6 +273,31 @@
     }
   }
 
+  // ---------- 页面骨架：页头所在的容器间距必须和库一致 ----------
+  // 第 78 轮实测发现：dashboard 的 .content 用 --space-5（20px），
+  // 另外两页的 cb-page 是 --space-6（24px）—— 肉眼几乎看不出来，
+  // 只有 getComputedStyle 才能测出来。
+  {
+    const headEl = document.querySelector('.cb-page-head');
+    if (!headEl) {
+      skip('页面骨架（没有 .cb-page-head）');
+    } else {
+      const parent = headEl.parentElement;
+      const gapPx = px(getComputedStyle(parent).gap);
+      const wantPx = px(getComputedStyle(document.documentElement)
+        .getPropertyValue('--space-6'));
+      checkNum('页头容器 gap 与 --space-6 一致', gapPx, wantPx, 0.5);
+
+      const headH1 = headEl.querySelector('h1');
+      if (headH1) {
+        checkTrue('页头 h1 用 cb-page-title', headH1.classList.contains('cb-page-title'));
+      } else {
+        n++;
+        fails.push('页头里没有 h1');
+      }
+    }
+  }
+
   const summary = fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
       + (skips.length ? `\n（跳过：${skips.join('、')}）` : '')

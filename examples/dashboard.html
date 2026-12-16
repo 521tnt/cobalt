@@ -29,7 +29,9 @@
   .content {
     flex: 1; overflow: auto;
     padding: var(--density-page-padding);
-    display: flex; flex-direction: column; gap: var(--space-5);
+    /* gap 必须和 cb-page 一致（--space-6）—— 之前用了 --space-5，
+       实测和另外两页的区块间距不一样。 */
+    display: flex; flex-direction: column; gap: var(--space-6);
   }
   .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); align-items: start; }
   /* 窄屏：内容区塌成一列。
