@@ -73,7 +73,7 @@ python <路径>/cobalt/smoke.py <页面> --root <web根>  # 资源/类名必须�
 
 ## 为什么只粘几行
 
-规范本体（`SPEC.md` / `COMPONENTS.md` / `PATTERNS.md`）加起来约 70KB。
+规范本体（`SPEC.md` / `COMPONENTS.md` / `PATTERNS.md`）加起来约 82KB。
 全塞进项目配置会：
 
 1. **挤占上下文**——每轮都加载，注意力被稀释，AI 开始自由发挥

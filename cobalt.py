@@ -3295,6 +3295,35 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("67. 文档里「约 NKB」的文件大小说法必须和实际相符");
+    # README 说 AI-CONTRACT「~8KB」实际 10.6KB；ai-snippet 说三个规范「约 70KB」
+    # 实际 82.3KB —— 都是一边加内容一边忘了改的说法。
+    # 规则：同一行里点了文件名（.md/.css/.json/.html）的「约 NKB」，
+    # 与文件实际大小比，±33% 以内算对。
+    _kb67 = []
+    _docs67 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs67 += list((ROOT / "examples").glob("*.md"))
+    _docs67 += list((ROOT / "integrations").glob("*.md"))
+    for _d67 in _docs67:
+        for _i67, _ln67 in enumerate(_d67.read_text(encoding="utf-8").splitlines(), 1):
+            _m67 = re.search(r"(?:约|~|大约|≈)\s*(\d+(?:\.\d+)?)\s*KB", _ln67)
+            if not _m67:
+                continue
+            _names67 = re.findall(r"([A-Za-z0-9_-]+\.(?:md|css|json|html))", _ln67)
+            _files67 = [ROOT / n for n in _names67 if (ROOT / n).exists()]
+            if not _files67:
+                continue          # 没点文件名（如「单文件版」）→ 不管
+            _actual67 = sum(f.stat().st_size for f in _files67) / 1024
+            _claim67 = float(_m67.group(1))
+            if not (0.67 <= _claim67 / _actual67 <= 1.33):
+                _kb67.append(
+                    f"{_d67.name}:{_i67} 写 {_claim67:g}KB 实际 {_actual67:.1f}KB")
+
+    if _kb67:
+        no(f"{len(_kb67)} 处文件大小说法和实际不符", "、".join(_kb67[:4]))
+    else:
+        ok("文档里点了文件名的「约 NKB」都与实际相符（±33%）")
+
     _section("66. README 的 CI 代码块必须列出 workflow 的每条命令");
     # README 里「## CI」下面那个代码块是给人看的 CI 摘要。
     # 它曾经漏掉 --reduced-motion、lint 目标也是旧的（少了三个 html）——
