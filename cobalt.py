@@ -10,6 +10,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
 
 用法：
     python cobalt.py build                    # 由 tokens.json 生成 tokens.css 与 dist/
+    python cobalt.py build --accent '#0078D4' # 换个种子强调色再生成
     python cobalt.py check                    # 校验 token 完整性 + 产物是否同步
     python cobalt.py lint <路径...>            # 检查代码是否符合规范
     python cobalt.py lint --strict src/       # warning 也算失败
@@ -21,6 +22,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py doctor                   # 体检：接入有没有配错
     python cobalt.py contrast                 # 只跑颜色对比度检查（亮色 + 暗色）
     python cobalt.py render                   # 浏览器审计的入口（含线上直链）
+    python cobalt.py render --port 9000       # 换个本地端口
     python cobalt.py init <目录>               # 把设计系统装进一个项目
     python cobalt.py init <目录> --update      # 只刷新 cobalt.css，不动你的配置
     python cobalt.py ref                      # 重新生成组件参考（REFERENCE.md / components.json）
@@ -3240,6 +3242,20 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("68. --help 必须列出代码真正解析的每一个选项");
+    # --accent（build）和 --port（render）被解析，但 --help 里没有 ——
+    # 不读源码就不知道有这两个开关。
+    _ct68 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
+    _opts68 = set(re.findall(r'"(--[a-z][a-z-]+)"\s+in\s+(?:args|_argv|cmd)', _ct68))
+    _opts68 |= set(re.findall(r'args\.index\("(--[a-z][a-z-]+)"\)', _ct68))
+    _help68 = _ct68.split('"""')[1]
+    _miss68 = sorted(o for o in _opts68 if o not in _help68)
+
+    if _miss68:
+        no(f"{len(_miss68)} 个选项没写进 --help", "、".join(_miss68))
+    else:
+        ok(f"--help 列出了全部 {len(_opts68)} 个选项（{' '.join(sorted(_opts68))}）")
 
     _section("67. 文档里「约 NKB」的文件大小说法必须和实际相符");
     # README 说 AI-CONTRACT「~8KB」实际 10.6KB；ai-snippet 说三个规范「约 70KB」

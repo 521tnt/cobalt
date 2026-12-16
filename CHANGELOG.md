@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.85.0 | 2026-12-16 | `--help` 没提两个开关 |
 | 2.84.0 | 2026-12-16 | 5 个函数没人调用 |
 | 2.83.0 | 2026-12-16 | verify 的输出：35 行里 30 行是尾巴 |
 | 2.82.0 | 2026-12-16 | index.html 的「组件库规模」卡片停在 192 个类 |
@@ -105,6 +106,59 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.85.0] — 2026-12-16
+
+### `--help` 没提两个开关
+
+`cobalt.py` 真正解析的选项有 5 个：
+
+```
+--accent   build 换种子强调色
+--json     lint 输出 JSON
+--port     render 换端口
+--strict   lint 把 warning 也算失败
+--update   api / init 更新
+```
+
+`--help` 里只写了 `--json` / `--strict` / `--update` ——
+**`--accent` 和 `--port` 不读源码就不知道有**。
+
+补上：
+
+```
+python cobalt.py build --accent '#0078D4' # 换个种子强调色再生成
+python cobalt.py render --port 9000       # 换个本地端口
+```
+
+### 新增检查 68
+
+```
+✓ --help 列出了全部 5 个选项（--accent --json --port --strict --update）
+```
+
+只认「代码真的会解析的」那种写法：`"--x" in args` 和 `args.index("--x")` ——
+不然 CSS 变量名（`--accent-fill-default` 之类）会被误抓。
+（第一次扫就抓出一堆 `--accent-fill-` 之类的，得收窄。）
+
+验证：删掉 help 里的 `--accent` 行 → `✗ --accent`
+
+### 顺带查了重复定义
+
+跨脚本同名函数：
+
+```
+check       api_snapshot.py / contrast.py / smoke.py    （各写各的，签名不同）
+hex_to_rgb  cobalt.py / extract_core.py                 （一个是 tuple 一个是 list）
+main        adapt.py / cobalt.py / gen_reference.py / smoke.py
+```
+
+`hex_to_rgb` 的重复是有意的（两个脚本各自独立可跑，零依赖）。
+没动。
+
+### 检查项数 93 → 94（五处）
 
 ---
 
