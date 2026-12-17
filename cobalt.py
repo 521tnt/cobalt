@@ -3777,7 +3777,7 @@ def cmd_test(argv=None) -> int:
             ok(f"目录树 {len(_listed54)} 个文件，无幽灵条目，"
                f"根目录文件与 {len(_dirs54)} 个文档子目录全覆盖")
 
-    _section("53. README 里写的规模数字必须和 CSS 实际一致");
+    _section("53. 规模数字（全文档 + index.html）必须和 CSS 实际一致");
     # README 里有一行「N 行 / M 个规则 / K 个类」——它长期停在 1869/410/202，
     # 而实际早就变了。这种数字没人会主动去数，只有检查能守住。
     _raw53 = (ROOT / "components.css").read_text(encoding="utf-8")
@@ -3808,9 +3808,16 @@ def cmd_test(argv=None) -> int:
             # 同一份 README 里还有别处提到类数（仓库结构树、文档说明）。
             # 两处数字曾经一个改了另一个没改 —— 全部一起验。
             _stale53 = []
-            for _mm53 in re.finditer(r"(\d+)\s*个类", _rd53):
-                if int(_mm53.group(1)) != _total53:
-                    _stale53.append(_mm53.group(0))
+            # 类数不只出现在 README —— AI-CONTRACT 也写「全库有 N 个类」，
+            # 那里停在 202 很久了。所有文档一起验。
+            _docs53 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+            _docs53 += list((ROOT / "examples").glob("*.md"))
+            _docs53 += list((ROOT / "integrations").glob("*.md"))
+            for _p53 in _docs53:
+                for _mm53 in re.finditer(r"(\d+)\s*个类",
+                                         _p53.read_text(encoding="utf-8")):
+                    if int(_mm53.group(1)) != _total53:
+                        _stale53.append(f"{_p53.name}: {_mm53.group(0)}")
             # 「N 条规则」也一样 —— README 里不只一处写规则数
             for _mm53 in re.finditer(r"(\d+)\s*条规则", _rd53):
                 if int(_mm53.group(1)) != _rules53:
@@ -3821,7 +3828,7 @@ def cmd_test(argv=None) -> int:
                    f" —— 实际 {_total53} 个类 / {_rules53} 条规则")
             else:
                 ok(f"README 规模数字一致：{_lines53} 行 / {_rules53} 规则 / "
-                   f"{_total53} 类（{_base53} + {_var53}），全文类数无过时")
+                   f"{_total53} 类（{_base53} + {_var53}），全文档类数无过时")
 
     # index.html 的「组件库规模」卡片也写死了三个数字 ——
     # 曾经停在 192 个类 / 354 条规则 / 51 KB，实际 213 / 441 / 67。
