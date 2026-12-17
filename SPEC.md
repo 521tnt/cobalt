@@ -17,11 +17,12 @@ cobalt/
 ├── preview.html     全部组件的可视化预览
 ├── verify.html      生成产物验证页（运行时读数）
 └── dist/            生成产物，禁止手改
-    ├── tokens.css              CSS 变量
-    ├── tokens.d.ts             TS 字面量类型
-    ├── tailwind.config.js      Tailwind 主题映射
-    ├── figma-variables.json    Figma Variables 导入格式
-    └── theme-*.json            各预设强调色的完整主题包
+    ├── cobalt.css            单文件版（tokens + components + 基础）
+    ├── tokens.d.ts            TS 字面量类型
+    ├── tailwind.config.js     Tailwind 主题映射
+    ├── figma-variables.json   Figma Variables 导入格式
+    ├── umg-tokens.json        UE5 UMG 数据表
+    └── theme-*.json           各预设强调色的完整主题包
 ```
 
 ---

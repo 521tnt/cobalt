@@ -361,10 +361,11 @@ cobalt/
 ├── preview.html         组件可视化预览
 ├── verify.html          生成产物验证
 └── dist/                生成产物，禁止手改
-    ├── tokens.css
+    ├── cobalt.css         单文件版（tokens + components）
     ├── tokens.d.ts
     ├── tailwind.config.js
     ├── figma-variables.json
+    ├── umg-tokens.json
     └── theme-*.json
 ```
 

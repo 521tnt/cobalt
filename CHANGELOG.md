@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.97.0 | 2026-12-17 | 子代理审计剩下的「错」，一次修五条 |
 | 2.96.0 | 2026-12-17 | `build --accent` 是一句空话 |
 | 2.95.1 | 2026-12-17 | 搬进 cobalt.py 之后，汇总任务找不到 cobalt.py |
 | 2.95.0 | 2026-12-17 | 把 CI 的判定逻辑从 YAML 里搬出来 |
@@ -119,6 +120,38 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.97.0] — 2026-12-17
+
+### 子代理审计剩下的「错」，一次修五条
+
+| # | 位置 | 问题 | 修法 |
+|---|---|---|---|
+| 3 | `RECIPES.md` | 「组件 CSS（一次写好，全局复用）」小节**只有一个标题和一句「集中在这里：」**，下面直接 `---`，全文件 0 个 CSS 块 | 改成「不用抄，直接引」+ 两行 `<link>` |
+| 4 | `SPEC.md:19`、`PATTERNS.md:363` | 目录树里 `dist/` 下面写着 `tokens.css` —— 它其实在**仓库根**，`dist/` 里没有 | 换成真实内容（`cobalt.css` / `umg-tokens.json`） |
+| 5 | `CONTRIBUTING.md:157` | `cp -r cobalt/local-template cobalt/cobalt-local` —— `local-template` 在**仓库根**，`cobalt/` 下没有 | `cp -r local-template cobalt-local` |
+| 6 | `integrations/stacks.md:97` | Streamlit 片段不是合法 Python（两个 `with` 并列，第一个没 body） | 改成 for 循环累积 |
+| 7 | `examples/README.md:3` | 「**两个**可以直接打开的页面」，下面列了三个 | 改成「三个」 |
+
+第 3 条尤其讽刺：`CONTRIBUTING.md` 说那 545 行重复 CSS「已删除」，删完之后
+**标题留了下来**，而检查 3 的断言是「RECIPES 里没有组件 CSS」—— 空小节照样通过。
+
+### 新增检查 74
+
+```
+✓ 文档里 4 个 python 代码块全部能编译
+```
+
+检查 36 查 `.js` 语法，检查 74 查 `.md` 里的 `python` 块 —— 照抄文档的代码不该报错。
+
+**第一版漏了那个 Streamlit 错误**：我把「含 `<`」当成占位符跳过，而坏块里有
+`<style>`。收紧成「只把 `<中文>` 当占位符」之后才抓到。
+
+验证：改回坏写法 → `✗ stacks.md:97 expected an indented block after 'with' statement`
+
+### 检查项数 99 → 100（五处）
 
 ---
 

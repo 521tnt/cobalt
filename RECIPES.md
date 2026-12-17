@@ -492,9 +492,18 @@ Cobalt.toast = function ({ variant = 'info', title, message, action, duration } 
 
 ---
 
-## 组件 CSS（一次写好，全局复用）
+## 组件 CSS（不用抄，直接引）
 
-上面各模板引用到的按钮、输入框、状态点等基础类，集中在这里：
+上面各模板引用到的按钮、输入框、状态点等基础类，**外观全部在 `components.css` 里** ——
+模板只负责结构和交互，不重复写组件样式。
+
+```
+<link rel="stylesheet" href="tokens.css">       <!-- 变量 -->
+<link rel="stylesheet" href="components.css">   <!-- 组件外观 -->
+```
+
+> 这一节以前放的是 545 行重复的组件 CSS。删掉的原因见 `CONTRIBUTING.md` 铁律二：
+> 两套定义必然漂移。
 
 ---
 

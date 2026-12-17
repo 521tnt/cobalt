@@ -97,9 +97,11 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 ```python
 import streamlit as st
 
-with open("cobalt/tokens.css") as f:
-with open("cobalt/components.css") as f:
-    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+css = ""
+for name in ("cobalt/tokens.css", "cobalt/components.css"):
+    with open(name, encoding="utf-8") as f:
+        css += f.read()
+st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 # 再用 st.markdown 输出带 cb-* 类的 HTML
 ```

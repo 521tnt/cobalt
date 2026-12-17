@@ -42,7 +42,7 @@ Cobalt 是**一个组件库**，被多个项目通过 git submodule 或直接复
 python cobalt.py test
 ```
 
-99 项检查，任何一项红都不许提交。CI 会再跑一遍。
+100 项检查，任何一项红都不许提交。CI 会再跑一遍。
 
 ---
 
@@ -154,7 +154,7 @@ git push origin <你的分支>
 比如「我们项目的表格必须 14px 字号」——那是项目偏好，不是通用缺陷。
 
 ```bash
-cp -r cobalt/local-template cobalt/cobalt-local
+cp -r local-template cobalt-local
 ```
 
 往 `cobalt-local/` 里写覆盖。**这个目录永远不会被上游更新覆盖**，也不需要 PR。
@@ -201,7 +201,7 @@ examples/          用法示例（零手写样式的完整页面）
 
 ## 9. 自检包含什么
 
-跑 `python cobalt.py test`，99 项。
+跑 `python cobalt.py test`，100 项。
 
 省事版：`python cobalt.py verify` —— 一次跑完自检 + 规范检查 + Node 交叉验证
 + 浏览器审计（4 个页面）。缺工具会跳过并写出来，不算静默通过。

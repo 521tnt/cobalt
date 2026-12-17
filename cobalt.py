@@ -3405,6 +3405,40 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("74. 文档里的 python 代码块必须能编译");
+    # integrations/stacks.md 的 Streamlit 片段曾经是这样：
+    #     with open("cobalt/tokens.css") as f:
+    #     with open("cobalt/components.css") as f:     ← 两个 with 并列，第一个没 body
+    #         st.markdown(...)
+    # 照抄就是 SyntaxError。检查 36 只查 .js，没人查 .md 里的 python。
+    # 含占位符（<你的平台>、…）的块跳过 —— 那是示意，不是可执行代码。
+    _docs74 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs74 += list((ROOT / "examples").glob("*.md"))
+    _docs74 += list((ROOT / "integrations").glob("*.md"))
+    _bad74 = []
+    _n74 = 0
+    for _p74 in _docs74:
+        _t74 = _p74.read_text(encoding="utf-8")
+        for _m74 in re.finditer(r"```python\n(.*?)```", _t74, re.S):
+            _code74 = _m74.group(1)
+            # 只把「<中文>」这种当占位符（`def gen_<你的平台>`）。
+            # 不能只要见到 `<` 就跳过 —— `<style>` 是正常代码，
+            # 第一版就是这么漏掉 Streamlit 那个语法错误的。
+            if re.search(r"<[^<>\n]*[\u4e00-\u9fff][^<>\n]*>", _code74) \
+                    or "…" in _code74:
+                continue
+            _n74 += 1
+            try:
+                compile(_code74, _p74.name, "exec")
+            except SyntaxError as _e74:
+                _line74 = _t74[: _m74.start()].count("\n") + 1
+                _bad74.append(f"{_p74.name}:{_line74} {_e74.msg}")
+
+    if _bad74:
+        no(f"{len(_bad74)} 个 python 代码块语法错误", "、".join(_bad74[:3]))
+    else:
+        ok(f"文档里 {_n74} 个 python 代码块全部能编译")
+
     _section("73. SPEC §1.1 的派生规则必须和 derive_accent() 对得上");
     # 文档里写了「S 保持，L 归一到 69%」而实现是「S = max(S, 60)」——
     # 两边各自自洽，但没人拿它们互相对账。这里用几个种子当场算。
