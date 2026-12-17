@@ -629,3 +629,19 @@ python cobalt.py lint components.css examples/ preview.html index.html verify.ht
 ```
 
 最后两条防止：发了新组件却没升版本、Windows 上编辑把文件改成 CRLF。
+
+### 关于 macOS 任务
+
+三个平台都跑（路径处理在三个平台上不一样，这是真的踩过的坑）。
+
+但 **macOS runner 很少**，GitHub 自己写着 capacity constraints —— 排队超过约 15 分钟
+会被平台直接取消，那种取消**一步都没执行**。
+
+所以汇总任务分开判：
+
+| 情况 | 判定 |
+|---|---|
+| `cancelled` 且 0 个步骤 | 基础设施问题 → **警告**，不算红 |
+| 其他非 success | 真失败 → **红** |
+
+不这么分，CI 会因为「没排上队」天天红 —— 而天天红的 CI 等于没有 CI。
