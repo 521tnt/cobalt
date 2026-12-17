@@ -15,6 +15,7 @@ Windows 装一次即可，且不要求你的项目使用任何特定语言。
     python cobalt.py lint <路径...>            # 检查代码是否符合规范
     python cobalt.py lint --strict src/       # warning 也算失败
     python cobalt.py lint --json src/         # JSON 输出
+    python cobalt.py ci-summary --run-id <id>  # 判定 CI 结果（区分失败与没排上队）
     python cobalt.py verify                   # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
     python cobalt.py test                     # 自检
     python cobalt.py test --only api          # 只跑标题含 api 的段落
@@ -1801,6 +1802,100 @@ def cmd_lint(args) -> int:
     return 1 if failed else 0
 
 
+CI_SUMMARY_HELP = """判定 CI 矩阵结果（哪个平台真失败、哪个只是没排上队）。
+
+用法：
+    python cobalt.py ci-summary --jobs <jobs.json>      # 已有作业清单
+    python cobalt.py ci-summary --run-id <id>           # 用 GH_TOKEN 查 API
+
+判定规则：
+    cancelled 且 0 个步骤  → 没排到 runner（基础设施，警告）
+    其他非 success          → 真失败
+
+退出码：0 = 没有真失败；1 = 有真失败；2 = 用错
+"""
+
+
+def classify_ci_jobs(jobs) -> tuple:
+    """把作业清单分成 (真失败, 基础设施)。
+
+    「没排上队」和「跑挂了」必须分开：macOS runner 很少，排队超过约 15 分钟
+    会被平台直接取消（0 个步骤）。把它算成失败，CI 会天天红 ——
+    而天天红的 CI 等于没有 CI。
+
+    但「跑到一半被取消」不算基础设施：那可能是真卡住。
+    """
+    bad, infra = [], []
+    for job in jobs:
+        name = job.get("name", "?")
+        if name == "全部通过":          # 汇总任务自己，跳过
+            continue
+        concl = job.get("conclusion")
+        if concl == "success":
+            continue
+        steps = job.get("steps") or []
+        if concl == "cancelled" and not steps:
+            infra.append(name)
+        else:
+            bad.append(f"{name} = {concl}")
+    return bad, infra
+
+
+def cmd_ci_summary(argv) -> int:
+    import json as _json
+    argv = [a for a in (argv or []) if a != "ci-summary"]
+
+    jobs = None
+    if "--jobs" in argv:
+        i = argv.index("--jobs")
+        if i + 1 >= len(argv):
+            print("--jobs 需要一个文件路径", file=sys.stderr)
+            return 2
+        with open(argv[i + 1], encoding="utf-8") as f:
+            jobs = _json.load(f)
+        if isinstance(jobs, dict):
+            jobs = jobs.get("jobs", [])
+    elif "--run-id" in argv:
+        i = argv.index("--run-id")
+        if i + 1 >= len(argv):
+            print("--run-id 需要一个数字", file=sys.stderr)
+            return 2
+        import os
+        import urllib.request
+        run_id = argv[i + 1]
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if not repo or not token:
+            print("需要 GITHUB_REPOSITORY 和 GH_TOKEN 环境变量", file=sys.stderr)
+            return 2
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/jobs",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+            },
+        )
+        jobs = _json.load(urllib.request.urlopen(req)).get("jobs", [])
+    else:
+        print(CI_SUMMARY_HELP, end="")
+        return 2
+
+    bad, infra = classify_ci_jobs(jobs)
+    if bad:
+        for b in bad:
+            print(f"::error::未通过：{b}")
+        print("有平台真的失败了")
+        return 1
+
+    if infra:
+        for i2 in infra:
+            print(f"::warning::{i2} 没排到 runner（平台取消，不是代码问题）")
+        print("除排队取消外全部通过")
+    else:
+        print("三个平台全部通过")
+    return 0
+
+
 # verify 跑的每一步。写成数据而不是代码，是为了让检查 59 能拿它和 CI 对照 ——
 # 之前「verify 说全过、CI 还红」就是因为少串了一步。
 VERIFY_STEPS = [
@@ -3243,6 +3338,37 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("72. CI 结果判定：失败和「没排上队」必须分开");
+    # 这段判定原先只写在 workflow 里，本地无法测 —— 而它正是「CI 天天红
+    # 却没人再信红色」的源头。现在搬进 cobalt.py，用假数据当场验四种情况。
+    _cases72 = [
+        ("全绿",
+         [{"name": "ubuntu", "conclusion": "success", "steps": [{}]},
+          {"name": "macos", "conclusion": "success", "steps": [{}]}],
+         "ok"),
+        ("macOS 排队被取消（0 步骤）",
+         [{"name": "ubuntu", "conclusion": "success", "steps": [{}]},
+          {"name": "macos", "conclusion": "cancelled", "steps": []}],
+         "infra"),
+        ("macOS 真失败",
+         [{"name": "macos", "conclusion": "failure", "steps": [{}]}],
+         "bad"),
+        ("跑到一半被取消",
+         [{"name": "macos", "conclusion": "cancelled", "steps": [{}]}],
+         "bad"),
+    ]
+    _fail72 = []
+    for _label72, _jobs72, _want72 in _cases72:
+        _bad72, _infra72 = classify_ci_jobs(_jobs72)
+        _got72 = "bad" if _bad72 else ("infra" if _infra72 else "ok")
+        if _got72 != _want72:
+            _fail72.append(f"{_label72}: 得 {_got72}，期望 {_want72}")
+
+    if _fail72:
+        no(f"{len(_fail72)} 种 CI 情况判定不对", "；".join(_fail72[:3]))
+    else:
+        ok(f"{len(_cases72)} 种 CI 情况判定正确（全绿 / 排队取消 / 真失败 / 中途取消）")
+
     _section("71. 文档里不能一边说「不要手改 tokens.css」一边说「手改」");
     # README「方式三：不用任何工具」曾经写着「直接手改 tokens.css」，
     # 而 CONTRIBUTING 说「不要手改 tokens.css（它是产物）」——
@@ -3604,7 +3730,9 @@ def cmd_test(argv=None) -> int:
     _skip59 = {"环境信息", "Set up job", "Complete job", "检查矩阵结果"}
 
     _verify59 = {tuple(_v59) for _, _, _v59 in VERIFY_STEPS}
-    _in_test59 = {("extract_core.py",), ("adapt.py", "web"), ("cobalt.py", "api")}
+    _in_test59 = {("extract_core.py",), ("adapt.py", "web"), ("cobalt.py", "api"),
+                  # 需要 GitHub API + token，本地跑不了；判定逻辑由检查 72 用假数据验
+                  ("cobalt.py", "ci-summary", "--run-id", '"$GITHUB_RUN_ID"')}
     _sec59 = set(re.findall(r'_section\("(\d+)\.', (ROOT / "cobalt.py").read_text(encoding="utf-8")))
 
     _miss59 = []       # CI 里有、verify 没跑的命令
@@ -4890,6 +5018,9 @@ def main():
         if r.stderr:
             print(r.stderr, end="", file=sys.stderr)
         return r.returncode
+
+    if cmd == "ci-summary":
+        return cmd_ci_summary(args)
 
     if cmd == "verify":
         return cmd_verify(args)

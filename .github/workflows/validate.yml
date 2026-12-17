@@ -156,50 +156,6 @@ jobs:
       - name: 检查矩阵结果
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # 「失败」和「没排上队」要分开：
-          #   macOS runner 很少，排队超过约 15 分钟会被平台直接取消 ——
-          #   那种取消一步都没执行（steps 为空），不是代码问题。
-          #   把它算成失败，会让 CI 天天红，人就开始忽略红色。
-          # 判据：cancelled 且 0 个步骤 → 基础设施问题（警告）；
-          #       其他非 success → 真失败（退出码 1）。
-          python3 - <<'PY'
-          import json, os, urllib.request
-
-          repo = os.environ["GITHUB_REPOSITORY"]
-          run_id = os.environ["GITHUB_RUN_ID"]
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/jobs",
-              headers={
-                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                  "Accept": "application/vnd.github+json",
-              },
-          )
-          data = json.load(urllib.request.urlopen(req))
-          bad, infra = [], []
-          for job in data.get("jobs", []):
-              name = job.get("name", "?")
-              if name == "全部通过":
-                  continue
-              concl = job.get("conclusion")
-              if concl == "success":
-                  continue
-              steps = job.get("steps") or []
-              if concl == "cancelled" and not steps:
-                  infra.append(name)
-              else:
-                  bad.append(f"{name} = {concl}")
-
-          if bad:
-              for b in bad:
-                  print(f"::error::未通过：{b}")
-              print("有平台真的失败了")
-              raise SystemExit(1)
-
-          if infra:
-              for i in infra:
-                  print(f"::warning::{i} 没排到 runner（平台取消，不是代码问题）")
-              print("除排队取消外全部通过")
-          else:
-              print("三个平台全部通过")
-          PY
+        # 判定逻辑在 cobalt.py 里（cmd_ci_summary），有本地检查 72 盯着 ——
+        # 写在 workflow 里的那段没法测。
+        run: python cobalt.py ci-summary --run-id "$GITHUB_RUN_ID"

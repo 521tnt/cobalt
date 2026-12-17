@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 213 个类（152 基础 + 61 变体）· 441 条规则 · gzip 12.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 97 + 17 + 31 + 149 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 98 + 17 + 31 + 149 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -342,7 +342,7 @@ python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py init <目录> # 把设计系统装进一个项目
 python cobalt.py verify     # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
-python cobalt.py test       # 自检（97 项）
+python cobalt.py test       # 自检（98 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -489,7 +489,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 97 项
+python cobalt.py test      # 98 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
@@ -499,7 +499,7 @@ node test.mjs              # 17 项（独立实现，用于交叉验证）
 python cobalt.py verify
 ```
 
-97 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
+98 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
 大头是起子进程（doctor / 两个 linter / node 语法检查）和逐文件扫描
 （UTF-8 / 换行 / 目录树），纯逻辑检查本身不到 2 秒。
 想知道具体哪段慢：
@@ -626,6 +626,7 @@ python cobalt.py api                      公共 API 必须是快照里的样子
 python cobalt.py lint components.css examples/ preview.html index.html verify.html
 版本号四处一致（VERSION / tokens.json / CHANGELOG / 快照）
 全部文件 LF 换行
+python cobalt.py ci-summary --run-id "$GITHUB_RUN_ID"   汇总判定（区分真失败 / 没排上队）
 ```
 
 最后两条防止：发了新组件却没升版本、Windows 上编辑把文件改成 CRLF。
