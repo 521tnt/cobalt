@@ -12,7 +12,8 @@ cobalt/
 ├── SPEC.md          本文件：基础规范
 ├── COMPONENTS.md    组件规格
 ├── PATTERNS.md      模式、内容规范、数据可视化、无障碍
-├── tokens.json      Token 唯一事实来源（唯一手写的文件）
+├── tokens.json      Token 唯一事实来源（手写：数值）
+├── names.json       手写：Win32 资源名 → CSS 变量名
 ├── adapt.py         平台适配器
 ├── preview.html     全部组件的可视化预览
 ├── verify.html      生成产物验证页（运行时读数）

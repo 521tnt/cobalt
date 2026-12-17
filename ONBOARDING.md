@@ -295,8 +295,12 @@ AI 修完就忘。但如果把那个 bug 变成一条 lint 规则，它想重犯
 建立你自己的覆盖层：
 
 ```bash
-cp -r cobalt/local-template  cobalt/cobalt-local
+cp -r cobalt/local-template  cobalt-local      # 注意：放项目根，不要放进 cobalt/ 里
 ```
+
+> ⚠️ **submodule 场景必须放子模块外面**（上面这个命令就是）。放进 `cobalt/` 里的话，
+> `git submodule update --remote` 或重新 clone 时会被一起覆盖掉 ——
+> 详见 `local-template/README.md`。
 
 `cobalt-local/` **永远不会被上游更新覆盖**。里面两个文件：
 

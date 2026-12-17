@@ -356,7 +356,8 @@ cobalt/
 ├── SPEC.md              基础规范
 ├── COMPONENTS.md        组件规格
 ├── PATTERNS.md          模式与约定
-├── tokens.json          唯一事实来源（唯一手写的文件）
+├── tokens.json          唯一事实来源（手写：数值）
+├── names.json           手写：WinUI 资源名 → CSS 变量名
 ├── adapt.py             平台适配器（生成 tokens.css 等）
 ├── preview.html         组件可视化预览
 ├── verify.html          生成产物验证
@@ -511,7 +512,7 @@ CI 里跑：
 | 禁止圆角超 8px | 除 Chip 与圆形 |
 | 禁止行内 `style` 设色 | — |
 | 对比度检查 | 语义色对自动跑对比度断言 |
-| 视觉回归 | Playwright 截图对比 |
+| 视觉回归 | `browser_audit.mjs` 的渲染断言（读 `getComputedStyle`，**不截图**） |
 
 ## 5.8 版本与变更
 
@@ -541,7 +542,8 @@ CI 里跑：
 
 ## 交互
 
-- [ ] 五态齐全（Rest / Hover / Pressed / Focus / Disabled）
+- [ ] 状态按 `SPEC.md` §4.2 的分类表来（按钮类五态；输入类没有 Pressed；
+      只读展示只有 Rest / Focus）
 - [ ] 悬停 100ms，按下 50ms
 - [ ] 进入用 decelerate，离开用 accelerate
 - [ ] 无 `transition: all`

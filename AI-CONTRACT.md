@@ -132,8 +132,11 @@ grep -o '\.cb-[a-z-]*' components.css | sort -u
 9. **数字列右对齐 + `tabular-nums`。**
    所有数字、ID、时间戳、金额。
 
-10. **五个状态缺一不可。**
-    Rest / Hover / Pressed / Focus / Disabled。
+10. **状态按控件类型来，不是所有控件都五态。**（详见 `SPEC.md` §4.2）
+    按钮类：Rest / Hover / Pressed / Focus / Disabled 全都要。
+    输入类：**没有 Pressed**（点了是聚焦，不是按下）。
+    只读展示：只有 Rest / Focus，**没有 Disabled / Hover**。
+    硬凑出来的状态是假反馈。
     Hover 用 `var(--duration-faster)`（100ms），Pressed 用 `var(--duration-ultra-fast)`（50ms）。
 
 ---

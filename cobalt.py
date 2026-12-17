@@ -3405,6 +3405,48 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("75. 文档不能声称仓库里没有的东西");
+    # 两条真实案例：
+    #   AI-CONTRACT「五个状态缺一不可」—— SPEC §4.2 明确推翻了它
+    #   PATTERNS「视觉回归 | Playwright 截图对比」—— 仓库没有 Playwright，README 写着「没有引入」
+    # 这类错最贵：读者按它做，做出来的东西和库对不上。
+    _docs75 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs75 += list((ROOT / "examples").glob("*.md"))
+    _docs75 += list((ROOT / "integrations").glob("*.md"))
+    _bad75 = []
+
+    # (1) 「五态缺一不可 / 五态齐全」这种一刀切说法（SPEC §4.2 已否定）
+    # SPEC 是真相来源，可以在讲「旧版怎么说」；契约类文档才不许一刀切。
+    _contract75 = ("AI-CONTRACT.md", "CONTRIBUTING.md", "README.md",
+                   "ONBOARDING.md", "PATTERNS.md", "RECIPES.md")
+    _ok75 = ("不是所有", "不该", "旧版", "按控件类型", "分类表",
+             "按钮类", "输入类", "只读")
+    for _p75 in _docs75:
+        for _i75, _ln75 in enumerate(_p75.read_text(encoding="utf-8").splitlines(), 1):
+            if "五态" not in _ln75 and "五个状态" not in _ln75:
+                continue
+            if "缺一不可" not in _ln75 and "五态齐全" not in _ln75:
+                continue
+            if any(w in _ln75 for w in _ok75):
+                continue
+            if _p75.name not in _contract75:
+                continue
+            _bad75.append(f"{_p75.name}:{_i75} 一刀切五态")
+
+    # (2) 提到 Playwright 必须是否定/区分语境
+    for _p75 in _docs75:
+        for _i75, _ln75 in enumerate(_p75.read_text(encoding="utf-8").splitlines(), 1):
+            if "Playwright" not in _ln75:
+                continue
+            if any(w in _ln75 for w in ("没有", "不用", "不引入", "不是", "无需", "别")):
+                continue
+            _bad75.append(f"{_p75.name}:{_i75} 声称用 Playwright")
+
+    if _bad75:
+        no(f"{len(_bad75)} 处文档声称了不存在的东西", "、".join(_bad75[:4]))
+    else:
+        ok("文档没有声称仓库里没有的东西（五态一刀切 / Playwright）")
+
     _section("74. 文档里的 python 代码块必须能编译");
     # integrations/stacks.md 的 Streamlit 片段曾经是这样：
     #     with open("cobalt/tokens.css") as f:
