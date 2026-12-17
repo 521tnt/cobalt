@@ -190,7 +190,7 @@ grep -o '\.cb-[a-z-]*' components.css | sort -u
 
 1. 先在 `tokens.json` 里找语义匹配的
 2. 没有 → 在 `tokens.json` 对应分组**新增一个 token**，命名遵守 `SPEC.md` §9.1
-3. 重新生成 `tokens.css`（用任意语言的脚本，或手改）
+3. 重新生成 `tokens.css`（`python cobalt.py build`；没有工具链就用任意语言的脚本，别手改 —— 下次生成会被覆盖）
 4. 用新 token
 
 临时造值会在下次重构时变成技术债。

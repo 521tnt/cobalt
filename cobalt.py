@@ -3243,6 +3243,38 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("71. 文档里不能一边说「不要手改 tokens.css」一边说「手改」");
+    # README「方式三：不用任何工具」曾经写着「直接手改 tokens.css」，
+    # 而 CONTRIBUTING 说「不要手改 tokens.css（它是产物）」——
+    # 两处互斥。读者看哪个就按哪个做。
+    # 判据：同一文档里出现「不要手改」又在别处说「手改 X」（X 是产物文件）。
+    _bad71 = []
+    _prods71 = ("tokens.css", "core.json", "tokens.d.ts")
+    _docs71 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs71 += list((ROOT / "examples").glob("*.md"))
+    for _p71 in _docs71:
+        _t71 = _p71.read_text(encoding="utf-8")
+        for _prod71 in _prods71:
+            _ban71 = re.search(r"不要手改\s*`?" + re.escape(_prod71), _t71)
+            if not _ban71:
+                continue
+            for _i71, _ln71 in enumerate(_t71.splitlines(), 1):
+                if not ("手改" in _ln71 and _prod71 in _ln71
+                        and "不要手改" not in _ln71 and "别手改" not in _ln71):
+                    continue
+                # 「不要做的事」表（`| ❌ |` 开头）里的行本来就是禁止的 ——
+                # 它在列的是一张禁令清单，不是在教你手改。
+                if _ln71.strip().startswith("|"):
+                    _head71 = _t71[: _t71.find(_ln71)].count("| ❌ |")
+                    if _head71:
+                        continue
+                _bad71.append(f"{_p71.name}:{_i71} {_prod71}")
+
+    if _bad71:
+        no(f"{len(_bad71)} 处「不要手改」和「手改」并存", "、".join(_bad71[:4]))
+    else:
+        ok("文档里没有「不要手改」与「手改」并存的矛盾说法")
+
     _section("70. 文档的 bash 块里不能有重复命令");
     # 两处真实案例：
     #   README      `python cobalt.py doctor` 在「工具命令」块里写了两次
