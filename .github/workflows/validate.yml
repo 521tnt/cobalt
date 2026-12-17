@@ -23,9 +23,12 @@ jobs:
   validate:
     name: ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    # 之前 macOS 那个任务跑了 15 分钟后被基础设施取消 —— 表现是「取消」不是「失败」，
-    # 没法判断是代码卡死还是 runner 掉了。给它一个明确的上限：卡死就是失败。
-    timeout-minutes: 15
+    # 给 job 一个明确的上限：卡死就是「失败」，不是含糊的「取消」。
+    # 但 macOS runner 很少，排队经常超过 15 分钟 —— 而 timeout 是从「任务开始」算，
+    # 排队也算在内。统一 15 分钟会把「只是没排上队」的 macOS 任务掐掉
+    # （2.90 就发生过一次：15m01s 取消，一步都没执行）。
+    # 所以 macOS 给 60 分钟：它真正执行只要 10–15 秒，长的都是排队。
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 60 || 15 }}
     strategy:
       fail-fast: false          # 一个平台挂了，其他平台照常跑完，一次看全
       matrix:
