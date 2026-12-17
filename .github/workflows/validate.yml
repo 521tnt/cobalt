@@ -152,7 +152,11 @@ jobs:
     needs: validate
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      actions: read      # 读 jobs 明细
+      contents: read
     steps:
+      - uses: actions/checkout@v5      # 没有它就没有 cobalt.py
       - name: 检查矩阵结果
         env:
           GH_TOKEN: ${{ github.token }}

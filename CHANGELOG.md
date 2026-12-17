@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.95.1 | 2026-12-17 | 搬进 cobalt.py 之后，汇总任务找不到 cobalt.py |
 | 2.95.0 | 2026-12-17 | 把 CI 的判定逻辑从 YAML 里搬出来 |
 | 2.94.1 | 2026-12-17 | 2.94.0 的判定，实测有效 |
 | 2.94.0 | 2026-12-17 | 15m01s 不是 timeout 干的 |
@@ -117,6 +118,37 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.95.1] — 2026-12-17
+
+### 搬进 cobalt.py 之后，汇总任务找不到 cobalt.py
+
+v2.95.0 的 CI：五个平台全绿（macOS 这次排到了，18 秒），**汇总任务却挂了**：
+
+```
+python: can't open file '/home/runner/work/cobalt/cobalt/cobalt.py':
+        [Errno 2] No such file or directory
+```
+
+原因：`result` 这个 job 从来没有 `actions/checkout` —— 之前它的步骤是纯 shell
+（判 `needs` 的结果、拼字符串），不需要仓库文件。现在要跑 `cobalt.py`，就得先 checkout。
+
+顺手显式声明权限：
+
+```yaml
+    permissions:
+      actions: read      # 读 jobs 明细
+      contents: read
+```
+
+### 教训
+
+**把逻辑搬进仓库，就把「拉仓库」这件事变成了前置条件。**
+
+这类错误本地测不出来 —— 本地永远有文件。`ci-summary` 的判定逻辑有检查 72 盯着，
+但「CI 里到底能不能跑起来」只有 CI 能回答。
 
 ---
 
