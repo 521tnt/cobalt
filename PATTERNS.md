@@ -374,9 +374,6 @@ cobalt/
 python cobalt.py build                     # 全部生成（推荐，零依赖）
 python cobalt.py build --accent '#0078D4'  # 换强调色种子
 python cobalt.py check                     # 校验 + 检查产物同步
-
-# Node 等价实现（产物字节级一致）
-python cobalt.py check
 ```
 
 **只有 `tokens.json` 与 `names.json` 是手写的。** 其余全部由 `extract_core.py` + `adapt.py` 生成，改产物会在下次构建时被覆盖。

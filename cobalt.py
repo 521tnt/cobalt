@@ -3243,30 +3243,40 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
-    _section("70. README 的 bash 块里不能有重复命令");
-    # `python cobalt.py doctor` 在「工具命令」块里写了两遍（一次在开头一次在结尾）——
-    # 删一个就好，但没人会去看。
-    _rd70 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _section("70. 文档的 bash 块里不能有重复命令");
+    # 两处真实案例：
+    #   README      `python cobalt.py doctor` 在「工具命令」块里写了两次
+    #               （一次在开头一次在结尾）。
+    #   PATTERNS    「# Node 等价实现」下面又是一条 `python cobalt.py check`
+    #               —— 根本没有 Node 版本，那是复制粘贴留下的重复行。
+    # 两类块要跳过（重复是合理的）：
+    #   含「…」的           步骤序列：「改前 test / …改动… / 改后 test」
+    #   含编号步骤注释的     CONTRIBUTING 的 1.…8. 流程
     _dup70 = []
-    for _m70 in re.finditer(r"```bash\n(.*?)```", _rd70, re.S):
-        # 含「…」的块是「步骤序列」而不是「命令清单」：
-        # 「python cobalt.py test  # 改之前确认基线 / …改动… / python cobalt.py test  # 必须全绿」
-        # 同一个命令跑两次是流程的一部分，不算重复。
-        if "…" in _m70.group(1) or "..." in _m70.group(1):
-            continue
-        _seen70 = {}
-        for _ln70 in _m70.group(1).splitlines():
-            _c70 = _ln70.split("#")[0].strip()
-            if not _c70:
+    _docs70 = [x for x in ROOT.glob("*.md") if x.name != "CHANGELOG.md"]
+    _docs70 += list((ROOT / "examples").glob("*.md"))
+    _docs70 += list((ROOT / "integrations").glob("*.md"))
+    for _p70 in _docs70:
+        _t70 = _p70.read_text(encoding="utf-8")
+        for _m70 in re.finditer(r"```bash\n(.*?)```", _t70, re.S):
+            _blk70 = _m70.group(1)
+            if "…" in _blk70 or "..." in _blk70:
                 continue
-            if _c70 in _seen70:
-                _dup70.append(_c70[:60])
-            _seen70[_c70] = True
+            if len(re.findall(r"(?m)^#\s*\d+\.", _blk70)) >= 2:
+                continue
+            _seen70 = {}
+            for _ln70 in _blk70.splitlines():
+                _c70 = _ln70.split("#")[0].strip()
+                if not _c70:
+                    continue
+                if _c70 in _seen70:
+                    _dup70.append(f"{_p70.name}: {_c70[:50]}")
+                _seen70[_c70] = True
 
     if _dup70:
-        no(f"{len(_dup70)} 条命令在 README 的同一个 bash 块里重复", "、".join(_dup70[:4]))
+        no(f"{len(_dup70)} 条命令在同一个 bash 块里重复", "、".join(_dup70[:4]))
     else:
-        ok("README 的 bash 块里没有重复命令")
+        ok("文档的 bash 块里没有重复命令")
 
     _section("69. 文档里写的脚本选项必须真的存在");
     # ONBOARDING 让用户跑 `smoke.py … --verbose`，而 smoke.py 当时只有 --root ——
