@@ -645,3 +645,8 @@ python cobalt.py lint components.css examples/ preview.html index.html verify.ht
 | 其他非 success | 真失败 → **红** |
 
 不这么分，CI 会因为「没排上队」天天红 —— 而天天红的 CI 等于没有 CI。
+
+> **分支保护要挂的是 `全部通过` 这个检查**，不是整个 run 的状态。
+> macOS 被排队取消时，`全部通过` 仍然是绿的（带一条警告）——
+> 而 run 页面上会显示红，那是 GitHub 把被取消的作业算进了 run 结论，
+> 不代表代码有问题。
