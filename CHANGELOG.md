@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.96.0 | 2026-12-17 | `build --accent` 是一句空话 |
 | 2.95.1 | 2026-12-17 | 搬进 cobalt.py 之后，汇总任务找不到 cobalt.py |
 | 2.95.0 | 2026-12-17 | 把 CI 的判定逻辑从 YAML 里搬出来 |
 | 2.94.1 | 2026-12-17 | 2.94.0 的判定，实测有效 |
@@ -118,6 +119,72 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.96.0] — 2026-12-17
+
+### `build --accent` 是一句空话
+
+子代理审计报的第一条，我自己验了：
+
+```
+$ python cobalt.py build --accent '#0078D4'
+  自定义种子色: #0078D4
+✓ Token 校验通过
+  → tokens.css (17.5 KB) ...
+$ grep 'accent-fill-default' tokens.css
+  --accent-fill-default: #005FB8;      ← 一点没变
+```
+
+`custom_accent` 在整个 `cobalt.py` 里只出现 **1 次**（函数签名），`cmd_build`
+从来没读过它。README / PATTERNS / SPEC 都把 `build --accent` 当作换强调色的方法 ——
+**那是文档承诺、实际不生效的功能。**
+
+### 现在真的会改
+
+`apply_accent_seed()` + `cmd_build` 的第一步：把种子按 `derive_accent()` 派生出亮暗
+两套 accent token，**写回 `tokens.json`**，再走同一条流水线（extract_core → adapt.py）。
+
+```
+$ python cobalt.py build --accent '#0078D4'
+  ✓ 种子色已写入 tokens.json：亮色 #005FB8 → #0078D4，暗色 #60CDFF → #61E4FF
+  → tokens.css (17.5 KB)
+$ grep 'accent-fill-default' tokens.css
+  --accent-fill-default: #0078D4;      ← 变了
+```
+
+写回源文件而不是只改产物 —— 否则 `tokens.css` 来自 A 数据、`tokens.json` 写的是 B，
+下一次 `check` 就报不同步。
+
+### 顺手发现：SPEC 的派生规则和实现不一样
+
+- SPEC 说「暗色 seed：H-8°，**S 保持**，L 归一到 69%」
+- 实现是 `S = max(S, 60)`（低饱和的种子会被抬高）
+
+实测差异：
+
+```
+Fluent 默认 #005FB8 → SPEC 规则给 #60CDFF，实现给 #61C8FF
+紫        #6B2FA0 → S=54.6 被抬到 60
+```
+
+规则改成实现的样子，并说明为什么要有 60 这个下限。
+预设表也改了表头：「暗色 seed（按规则派生）」→「（写死）」——
+那些值用的是各配色官方值，本来就不是派生的。
+
+### 新增检查 73
+
+```
+✓ SPEC §1.1 的派生规则与 derive_accent() 一致
+```
+
+两条：①SPEC 必须写明 `max(S, 60)`；②拿 `#005FB8` 按 SPEC 的规则算一遍，
+必须等于 `derive_accent()` 的结果。
+
+验证：把 SPEC 那句改回「S 保持」→ `✗ SPEC §1.1 与 derive_accent 不一致`
+
+### 检查项数 98 → 99（五处）
 
 ---
 

@@ -224,6 +224,57 @@ def derive_accent(seed: str, mode: str) -> dict:
     }
 
 
+def apply_accent_seed(t: dict, seed: str) -> dict:
+    """把种子色写进 t 的 accent.seed + 亮暗两套 accent token。
+
+    只改内存里的 dict —— 落盘由调用方决定（build 会写回 tokens.json）。
+    返回 {模式: 旧强调色}，方便打印「从什么变成什么」。
+    """
+    seed = seed.strip()
+    if not seed.startswith("#"):
+        seed = "#" + seed
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", seed):
+        raise ValueError(f"种子色要写成 #RRGGBB：{seed}")
+
+    light = derive_accent(seed, "light")
+    dark_seed = derive_accent(seed, "dark")["default"]
+    dark = derive_accent(dark_seed, "dark")
+
+    MAP = {
+        "light": {
+            "accentFillColorDefault": light["default"],
+            "accentFillColorSecondary": light["secondary"],
+            "accentFillColorTertiary": light["tertiary"],
+            "accentFillColorSubtle": light["subtle"],
+            "accentTextFillColorPrimary": light["textPrimary"],
+            "accentTextFillColorSecondary": light["textSecondary"],
+            "textOnAccentFillColorPrimary": light["onAccent"],
+            "textOnAccentFillColorSecondary": light["onAccentSecondary"],
+            "textOnAccentFillColorDisabled": light["onAccentDisabled"],
+        },
+        "dark": {
+            "accentFillColorDefault": dark["default"],
+            "accentFillColorSecondary": dark["secondary"],
+            "accentFillColorTertiary": dark["tertiary"],
+            "accentFillColorSubtle": dark["subtle"],
+            "accentTextFillColorPrimary": dark["textPrimary"],
+            "accentTextFillColorSecondary": dark["textSecondary"],
+            "textOnAccentFillColorPrimary": dark["onAccent"],
+            "textOnAccentFillColorSecondary": dark["onAccentSecondary"],
+            "textOnAccentFillColorDisabled": dark["onAccentDisabled"],
+        },
+    }
+
+    before = {}
+    for mode, pairs in MAP.items():
+        before[mode] = t[mode].get("accentFillColorDefault")
+        for k, v in pairs.items():
+            t[mode][k] = v
+
+    t["accent"]["seed"] = {"light": light["default"], "dark": dark_seed}
+    return before
+
+
 # =============================================================================
 # WinUI 资源名 → CSS 变量名
 # =============================================================================
@@ -1023,6 +1074,22 @@ def gen_bundle(t) -> str:
 
 
 def cmd_build(t, custom_accent=None):
+    """生成全部产物。
+
+    custom_accent 给定时：先把这个种子色写进 tokens.json，再走同一条流水线 ——
+    否则 tokens.css 会来自 A 数据、tokens.json 写的是 B，下次 check 就报不同步。
+    """
+    if custom_accent:
+        try:
+            _before = apply_accent_seed(t, custom_accent)
+        except ValueError as _e:
+            print(f"✗ {_e}", file=sys.stderr)
+            return 2
+        write_lf(TOKENS_JSON,
+                 json.dumps(t, indent=2, ensure_ascii=False) + "\n")
+        print(f"  ✓ 种子色已写入 tokens.json：亮色 {_before['light']} → "
+              f"{t['light']['accentFillColorDefault']}，"
+              f"暗色 {_before['dark']} → {t['dark']['accentFillColorDefault']}")
     # tokens.css 只能由一条流水线生成（extract_core.py → adapt.py）。
     # 以前这里有一份独立模板，产出的内容和 adapt.py 的不一样 ——
     # 同一个 tokens.json 生成两种 tokens.css，谁用 build 谁就得到 CI 认为「不同步」的文件。
@@ -3337,6 +3404,29 @@ def cmd_test(argv=None) -> int:
 
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
+
+    _section("73. SPEC §1.1 的派生规则必须和 derive_accent() 对得上");
+    # 文档里写了「S 保持，L 归一到 69%」而实现是「S = max(S, 60)」——
+    # 两边各自自洽，但没人拿它们互相对账。这里用几个种子当场算。
+    _sp73 = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+    _miss73 = []
+    # 1) 文档要写「S 的下限 60」这件事
+    if "max(S, 60)" not in _sp73:
+        _miss73.append("SPEC 没写 S 的下限 60")
+    # 2) 文档的规则算出来的值要等于 derive_accent 的值
+    _seed73 = "#005FB8"
+    _want73 = derive_accent(_seed73, "dark")["default"]
+    # SPEC 写「H-8°, S=max(S,60), L=69%」
+    _h, _s, _l = hex_to_hsl(_seed73)
+    _calc73 = hsl_to_hex((_h - 8, max(_s, 60), 69))
+    if _calc73 != _want73:
+        _miss73.append(f"按 SPEC 规则算得 {_calc73}，derive_accent 给 {_want73}")
+
+    if _miss73:
+        no(f"SPEC §1.1 与 derive_accent 不一致（{len(_miss73)} 处）",
+           "；".join(_miss73[:3]))
+    else:
+        ok("SPEC §1.1 的派生规则与 derive_accent() 一致")
 
     _section("72. CI 结果判定：失败和「没排上队」必须分开");
     # 这段判定原先只写在 workflow 里，本地无法测 —— 而它正是「CI 天天红

@@ -54,14 +54,22 @@ Cobalt 默认使用 Fluent 2 的蓝色。
 3. accent-fill-tertiary  = seed @ 80% alpha
 4. accent-fill-subtle    = seed @ 8% alpha（亮色）/ 10%（暗色）
 5. accent-fill-disabled  = #000 @ 21.61%（亮色）/ #FFF @ 15.81%（暗色）
-6. accent-text-primary   = 亮色：seed 的 HSL 亮度 -14%；暗色：+34%
-7. 暗色 seed             = 亮色 seed 转 HSL 后 H-8°，S 保持，L 归一到 69%
+6. accent-text-primary   = 亮色：H 不变，S+4，L-14
+                           暗色：H-8°，S+10，L = min(88, 69+19)
+7. 暗色 seed             = 亮色 seed 的 H-8°，S = max(S, 60)，L 归一到 69
 8. text-on-accent        = 亮色 #FFFFFF；暗色 #000000
 ```
 
-预设：
+> **S 有个下限 60**（规则 7）：低饱和的种子（紫 S=54.6、品红 S=51.1）会被抬到 60，
+> 否则暗色强调色灰得不像强调色。
+>
+> **这些规则在 `cobalt.py` 的 `derive_accent()` 里**，`build --accent '#xxxxxx'`
+> 会按它重新派生并把种子写回 `tokens.json`。
 
-| 名称 | 亮色 seed | 暗色 seed（按规则派生） |
+预设（**暗色值是预设里写死的**，用的是各配色的官方值，不是按上面规则派生的 ——
+所以它们和 `derive_accent()` 的结果会略有差异）：
+
+| 名称 | 亮色 seed | 暗色 seed（写死） |
 |---|---|---|
 | Fluent 默认（当前） | `#005FB8` | `#60CDFF` |
 | Windows 经典蓝 | `#0078D4` | `#4CC2FF` |
