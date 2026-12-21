@@ -9,6 +9,7 @@ Cobalt 工具链（Python 实现，零依赖）
 Windows 装一次即可，且不要求你的项目使用任何特定语言。
 
 用法：
+    python cobalt.py --version                # 只打印版本号（如 Cobalt 2.99.0）
     python cobalt.py build                    # 由 tokens.json 生成 tokens.css 与 dist/
     python cobalt.py build --accent '#0078D4' # 换个种子强调色再生成
     python cobalt.py check                    # 校验 token 完整性 + 产物是否同步
@@ -3318,6 +3319,14 @@ def cmd_test(argv=None) -> int:
             sv = json.loads(snap.read_text(encoding="utf-8-sig")).get("version")
             if sv != v:
                 problems.append(f"api.snapshot.json 版本={sv}，应为 {v}")
+        # `--version` 也必须说同一个版本（它读的也是 tokens.json，但
+        # 别让它在某次重构里变成硬编码）
+        _vr17 = run_cmd([sys.executable, "cobalt.py", "--version"],
+                        cwd=ROOT, capture_output=True, text=True,
+                        encoding="utf-8", errors="replace")
+        _got17 = (_vr17.stdout or "").strip()
+        if _vr17.returncode != 0 or _got17 != f"Cobalt {v}":
+            problems.append(f"--version 输出 {_got17!r}，应为 'Cobalt {v}'")
         if problems:
             no("版本号不一致", "; ".join(problems))
         else:
@@ -5186,6 +5195,11 @@ def main():
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
+        return 0
+
+    if args[0] in ("-V", "--version", "version"):
+        # 版本号只有一个来源：tokens.json 的 $version（检查 17 保证别处一致）
+        print(f"Cobalt {load_tokens()['$version']}")
         return 0
 
     cmd = args[0]

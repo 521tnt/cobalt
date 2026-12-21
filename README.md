@@ -336,6 +336,7 @@ python adapt.py web umg   # 2. 重新生成各平台产物
 ### 方式一：Python（推荐，零依赖）
 
 ```bash
+python cobalt.py --version  # 只打印版本号
 python cobalt.py doctor     # 体检：接入有没有配错（出问题先跑这个）
 python cobalt.py build      # 生成 tokens.css 与 dist/
 python cobalt.py check      # 校验 + 检查产物是否同步
