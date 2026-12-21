@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 213 个类（152 基础 + 61 变体）· 441 条规则 · gzip 12.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 101 + 17 + 31 + 149 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 102 + 17 + 31 + 149 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -46,8 +46,8 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 
 | | 手写样式 | 用组件库 |
 |---|---|---|
-| 自定义 CSS 规则 | 35 条 | 4 条（只有布局） |
-| 样式声明 | 120 个 | 16 个 |
+| 自定义 CSS 规则 | 35 条 | 1 条（只有布局） |
+| 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
 `components.css`：**2014 行 / 441 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
@@ -342,7 +342,7 @@ python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py init <目录> # 把设计系统装进一个项目
 python cobalt.py verify     # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
-python cobalt.py test       # 自检（101 项）
+python cobalt.py test       # 自检（102 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -435,7 +435,7 @@ src/Button.css
 
 **每条都带规则 id、位置、原文和指向规范的提示**，AI 拿到就能自己改。
 
-13 类规则，含 Tailwind 变体（`font-bold` / `rounded-xl` / `transition-all`）。
+16 条 lint 规则（12 条 CSS + 4 条 Tailwind 变体：`font-bold` / `rounded-xl` / `transition-all` 等）。
 
 ### 工作流
 
@@ -489,7 +489,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 101 项
+python cobalt.py test      # 102 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
@@ -499,7 +499,7 @@ node test.mjs              # 17 项（独立实现，用于交叉验证）
 python cobalt.py verify
 ```
 
-101 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
+102 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
 大头是起子进程（doctor / 两个 linter / node 语法检查）和逐文件扫描
 （UTF-8 / 换行 / 目录树），纯逻辑检查本身不到 2 秒。
 想知道具体哪段慢：

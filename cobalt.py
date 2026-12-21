@@ -3405,6 +3405,56 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("76. PATTERNS §4.1 的对比度矩阵必须是实算值");
+    # 那张表曾经是 13.6/15.3、5.7/9.2… 对不上现在的 token（7 行里 6 行不符）。
+    # 检查 27 只断言「达标」，不比对文档里的具体比值 —— 文档飘了没人管。
+    _pt76 = (ROOT / "PATTERNS.md").read_text(encoding="utf-8")
+    _m76 = re.search(r"## 4\.1 对比度矩阵(.*?)\n## ", _pt76, re.S)
+    _sec76 = _m76.group(1) if _m76 else ""
+    _rows76 = re.findall(
+        r"\| `([\w-]+)` / `([\w-]+)` \| ([\d.]+):1 \| ([\d.]+):1 \|", _sec76)
+    _bad76 = []
+    if not _rows76:
+        no("PATTERNS §4.1 里找不到对比度矩阵的行",
+            "期望 | `fg` / `bg` | X:1 | Y:1 | 这种行")
+    else:
+        try:
+            import contrast as _c76
+            _themes76 = _c76.parse_themes(
+                (ROOT / "tokens.css").read_text(encoding="utf-8"))
+
+            def _ratio76(theme, fg, bg, page):
+                def _val(n):
+                    for k in (n, "--" + n):
+                        if k in theme:
+                            return theme[k]
+                    raise KeyError(n)
+                return _c76.contrast(
+                    _c76._parse_color(_val(fg), theme),
+                    _c76._parse_color(_val(bg), theme),
+                    _c76._parse_color(_val(page), theme))
+
+            for _fg76, _bg76, _l76, _d76 in _rows76:
+                for _mode76, _want76 in (("light", _l76), ("dark", _d76)):
+                    _th76 = _themes76.get(_mode76)
+                    if not _th76:
+                        continue
+                    try:
+                        _got76 = _ratio76(_th76, _fg76, _bg76,
+                                          "solid-background-base")
+                    except Exception:
+                        continue
+                    if abs(_got76 - float(_want76)) > 0.15:
+                        _bad76.append(
+                            f"[{_mode76}] {_fg76}/{_bg76} 写 {_want76} 实算 "
+                            f"{_got76:.2f}")
+        except Exception as _e76:
+            no("对比度矩阵对账失败", str(_e76)[:160])
+        if _bad76:
+            no(f"{len(_bad76)} 个对比度数字不符", "；".join(_bad76[:4]))
+        elif _rows76:
+            ok(f"PATTERNS §4.1 的 {len(_rows76)} 行对比度数字与实算一致")
+
     _section("75. 文档不能声称仓库里没有的东西");
     # 两条真实案例：
     #   AI-CONTRACT「五个状态缺一不可」—— SPEC §4.2 明确推翻了它
@@ -4144,10 +4194,15 @@ def cmd_test(argv=None) -> int:
                                          _p53.read_text(encoding="utf-8")):
                     if int(_mm53.group(1)) != _total53:
                         _stale53.append(f"{_p53.name}: {_mm53.group(0)}")
-            # 「N 条规则」也一样 —— README 里不只一处写规则数
-            for _mm53 in re.finditer(r"(\d+)\s*条规则", _rd53):
-                if int(_mm53.group(1)) != _rules53:
-                    _stale53.append(_mm53.group(0))
+            # 「N 条规则」也一样 —— README 里不只一处写规则数。
+            # 但要跳过讲 lint 规则的行（那是规则条数，不是 CSS 规则数）——
+            # 第一版把「16 条规则」误当成 CSS 规则数报了出来。
+            for _ln53 in _rd53.splitlines():
+                if "lint" in _ln53 or "Tailwind 变体" in _ln53:
+                    continue
+                for _mm53 in re.finditer(r"(\d+)\s*条规则", _ln53):
+                    if int(_mm53.group(1)) != _rules53:
+                        _stale53.append(_mm53.group(0))
             if _stale53:
                 no(f"README 里还有 {len(_stale53)} 处规模数字过时",
                    "、".join(_stale53[:4]) +

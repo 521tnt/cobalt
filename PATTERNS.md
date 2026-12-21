@@ -275,13 +275,15 @@ L3 对话框文案：
 
 | 组合 | 亮色 | 暗色 | 要求 |
 |---|---|---|---|
-| `text-fill-primary` / `solid-background-base` | 13.6:1 | 15.3:1 | ✅ AAA |
-| `text-fill-secondary` / `solid-background-base` | 5.7:1 | 9.2:1 | ✅ AA |
-| `text-fill-tertiary` / `solid-background-base` | 3.5:1 | 5.6:1 | ⚠️ 仅大字/图标 |
-| `text-on-accent-primary` / `accent-fill-default` | 5.9:1 | 12.6:1 | ✅ AA |
-| `accent-text-primary` / `solid-background-base` | 8.9:1 | 10.4:1 | ✅ AAA |
-| `system-critical` / `system-critical-background` | 5.1:1 | 6.8:1 | ✅ AA |
-| `system-success` / `system-success-background` | 4.8:1 | 7.2:1 | ✅ AA |
+| `text-fill-primary` / `solid-background-base` | 15.8:1 | 16.3:1 | ✅ AAA |
+| `text-fill-secondary` / `solid-background-base` | 5.7:1 | 10.5:1 | ✅ AA |
+| `text-fill-tertiary` / `solid-background-base` | 3.3:1 | 5.7:1 | ⚠️ 仅大字/图标 |
+| `text-on-accent-primary` / `accent-fill-default` | 6.3:1 | 11.7:1 | ✅ AA |
+| `accent-text-primary` / `solid-background-base` | 9.0:1 | 12.2:1 | ✅ AAA |
+| `system-critical` / `system-critical-background` | 4.8:1 | 6.6:1 | ✅ AA |
+| `system-success` / `system-success-background` | 4.8:1 | 5.6:1 | ✅ AA |
+
+> 这些数字由检查 76 对账（用 `contrast.py` 现算）。
 
 **`text-fill-tertiary` 不能用于正文。** 只用于图标、占位符、禁用态。
 
