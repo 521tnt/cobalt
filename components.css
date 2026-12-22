@@ -1993,6 +1993,25 @@ textarea.cb-textbox {
   font-variant-numeric: tabular-nums;
 }
 
+/* 语义文字：cb-title = body 600，cb-caption = Caption 档 12/16 次要色。
+   两者以前只在容器里才有样式（.cb-empty .cb-title…），
+   单独用（比如设置页的分节标题）就退回浏览器默认 21px/700。 */
+.cb-title {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cb-caption {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-fill-secondary);
+}
+
+/* 等宽：标识符、散列。cb-datagrid 里的更具体规则会覆盖字号与颜色 */
+.cb-mono {
+  font-family: var(--font-family-mono);
+}
+
 @keyframes cb-shimmer {
   0%   { background-position: 100% 0; }
   100% { background-position: -100% 0; }

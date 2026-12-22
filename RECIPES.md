@@ -119,10 +119,10 @@ AI 最常只写「数据态」。任何列表页都必须实现四种状态，�
   <!-- 加载态：骨架屏，尺寸必须与真实内容一致 -->
   <div class="cb-listview" data-state="loading" hidden>
     <div class="cb-skel-row">
-      <div class="cobalt-skeleton cb-skel-av"></div>
+      <div class="cb-skeleton cb-skel-av"></div>
       <div class="cb-skel-lines">
-        <div class="cobalt-skeleton cb-skel-l1"></div>
-        <div class="cobalt-skeleton cb-skel-l2"></div>
+        <div class="cb-skeleton cb-skel-l1"></div>
+        <div class="cb-skeleton cb-skel-l2"></div>
       </div>
     </div>
     <!-- 重复 5 行 -->
@@ -197,13 +197,13 @@ async function load() {
 <form class="cb-stack" novalidate>
 
   <div class="cb-field">
-    <label for="name">服务名 <span class="cb-err" aria-hidden="true">*</span></label>
+    <label for="name">服务名 <span aria-hidden="true">*</span></label>
     <input id="name" class="cb-textbox" name="name" required
            aria-describedby="name-help" aria-invalid="false">
     <p id="name-help" class="cb-help">仅允许小写字母与连字符</p>
     <!-- 错误信息放在这里，初始隐藏 -->
     <p class="cb-err" hidden>
-      <span class="fluent-icon">&#xE783;</span><span class="cb-err"></span>
+      <span class="fluent-icon">&#xE783;</span><span data-err-text></span>
     </p>
   </div>
 
@@ -245,8 +245,8 @@ form.querySelectorAll('.cb-textbox').forEach(input => {
 
 function validateField(input) {
   const field = input.closest('.cb-field');
-  const errEl = field.querySelector('.cb-err');
-  const errText = field.querySelector('.cb-err');
+  const errEl = field.querySelector('p.cb-err');
+  const errText = errEl.querySelector('[data-err-text]');
 
   let msg = '';
   if (input.required && !input.value.trim()) {
@@ -321,16 +321,16 @@ form.addEventListener('submit', async (e) => {
 | L3 输入确认 | 删项目 / 清空数据 | 要求输入资源名 |
 
 ```html
-<div role="presentation">
+<div class="cb-scrim" hidden>
   <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-    <h2 id="dlg-title" class="cb-title">删除项目 “api-gateway”？</h2>
-    <p class="cb-body">
+    <h3 id="dlg-title">删除项目 “api-gateway”？</h3>
+    <p>
       这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。
     </p>
 
     <!-- L3：输入确认 -->
     <div class="cb-field cb-confirm-input">
-      <label for="confirm">请输入 <code class="cobalt-mono">api-gateway</code> 以确认</label>
+      <label for="confirm">请输入 <code class="cb-code">api-gateway</code> 以确认</label>
       <input id="confirm" class="cb-textbox" autocomplete="off" spellcheck="false">
     </div>
 

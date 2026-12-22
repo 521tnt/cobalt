@@ -312,7 +312,7 @@ export default {
 ```
 
 ```html
-<button class="bg-accent text-on-accent rounded-control h-control px-3">部署</button>
+<button class="bg-accent text-accent-on-accent rounded-control h-control px-3">部署</button>
 ```
 
 > **Tailwind 只映射到 `var(--token)`，不写死色值**——否则主题切换失效。

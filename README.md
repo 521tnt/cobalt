@@ -28,7 +28,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 213 个类（152 基础 + 61 变体）· 441 条规则 · gzip 12.9 KB |
+| 有什么 | 213 个类（152 基础 + 61 变体）· 444 条规则 · gzip 13.2 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
 | 怎么验 | `python cobalt.py verify` —— 102 + 17 + 31 + 149 项，全在 CI |
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2014 行 / 441 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
+`components.css`：**2033 行 / 444 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -137,7 +137,7 @@ curl -O <raw地址>/components.css
 <button class="cb-btn cb-btn--accent">保存</button>
 
 <div class="cb-card">
-  <div class="cb-card-head">标题</div>
+  <div class="cb-card-head"><span class="cb-card-title">标题</span></div>
   <div class="cb-card-body">内容</div>
 </div>
 

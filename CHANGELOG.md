@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.101.0 | 2026-12-22 | 第二轮子代理审计（示例页 / 集成片段）：先修 8 条 |
 | 2.100.0 | 2026-12-21 | `python cobalt.py --version` 之前是「未知命令」 |
 | 2.99.0 | 2026-12-21 | 剩下的 4 条「过时」，全是数字 |
 | 2.98.0 | 2026-12-17 | 子代理审计的四条「矛盾」，全是「文档互相打脸」 |
@@ -123,6 +124,42 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.101.0] — 2026-12-22
+
+### 第二轮子代理审计（示例页 / 集成片段）：先修 8 条
+
+| # | 位置 | 问题 | 修法 |
+|---|---|---|---|
+| 1 | `RECIPES.md` 表单错误处理 | 必填星号也用了 `.cb-err`，JS `querySelector('.cb-err')` 拿到的是**星号**（还带 `aria-hidden`）—— 错误消息写进 label，真正的错误段落永远 hidden | 星号去掉类；内层用 `data-err-text`；JS 改成 `p.cb-err` → `[data-err-text]` |
+| 2 | `RECIPES.md` 模板 C 对话框 | 只有 `.cb-dialog`，没有 `.cb-scrim` —— 照抄得到的是页面流里的一个框，不是弹层（`aria-modal` 是假的） | 套上 `.cb-scrim`，标题改 `h3`（和 preview / REFERENCE 一致） |
+| 3 | `RECIPES.md` | `cobalt-skeleton` / `cobalt-mono` **全库不存在**（只剩旧的 `cobalt-` 前缀） | 改 `cb-skeleton` / `cb-code` |
+| 4 | `stacks.md` Tailwind 片段 | `text-on-accent` 不会被生成（`on-accent` 是 `accent` 下的键 → 应为 `text-accent-on-accent`） | 改类名 |
+| 5 | `ai-snippet.md` | 外层 ```markdown 里嵌 ```html / ```bash —— 按 CommonMark，**第 20 行的裸围栏就把外层关掉了**，后面的规则变成散文本、文件末尾开着一个没关的块 | 外层改四个反引号 |
+| 6 | `examples/settings.html` | `h2.cb-title` / `span.cb-caption` **没有基础规则**（只在容器里才有）→ 浏览器默认 21px/700 | components.css 补 `.cb-title` / `.cb-caption` 基础规则 |
+| 8 | `preview.html` | `--chart-axis` / `--chart-label` / `--chart-grid` **三个变量不存在** → 底轴线、网格线不可见，标签颜色退回继承 | 换 `--divider-stroke-default` / `--text-fill-secondary` |
+| 13 | 多处 | `.cb-mono` 只定义在 `.cb-datagrid td.cb-mono` → 其它地方用不成等宽 | components.css 补 `.cb-mono` 基础规则 |
+| 14 | `preview.html` | `.palette-demo`、重复的 `.grid3` 是死规则，还有一行 `te-columns: …` 是截断残片 | 删掉 |
+| 15 | `README.md` 卡片片段 | `<div class="cb-card-head">标题</div>` 没有 `.cb-card-title` → 标题是 400 正文 | 补 `<span class="cb-card-title">` |
+
+**第 6 条最值得说**：`.cb-title` 在 CSS 里出现 7 次、全是在容器里
+（`.cb-empty .cb-title`、`.cb-toast .cb-title`…）。单独用就一点样式都没有 ——
+而检查 24 只确认「这个类存在」，检查 57 只确认「这个类被用过」。
+
+### 数字跟着变
+
+components.css 加了 3 条基础规则 → **2033 行 / 444 规则 / 213 类**（gzip 13.2 KB）。
+README 两处 + index.html 卡片同步（检查 53 会拦）。
+
+### 还没修的（下一轮）
+
+- **#7** preview.html 的 DataGrid 复选框用行内 style 重写了组件外观（没有对勾）
+- **#9** 14 个纯图标按钮没有 `aria-label`；5 个文本框的 `<label>` 没 `for`
+- **#10** Flyout 菜单项 `div[role=menuitem]` 无法用 Enter 激活；TOC 关闭后焦点丢失
+- **#11** 导航 `<a>` 没有 `href`（键盘不可达）；combobox 是 `<div>` 无法聚焦
+- **#12** index 的 `<a class="cb-btn">` 有下划线；写 localStorage 却没有读取方
 
 ---
 

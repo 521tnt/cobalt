@@ -8,7 +8,7 @@
 
 ## 粘贴内容
 
-```markdown
+````markdown
 ## 界面开发
 
 本项目界面使用 **Cobalt 组件库**，位置 `<路径>/cobalt/`。
@@ -31,7 +31,7 @@
 python <路径>/cobalt/cobalt.py lint <改动目录>      # 必须 0 error
 python <路径>/cobalt/smoke.py <页面> --root <web根>  # 资源/类名必须可达
 ```
-```
+````
 
 把 `<路径>` 换成实际位置，例如 `D:/AiWorkSpace/cobalt/`。
 
