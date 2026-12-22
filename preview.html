@@ -143,9 +143,9 @@ body { min-height: 100vh; }
   <button class="ctrl" id="themeBtn">主题：跟随系统</button>
   <button class="ctrl" id="densityBtn">密度：default</button>
   <button class="ctrl" id="tocBtn" aria-expanded="false" aria-controls="tocPanel">目录</button>
-  <button class="caption-btn">&#xE921;</button>
-  <button class="caption-btn">&#xE922;</button>
-  <button class="caption-btn">&#xE8BB;</button>
+  <button class="caption-btn" aria-label="字幕">&#xE921;</button>
+  <button class="caption-btn" aria-label="字幕设置">&#xE922;</button>
+  <button class="caption-btn" aria-label="全屏">&#xE8BB;</button>
 </header>
 
 <div class="toc-panel" id="tocPanel" hidden role="navigation" aria-label="组件目录"></div>
@@ -328,9 +328,9 @@ body { min-height: 100vh; }
           <input placeholder="搜索部署…">
         </div>
         <div class="cb-numberbox">
-          <button>&#xE70E;</button>
+          <button aria-label="增加副本数">&#xE70E;</button>
           <div class="cb-val">3<span class="cb-unit">副本</span></div>
-          <button>&#xE70D;</button>
+          <button aria-label="减少副本数">&#xE70D;</button>
         </div>
       </div>
       <div class="cb-row" style="margin-top:var(--space-2)">
@@ -570,7 +570,7 @@ body { min-height: 100vh; }
         <table>
           <thead>
             <tr>
-              <th style="width:32px"><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px;position:relative"></th>
+              <th style="width:32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择全部行"></label></th>
               <th aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
               <th>修订</th><th>状态</th><th>提交</th>
               <th class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button></th>
@@ -580,25 +580,25 @@ body { min-height: 100vh; }
           </thead>
           <tbody>
             <tr aria-selected="true">
-              <td><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px"></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择 api-gateway"></label></td>
               <td>api-gateway</td><td class="cb-mono">rev_8f3a91</td>
               <td><span class="cb-status cb-status--ok">运行中</span></td><td class="cb-mono">a41f0e2</td>
               <td class="cb-num">1.24s</td><td class="cb-num">1,284,930</td><td class="cb-num">0.02%</td>
             </tr>
             <tr aria-selected="true">
-              <td><input type="checkbox" checked style="appearance:none;width:16px;height:16px;background:var(--accent-fill-default);border-radius:4px"></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择 auth-service"></label></td>
               <td>auth-service</td><td class="cb-mono">rev_8f3a8c</td>
               <td><span class="cb-status cb-status--info">部署中</span></td><td class="cb-mono">7b2c9d1</td>
               <td class="cb-num">—</td><td class="cb-num">—</td><td class="cb-num">—</td>
             </tr>
             <tr>
-              <td><input type="checkbox" style="appearance:none;width:16px;height:16px;border:1px solid var(--control-stroke-secondary);border-radius:4px"></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 billing-worker"></label></td>
               <td>billing-worker</td><td class="cb-mono">rev_8f3a7f</td>
               <td><span class="cb-status cb-status--warn">降级</span></td><td class="cb-mono">e90aa34</td>
               <td class="cb-num">3.81s</td><td class="cb-num">94,201</td><td class="cb-num">1.87%</td>
             </tr>
             <tr>
-              <td><input type="checkbox" style="appearance:none;width:16px;height:16px;border:1px solid var(--control-stroke-secondary);border-radius:4px"></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 search-indexer"></label></td>
               <td>search-indexer</td><td class="cb-mono">rev_8f3a71</td>
               <td><span class="cb-status cb-status--err">失败</span></td><td class="cb-mono">1c4d8f0</td>
               <td class="cb-num">12.40s</td><td class="cb-num">0</td><td class="cb-num">100%</td>
@@ -689,25 +689,25 @@ body { min-height: 100vh; }
           <span class="fluent-icon">&#xE946;</span>
           <div class="cb-body"><div class="cb-title">有可用更新</div>
             <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
-          <button class="cb-close">&#xE711;</button>
+          <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--ok">
           <span class="fluent-icon">&#xE73E;</span>
           <div class="cb-body"><div class="cb-title">部署成功</div>
             <div class="cb-message">api-gateway 已切换到 rev_8f3a91。</div></div>
-          <button class="cb-close">&#xE711;</button>
+          <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--warn">
           <span class="fluent-icon">&#xE7BA;</span>
           <div class="cb-body"><div class="cb-title">配额接近上限</div>
             <div class="cb-message">本月已使用 87% 的构建分钟数。</div></div>
-          <button class="cb-close">&#xE711;</button>
+          <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--err">
           <span class="fluent-icon">&#xE783;</span>
           <div class="cb-body"><div class="cb-title">构建失败</div>
             <div class="cb-message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
-          <button class="cb-close">&#xE711;</button>
+          <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
       </div>
     </section>
@@ -821,7 +821,7 @@ body { min-height: 100vh; }
           <button class="cb-tab">配置 <span class="cb-close">&#xE711;</span></button>
           <button class="cb-tab">环境变量 <span class="cb-close">&#xE711;</span></button>
           <button class="cb-tab">日志 <span class="cb-close">&#xE711;</span></button>
-          <button class="cb-tab"><span class="fluent-icon" style="font-size:14px">&#xE710;</span></button>
+          <button class="cb-tab" aria-label="新建标签"><span class="fluent-icon" style="font-size:14px">&#xE710;</span></button>
         </div>
         <div style="padding:var(--space-4);font-size:var(--font-size-body);color:var(--text-fill-secondary)">
           标签内容区。切换时内容淡入 150ms。
@@ -875,15 +875,15 @@ body { min-height: 100vh; }
         <!-- Tooltip：纯 CSS，不需要 JS -->
         <div style="display:flex;gap:var(--space-6);align-items:center">
           <div class="cb-tooltip-anchor">
-            <button class="cb-btn cb-btn--icon" aria-describedby="tip1"><span class="fluent-icon">&#xE946;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="自动切换流量" aria-describedby="tip1"><span class="fluent-icon">&#xE946;</span></button>
             <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div>
           </div>
           <div class="cb-tooltip-anchor cb-tooltip-anchor--bottom">
-            <button class="cb-btn cb-btn--icon" aria-describedby="tip2"><span class="fluent-icon">&#xE765;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="更多操作" aria-describedby="tip2"><span class="fluent-icon">&#xE765;</span></button>
             <div class="cb-tooltip" id="tip2" role="tooltip">下方弹出</div>
           </div>
           <div class="cb-tooltip-anchor cb-tooltip-anchor--right">
-            <button class="cb-btn cb-btn--icon" aria-describedby="tip3"><span class="fluent-icon">&#xE8BD;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="固定到侧栏" aria-describedby="tip3"><span class="fluent-icon">&#xE8BD;</span></button>
             <div class="cb-tooltip" id="tip3" role="tooltip">右侧弹出</div>
           </div>
         </div>
@@ -988,7 +988,7 @@ body { min-height: 100vh; }
       <p class="desc" style="margin-top:var(--space-2)">右侧滑入 · Esc 关闭 · 焦点锁在抽屉内</p>
       <div class="drawer-demo" style="margin-top:var(--space-4)">
         <div class="cb-drawer">
-          <div class="cb-head">环境变量 <button class="cb-close">&#xE711;</button></div>
+          <div class="cb-head">环境变量 <button class="cb-close" aria-label="关闭">&#xE711;</button></div>
           <div class="cb-body">
             环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。
           </div>

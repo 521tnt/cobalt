@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.101.0 — 单文件构建
+ * Cobalt 2.102.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -528,7 +528,7 @@ body {
    ========================================================================== */
 
 .cb-btn {
-height: var(--control-height); padding: 0 var(--density-padding-x);
+  height: var(--control-height); padding: 0 var(--density-padding-x);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); font-weight: var(--font-weight-regular);
   border-radius: var(--corner-control); cursor: pointer; white-space: nowrap;
@@ -536,78 +536,78 @@ height: var(--control-height); padding: 0 var(--density-padding-x);
   border: 1px solid var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-secondary);
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
-              border-color var(--duration-faster) var(--curve-easy-ease);
+    border-color var(--duration-faster) var(--curve-easy-ease);
 }
 
 .cb-btn:hover {
-background: var(--control-fill-secondary);
+  background: var(--control-fill-secondary);
 }
 
 .cb-btn:active {
-background: var(--control-fill-tertiary);
+  background: var(--control-fill-tertiary);
 }
 
 .cb-btn:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
 }
 
 .cb-btn[disabled] {
-background: var(--control-fill-disabled); color: var(--text-fill-disabled);
+  background: var(--control-fill-disabled); color: var(--text-fill-disabled);
   border-color: var(--control-stroke-default); border-bottom-color: var(--control-stroke-default);
   cursor: not-allowed;
 }
 
 .cb-btn .fluent-icon {
-font-size: 16px;
+  font-size: 16px;
 }
 
 .cb-btn--accent {
-background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+  background: var(--accent-fill-default); color: var(--text-on-accent-primary);
   border-color: var(--control-stroke-on-accent-default);
   border-bottom-color: var(--control-stroke-on-accent-secondary);
 }
 
 .cb-btn--accent:hover {
-background: var(--accent-fill-secondary);
+  background: var(--accent-fill-secondary);
 }
 
 .cb-btn--accent:active {
-background: var(--accent-fill-tertiary);
+  background: var(--accent-fill-tertiary);
 }
 
 .cb-btn--accent[disabled] {
-background: var(--accent-fill-disabled); color: var(--text-on-accent-disabled);
+  background: var(--accent-fill-disabled); color: var(--text-on-accent-disabled);
   border-color: var(--control-stroke-on-accent-disabled);
 }
 
 .cb-btn--subtle {
-background: var(--control-fill-transparent); border-color: transparent;
+  background: var(--control-fill-transparent); border-color: transparent;
 }
 
 .cb-btn--subtle:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-btn--subtle:active {
-background: var(--subtle-fill-tertiary);
+  background: var(--subtle-fill-tertiary);
 }
 
 .cb-btn--danger {
-background: var(--system-critical); color: var(--text-on-accent-primary);
+  background: var(--system-critical); color: var(--text-on-accent-primary);
   border-color: var(--control-stroke-on-accent-default);
   border-bottom-color: var(--control-stroke-on-accent-secondary);
 }
 
 .cb-btn--danger:hover {
-background: var(--system-critical-hover);
+  background: var(--system-critical-hover);
 }
 
 .cb-btn--danger:active {
-background: var(--system-critical-active);
+  background: var(--system-critical-active);
 }
 
 .cb-btn--danger[disabled] {
-background: var(--control-fill-disabled);
+  background: var(--control-fill-disabled);
   color: var(--text-fill-disabled);
   border-color: var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-default);
@@ -615,18 +615,18 @@ background: var(--control-fill-disabled);
 }
 
 .cb-btn--icon {
-width: var(--control-height); padding: 0;
+  width: var(--control-height); padding: 0;
 }
 
 /* 尺寸：md 是默认（--control-height），sm / lg 是变体。
    COMPONENTS.md 里写了 24 / 32 / 40，但 CSS 一直没实现 —— 文档写了代码没有，抄过去量不出来。 */
 .cb-btn--sm {
-height: var(--control-height-sm); padding: 0 var(--space-3);
-font-size: var(--font-size-caption); gap: var(--space-1);
+  height: var(--control-height-sm); padding: 0 var(--space-3);
+  font-size: var(--font-size-caption); gap: var(--space-1);
 }
 .cb-btn--lg {
-height: var(--control-height-lg); padding: 0 var(--space-4);
-font-size: var(--font-size-body); gap: var(--space-2);
+  height: var(--control-height-lg); padding: 0 var(--space-4);
+  font-size: var(--font-size-body); gap: var(--space-2);
 }
 .cb-btn--icon.cb-btn--sm { width: var(--control-height-sm); }
 .cb-btn--icon.cb-btn--lg { width: var(--control-height-lg); }
@@ -635,9 +635,9 @@ font-size: var(--font-size-body); gap: var(--space-2);
    RECIPES.md 里的 toast helper 一直在用这个类，但 CSS 里从来没定义过 ——
    所以 toast 会掉进文档流而不是浮层。 */
 .cb-toast-host {
-position: fixed; right: var(--space-6); bottom: var(--space-6);
-display: flex; flex-direction: column; gap: var(--space-2);
-z-index: var(--z-toast); pointer-events: none;
+  position: fixed; right: var(--space-6); bottom: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-2);
+  z-index: var(--z-toast); pointer-events: none;
 }
 .cb-toast-host > * { pointer-events: auto; }
 
@@ -646,15 +646,15 @@ z-index: var(--z-toast); pointer-events: none;
    ========================================================================== */
 
 .cb-field {
-display: flex; flex-direction: column; gap: var(--space-1); width: 240px;
+  display: flex; flex-direction: column; gap: var(--space-1); width: 240px;
 }
 
 .cb-field > label {
-font-size: var(--font-size-body); color: var(--text-fill-primary);
+  font-size: var(--font-size-body); color: var(--text-fill-primary);
 }
 
 .cb-textbox {
-height: var(--control-height); padding: 0 6px 0 10px;
+  height: var(--control-height); padding: 0 6px 0 10px;
   font-family: inherit; font-size: var(--density-font-size);
   color: var(--text-fill-primary);
   background: var(--control-fill-default);
@@ -666,53 +666,53 @@ height: var(--control-height); padding: 0 6px 0 10px;
 }
 
 .cb-textbox::placeholder {
-color: var(--text-fill-secondary);
+  color: var(--text-fill-secondary);
 }
 
 .cb-textbox:hover {
-background: var(--control-fill-secondary);
+  background: var(--control-fill-secondary);
 }
 
 .cb-textbox:focus,
 /* 外层容器包内层 input 的写法（前面带图标、后面带单位）很常见，
    这时焦点落在 input 上，容器自己永远不会有 :focus —— 必须用 :focus-within。 */
-.cb-textbox:focus-within,
-.cb-textbox.cb-textbox--focused {
-outline: none;
+  .cb-textbox:focus-within,
+  .cb-textbox.cb-textbox--focused {
+  outline: none;
   background: var(--control-fill-input-active);
   border-bottom-color: var(--accent-fill-default);
   box-shadow: inset 0 -1px 0 var(--accent-fill-default);
 }
 
 .cb-textbox[disabled] {
-background: var(--control-fill-disabled); color: var(--text-fill-disabled);
+  background: var(--control-fill-disabled); color: var(--text-fill-disabled);
   border-color: var(--control-stroke-default); border-bottom-color: var(--control-stroke-default);
 }
 
 .cb-textbox--error {
-border-bottom-color: var(--system-critical);
+  border-bottom-color: var(--system-critical);
 }
 
 .cb-textbox--error:focus {
-border-bottom-color: var(--system-critical);
+  border-bottom-color: var(--system-critical);
   box-shadow: inset 0 -1px 0 var(--system-critical);
 }
 
 .cb-field .cb-err {
-display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 4px;
   font-size: var(--font-size-caption); color: var(--system-critical);
 }
 
 .cb-field .cb-err .fluent-icon {
-font-size: 12px;
+  font-size: 12px;
 }
 
 .cb-field .cb-help {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-combobox {
-height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
+  height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
   padding: 0 6px 0 10px; min-width: 160px;
   font-size: var(--density-font-size); color: var(--text-fill-primary);
   background: var(--control-fill-default);
@@ -728,15 +728,15 @@ height: var(--control-height); display: inline-flex; align-items: center; gap: v
 
 
 .cb-combobox:hover {
-background: var(--control-fill-secondary);
+  background: var(--control-fill-secondary);
 }
 
 .cb-combobox .fluent-icon {
-margin-left: auto; font-size: 12px; color: var(--text-fill-secondary);
+  margin-left: auto; font-size: 12px; color: var(--text-fill-secondary);
 }
 
 .cb-numberbox {
-height: var(--control-height); display: inline-flex; align-items: stretch;
+  height: var(--control-height); display: inline-flex; align-items: stretch;
   border: 1px solid var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-secondary);
   border-radius: var(--corner-control); overflow: hidden;
@@ -744,27 +744,27 @@ height: var(--control-height); display: inline-flex; align-items: stretch;
 }
 
 .cb-numberbox button {
-width: 32px; border: 0; background: transparent; color: var(--text-fill-primary);
+  width: 32px; border: 0; background: transparent; color: var(--text-fill-primary);
   cursor: pointer; font-family: var(--font-family-icon); font-size: 10px;
 }
 
 .cb-numberbox button:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-numberbox .cb-val {
-flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px;
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px;
   font-size: var(--density-font-size); font-variant-numeric: tabular-nums;
   border-left: 1px solid var(--control-stroke-default);
   border-right: 1px solid var(--control-stroke-default);
 }
 
 .cb-numberbox .cb-val .cb-unit {
-color: var(--text-fill-secondary); font-size: var(--font-size-caption);
+  color: var(--text-fill-secondary); font-size: var(--font-size-caption);
 }
 
 .cb-searchbox {
-height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
+  height: var(--control-height); display: inline-flex; align-items: center; gap: var(--space-2);
   padding: 0 10px; width: 260px;
   background: var(--control-fill-default);
   border: 1px solid var(--control-stroke-default);
@@ -773,7 +773,7 @@ height: var(--control-height); display: inline-flex; align-items: center; gap: v
 }
 
 .cb-searchbox .fluent-icon {
-font-size: 16px; color: var(--text-fill-secondary); flex: none;
+  font-size: 16px; color: var(--text-fill-secondary); flex: none;
 }
 
 .cb-searchbox input {
@@ -783,110 +783,117 @@ font-size: 16px; color: var(--text-fill-secondary); flex: none;
 }
 
 .cb-searchbox input::placeholder {
-color: var(--text-fill-secondary);
+  color: var(--text-fill-secondary);
 }
 
 .cb-checkbox {
-display: inline-flex; align-items: center; gap: var(--space-2);
+  display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer;
 }
 
 .cb-checkbox input {
-appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
+  appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
   border-radius: var(--corner-control); background: var(--control-fill-default);
   border: 1px solid var(--control-stroke-secondary); position: relative;
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 
 .cb-checkbox input:hover {
-background: var(--control-fill-secondary);
+  background: var(--control-fill-secondary);
 }
 
 .cb-checkbox input:checked {
-background: var(--accent-fill-default); border-color: transparent;
+  background: var(--accent-fill-default); border-color: transparent;
 }
 
 .cb-checkbox input:checked::after {
-content: ""; position: absolute; left: 6px; top: 2px;
+  content: ""; position: absolute; left: 6px; top: 2px;
   width: 5px; height: 10px; border: solid var(--text-on-accent-primary);
   border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
 }
 
 .cb-checkbox input:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
+}
+
+/* 紧凑复选框：表格行选择用（16px，比默认的 20px 小一档） */
+.cb-checkbox--sm input { width: 16px; height: 16px; }
+
+.cb-checkbox--sm input:checked::after {
+  left: 4px; top: 1px; width: 4px; height: 8px;
 }
 
 .cb-radio {
-display: inline-flex; align-items: center; gap: var(--space-2);
+  display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer;
 }
 
 .cb-radio input {
-appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
+  appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
   border-radius: 50%; background: transparent;
   border: 1px solid var(--control-stroke-secondary); position: relative;
 }
 
 .cb-radio input:checked {
-border-color: var(--accent-fill-default);
+  border-color: var(--accent-fill-default);
 }
 
 .cb-radio input:checked::after {
-content: ""; position: absolute; inset: 4px;
+  content: ""; position: absolute; inset: 4px;
   border-radius: 50%; background: var(--accent-fill-default);
 }
 
 .cb-radio input:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
 }
 
 .cb-toggle {
-display: inline-flex; align-items: center; gap: var(--space-3);
+  display: inline-flex; align-items: center; gap: var(--space-3);
   font-size: var(--font-size-body); color: var(--text-fill-primary); cursor: pointer;
 }
 
 .cb-toggle input {
-appearance: none; width: 40px; height: 20px; margin: 0; flex: none;
+  appearance: none; width: 40px; height: 20px; margin: 0; flex: none;
   border-radius: 10px; background: var(--control-fill-secondary);
   border: 1px solid var(--control-stroke-secondary); position: relative;
   transition: background-color var(--duration-fast) var(--curve-easy-ease);
 }
 
 .cb-toggle input::after {
-content: ""; position: absolute; top: 3px; left: 3px;
+  content: ""; position: absolute; top: 3px; left: 3px;
   width: 12px; height: 12px; border-radius: 50%; background: var(--text-fill-secondary);
   transition: transform var(--duration-fast) var(--curve-easy-ease),
-              background-color var(--duration-fast) var(--curve-easy-ease);
+    background-color var(--duration-fast) var(--curve-easy-ease);
 }
 
 .cb-toggle input:checked {
-background: var(--accent-fill-default); border-color: transparent;
+  background: var(--accent-fill-default); border-color: transparent;
 }
 
 .cb-toggle input:checked::after {
-transform: translateX(20px); background: var(--text-on-accent-primary);
+  transform: translateX(20px); background: var(--text-on-accent-primary);
 }
 
 .cb-toggle input:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
 }
 
 .cb-slider {
-display: inline-flex; align-items: center; width: 220px; height: var(--control-height); position: relative;
+  display: inline-flex; align-items: center; width: 220px; height: var(--control-height); position: relative;
 }
 
 .cb-slider .cb-track {
-position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
+  position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
   background: var(--control-fill-secondary);
 }
 
 .cb-slider .cb-fill {
-position: absolute; left: 0; width: 62%; height: 4px; border-radius: 2px;
+  position: absolute; left: 0; width: 62%; height: 4px; border-radius: 2px;
   background: var(--accent-fill-default);
 }
 
 .cb-slider .cb-thumb {
-position: absolute; left: 62%; transform: translateX(-50%);
+  position: absolute; left: 62%; transform: translateX(-50%);
   width: 20px; height: 20px; border-radius: 50%; background: var(--accent-fill-default);
   border: 1px solid var(--control-stroke-on-accent-secondary);
   box-shadow: inset 0 0 0 1px var(--control-stroke-on-accent-default);
@@ -895,90 +902,90 @@ position: absolute; left: 62%; transform: translateX(-50%);
 /* 悬停 / 按住放大到 24px（20 × 1.2）。
    用 scale 而不是改 width/height —— 后者每帧 reflow，拖动时会明显掉帧。 */
 .cb-slider:hover .cb-thumb,
-.cb-slider:active .cb-thumb { transform: translateX(-50%) scale(1.2); }
+  .cb-slider:active .cb-thumb { transform: translateX(-50%) scale(1.2); }
 
 
 /* 容器型输入：内部 input 是 outline:none，焦点环必须由容器提供 */
 .cb-searchbox:focus-within,
-.cb-taginput:focus-within {
-background: var(--control-fill-input-active);
-border-bottom-color: var(--accent-fill-default);
-box-shadow: inset 0 -1px 0 var(--accent-fill-default);
+  .cb-taginput:focus-within {
+  background: var(--control-fill-input-active);
+  border-bottom-color: var(--accent-fill-default);
+  box-shadow: inset 0 -1px 0 var(--accent-fill-default);
 }
 .cb-searchbox:focus-within .fluent-icon,
-.cb-taginput:focus-within .fluent-icon { color: var(--text-fill-primary); }
+  .cb-taginput:focus-within .fluent-icon { color: var(--text-fill-primary); }
 
 /* ---- 日期选择器 DatePicker ---- */
 .cb-datepicker {
-height: var(--control-height); min-width: 200px; padding: 0 var(--space-2) 0 10px;
-display: inline-flex; align-items: center; gap: var(--space-2);
-background: var(--control-fill-default); color: var(--text-fill-primary);
-border: 1px solid var(--control-stroke-default);
-border-bottom-color: var(--control-stroke-secondary);
-border-radius: var(--corner-control);
-font-family: inherit; font-size: var(--density-font-size);
-cursor: pointer; text-align: left;
-transition: background-color var(--duration-faster) var(--curve-easy-ease);
+  height: var(--control-height); min-width: 200px; padding: 0 var(--space-2) 0 10px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: var(--control-fill-default); color: var(--text-fill-primary);
+  border: 1px solid var(--control-stroke-default);
+  border-bottom-color: var(--control-stroke-secondary);
+  border-radius: var(--corner-control);
+  font-family: inherit; font-size: var(--density-font-size);
+  cursor: pointer; text-align: left;
+  transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 .cb-datepicker:hover { background: var(--control-fill-secondary); }
 .cb-datepicker:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
-background: var(--control-fill-input-active, var(--control-fill-default));
+  outline: none; box-shadow: var(--focus-ring);
+  background: var(--control-fill-input-active, var(--control-fill-default));
 }
 .cb-datepicker[disabled] {
-background: var(--control-fill-disabled); color: var(--text-fill-disabled); cursor: default;
+  background: var(--control-fill-disabled); color: var(--text-fill-disabled); cursor: default;
 }
 .cb-datepicker .cb-icon-end {
-margin-left: auto; flex: none; font-size: 16px; color: var(--text-fill-secondary);
+  margin-left: auto; flex: none; font-size: 16px; color: var(--text-fill-secondary);
 }
 .cb-datepicker--placeholder { color: var(--text-fill-secondary); }
 
 .cb-calendar {
-width: 296px; padding: var(--space-3);
-background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
-border: 1px solid var(--control-stroke-default);
-border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
-color: var(--text-fill-primary);
+  width: 296px; padding: var(--space-3);
+  background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
+  border: 1px solid var(--control-stroke-default);
+  border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
+  color: var(--text-fill-primary);
 }
 .cb-calendar-head {
-display: flex; align-items: center; justify-content: space-between;
-margin-bottom: var(--space-2); padding: 0 var(--space-1);
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--space-2); padding: 0 var(--space-1);
 }
 .cb-calendar-title {
-font-size: var(--font-size-body-strong); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body-strong); font-weight: var(--font-weight-semibold);
 }
 .cb-calendar-nav {
-width: 28px; height: calc(var(--control-height) - var(--space-1)); padding: 0; flex: none;
-display: inline-flex; align-items: center; justify-content: center;
-background: transparent; border: 0; border-radius: var(--corner-control);
-color: var(--text-fill-secondary); cursor: pointer;
+  width: 28px; height: calc(var(--control-height) - var(--space-1)); padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--corner-control);
+  color: var(--text-fill-secondary); cursor: pointer;
 }
 .cb-calendar-nav:hover { background: var(--subtle-fill-secondary); color: var(--text-fill-primary); }
 .cb-calendar-nav:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cb-calendar-weekdays,
-.cb-calendar-grid {
-display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+  .cb-calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
 }
 .cb-calendar-weekdays { margin-bottom: 2px; }
 .cb-calendar-weekdays span {
 /* 星期表头是文字行，不是控件；它跟着日历整体的字号走，不跟控件高度 */
   height: 28px; display: flex; align-items: center; justify-content: center; /* cobalt-ignore no-hardcoded-control-height */
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+    font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 .cb-calendar-day {
-height: var(--control-height); display: flex; align-items: center; justify-content: center;
-background: transparent; border: 0; border-radius: var(--corner-circle);
-color: var(--text-fill-primary); font-family: inherit;
-font-size: var(--font-size-body); font-variant-numeric: tabular-nums; cursor: pointer;
-transition: background-color var(--duration-ultra-fast) var(--curve-easy-ease);
+  height: var(--control-height); display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--corner-circle);
+  color: var(--text-fill-primary); font-family: inherit;
+  font-size: var(--font-size-body); font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color var(--duration-ultra-fast) var(--curve-easy-ease);
 }
 .cb-calendar-day:hover { background: var(--subtle-fill-secondary); }
 .cb-calendar-day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cb-calendar-day--outside { color: var(--text-fill-tertiary); }
 .cb-calendar-day--today { color: var(--accent-text-primary); font-weight: var(--font-weight-semibold); }
 .cb-calendar-day--selected {
-background: var(--accent-fill-default); color: var(--text-on-accent-primary);
-font-weight: var(--font-weight-semibold);
+  background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+  font-weight: var(--font-weight-semibold);
 }
 .cb-calendar-day--selected:hover { background: var(--accent-fill-secondary); }
 .cb-calendar-day[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
@@ -988,7 +995,7 @@ font-weight: var(--font-weight-semibold);
    ========================================================================== */
 
 .cb-card {
-background: var(--card-background-default);
+  background: var(--card-background-default);
   border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control);
   box-shadow: var(--shadow-card);
@@ -996,86 +1003,86 @@ background: var(--card-background-default);
 }
 
 .cb-card-head {
-display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);
+  display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);
 }
 
 .cb-card-head .fluent-icon {
-font-size: 16px; color: var(--accent-text-primary);
+  font-size: 16px; color: var(--accent-text-primary);
 }
 
 .cb-card-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-card-body {
-font-size: var(--font-size-body); color: var(--text-fill-secondary);
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
 }
 
 .cb-chart-card {
-padding: var(--space-4);
+  padding: var(--space-4);
 }
 
 .cb-chart-head {
-display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-4);
+  display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-4);
 }
 
 .cb-chart-head .cb-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-chart-head .cb-chart-label {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 /* ---- 文件拖放区 Dropzone ---- */
 .cb-dropzone {
-display: flex; flex-direction: column; align-items: center; justify-content: center;
-gap: var(--space-2); padding: var(--space-8) var(--space-6);
-background: var(--control-fill-default);
-border: 1px dashed var(--control-stroke-default);
-border-radius: var(--corner-overlay);
-color: var(--text-fill-secondary); text-align: center;
-transition: background-color var(--duration-faster) var(--curve-easy-ease),
-            border-color var(--duration-faster) var(--curve-easy-ease);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-2); padding: var(--space-8) var(--space-6);
+  background: var(--control-fill-default);
+  border: 1px dashed var(--control-stroke-default);
+  border-radius: var(--corner-overlay);
+  color: var(--text-fill-secondary); text-align: center;
+  transition: background-color var(--duration-faster) var(--curve-easy-ease),
+    border-color var(--duration-faster) var(--curve-easy-ease);
 }
 .cb-dropzone:hover {
-background: var(--control-fill-secondary);
-border-color: var(--control-stroke-secondary);
+  background: var(--control-fill-secondary);
+  border-color: var(--control-stroke-secondary);
 }
 .cb-dropzone--active {
-background: var(--accent-fill-subtle);
-border-color: var(--accent-fill-default);
-border-style: solid;
-color: var(--text-fill-primary);
+  background: var(--accent-fill-subtle);
+  border-color: var(--accent-fill-default);
+  border-style: solid;
+  color: var(--text-fill-primary);
 }
 .cb-dropzone--disabled {
-background: var(--control-fill-disabled);
-border-color: var(--control-stroke-default);
-color: var(--text-fill-disabled);
-cursor: default;
+  background: var(--control-fill-disabled);
+  border-color: var(--control-stroke-default);
+  color: var(--text-fill-disabled);
+  cursor: default;
 }
 .cb-dropzone-icon {
-font-size: 28px; color: var(--accent-text-primary); line-height: 1;
+  font-size: 28px; color: var(--accent-text-primary); line-height: 1;
 }
 .cb-dropzone--disabled .cb-dropzone-icon { color: var(--text-fill-disabled); }
 .cb-dropzone-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
-color: var(--text-fill-primary);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  color: var(--text-fill-primary);
 }
 .cb-dropzone--disabled .cb-dropzone-title { color: var(--text-fill-disabled); }
 .cb-dropzone-hint {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 .cb-dropzone-actions { margin-top: var(--space-2); }
 
 /* 已上传文件条目 */
 .cb-file-item {
-display: flex; align-items: center; gap: var(--space-2);
-padding: var(--space-2) var(--space-3);
-background: var(--control-fill-default);
-border: 1px solid var(--control-stroke-default);
-border-radius: var(--corner-control);
-font-size: var(--font-size-body);
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--control-fill-default);
+  border: 1px solid var(--control-stroke-default);
+  border-radius: var(--corner-control);
+  font-size: var(--font-size-body);
 }
 .cb-file-item .cb-meta { margin-left: auto; color: var(--text-fill-secondary); font-size: var(--font-size-caption); }
 
@@ -1084,13 +1091,13 @@ font-size: var(--font-size-body);
    ========================================================================== */
 
 .cb-listview {
-background: var(--card-background-default);
+  background: var(--card-background-default);
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
   padding: var(--space-1);
 }
 
 .cb-list-item {
-height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3) 0 14px; border-radius: var(--corner-control);
   position: relative; font-size: var(--font-size-body);
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
@@ -1104,68 +1111,68 @@ height: var(--list-item-height); display: flex; align-items: center; gap: var(--
 
 
 .cb-list-item:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-list-item[aria-selected="true"] {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-list-item[aria-selected="true"]::before {
-content: ""; position: absolute; left: 0; top: 50%;
+  content: ""; position: absolute; left: 0; top: 50%;
   transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--accent-fill-default);
 }
 
 .cb-list-item .fluent-icon {
-font-size: 16px; color: var(--text-fill-secondary); flex: none;
+  font-size: 16px; color: var(--text-fill-secondary); flex: none;
 }
 
 .cb-list-item .cb-name {
-flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
 .cb-list-item .cb-meta {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-datagrid {
-border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
+  border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
   background: var(--card-background-default); overflow: hidden;
 }
 
 .cb-datagrid table {
-width: 100%; border-collapse: collapse;
+  width: 100%; border-collapse: collapse;
 }
 
 .cb-datagrid thead th {
-height: var(--control-height); padding: 0 12px; text-align: left; background: var(--solid-background-tertiary);
+  height: var(--control-height); padding: 0 12px; text-align: left; background: var(--solid-background-tertiary);
   border-bottom: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold);
   color: var(--text-fill-secondary); white-space: nowrap;
 }
 
 .cb-datagrid thead th .cb-sort {
-font-family: var(--font-family-icon); font-size: 12px; margin-left: 4px;
+  font-family: var(--font-family-icon); font-size: 12px; margin-left: 4px;
 }
 
 .cb-datagrid tbody td {
-height: var(--list-item-height-dense); padding: 0 12px;
+  height: var(--list-item-height-dense); padding: 0 12px;
   border-bottom: 1px solid var(--divider-stroke-default);
   font-size: var(--density-font-size); color: var(--text-fill-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .cb-datagrid tbody tr {
-transition: background-color var(--duration-faster) var(--curve-easy-ease);
+  transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 
 .cb-datagrid tbody tr:hover {
-background: var(--subtle-fill-tertiary);
+  background: var(--subtle-fill-tertiary);
 }
 
 .cb-datagrid tbody tr[aria-selected="true"] {
-background: var(--accent-fill-subtle);
+  background: var(--accent-fill-subtle);
   box-shadow: inset 3px 0 0 var(--accent-fill-default);
 }
 
@@ -1185,7 +1192,7 @@ background: var(--accent-fill-subtle);
    ========================================================================== */
 
 .cb-datagrid thead th .cb-sort-btn {
-display: inline-flex; align-items: center; gap: var(--space-1);
+  display: inline-flex; align-items: center; gap: var(--space-1);
   width: 100%; height: 100%; padding: 0;
   font: inherit; color: inherit; text-align: inherit;
   background: none; border: 0; border-radius: var(--corner-control); cursor: pointer;
@@ -1194,7 +1201,7 @@ display: inline-flex; align-items: center; gap: var(--space-1);
 .cb-datagrid thead th .cb-sort-btn:hover { color: var(--text-fill-primary); }
 
 .cb-datagrid thead th .cb-sort-btn:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
 }
 
 /* 未排序：箭头压暗，表示「可以排但还没排」 */
@@ -1202,63 +1209,63 @@ outline: none; box-shadow: var(--focus-ring);
 
 /* 升序 / 降序：箭头高亮，降序翻转 */
 .cb-datagrid thead th[aria-sort="ascending"] .cb-sort,
-.cb-datagrid thead th[aria-sort="descending"] .cb-sort {
-opacity: 1; color: var(--accent-text-primary);
+  .cb-datagrid thead th[aria-sort="descending"] .cb-sort {
+  opacity: 1; color: var(--accent-text-primary);
 }
 
 .cb-datagrid thead th[aria-sort="descending"] .cb-sort { transform: rotate(180deg); }
 
 .cb-datagrid td.cb-num, .cb-datagrid th.cb-num {
-text-align: right;
+  text-align: right;
 }
 
 .cb-datagrid td.cb-mono {
-font-family: var(--font-family-mono); font-size: 11px; color: var(--text-fill-secondary);
+  font-family: var(--font-family-mono); font-size: 11px; color: var(--text-fill-secondary);
 }
 
 .cb-bulkbar {
-height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; background: var(--accent-fill-subtle);
   border-bottom: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-caption);
 }
 
 .cb-bulkbar .cb-spacer {
-flex: 1;
+  flex: 1;
 }
 
 /* 整行可选项：焦点框画在行内，避免被父容器的圆角裁掉 */
 .cb-list-item:focus-visible,
-.cb-nav-item:focus-visible {
-outline: none; box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
+  .cb-nav-item:focus-visible {
+  outline: none; box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
 }
 .cb-tab:focus-visible,
-.cb-menu-item:focus-visible,
-.cb-palette-item:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
-position: relative; z-index: 1;
+  .cb-menu-item:focus-visible,
+  .cb-palette-item:focus-visible {
+  outline: none; box-shadow: var(--focus-ring);
+  position: relative; z-index: 1;
 }
 
 /* ---- 分页 Pagination ---- */
 .cb-pagination {
-display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
-font-size: var(--font-size-body); color: var(--text-fill-secondary);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
 }
 .cb-pagination-total { margin-right: var(--space-3); font-variant-numeric: tabular-nums; }
 .cb-page-btn {
-min-width: var(--control-height-sm); height: var(--control-height-sm);
-padding: 0 var(--space-2); flex: none;
-display: inline-flex; align-items: center; justify-content: center;
-background: transparent; border: 1px solid transparent;
-border-radius: var(--corner-control);
-color: var(--text-fill-primary); font-family: inherit; font-size: var(--font-size-body);
-font-variant-numeric: tabular-nums; cursor: pointer;
+  min-width: var(--control-height-sm); height: var(--control-height-sm);
+  padding: 0 var(--space-2); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--corner-control);
+  color: var(--text-fill-primary); font-family: inherit; font-size: var(--font-size-body);
+  font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .cb-page-btn:hover { background: var(--subtle-fill-secondary); }
 .cb-page-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cb-page-btn--current {
-background: var(--accent-fill-default); color: var(--text-on-accent-primary);
-font-weight: var(--font-weight-semibold); cursor: default;
+  background: var(--accent-fill-default); color: var(--text-on-accent-primary);
+  font-weight: var(--font-weight-semibold); cursor: default;
 }
 .cb-page-btn--current:hover { background: var(--accent-fill-default); }
 .cb-page-btn[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
@@ -1266,10 +1273,10 @@ font-weight: var(--font-weight-semibold); cursor: default;
 
 /* ---- 拖拽排序 ---- */
 .cb-drag-handle {
-display: inline-flex; align-items: center; justify-content: center;
-width: var(--control-height-sm); height: var(--control-height-sm); flex: none;
-background: transparent; border: 0; border-radius: var(--corner-control);
-color: var(--text-fill-tertiary); cursor: grab;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--control-height-sm); height: var(--control-height-sm); flex: none;
+  background: transparent; border: 0; border-radius: var(--corner-control);
+  color: var(--text-fill-tertiary); cursor: grab;
 }
 .cb-drag-handle:hover { background: var(--subtle-fill-secondary); color: var(--text-fill-secondary); }
 .cb-drag-handle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -1277,16 +1284,16 @@ color: var(--text-fill-tertiary); cursor: grab;
 
 /* 拖动中的项：抬起 */
 .cb-list-item--dragging {
-background: var(--card-background-secondary);
-box-shadow: var(--shadow-card);
-border-radius: var(--corner-control);
-opacity: 0.9;
+  background: var(--card-background-secondary);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--corner-control);
+  opacity: 0.9;
 }
 /* 落点占位：虚线框告诉用户会插到哪 */
 .cb-list-item--placeholder {
-background: var(--accent-fill-subtle);
-border: 1px dashed var(--accent-fill-default);
-border-radius: var(--corner-control);
+  background: var(--accent-fill-subtle);
+  border: 1px dashed var(--accent-fill-default);
+  border-radius: var(--corner-control);
 }
 
 /* ==========================================================================
@@ -1294,43 +1301,43 @@ border-radius: var(--corner-control);
    ========================================================================== */
 
 .cb-avatar {
-width: 32px; height: 32px; border-radius: 50%; flex: none;
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: var(--font-weight-semibold);
   color: var(--text-on-accent-primary); position: relative;
 }
 
 .cb-avatar--sq {
-border-radius: var(--corner-control);
+  border-radius: var(--corner-control);
 }
 
 .cb-avatar--sm {
-width: 24px; height: 24px; font-size: 10px;
+  width: 24px; height: 24px; font-size: 10px;
 }
 
 .cb-avatar--lg {
-width: 48px; height: 48px; font-size: 19px;
+  width: 48px; height: 48px; font-size: 19px;
 }
 
 .cb-avatar .cb-dot {
-position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px;
+  position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px;
   border-radius: 50%; border: 2px solid var(--solid-background-base);
 }
 
 .cb-avatar-group {
-display: inline-flex;
+  display: inline-flex;
 }
 
 .cb-avatar-group .cb-avatar {
-margin-left: -8px; border: 2px solid var(--solid-background-base);
+  margin-left: -8px; border: 2px solid var(--solid-background-base);
 }
 
 .cb-avatar-group .cb-avatar:first-child {
-margin-left: 0;
+  margin-left: 0;
 }
 
 .cb-badge {
-display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center;
   min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
   background: var(--accent-fill-default); color: var(--text-on-accent-primary);
   font-size: 11px; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
@@ -1339,30 +1346,30 @@ display: inline-flex; align-items: center; justify-content: center;
 .cb-tag {
 /* 小标签是行内 chip：高度由内容决定，不随控件密度变（WinUI 的 Chip 同样固定） */
   display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; /* cobalt-ignore no-hardcoded-control-height */
-  border-radius: var(--corner-control); font-size: var(--font-size-caption);
+    border-radius: var(--corner-control); font-size: var(--font-size-caption);
   background: var(--subtle-fill-secondary); color: var(--text-fill-secondary);
 }
 
 .cb-tag .fluent-icon {
-font-size: 10px; cursor: pointer;
+  font-size: 10px; cursor: pointer;
 }
 
 .cb-tag--ok {
-background: var(--system-success-background); color: var(--system-success);
+  background: var(--system-success-background); color: var(--system-success);
 }
 
 .cb-tag--warn {
-background: var(--system-caution-background); color: var(--system-caution);
+  background: var(--system-caution-background); color: var(--system-caution);
 }
 
 .cb-tag--err {
-background: var(--system-critical-background); color: var(--system-critical);
+  background: var(--system-critical-background); color: var(--system-critical);
 }
 
 .cb-chip {
 /* chip 同理：行内标签，固定高度，不参与页面级密度节奏 */
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; /* cobalt-ignore no-hardcoded-control-height */
-  border-radius: 14px; font-size: var(--font-size-caption);
+    border-radius: 14px; font-size: var(--font-size-caption);
   background: var(--control-fill-default); color: var(--text-fill-primary);
   border: 1px solid var(--control-stroke-default); cursor: pointer;
 }
@@ -1374,144 +1381,144 @@ background: var(--system-critical-background); color: var(--system-critical);
 
 
 .cb-chip:hover {
-background: var(--control-fill-secondary);
+  background: var(--control-fill-secondary);
 }
 
 .cb-chip[aria-pressed="true"] {
-background: var(--accent-fill-default);
+  background: var(--accent-fill-default);
   color: var(--text-on-accent-primary); border-color: transparent;
 }
 
 .cb-chip .fluent-icon {
-font-size: 14px;
+  font-size: 14px;
 }
 
 .cb-status {
-display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-status::before {
-content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none;
+  content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none;
 }
 
 .cb-status--ok::before {
-background: var(--system-success);
+  background: var(--system-success);
 }
 
 .cb-status--warn::before {
-background: var(--system-caution);
+  background: var(--system-caution);
 }
 
 .cb-status--err::before {
-background: var(--system-critical);
+  background: var(--system-critical);
 }
 
 .cb-status--info::before {
-background: var(--system-attention);
+  background: var(--system-attention);
 }
 
 .cb-status--idle::before {
-background: var(--system-solid-neutral);
+  background: var(--system-solid-neutral);
 }
 
 .cb-progressbar {
-height: 4px; border-radius: 2px; background: var(--control-fill-secondary);
+  height: 4px; border-radius: 2px; background: var(--control-fill-secondary);
   overflow: hidden; position: relative;
 }
 
 .cb-progressbar .cb-fill {
-height: 100%; border-radius: 2px; background: var(--accent-fill-default);
+  height: 100%; border-radius: 2px; background: var(--accent-fill-default);
 }
 
 .cb-progressbar--ind .cb-fill {
-width: 40%; animation: pbi 2s var(--curve-linear) infinite;
+  width: 40%; animation: pbi 2s var(--curve-linear) infinite;
 }
 
 .cb-ring {
-animation: spin 1.5s linear infinite;
+  animation: spin 1.5s linear infinite;
 }
 
 .cb-ring circle {
-fill: none; stroke-width: 2.5;
+  fill: none; stroke-width: 2.5;
 }
 
 .cb-ring .cb-bg {
-stroke: var(--control-fill-secondary);
+  stroke: var(--control-fill-secondary);
 }
 
 .cb-ring .cb-fg {
-stroke: var(--accent-fill-default); stroke-linecap: round; stroke-dasharray: 58 200;
+  stroke: var(--accent-fill-default); stroke-linecap: round; stroke-dasharray: 58 200;
 }
 
 .cb-empty {
-display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   padding: var(--space-12) var(--space-5); text-align: center;
 }
 
 .cb-empty .fluent-icon {
-font-size: 32px; color: var(--text-fill-tertiary); margin-bottom: var(--space-2);
+  font-size: 32px; color: var(--text-fill-tertiary); margin-bottom: var(--space-2);
 }
 
 .cb-empty .cb-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-empty .cb-caption {
-font-size: var(--font-size-body); color: var(--text-fill-secondary);
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
   max-width: 400px; line-height: var(--line-height-body);
 }
 
 .cb-empty .cb-btn {
-margin-top: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .cb-stat {
-min-width: 180px;
+  min-width: 180px;
 }
 
 .cb-stat .cb-lbl {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-stat .cb-val {
-font-size: var(--font-size-title); line-height: var(--line-height-title);
+  font-size: var(--font-size-title); line-height: var(--line-height-title);
   font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; margin-top: 2px;
 }
 
 .cb-stat .cb-val .cb-unit {
-font-size: var(--font-size-body); font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-regular);
   color: var(--text-fill-secondary); margin-left: 4px;
 }
 
 .cb-stat .cb-delta {
-font-size: var(--font-size-caption); margin-top: 2px; display: flex;
+  font-size: var(--font-size-caption); margin-top: 2px; display: flex;
   align-items: center; gap: 4px;
 }
 
 .cb-stat .cb-delta--up {
-color: var(--system-success);
+  color: var(--system-success);
 }
 
 .cb-stat .cb-delta--down {
-color: var(--system-critical);
+  color: var(--system-critical);
 }
 
 .cb-stat .cb-delta--flat {
-color: var(--text-fill-secondary);
+  color: var(--text-fill-secondary);
 }
 
 /* ---- 评分 Rating ---- */
 .cb-rating {
-display: inline-flex; align-items: center; gap: 2px;
+  display: inline-flex; align-items: center; gap: 2px;
 }
 .cb-rating-star {
-width: 24px; height: 24px; padding: 0; flex: none;
-display: inline-flex; align-items: center; justify-content: center;
-background: transparent; border: 0; border-radius: var(--corner-control);
-color: var(--text-fill-tertiary); font-size: 18px; line-height: 1;
-cursor: pointer;
-transition: color var(--duration-ultra-fast) var(--curve-easy-ease);
+  width: 24px; height: 24px; padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--corner-control);
+  color: var(--text-fill-tertiary); font-size: 18px; line-height: 1;
+  cursor: pointer;
+  transition: color var(--duration-ultra-fast) var(--curve-easy-ease);
 }
 .cb-rating-star:hover { color: var(--accent-text-primary); }
 .cb-rating-star:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -1521,8 +1528,8 @@ transition: color var(--duration-ultra-fast) var(--curve-easy-ease);
 .cb-rating--readonly .cb-rating-star:hover { color: var(--text-fill-tertiary); }
 .cb-rating--readonly .cb-rating-star--on:hover { color: var(--accent-text-primary); }
 .cb-rating-value {
-margin-left: var(--space-2); font-size: var(--font-size-caption);
-color: var(--text-fill-secondary); font-variant-numeric: tabular-nums;
+  margin-left: var(--space-2); font-size: var(--font-size-caption);
+  color: var(--text-fill-secondary); font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
@@ -1530,70 +1537,70 @@ color: var(--text-fill-secondary); font-variant-numeric: tabular-nums;
    ========================================================================== */
 
 .cb-infobar {
-display: flex; align-items: flex-start; gap: var(--space-3);
+  display: flex; align-items: flex-start; gap: var(--space-3);
   padding: 12px 16px; border-radius: var(--corner-control); border: 1px solid;
 }
 
 .cb-infobar .fluent-icon {
-font-size: 16px; margin-top: 2px; flex: none;
+  font-size: 16px; margin-top: 2px; flex: none;
 }
 
 .cb-infobar .cb-body {
-flex: 1; min-width: 0;
+  flex: 1; min-width: 0;
 }
 
 .cb-infobar .cb-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-infobar .cb-message {
-font-size: var(--font-size-body); margin-top: 2px;
+  font-size: var(--font-size-body); margin-top: 2px;
 }
 
 .cb-infobar .cb-close {
-font-family: var(--font-family-icon); font-size: 10px; border: 0;
+  font-family: var(--font-family-icon); font-size: 10px; border: 0;
   background: transparent; color: var(--text-fill-primary); width: 24px; height: var(--control-height-sm);
   border-radius: var(--corner-control); cursor: pointer; flex: none;
 }
 
 .cb-infobar .cb-close:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-infobar--info {
-background: var(--system-neutral-background); border-color: var(--control-stroke-default);
+  background: var(--system-neutral-background); border-color: var(--control-stroke-default);
 }
 
 .cb-infobar--info .fluent-icon {
-color: var(--accent-text-primary);
+  color: var(--accent-text-primary);
 }
 
 .cb-infobar--ok {
-background: var(--system-success-background); border-color: var(--system-success);
+  background: var(--system-success-background); border-color: var(--system-success);
 }
 
 .cb-infobar--ok .fluent-icon {
-color: var(--system-success);
+  color: var(--system-success);
 }
 
 .cb-infobar--warn {
-background: var(--system-caution-background); border-color: var(--system-caution);
+  background: var(--system-caution-background); border-color: var(--system-caution);
 }
 
 .cb-infobar--warn .fluent-icon {
-color: var(--system-caution);
+  color: var(--system-caution);
 }
 
 .cb-infobar--err {
-background: var(--system-critical-background); border-color: var(--system-critical);
+  background: var(--system-critical-background); border-color: var(--system-critical);
 }
 
 .cb-infobar--err .fluent-icon {
-color: var(--system-critical);
+  color: var(--system-critical);
 }
 
 .cb-toast {
-display: flex; align-items: flex-start; gap: var(--space-3); width: 360px;
+  display: flex; align-items: flex-start; gap: var(--space-3); width: 360px;
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-left: 3px solid var(--system-attention);
   border-radius: var(--corner-control); box-shadow: var(--shadow-flyout);
@@ -1601,25 +1608,25 @@ display: flex; align-items: flex-start; gap: var(--space-3); width: 360px;
 }
 
 .cb-toast--ok {
-border-left-color: var(--system-success);
+  border-left-color: var(--system-success);
 }
 
 .cb-toast--err {
-border-left-color: var(--system-critical);
+  border-left-color: var(--system-critical);
 }
 
 .cb-toast .cb-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-toast .cb-message {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-top: 2px;
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-top: 2px;
 }
 
 /* Toast 的关闭按钮之前完全没有样式 —— 落在页面上是浏览器默认按钮
    （灰底、黑边、12px 系统字）。这里补齐，和 infobar 的关闭按钮一致。 */
 .cb-toast .cb-close {
-margin-left: auto; flex: none; width: 24px; height: var(--control-height-sm);
+  margin-left: auto; flex: none; width: 24px; height: var(--control-height-sm);
   display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--font-family-icon); font-size: 10px;
   border: 0; border-radius: var(--corner-control);
@@ -1633,23 +1640,23 @@ margin-left: auto; flex: none; width: 24px; height: var(--control-height-sm);
 .cb-toast .cb-body { flex: 1; min-width: 0; }
 
 @keyframes cb-toast-in {
-from { opacity: 0; transform: translateX(16px); }
+  from { opacity: 0; transform: translateX(16px); }
   to { opacity: 1; transform: none; }
 }
 
 .cb-toast { animation: cb-toast-in var(--duration-normal) var(--curve-decelerate-mid); }
 
 @media (prefers-reduced-motion: reduce) {
-.cb-toast { animation: none; }
+  .cb-toast { animation: none; }
 }
 
 .cb-toast .cb-toast-action {
-font-size: var(--font-size-caption); color: var(--accent-text-primary);
+  font-size: var(--font-size-caption); color: var(--accent-text-primary);
   background: none; border: 0; cursor: pointer; padding: 0; margin-top: 6px; font-family: inherit;
 }
 
 .cb-tooltip {
-display: inline-block; padding: 8px 12px; max-width: 320px;
+  display: inline-block; padding: 8px 12px; max-width: 320px;
   font-size: var(--font-size-caption); color: var(--text-fill-primary);
   background: var(--solid-background-quarternary); border: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-control); box-shadow: var(--shadow-tooltip);
@@ -1660,7 +1667,7 @@ display: inline-block; padding: 8px 12px; max-width: 320px;
    ========================================================================== */
 
 .cb-flyout {
-width: max-content; min-width: 260px; max-width: 400px; padding: var(--space-1);
+  width: max-content; min-width: 260px; max-width: 400px; padding: var(--space-1);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
   box-shadow: var(--shadow-flyout);
@@ -1679,7 +1686,7 @@ width: max-content; min-width: 260px; max-width: 400px; padding: var(--space-1);
 .cb-tooltip-anchor { position: relative; display: inline-flex; }
 
 .cb-tooltip-anchor > .cb-tooltip {
-position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
+  position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-tooltip); width: max-content;
   opacity: 0; visibility: hidden; pointer-events: none;
@@ -1697,26 +1704,26 @@ position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
 }
 
 .cb-tooltip-anchor:hover > .cb-tooltip,
-.cb-tooltip-anchor:focus-within > .cb-tooltip {
-opacity: 1; visibility: visible;
+  .cb-tooltip-anchor:focus-within > .cb-tooltip {
+  opacity: 1; visibility: visible;
   transition-delay: 600ms;
 }
 
 /* 下方弹出 */
 .cb-tooltip-anchor--bottom > .cb-tooltip {
-bottom: auto; top: calc(100% + var(--space-2));
+  bottom: auto; top: calc(100% + var(--space-2));
 }
 
 /* 右侧弹出 */
 .cb-tooltip-anchor--right > .cb-tooltip {
-bottom: auto; left: calc(100% + var(--space-2)); top: 50%;
+  bottom: auto; left: calc(100% + var(--space-2)); top: 50%;
   transform: translateY(-50%);
 }
 
 .cb-flyout-anchor { position: relative; display: inline-flex; }
 
 .cb-flyout-anchor > .cb-flyout {
-position: absolute; top: calc(100% + var(--space-1)); left: 0;
+  position: absolute; top: calc(100% + var(--space-1)); left: 0;
   z-index: var(--z-overlay);
   animation: cb-dialog-in var(--duration-fast) var(--curve-decelerate-min);
 }
@@ -1728,51 +1735,51 @@ position: absolute; top: calc(100% + var(--space-1)); left: 0;
 .cb-flyout[hidden] { display: none; }
 
 .cb-menu-item {
-height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);
 }
 
 .cb-menu-item:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-menu-item .fluent-icon {
-font-size: 16px;
+  font-size: 16px;
 }
 
 .cb-menu-item .cb-accelerator {
-margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-menu-sep {
-height: 1px; margin: var(--space-1) 0; background: var(--divider-stroke-default);
+  height: 1px; margin: var(--space-1) 0; background: var(--divider-stroke-default);
 }
 
 .cb-dialog {
-position: relative; width: 100%; max-width: 548px; margin: 0 auto;
+  position: relative; width: 100%; max-width: 548px; margin: 0 auto;
   background: var(--solid-background-base); border: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay); box-shadow: var(--shadow-dialog); padding: var(--space-6);
 }
 
 .cb-dialog h3 {
-margin: 0 0 var(--space-3); font-size: var(--font-size-subtitle);
+  margin: 0 0 var(--space-3); font-size: var(--font-size-subtitle);
   line-height: var(--line-height-subtitle); font-weight: var(--font-weight-semibold);
 }
 
 .cb-dialog p {
-margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body);
+  margin: 0; font-size: var(--font-size-body); line-height: var(--line-height-body);
 }
 
 .cb-dialog .cb-confirm-input {
-margin-top: var(--space-4);
+  margin-top: var(--space-4);
 }
 
 .cb-dialog .cb-actions {
-display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6);
+  display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6);
 }
 
 .cb-drawer {
-position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
   background: var(--solid-background-base); border-left: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay) 0 0 var(--corner-overlay);
   box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
@@ -1797,13 +1804,13 @@ position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
    ========================================================================== */
 @keyframes cb-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cb-dialog-in {
-from { opacity: 0; transform: scale(.97); }
+  from { opacity: 0; transform: scale(.97); }
   to { opacity: 1; transform: none; }
 }
 @keyframes cb-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
 
 .cb-scrim {
-position: fixed; inset: 0; z-index: var(--z-dialog);
+  position: fixed; inset: 0; z-index: var(--z-dialog);
   display: grid; place-items: center; padding: var(--space-6);
   background: var(--smoke-fill-default);
   animation: cb-fade-in var(--duration-fast) var(--curve-easy-ease);
@@ -1813,44 +1820,44 @@ position: fixed; inset: 0; z-index: var(--z-dialog);
 .cb-scrim[hidden] { display: none; }
 
 .cb-scrim > .cb-dialog {
-width: 100%; animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
+  width: 100%; animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
 }
 
 /* 抽屉：贴右边，纵向铺满 */
 .cb-scrim--drawer {
-place-items: stretch end; padding: 0; z-index: var(--z-drawer);
+  place-items: stretch end; padding: 0; z-index: var(--z-drawer);
 }
 
 .cb-scrim--drawer > .cb-drawer {
-position: relative; height: 100%; animation: cb-drawer-in var(--duration-slow) var(--curve-decelerate-mid);
+  position: relative; height: 100%; animation: cb-drawer-in var(--duration-slow) var(--curve-decelerate-mid);
 }
 
 /* 对话框里的按钮顺序：主操作在右（WinUI 是「取消」在左、「确定」在右） */
 .cb-dialog .cb-actions .cb-btn--accent { order: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-.cb-scrim, .cb-scrim > .cb-dialog, .cb-scrim--drawer > .cb-drawer { animation: none; }
+  .cb-scrim, .cb-scrim > .cb-dialog, .cb-scrim--drawer > .cb-drawer { animation: none; }
 }
 
 .cb-drawer .cb-head {
-height: calc(var(--control-height) + var(--space-6)); display: flex; align-items: center; padding: 0 var(--space-6);
+  height: calc(var(--control-height) + var(--space-6)); display: flex; align-items: center; padding: 0 var(--space-6);
   border-bottom: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-subtitle); font-weight: var(--font-weight-semibold);
 }
 
 .cb-drawer .cb-head .cb-close {
-margin-left: auto; font-family: var(--font-family-icon); font-size: 10px;
+  margin-left: auto; font-family: var(--font-family-icon); font-size: 10px;
   border: 0; background: transparent; color: var(--text-fill-primary); width: 32px; height: var(--control-height);
   border-radius: var(--corner-control); cursor: pointer;
 }
 
 .cb-drawer .cb-body {
-flex: 1; padding: var(--space-6); overflow-y: auto;
+  flex: 1; padding: var(--space-6); overflow-y: auto;
   font-size: var(--font-size-body); color: var(--text-fill-secondary);
 }
 
 .cb-drawer .cb-foot {
-padding: var(--space-4) var(--space-6); border-top: 1px solid var(--divider-stroke-default);
+  padding: var(--space-4) var(--space-6); border-top: 1px solid var(--divider-stroke-default);
   display: flex; justify-content: flex-end; gap: var(--space-2);
 }
 
@@ -1859,7 +1866,7 @@ padding: var(--space-4) var(--space-6); border-top: 1px solid var(--divider-stro
    ========================================================================== */
 
 .cb-navview {
-width: var(--navigation-pane-width); flex: none;
+  width: var(--navigation-pane-width); flex: none;
   background: var(--layer-fill-default);
   backdrop-filter: var(--acrylic-blur);
   border-right: 1px solid var(--divider-stroke-default);
@@ -1868,7 +1875,7 @@ width: var(--navigation-pane-width); flex: none;
 }
 
 .cb-nav-header {
-height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
   border-radius: var(--corner-control); font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold); color: var(--text-fill-primary);
@@ -1878,11 +1885,11 @@ height: var(--list-item-height); display: flex; align-items: center; gap: var(--
 }
 
 .cb-nav-header .fluent-icon {
-font-size: 16px; color: var(--accent-text-primary);
+  font-size: 16px; color: var(--accent-text-primary);
 }
 
 .cb-nav-item {
-height: var(--navigation-item-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--navigation-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3) 0 14px; margin: 0 var(--space-1);
   border-radius: var(--corner-control); position: relative;
   font-size: var(--font-size-body); color: var(--text-fill-primary);
@@ -1891,42 +1898,42 @@ height: var(--navigation-item-height); display: flex; align-items: center; gap: 
 }
 
 .cb-nav-item .fluent-icon {
-font-size: 16px; flex: none;
+  font-size: 16px; flex: none;
 }
 
 .cb-nav-item:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-nav-item[aria-selected="true"] {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-nav-item[aria-selected="true"]::before {
-content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
   width: 3px; height: 16px; border-radius: 1.5px; background: var(--accent-fill-default);
 }
 
 .cb-nav-item .cb-count {
-margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  margin-left: auto; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-nav-sep {
-height: 1px; margin: var(--space-2) var(--space-3); background: var(--divider-stroke-default);
+  height: 1px; margin: var(--space-2) var(--space-3); background: var(--divider-stroke-default);
 }
 
 .cb-nav-group {
-padding: var(--space-3) var(--space-3) var(--space-1); margin: 0 var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-1); margin: 0 var(--space-1);
   font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-tabs {
-display: flex; gap: var(--space-1); padding: 0 var(--space-1);
+  display: flex; gap: var(--space-1); padding: 0 var(--space-1);
   border-bottom: 1px solid var(--divider-stroke-default);
 }
 
 .cb-tab {
-height: var(--control-height); padding: 0 var(--space-3);
+  height: var(--control-height); padding: 0 var(--space-3);
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
@@ -1941,30 +1948,31 @@ height: var(--control-height); padding: 0 var(--space-3);
 
 
 .cb-tab:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-tab[aria-selected="true"] {
-background: var(--control-fill-default); color: var(--text-fill-primary);
+  background: var(--control-fill-default); color: var(--text-fill-primary);
 }
 
 .cb-tab .cb-close {
-font-family: var(--font-family-icon); font-size: 8px; opacity: .8;
-}.cb-segmented {
-display: inline-flex; gap: 2px; padding: 2px;
+  font-family: var(--font-family-icon); font-size: 8px; opacity: .8;
+}
+.cb-segmented {
+  display: inline-flex; gap: 2px; padding: 2px;
   background: var(--subtle-fill-secondary); border-radius: var(--corner-control);
 }
 
 .cb-segmented button {
-height: calc(var(--control-height) - 4px); padding: 0 var(--space-3);
+  height: calc(var(--control-height) - 4px); padding: 0 var(--space-3);
   font-family: inherit; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 3px; cursor: pointer;
 }
 
 /* 小尺寸：跟随 --control-height-sm，用于工具条等紧凑位置 */
 .cb-segmented--sm button {
-height: calc(var(--control-height-sm) - 4px); padding: 0 var(--space-2);
-font-size: var(--font-size-caption);
+  height: calc(var(--control-height-sm) - 4px); padding: 0 var(--space-2);
+  font-size: var(--font-size-caption);
 }
 
 /* 等分整行：按钮平分宽度。用于「列表 / 网格 / 时间线」这类互斥视图切换 */
@@ -1973,14 +1981,14 @@ font-size: var(--font-size-caption);
 
 /* 纯图标：方形按钮，宽度等于高度 */
 .cb-segmented--icons button {
-width: calc(var(--control-height) - 4px); padding: 0;
+  width: calc(var(--control-height) - 4px); padding: 0;
 }
 .cb-segmented--icons.cb-segmented--sm button {
-width: calc(var(--control-height-sm) - 4px);
+  width: calc(var(--control-height-sm) - 4px);
 }
 
 .cb-segmented button[aria-selected="true"] {
-background: var(--solid-background-quarternary); color: var(--text-fill-primary);
+  background: var(--solid-background-quarternary); color: var(--text-fill-primary);
   box-shadow: var(--shadow-card);
 }
 
@@ -1988,7 +1996,7 @@ background: var(--solid-background-quarternary); color: var(--text-fill-primary)
    选中态本来有 shadow-card，这里用焦点环覆盖它：可见性优先于层次感。
    z-index 让焦点环不被相邻段压住（段之间只有 2px 间隙）。 */
 .cb-segmented button:focus-visible {
-outline: none; box-shadow: var(--focus-ring);
+  outline: none; box-shadow: var(--focus-ring);
   position: relative; z-index: 1;
 }
 
@@ -1997,7 +2005,7 @@ outline: none; box-shadow: var(--focus-ring);
 .cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
 
 .cb-taginput {
-display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
   min-height: var(--control-height); padding: 4px 6px; width: 320px;
   background: var(--control-fill-default);
   border: 1px solid var(--control-stroke-default);
@@ -2006,13 +2014,13 @@ display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
 }
 
 .cb-taginput .cb-title {
-display: inline-flex; align-items: center; gap: 4px; height: var(--control-height-sm);
+  display: inline-flex; align-items: center; gap: 4px; height: var(--control-height-sm);
   padding: 0 6px 0 8px; border-radius: var(--corner-control);
   background: var(--subtle-fill-secondary); font-size: var(--font-size-caption);
 }
 
 .cb-taginput .cb-title .fluent-icon {
-font-size: 10px; color: var(--text-fill-secondary); cursor: pointer;
+  font-size: 10px; color: var(--text-fill-secondary); cursor: pointer;
 }
 
 .cb-taginput input {
@@ -2022,7 +2030,7 @@ font-size: 10px; color: var(--text-fill-secondary); cursor: pointer;
 }
 
 .cb-tree {
-font-size: var(--font-size-body);
+  font-size: var(--font-size-body);
 }
 
 /* 可展开的分支用原生 <details>/<summary>：
@@ -2047,83 +2055,83 @@ details.cb-tree-item {
 }
 
 .cb-tree-item, .cb-tree-summary {
-height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px;
+  height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px;
   padding: 0 12px 0 8px; border-radius: var(--corner-control); position: relative;
 }
 
 .cb-tree-item:hover {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-tree-item[aria-selected="true"] {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-tree-item[aria-selected="true"]::before {
-content: ""; position: absolute; left: 0; top: 50%;
+  content: ""; position: absolute; left: 0; top: 50%;
   transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--accent-fill-default);
 }
 
 .cb-tree-item .cb-tree-chevron {
-font-family: var(--font-family-icon); font-size: 12px;
+  font-family: var(--font-family-icon); font-size: 12px;
   color: var(--text-fill-secondary); width: 16px; text-align: center;
 }
 
 .cb-tree-item .fluent-icon {
-font-size: 16px; color: var(--text-fill-secondary);
+  font-size: 16px; color: var(--text-fill-secondary);
 }
 
 .cb-tree-item .cb-lbl {
-flex: 1;
+  flex: 1;
 }
 
 .cb-tree-item .cb-tree-count {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-tree-indent-1 {
-padding-left: 24px;
+  padding-left: 24px;
 }
 
 .cb-tree-indent-2 {
-padding-left: 40px;
+  padding-left: 40px;
 }
 
 .cb-skel-row {
-display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px;
+  display: flex; align-items: center; gap: var(--space-3); padding: 8px 12px;
 }
 
 .cb-skel-row .cb-skel-av {
-width: 32px; height: 32px; border-radius: 50%; flex: none;
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
 }
 
 .cb-skel-row .cb-skel-lines {
-flex: 1; display: flex; flex-direction: column; gap: 6px;
+  flex: 1; display: flex; flex-direction: column; gap: 6px;
 }
 
 .cb-skel-row .cb-skel-l1 {
-height: 12px; width: 60%;
+  height: 12px; width: 60%;
 }
 
 .cb-skel-row .cb-skel-l2 {
-height: 12px; width: 40%;
+  height: 12px; width: 40%;
 }
 
 .cb-palette {
-width: 100%; max-width: 640px; margin: 0 auto;
+  width: 100%; max-width: 640px; margin: 0 auto;
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default); border-radius: var(--corner-overlay);
   box-shadow: var(--shadow-dialog); overflow: hidden;
 }
 
 .cb-palette .cb-search {
-display: flex; align-items: center; gap: var(--space-3);
+  display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-4); height: calc(var(--control-height) + var(--space-4)); border-bottom: 1px solid var(--divider-stroke-default);
 }
 
 .cb-palette .cb-search .fluent-icon {
-font-size: 20px; color: var(--text-fill-secondary);
+  font-size: 20px; color: var(--text-fill-secondary);
 }
 
 /* 命令面板的搜索框：内部 input 是 outline:none，焦点由容器底边表达 */
@@ -2137,168 +2145,169 @@ font-size: 20px; color: var(--text-fill-secondary);
 }
 
 .cb-palette .cb-palette-results {
-max-height: 300px; overflow-y: auto; padding: var(--space-1);
+  max-height: 300px; overflow-y: auto; padding: var(--space-1);
 }
 
 .cb-palette .cb-palette-group {
-padding: 8px 12px 4px; font-size: var(--font-size-caption);
+  padding: 8px 12px 4px; font-size: var(--font-size-caption);
   color: var(--text-fill-secondary);
 }
 
 .cb-palette .cb-palette-item {
-height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
+  height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);
 }
 
 .cb-palette .cb-palette-item .fluent-icon {
-font-size: 16px; color: var(--text-fill-secondary);
+  font-size: 16px; color: var(--text-fill-secondary);
 }
 
 /* 命令面板的浮层：靠上而不是居中。
    居中的对话框适合「确认一件事」，命令面板适合「快速敲几个字」——
    眼睛和手都在键盘上，面板出现在上方三分之一处最省移动。 */
 .cb-scrim--palette {
-place-items: start center; padding-top: 12vh;
+  place-items: start center; padding-top: 12vh;
   animation: cb-fade-in var(--duration-fast) var(--curve-easy-ease);
 }
 
 .cb-scrim--palette > .cb-palette {
-animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
+  animation: cb-dialog-in var(--duration-normal) var(--curve-decelerate-mid);
 }
 
 /* 没有匹配结果时的提示。不用 .cb-empty —— 那个是整页空状态，太大了。 */
 .cb-palette .cb-palette-empty {
-padding: var(--space-6) var(--space-4); text-align: center;
+  padding: var(--space-6) var(--space-4); text-align: center;
   font-size: var(--font-size-body); color: var(--text-fill-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
-.cb-scrim--palette, .cb-scrim--palette > .cb-palette { animation: none; }
+  .cb-scrim--palette, .cb-scrim--palette > .cb-palette { animation: none; }
 }
 
 .cb-palette .cb-palette-item[aria-selected="true"] {
-background: var(--subtle-fill-secondary);
+  background: var(--subtle-fill-secondary);
 }
 
 .cb-palette .cb-palette-item .cb-accelerator {
-margin-left: auto; font-size: var(--font-size-caption);
+  margin-left: auto; font-size: var(--font-size-caption);
   color: var(--text-fill-secondary); font-family: var(--font-family-mono);
 }
 
 .cb-palette .cb-palette-item mark {
-background: none; color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
+  background: none; color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
 }
 
 .cb-palette .cb-foot {
-height: var(--control-height); display: flex; align-items: center; gap: var(--space-4);
+  height: var(--control-height); display: flex; align-items: center; gap: var(--space-4);
   padding: 0 var(--space-4); border-top: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-caption); color: var(--text-fill-secondary);
 }
 
 .cb-steps {
-display: flex; align-items: flex-start; gap: 0;
+  display: flex; align-items: flex-start; gap: 0;
 }
 
 .cb-step {
-display: flex; flex-direction: column; align-items: center; gap: var(--space-2); flex: 1; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); flex: 1; position: relative;
 }
 
 .cb-step .cb-dot {
-width: 24px; height: 24px; border-radius: 50%; display: flex;
+  width: 24px; height: 24px; border-radius: 50%; display: flex;
   align-items: center; justify-content: center; font-size: var(--font-size-caption);
   background: var(--solid-background-base); border: 1px solid var(--control-stroke-secondary);
   color: var(--text-fill-secondary); z-index: 1;
 }
 
 .cb-step .cb-lbl {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary); text-align: center;
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary); text-align: center;
 }
 
 .cb-step--done .cb-dot {
-background: var(--accent-fill-default); border-color: transparent;
+  background: var(--accent-fill-default); border-color: transparent;
   color: var(--text-on-accent-primary); font-family: var(--font-family-icon); font-size: 10px;
 }
 
 .cb-step--done .cb-lbl {
-color: var(--text-fill-primary);
+  color: var(--text-fill-primary);
 }
 
 .cb-step--active .cb-dot {
-background: var(--accent-fill-default); border-color: transparent;
+  background: var(--accent-fill-default); border-color: transparent;
   color: var(--text-on-accent-primary);
 }
 
 .cb-step--active .cb-lbl {
-color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
+  color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
 }
 
 .cb-step:not(:first-child)::before {
-content: ""; position: absolute; top: 11px; right: 50%;
+  content: ""; position: absolute; top: 11px; right: 50%;
   width: 100%; height: 2px; background: var(--divider-stroke-default);
 }
 
 .cb-step--done:not(:first-child)::before, .cb-step--active:not(:first-child)::before {
-background: var(--accent-fill-default);
+  background: var(--accent-fill-default);
 }
 
 .cb-timeline {
-position: relative; padding-left: 32px;
+  position: relative; padding-left: 32px;
 }
 
 .cb-timeline::before {
-content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px;
+  content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px;
   width: 2px; background: var(--divider-stroke-default);
 }
 
 .cb-tl-item {
-position: relative; padding-bottom: var(--space-5);
+  position: relative; padding-bottom: var(--space-5);
 }
 
 .cb-tl-item:last-child {
-padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 .cb-tl-item::before {
-content: ""; position: absolute; left: -26px; top: 5px;
+  content: ""; position: absolute; left: -26px; top: 5px;
   width: 10px; height: 10px; border-radius: 50%; background: var(--solid-background-base);
   border: 2px solid var(--control-stroke-secondary);
 }
 
 .cb-tl-item--done::before {
-background: var(--accent-fill-default); border-color: var(--accent-fill-default);
+  background: var(--accent-fill-default); border-color: var(--accent-fill-default);
 }
 
 .cb-tl-item--active::before {
-background: var(--accent-fill-default); border-color: var(--accent-fill-default);
+  background: var(--accent-fill-default); border-color: var(--accent-fill-default);
   box-shadow: 0 0 0 4px var(--accent-fill-subtle);
 }
 
 .cb-tl-item .cb-title {
-font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
 }
 
 .cb-tl-item .cb-timeline-time {
-font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-left: 8px;
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary); margin-left: 8px;
 }
 
 .cb-tl-item .cb-caption {
-font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px;
-}/* ---- 面包屑 Breadcrumb ---- */
+  font-size: var(--font-size-body); color: var(--text-fill-secondary); margin-top: 2px;
+}
+/* ---- 面包屑 Breadcrumb ---- */
 .cb-breadcrumb {
-display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
-font-size: var(--font-size-body); color: var(--text-fill-secondary);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1);
+  font-size: var(--font-size-body); color: var(--text-fill-secondary);
 }
 .cb-breadcrumb-item {
-display: inline-flex; align-items: center; gap: var(--space-1);
-padding: 2px var(--space-1); border-radius: var(--corner-control);
-color: var(--text-fill-secondary); text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 2px var(--space-1); border-radius: var(--corner-control);
+  color: var(--text-fill-secondary); text-decoration: none;
 }
 a.cb-breadcrumb-item:hover {
-color: var(--text-fill-primary); background: var(--subtle-fill-secondary);
+  color: var(--text-fill-primary); background: var(--subtle-fill-secondary);
 }
 a.cb-breadcrumb-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cb-breadcrumb-item--current {
-color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
+  color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
 }
 .cb-breadcrumb-sep { color: var(--text-fill-tertiary); font-size: var(--font-size-caption); }
 
@@ -2307,11 +2316,11 @@ color: var(--text-fill-primary); font-weight: var(--font-weight-semibold);
    ========================================================================== */
 
 @keyframes pbi {
-0% { transform: translateX(-100%); } 100% { transform: translateX(350%); }
+  0% { transform: translateX(-100%); } 100% { transform: translateX(350%); }
 }
 
 @keyframes spin {
-to { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* ==========================================================================
@@ -2362,7 +2371,7 @@ textarea.cb-textbox {
   position: relative; flex: none; width: 1px; align-self: stretch;
   background: var(--divider-stroke-default);
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
-              box-shadow var(--duration-faster) var(--curve-easy-ease);
+    box-shadow var(--duration-faster) var(--curve-easy-ease);
 }
 .cb-splitter::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: -4px; right: -4px;

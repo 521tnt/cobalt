@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.101.0",
+  "version": "2.102.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",
@@ -341,6 +341,7 @@
     "cb-calendar-day--outside",
     "cb-calendar-day--selected",
     "cb-calendar-day--today",
+    "cb-checkbox--sm",
     "cb-datepicker--placeholder",
     "cb-delta--down",
     "cb-delta--flat",
@@ -397,6 +398,6 @@
   "counts": {
     "cssVariables": 170,
     "baseClasses": 152,
-    "variants": 61
+    "variants": 62
   }
 }

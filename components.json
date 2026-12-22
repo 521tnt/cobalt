@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.101.0",
+  "version": "2.102.0",
   "counts": {
     "baseClasses": 152,
-    "variants": 61
+    "variants": 62
   },
   "components": {
     "cb-accelerator": {
@@ -240,7 +240,9 @@
     },
     "cb-checkbox": {
       "group": "输入",
-      "variants": [],
+      "variants": [
+        "cb-checkbox--sm"
+      ],
       "descendants": [],
       "states": [
         "focus",
@@ -266,7 +268,7 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-close\">&#xE711;</button>"
+      "example": "<button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button>"
     },
     "cb-code": {
       "group": "通用子元素",
@@ -314,7 +316,7 @@
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <input type=\"checkbox\" checked></th>\n        <th aria-sort=\"ascending\" data-col=\"1\">\n          <button class=\"cb-sort-btn\" type=\"button\">服务<span class=\"cb-sort\">&#xE70D;</span></button></th>\n        <!-- … 中间省略 -->\n      </tr>\n    </thead>\n  </table>\n</div>"
+      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <label class=\"cb-checkbox cb-checkbox--sm\">\n            <input type=\"checkbox\" checked aria-label=\"选择全部行\"></label></th>\n        <th aria-sort=\"ascending\" data-col=\"1\">\n          <!-- … 中间省略 -->\n        </th>\n      </tr>\n    </thead>\n  </table>\n</div>"
     },
     "cb-datepicker": {
       "group": "输入",
@@ -380,7 +382,7 @@
         "cb-head"
       ],
       "states": [],
-      "example": "<div class=\"cb-drawer\">\n  <div class=\"cb-head\">环境变量 <button class=\"cb-close\">&#xE711;</button></div>\n  <div class=\"cb-body\"> 环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。 </div>\n  <div class=\"cb-foot\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--accent\">保存</button></div></div>"
+      "example": "<div class=\"cb-drawer\">\n  <div class=\"cb-head\">环境变量 <button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button></div>\n  <div class=\"cb-body\"> 环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。 </div>\n  <div class=\"cb-foot\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--accent\">保存</button></div></div>"
     },
     "cb-dropzone": {
       "group": "列表与表格",
@@ -539,7 +541,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-head\">环境变量 <button class=\"cb-close\">&#xE711;</button></div>"
+      "example": "<div class=\"cb-head\">环境变量 <button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button></div>"
     },
     "cb-help": {
       "group": "通用子元素",
@@ -572,7 +574,7 @@
       "states": [
         "hover"
       ],
-      "example": "<div class=\"cb-infobar cb-infobar--info\">\n  <span class=\"fluent-icon\">&#xE946;</span>\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\">&#xE711;</button></div>"
+      "example": "<div class=\"cb-infobar cb-infobar--info\">\n  <span class=\"fluent-icon\">&#xE946;</span>\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button></div>"
     },
     "cb-kv": {
       "group": "展示",
@@ -741,7 +743,7 @@
       "states": [
         "hover"
       ],
-      "example": "<div class=\"cb-numberbox\">\n  <button>&#xE70E;</button>\n  <div class=\"cb-val\">3<span class=\"cb-unit\">副本</span></div>\n  <button>&#xE70D;</button></div>"
+      "example": "<div class=\"cb-numberbox\">\n  <button aria-label=\"增加副本数\">&#xE70E;</button>\n  <div class=\"cb-val\">3<span class=\"cb-unit\">副本</span></div>\n  <button aria-label=\"减少副本数\">&#xE70D;</button></div>"
     },
     "cb-page": {
       "group": "布局",
@@ -1150,7 +1152,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tabs\">\n  <button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">配置 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">环境变量 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">日志 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">\n    <span class=\"fluent-icon\">&#xE710;</span></button></div>"
+      "example": "<div class=\"cb-tabs\">\n  <button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">配置 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">环境变量 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\">日志 <span class=\"cb-close\">&#xE711;</span></button>\n  <button class=\"cb-tab\" aria-label=\"新建标签\">\n    <span class=\"fluent-icon\">&#xE710;</span></button></div>"
     },
     "cb-tag": {
       "group": "展示",
@@ -1315,7 +1317,7 @@
         "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-tooltip-anchor\">\n  <button class=\"cb-btn cb-btn--icon\" aria-describedby=\"tip1\">\n    <span class=\"fluent-icon\">&#xE946;</span></button>\n  <div class=\"cb-tooltip\" id=\"tip1\" role=\"tooltip\">部署完成后自动切换流量，无需手动操作</div></div>"
+      "example": "<div class=\"cb-tooltip-anchor\">\n  <button class=\"cb-btn cb-btn--icon\" aria-label=\"自动切换流量\" aria-describedby=\"tip1\">\n    <span class=\"fluent-icon\">&#xE946;</span></button>\n  <div class=\"cb-tooltip\" id=\"tip1\" role=\"tooltip\">部署完成后自动切换流量，无需手动操作</div></div>"
     },
     "cb-track": {
       "group": "通用子元素",

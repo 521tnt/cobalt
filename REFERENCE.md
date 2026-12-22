@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **152** 个基础类，**61** 个变体。
+共 **152** 个基础类，**62** 个变体。
 
 ## 索引
 
@@ -189,6 +189,7 @@
 
 ### `.cb-checkbox`
 
+变体：`.cb-checkbox--sm`
 状态：focus / hover
 
 ```html
@@ -224,9 +225,9 @@
 
 ```html
 <div class="cb-numberbox">
-  <button>&#xE70E;</button>
+  <button aria-label="增加副本数">&#xE70E;</button>
   <div class="cb-val">3<span class="cb-unit">副本</span></div>
-  <button>&#xE70D;</button></div>
+  <button aria-label="减少副本数">&#xE70D;</button></div>
 ```
 
 ### `.cb-radio`
@@ -380,7 +381,7 @@
 
 ```html
 <div class="cb-drawer">
-  <div class="cb-head">环境变量 <button class="cb-close">&#xE711;</button></div>
+  <div class="cb-head">环境变量 <button class="cb-close" aria-label="关闭">&#xE711;</button></div>
   <div class="cb-body"> 环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。 </div>
   <div class="cb-foot">
     <button class="cb-btn">取消</button>
@@ -488,7 +489,7 @@
 
 ```html
 <div class="cb-tooltip-anchor">
-  <button class="cb-btn cb-btn--icon" aria-describedby="tip1">
+  <button class="cb-btn cb-btn--icon" aria-label="自动切换流量" aria-describedby="tip1">
     <span class="fluent-icon">&#xE946;</span></button>
   <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div></div>
 ```
@@ -525,10 +526,11 @@
     <thead>
       <tr>
         <th>
-          <input type="checkbox" checked></th>
+          <label class="cb-checkbox cb-checkbox--sm">
+            <input type="checkbox" checked aria-label="选择全部行"></label></th>
         <th aria-sort="ascending" data-col="1">
-          <button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
-        <!-- … 中间省略 -->
+          <!-- … 中间省略 -->
+        </th>
       </tr>
     </thead>
   </table>
@@ -1194,7 +1196,7 @@
   <button class="cb-tab">配置 <span class="cb-close">&#xE711;</span></button>
   <button class="cb-tab">环境变量 <span class="cb-close">&#xE711;</span></button>
   <button class="cb-tab">日志 <span class="cb-close">&#xE711;</span></button>
-  <button class="cb-tab">
+  <button class="cb-tab" aria-label="新建标签">
     <span class="fluent-icon">&#xE710;</span></button></div>
 ```
 
@@ -1212,7 +1214,7 @@
   <div class="cb-body">
     <div class="cb-title">有可用更新</div>
     <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
-  <button class="cb-close">&#xE711;</button></div>
+  <button class="cb-close" aria-label="关闭">&#xE711;</button></div>
 ```
 
 ### `.cb-toast`
@@ -1504,7 +1506,7 @@
 状态：focus / hover
 
 ```html
-<button class="cb-close">&#xE711;</button>
+<button class="cb-close" aria-label="关闭">&#xE711;</button>
 ```
 
 ### `.cb-code`
@@ -1562,7 +1564,7 @@
 ### `.cb-head`
 
 ```html
-<div class="cb-head">环境变量 <button class="cb-close">&#xE711;</button></div>
+<div class="cb-head">环境变量 <button class="cb-close" aria-label="关闭">&#xE711;</button></div>
 ```
 
 ### `.cb-help`

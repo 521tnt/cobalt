@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 213 个类（152 基础 + 61 变体）· 444 条规则 · gzip 13.2 KB |
+| 有什么 | 214 个类（152 基础 + 62 变体）· 446 条规则 · gzip 13.2 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 102 + 17 + 31 + 149 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 103 + 17 + 31 + 149 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2033 行 / 444 个规则 / 213 个类**（152 基础 + 61 变体），零硬编码颜色，全部走 token。
+`components.css`：**2042 行 / 446 个规则 / 214 个类**（152 基础 + 62 变体），零硬编码颜色，全部走 token。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -233,7 +233,7 @@ python adapt.py umg      # → dist/umg-tokens.json
 ```
 cobalt/
 ├── 核心产物
-│   ├── components.css     ★ 组件库：213 个类，40+ 组件，直接用
+│   ├── components.css     ★ 组件库：214 个类，40+ 组件，直接用
 │   ├── tokens.css         ★ 设计变量：色值/字号/间距/圆角/动效/阴影
 │   ├── tokens.json        ★ 唯一事实来源（生成上面两个 + 各平台产物）
 │   ├── core.json          跨平台内核（生成物）
@@ -243,7 +243,7 @@ cobalt/
 │   ├── AI-CONTRACT.md     ★ AI 协作约束（不占用项目的 AGENTS.md）
 │   ├── REFERENCE.md       ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
 │   ├── SPEC.md            基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标/主题
-│   ├── COMPONENTS.md      约 213 个类的视觉规格参数
+│   ├── COMPONENTS.md      约 214 个类的视觉规格参数
 │   ├── PATTERNS.md        交互模式 / 键盘 / 文案术语 / 无障碍
 │   ├── RECIPES.md         结构与交互模板（HTML + JS，无 CSS）
 │   ├── PLATFORMS.md       多平台架构：内核/平台边界、降级阶梯、怎么加平台
@@ -343,7 +343,7 @@ python cobalt.py check      # 校验 + 检查产物是否同步
 python cobalt.py lint src/  # 检查代码是否符合规范
 python cobalt.py init <目录> # 把设计系统装进一个项目
 python cobalt.py verify     # 一次跑完：自检 + Node 交叉验证 + 浏览器审计
-python cobalt.py test       # 自检（102 项）
+python cobalt.py test       # 自检（103 项）
 python cobalt.py test --timing   # 附上每个段落的耗时
 python cobalt.py rules      # 列出全部 lint 规则
 python cobalt.py api        # 检查公共 API 是否被改动
@@ -490,7 +490,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 ### 第 1 层：源码（进 CI）
 
 ```bash
-python cobalt.py test      # 102 项
+python cobalt.py test      # 103 项
 node test.mjs              # 17 项（独立实现，用于交叉验证）
 ```
 
@@ -500,7 +500,7 @@ node test.mjs              # 17 项（独立实现，用于交叉验证）
 python cobalt.py verify
 ```
 
-102 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
+103 项跑完十几秒（数字随检查增多在涨，**别当承诺**）。
 大头是起子进程（doctor / 两个 linter / node 语法检查）和逐文件扫描
 （UTF-8 / 换行 / 目录树），纯逻辑检查本身不到 2 秒。
 想知道具体哪段慢：

@@ -3414,6 +3414,34 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("77. 页面里的按钮必须有可访问名");
+    # preview.html 曾有 14 个纯图标按钮没有 aria-label —— 读屏软件只会念「按钮」。
+    # 文本按钮没事；纯图标按钮（&#xE711; 这种）必须给名字。
+    _pages77 = [ROOT / "preview.html", ROOT / "index.html", ROOT / "verify.html"]
+    _pages77 += sorted((ROOT / "examples").glob("*.html"))
+    _bad77 = []
+    for _p77 in _pages77:
+        if not _p77.exists():
+            continue
+        _t77 = _p77.read_text(encoding="utf-8")
+        for _i77, _ln77 in enumerate(_t77.splitlines(), 1):
+            for _m77 in re.finditer(r"<button\b[^>]*>.*?</button>", _ln77):
+                _s77 = _m77.group(0)
+                _attrs77 = _s77[: _s77.find(">") + 1]
+                _inner77 = re.sub(r"<[^>]+>", "", _s77[_s77.find(">") + 1:])
+                _text77 = re.sub(r"&#x[0-9A-Fa-f]+;|&\w+;", "", _inner77).strip()
+                if _text77:
+                    continue
+                if any(a in _attrs77 for a in ("aria-label", "title", "aria-labelledby")):
+                    continue
+                _bad77.append(f"{_p77.name}:{_i77} {_s77[:48]}")
+
+    if _bad77:
+        no(f"{len(_bad77)} 个按钮没有可访问名（纯图标按钮缺 aria-label）",
+           "；".join(_bad77[:3]))
+    else:
+        ok(f"{len(_pages77)} 个页面的按钮都有可访问名")
+
     _section("76. PATTERNS §4.1 的对比度矩阵必须是实算值");
     # 那张表曾经是 13.6/15.3、5.7/9.2… 对不上现在的 token（7 行里 6 行不符）。
     # 检查 27 只断言「达标」，不比对文档里的具体比值 —— 文档飘了没人管。

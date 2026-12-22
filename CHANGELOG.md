@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.102.0 | 2026-12-22 | components.css 的缩进：一半顶格一半缩进 |
 | 2.101.0 | 2026-12-22 | 第二轮子代理审计（示例页 / 集成片段）：先修 8 条 |
 | 2.100.0 | 2026-12-21 | `python cobalt.py --version` 之前是「未知命令」 |
 | 2.99.0 | 2026-12-21 | 剩下的 4 条「过时」，全是数字 |
@@ -124,6 +125,69 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.102.0] — 2026-12-22
+
+### components.css 的缩进：一半顶格一半缩进
+
+381 行块内声明是顶格的（`background: …;` 从第 0 列开始），其余缩进两格 ——
+同一个文件两种写法。一次脚本写文件时丢了缩进，之后没人发现。
+
+规范化：块内一律两格、声明续行四格。**纯空白改动**（`git diff -w` 只有一处：
+`}.cb-segmented {` 这行粘在一起的被拆开）。
+
+### 那次格式化差点出事
+
+第一版格式化器把 `}.cb-segmented {` 里的**选择器吃掉了**：
+
+```diff
+-}.cb-segmented {
++}
++display: inline-flex; …
+```
+
+`components.css 括号不平衡` 当场失败，从备份恢复、改成先拆行再缩进。
+教训：**纯空白改动也要跑检查**，因为它可能不是纯空白。
+
+### a11y：14 个纯图标按钮没有可访问名
+
+```
+<button class="cb-close">&#xE711;</button>        ← 读屏软件只会念「按钮」
+```
+
+preview.html 里有 14 个这样的按钮（关闭、字幕、全屏、副本数加减、新建标签、
+三个 tooltip 触发器）。全加了 `aria-label`。
+
+### 表格复选框：从行内 style 改成组件
+
+DataGrid 里的 5 个复选框是裸 `<input>` + 行内 `appearance:none;width:16px;…`：
+- 不在 `.cb-checkbox` 里 → **选中了也没有对勾**（`::after` 不生效）
+- 行内 style 重写了组件外观，违反「只写布局」的约定
+
+新增 `.cb-checkbox--sm`（16px 紧凑档），5 个复选框改用
+`<label class="cb-checkbox cb-checkbox--sm"><input aria-label="选择 api-gateway"></label>`。
+
+### 新增检查 77
+
+```
+✓ 6 个页面的按钮都有可访问名
+```
+
+判据：`<button>` 里去掉标签和实体后没有文字，且没有 `aria-label` / `title` /
+`aria-labelledby` → 报错。验证：去掉一个 `aria-label` → 抓到 `preview.html:692`。
+
+### 数字又变了
+
+214 类（+`cb-checkbox--sm`）/ 446 规则 / 2042 行 / 69 KB。
+README 三处 + index.html 卡片 + AI-CONTRACT 同步。检查项 102 → 103。
+
+### 还没修的
+
+- **#10** Flyout 菜单项 `div[role=menuitem]` 无法用 Enter 激活；TOC 关闭后焦点丢失
+- **#11** 导航 `<a>` 没有 `href`（键盘不可达）；combobox 是 `<div>` 无法聚焦
+- **#12** index 的 `<a class="cb-btn">` 有下划线；写 localStorage 却没有读取方
 
 ---
 
