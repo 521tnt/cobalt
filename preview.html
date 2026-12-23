@@ -299,25 +299,25 @@ body { min-height: 100vh; }
       <p class="desc">聚焦时只有底边变 2px 强调色 · 背景同时变亮</p>
       <div class="row-lg">
         <div class="cb-field">
-          <label>默认</label>
-          <input class="cb-textbox" placeholder="请输入名称">
+          <label for="tbDefault">默认</label>
+          <input class="cb-textbox" id="tbDefault" placeholder="请输入名称">
         </div>
         <div class="cb-field">
-          <label>聚焦</label>
-          <input class="cb-textbox cb-textbox--focused" value="api-gateway">
+          <label for="tbFocused">聚焦</label>
+          <input class="cb-textbox cb-textbox--focused" id="tbFocused" value="api-gateway">
         </div>
         <div class="cb-field">
-          <label>错误</label>
-          <input class="cb-textbox cb-textbox--error" value="v1.2">
+          <label for="tbError">错误</label>
+          <input class="cb-textbox cb-textbox--error" id="tbError" value="v1.2">
           <span class="cb-err"><span class="fluent-icon">&#xE783;</span>该标签在仓库中不存在</span>
         </div>
         <div class="cb-field">
-          <label>禁用</label>
-          <input class="cb-textbox" value="只读内容" disabled>
+          <label for="tbDisabled">禁用</label>
+          <input class="cb-textbox" id="tbDisabled" value="只读内容" disabled>
         </div>
         <div class="cb-field">
-          <label>带说明</label>
-          <input class="cb-textbox" placeholder="例如 8080">
+          <label for="tbHelp">带说明</label>
+          <input class="cb-textbox" id="tbHelp" placeholder="例如 8080">
           <span class="cb-help">1024–65535 之间的端口</span>
         </div>
       </div>
@@ -325,7 +325,7 @@ body { min-height: 100vh; }
         <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
         <div class="cb-searchbox">
           <span class="fluent-icon">&#xE721;</span>
-          <input placeholder="搜索部署…">
+          <input aria-label="搜索部署" placeholder="搜索部署…">
         </div>
         <div class="cb-numberbox">
           <button aria-label="增加副本数">&#xE70E;</button>
@@ -346,7 +346,7 @@ body { min-height: 100vh; }
         <div class="cb-taginput">
           <span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
           <span class="cb-title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
-          <input placeholder="添加标签…">
+          <input aria-label="添加标签" placeholder="添加标签…">
         </div>
       </div>
     </section>
@@ -901,7 +901,7 @@ body { min-height: 100vh; }
         <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="cb-search">
             <span class="fluent-icon">&#xE721;</span>
-            <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
+            <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
           </div>
           <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
             <div class="cb-palette-group">命令</div>
@@ -953,8 +953,8 @@ body { min-height: 100vh; }
           <h3>删除项目 "api-gateway"？</h3>
           <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
           <div class="cb-confirm-input cb-field" style="width:100%">
-            <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
-            <input class="cb-textbox" placeholder="api-gateway">
+            <label for="dlgConfirmDemo">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+            <input class="cb-textbox" id="dlgConfirmDemo" placeholder="api-gateway">
           </div>
           <div class="cb-actions">
             <button class="cb-btn">取消</button>
@@ -969,7 +969,7 @@ body { min-height: 100vh; }
           <h3 id="dlgTitle">删除项目 "api-gateway"？</h3>
           <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
           <div class="cb-confirm-input cb-field" style="width:100%">
-            <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+            <label for="dlgInput">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
             <input class="cb-textbox" id="dlgInput" placeholder="api-gateway">
           </div>
           <div class="cb-actions">
@@ -1134,7 +1134,7 @@ body { min-height: 100vh; }
         <div class="cb-row">
           <button class="cb-btn">Tab 到这里</button>
           <button class="cb-btn cb-btn--accent">还有这里</button>
-          <input class="cb-textbox" style="width:180px" placeholder="以及这里">
+          <input class="cb-textbox" style="width:180px" aria-label="焦点演示输入框" placeholder="以及这里">
           <label class="cb-checkbox"><input type="checkbox"> 复选框</label>
           <label class="cb-toggle"><input type="checkbox" checked> 开关</label>
           <button class="cb-chip">Chip</button>
@@ -1149,7 +1149,7 @@ body { min-height: 100vh; }
       <p class="desc">TextArea 复用 TextBox 的四态 · Expander 用原生 &lt;details&gt;，零 JS · Splitter 只给外观和命中区</p>
 
       <div class="cb-card">
-        <textarea class="cb-textbox" rows="3" placeholder="多行输入：悬停、聚焦、错误、禁用四态和单行框一致"></textarea>
+        <textarea class="cb-textbox" rows="3" aria-label="多行输入" placeholder="多行输入：悬停、聚焦、错误、禁用四态和单行框一致"></textarea>
       </div>
 
       <details class="cb-expander" open>

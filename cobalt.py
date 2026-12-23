@@ -3440,6 +3440,38 @@ def cmd_test(argv=None) -> int:
     else:
         ok("导航链接都有 href，选中态用 aria-current")
 
+    _section("80. 表单控件必须有可访问名");
+    # preview 里 5 个 .cb-field 的 <label> 没有 for、也没包住 input ——
+    # 看着有标签，读屏软件读到的却是「编辑框，空白」。
+    # 认四种名字来源：label[for]、被 <label> 包住、aria-label(-ledby)、title。
+    _pages80 = [ROOT / "preview.html", ROOT / "index.html", ROOT / "verify.html"]
+    _pages80 += sorted((ROOT / "examples").glob("*.html"))
+    _bad80 = []
+    for _p80 in _pages80:
+        if not _p80.exists():
+            continue
+        _t80 = _p80.read_text(encoding="utf-8")
+        # 先去掉所有 <label>…</label> 块（包住的情况由这一段负责）
+        _rest80 = re.sub(r"<label\b.*?</label>", "", _t80, flags=re.S | re.I)
+        for _ln80, _line80 in enumerate(_rest80.splitlines(), 1):
+            for _m80 in re.finditer(r"<(input|select|textarea)\b([^>]*)>", _line80):
+                _attrs80 = _m80.group(2)
+                if 'type="hidden"' in _attrs80:
+                    continue
+                if any(_a80 in _attrs80 for _a80 in
+                       ("aria-label", "aria-labelledby", "title=")):
+                    continue
+                _mid80 = re.search(r'id="([^"]+)"', _attrs80)
+                if _mid80 and f'for="{_mid80.group(1)}"' in _t80:
+                    continue
+                _bad80.append(f"{_p80.name}:{_ln80} <{_m80.group(1)}{_attrs80[:40]}>")
+
+    if _bad80:
+        no(f"{len(_bad80)} 个表单控件没有可访问名",
+           "；".join(_bad80[:3]) + " —— 用 label[for] / 包裹 / aria-label")
+    else:
+        ok(f"{len(_pages80)} 个页面的表单控件都有可访问名")
+
     _section("79. 可聚焦的 div 必须带 tabindex 与角色");
     # .cb-combobox 是 <div>，但 CSS 里写了 :focus-visible —— 没有 tabindex 永远命不中。
     _bad79 = []

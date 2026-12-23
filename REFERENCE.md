@@ -247,7 +247,7 @@
 ```html
 <div class="cb-searchbox">
   <span class="fluent-icon">&#xE721;</span>
-  <input placeholder="搜索部署…"></div>
+  <input aria-label="搜索部署" placeholder="搜索部署…"></div>
 ```
 
 ### `.cb-slider`
@@ -271,7 +271,7 @@
 <div class="cb-taginput">
   <span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
   <span class="cb-title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
-  <input placeholder="添加标签…"></div>
+  <input aria-label="添加标签" placeholder="添加标签…"></div>
 ```
 
 ### `.cb-textbox`
@@ -281,7 +281,7 @@
 状态：disabled / focus / hover
 
 ```html
-<input class="cb-textbox" placeholder="请输入名称">
+<input class="cb-textbox" id="tbDefault" placeholder="请输入名称">
 ```
 
 ### `.cb-toggle`
@@ -368,8 +368,8 @@
   <h3>删除项目 "api-gateway"？</h3>
   <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>
   <div class="cb-confirm-input cb-field">
-    <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
-    <input class="cb-textbox" placeholder="api-gateway"></div>
+    <label for="dlgConfirmDemo">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+    <input class="cb-textbox" id="dlgConfirmDemo" placeholder="api-gateway"></div>
   <div class="cb-actions">
     <button class="cb-btn">取消</button>
     <button class="cb-btn cb-btn--danger" disabled>删除项目</button></div></div>
@@ -456,7 +456,7 @@
   <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
     <div class="cb-search">
       <span class="fluent-icon">&#xE721;</span>
-      <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+      <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
       <div class="cb-palette-group">命令</div>
       <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
@@ -1105,7 +1105,7 @@
 <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
   <div class="cb-search">
     <span class="fluent-icon">&#xE721;</span>
-    <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+    <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
   <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
     <div class="cb-palette-group">命令</div>
     <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
@@ -1519,8 +1519,8 @@
 
 ```html
 <div class="cb-confirm-input cb-field">
-  <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
-  <input class="cb-textbox" placeholder="api-gateway"></div>
+  <label for="dlgConfirmDemo">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+  <input class="cb-textbox" id="dlgConfirmDemo" placeholder="api-gateway"></div>
 ```
 
 ### `.cb-err`
@@ -1542,8 +1542,8 @@
 
 ```html
 <div class="cb-field">
-  <label>默认</label>
-  <input class="cb-textbox" placeholder="请输入名称"></div>
+  <label for="tbDefault">默认</label>
+  <input class="cb-textbox" id="tbDefault" placeholder="请输入名称"></div>
 ```
 
 ### `.cb-fill`
@@ -1617,7 +1617,7 @@
 ```html
 <div class="cb-search">
   <span class="fluent-icon">&#xE721;</span>
-  <input id="paletteInput" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+  <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
 ```
 
 ### `.cb-sort`

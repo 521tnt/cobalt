@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.103.0",
+  "version": "2.104.0",
   "counts": {
     "baseClasses": 152,
     "variants": 62
@@ -292,7 +292,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-confirm-input cb-field\">\n  <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n  <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>"
+      "example": "<div class=\"cb-confirm-input cb-field\">\n  <label for=\"dlgConfirmDemo\">请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n  <input class=\"cb-textbox\" id=\"dlgConfirmDemo\" placeholder=\"api-gateway\"></div>"
     },
     "cb-count": {
       "group": "展示",
@@ -352,7 +352,7 @@
         "cb-confirm-input"
       ],
       "states": [],
-      "example": "<div class=\"cb-dialog\">\n  <h3>删除项目 \"api-gateway\"？</h3>\n  <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label>请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" placeholder=\"api-gateway\"></div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div></div>"
+      "example": "<div class=\"cb-dialog\">\n  <h3>删除项目 \"api-gateway\"？</h3>\n  <p>这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。此操作不可撤销。</p>\n  <div class=\"cb-confirm-input cb-field\">\n    <label for=\"dlgConfirmDemo\">请输入 <span class=\"cb-code\">api-gateway</span> 以确认</label>\n    <input class=\"cb-textbox\" id=\"dlgConfirmDemo\" placeholder=\"api-gateway\"></div>\n  <div class=\"cb-actions\">\n    <button class=\"cb-btn\">取消</button>\n    <button class=\"cb-btn cb-btn--danger\" disabled>删除项目</button></div></div>"
     },
     "cb-dot": {
       "group": "展示",
@@ -483,7 +483,7 @@
         "cb-help"
       ],
       "states": [],
-      "example": "<div class=\"cb-field\">\n  <label>默认</label>\n  <input class=\"cb-textbox\" placeholder=\"请输入名称\"></div>"
+      "example": "<div class=\"cb-field\">\n  <label for=\"tbDefault\">默认</label>\n  <input class=\"cb-textbox\" id=\"tbDefault\" placeholder=\"请输入名称\"></div>"
     },
     "cb-file-item": {
       "group": "列表与表格",
@@ -831,7 +831,7 @@
         "focus",
         "selected"
       ],
-      "example": "<div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n  <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … 中间省略 -->\n    </div>\n  </div>\n</div>"
+      "example": "<div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\">&#xE721;</span>\n    <input id=\"paletteInput\" aria-label=\"搜索命令\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n  <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n      <span class=\"fluent-icon\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n      <span class=\"fluent-icon\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … 中间省略 -->\n    </div>\n  </div>\n</div>"
     },
     "cb-palette-empty": {
       "group": "导航",
@@ -943,7 +943,7 @@
         "cb-dialog"
       ],
       "states": [],
-      "example": "<div class=\"cb-scrim cb-scrim--palette\" id=\"paletteScrim\" hidden>\n  <div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n    <div class=\"cb-search\">\n      <span class=\"fluent-icon\">&#xE721;</span>\n      <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n    <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n      <div class=\"cb-palette-group\">命令</div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n        <span class=\"fluent-icon\">&#xE768;</span>\n        <span>\n          <mark>Deploy</mark> 当前分支</span>\n        <span class=\"cb-accelerator\">Ctrl+D</span></div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n        <span class=\"fluent-icon\">&#xE72C;</span>\n        <!-- … 中间省略 -->\n      </div>\n    </div>\n  </div>\n</div>"
+      "example": "<div class=\"cb-scrim cb-scrim--palette\" id=\"paletteScrim\" hidden>\n  <div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n    <div class=\"cb-search\">\n      <span class=\"fluent-icon\">&#xE721;</span>\n      <input id=\"paletteInput\" aria-label=\"搜索命令\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n    <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n      <div class=\"cb-palette-group\">命令</div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n        <span class=\"fluent-icon\">&#xE768;</span>\n        <span>\n          <mark>Deploy</mark> 当前分支</span>\n        <span class=\"cb-accelerator\">Ctrl+D</span></div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n        <span class=\"fluent-icon\">&#xE72C;</span>\n        <!-- … 中间省略 -->\n      </div>\n    </div>\n  </div>\n</div>"
     },
     "cb-search": {
       "group": "通用子元素",
@@ -952,7 +952,7 @@
       "states": [
         "focus"
       ],
-      "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input id=\"paletteInput\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>"
+      "example": "<div class=\"cb-search\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input id=\"paletteInput\" aria-label=\"搜索命令\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>"
     },
     "cb-searchbox": {
       "group": "输入",
@@ -963,7 +963,7 @@
       "states": [
         "focus"
       ],
-      "example": "<div class=\"cb-searchbox\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input placeholder=\"搜索部署…\"></div>"
+      "example": "<div class=\"cb-searchbox\">\n  <span class=\"fluent-icon\">&#xE721;</span>\n  <input aria-label=\"搜索部署\" placeholder=\"搜索部署…\"></div>"
     },
     "cb-segmented": {
       "group": "导航",
@@ -1175,7 +1175,7 @@
       "states": [
         "focus"
       ],
-      "example": "<div class=\"cb-taginput\">\n  <span class=\"cb-title\">production <span class=\"fluent-icon\">&#xE711;</span></span>\n  <span class=\"cb-title\">us-east-1 <span class=\"fluent-icon\">&#xE711;</span></span>\n  <input placeholder=\"添加标签…\"></div>"
+      "example": "<div class=\"cb-taginput\">\n  <span class=\"cb-title\">production <span class=\"fluent-icon\">&#xE711;</span></span>\n  <span class=\"cb-title\">us-east-1 <span class=\"fluent-icon\">&#xE711;</span></span>\n  <input aria-label=\"添加标签\" placeholder=\"添加标签…\"></div>"
     },
     "cb-textbox": {
       "group": "输入",
@@ -1191,7 +1191,7 @@
         "focus",
         "hover"
       ],
-      "example": "<input class=\"cb-textbox\" placeholder=\"请输入名称\">"
+      "example": "<input class=\"cb-textbox\" id=\"tbDefault\" placeholder=\"请输入名称\">"
     },
     "cb-thumb": {
       "group": "通用子元素",
