@@ -4162,9 +4162,16 @@ def cmd_test(argv=None) -> int:
     _used57 = set()
     for _rel57 in _pages57:
         _fp57 = ROOT / _rel57
-        if _fp57.exists():
-            _used57 |= set(re.findall(
-                r"\b(cb-[a-z][\w-]*)\b", _fp57.read_text(encoding="utf-8")))
+        if not _fp57.exists():
+            continue
+        _t57 = _fp57.read_text(encoding="utf-8")
+        # 只认真的进过 class= 属性的 —— 以前用全文匹配，注释、JS 字符串里
+        # 提一嘴也算「用过了」（cb-toast-host 就是动态 className 赋的，
+        # 所以 className = '...' 也算）。
+        for _m57 in re.finditer(r'class="([^"]*)"', _t57):
+            _used57 |= set(_m57.group(1).split())
+        for _m57 in re.finditer(r"className\s*=\s*['\"]([^'\"]*)['\"]", _t57):
+            _used57 |= set(_m57.group(1).split())
 
     _orphan57 = sorted(_all57 - _used57)
     if _orphan57:
