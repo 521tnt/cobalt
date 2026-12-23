@@ -3414,6 +3414,51 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
+    _section("78. 导航链接要能 Tab 到、选中态用 aria-current");
+    # dashboard/preview 的 <a class="cb-nav-item"> 原来没有 href —— 不在 Tab 顺序里，
+    # 键盘用户根本走不进去；而且 <a> 上写 aria-selected 不合法（link role 没有这个状态）。
+    _pages78 = [ROOT / "preview.html", ROOT / "index.html", ROOT / "verify.html"]
+    _pages78 += sorted((ROOT / "examples").glob("*.html"))
+    _bad78 = []
+    for _p78 in _pages78:
+        if not _p78.exists():
+            continue
+        _t78 = _p78.read_text(encoding="utf-8")
+        for _i78, _ln78 in enumerate(_t78.splitlines(), 1):
+            if "cb-nav-item" not in _ln78:
+                continue
+            _tag78 = re.search(r"<(\w+)\b[^>]*cb-nav-item", _ln78)
+            if not _tag78 or _tag78.group(1) != "a":
+                continue
+            if "href=" not in _ln78:
+                _bad78.append(f"{_p78.name}:{_i78} <a> 没有 href（Tab 不到）")
+            if "aria-selected=" in _ln78:
+                _bad78.append(f"{_p78.name}:{_i78} <a> 上用了 aria-selected（应为 aria-current）")
+
+    if _bad78:
+        no(f"{len(_bad78)} 处导航链接不可达或 ARIA 不合法", "；".join(_bad78[:3]))
+    else:
+        ok("导航链接都有 href，选中态用 aria-current")
+
+    _section("79. 可聚焦的 div 必须带 tabindex 与角色");
+    # .cb-combobox 是 <div>，但 CSS 里写了 :focus-visible —— 没有 tabindex 永远命不中。
+    _bad79 = []
+    for _p79 in _pages78:
+        if not _p79.exists():
+            continue
+        _t79 = _p79.read_text(encoding="utf-8")
+        for _i79, _ln79 in enumerate(_t79.splitlines(), 1):
+            _m79 = re.search(r'<(div|span)\b[^>]*class="[^"]*\bcb-combobox\b[^"]*"[^>]*>', _ln79)
+            if not _m79:
+                continue
+            if "tabindex=" not in _m79.group(0):
+                _bad79.append(f"{_p79.name}:{_i79} combobox 没有 tabindex")
+
+    if _bad79:
+        no(f"{len(_bad79)} 个 combobox 键盘不可达", "；".join(_bad79[:3]))
+    else:
+        ok("combobox 都带 tabindex（键盘可达）")
+
     _section("77. 页面里的按钮必须有可访问名");
     # preview.html 曾有 14 个纯图标按钮没有 aria-label —— 读屏软件只会念「按钮」。
     # 文本按钮没事；纯图标按钮（&#xE711; 这种）必须给名字。

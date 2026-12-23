@@ -153,17 +153,17 @@ body { min-height: 100vh; }
 <div class="shell">
   <nav class="cb-navview">
     <div class="cb-nav-header"><span class="fluent-icon">&#xE8FD;</span><span>示例应用</span></div>
-    <a class="cb-nav-item" aria-selected="true"><span class="fluent-icon">&#xE80F;</span><span>概览</span></a>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE8FD;</span><span>日志</span></a>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE716;</span><span>成员</span></a>
+    <a class="cb-nav-item" href="#" aria-current="page"><span class="fluent-icon">&#xE80F;</span><span>概览</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8FD;</span><span>日志</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE716;</span><span>成员</span></a>
     <div class="cb-nav-sep"></div>
     <div class="cb-nav-group">数据</div>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE9D9;</span><span>指标</span></a>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE8A9;</span><span>报表</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE9D9;</span><span>指标</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8A9;</span><span>报表</span></a>
     <div class="cb-nav-sep"></div>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE713;</span><span>设置</span></a>
-    <a class="cb-nav-item"><span class="fluent-icon">&#xE946;</span><span>关于</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE713;</span><span>设置</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE946;</span><span>关于</span></a>
   </nav>
 
   <main class="content">
@@ -322,7 +322,7 @@ body { min-height: 100vh; }
         </div>
       </div>
       <div class="cb-row" style="margin-top:var(--space-2)">
-        <div class="cb-combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+        <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
         <div class="cb-searchbox">
           <span class="fluent-icon">&#xE721;</span>
           <input placeholder="搜索部署…">
@@ -1255,6 +1255,15 @@ body { min-height: 100vh; }
 
       function onKey(e) {
         if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+        // div[role=menuitem] 不像 <button> 那样自带 Enter/Space 激活
+        if (e.key === 'Enter' || e.key === ' ') {
+          const el = document.activeElement;
+          if (el && el.getAttribute('role') === 'menuitem') {
+            e.preventDefault();
+            el.click();
+          }
+          return;
+        }
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
         e.preventDefault();
         const list = items();
@@ -1469,6 +1478,7 @@ body { min-height: 100vh; }
         // replaceState 而不是 pushState：翻 26 个章节不该在历史里留 26 条。
         history.replaceState(null, '', '#' + h.id);
         close();
+        btn.focus();          // 面板隐藏后焦点不能跟着 <a> 一起消失
       });
       panel.appendChild(a);
     });

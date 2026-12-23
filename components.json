@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.102.0",
+  "version": "2.103.0",
   "counts": {
     "baseClasses": 152,
     "variants": 62
@@ -285,7 +285,7 @@
         "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-combobox\">生产环境 <span class=\"fluent-icon\">&#xE70D;</span></div>"
+      "example": "<div class=\"cb-combobox\" role=\"combobox\" tabindex=\"0\" aria-expanded=\"false\" aria-haspopup=\"listbox\">生产环境 <span class=\"fluent-icon\">&#xE70D;</span></div>"
     },
     "cb-confirm-input": {
       "group": "通用子元素",
@@ -703,14 +703,15 @@
       "group": "导航",
       "variants": [],
       "descendants": [
-        "cb-count"
+        "cb-count",
+        "cb-nav-item"
       ],
       "states": [
         "focus",
         "hover",
         "selected"
       ],
-      "example": "<a class=\"cb-nav-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\">&#xE80F;</span>\n  <span>概览</span></a>"
+      "example": "<a class=\"cb-nav-item\" href=\"#\" aria-current=\"page\">\n  <span class=\"fluent-icon\">&#xE80F;</span>\n  <span>概览</span></a>"
     },
     "cb-nav-sep": {
       "group": "导航",
@@ -724,7 +725,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<nav class=\"cb-navview\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … 中间省略 -->\n</nav>"
+      "example": "<nav class=\"cb-navview\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" href=\"#\" aria-current=\"page\">\n    <span class=\"fluent-icon\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … 中间省略 -->\n</nav>"
     },
     "cb-num": {
       "group": "通用子元素",

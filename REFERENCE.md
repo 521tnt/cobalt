@@ -202,7 +202,7 @@
 状态：focus / hover
 
 ```html
-<div class="cb-combobox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+<div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
 ```
 
 ### `.cb-datepicker`
@@ -1060,11 +1060,11 @@
 
 ### `.cb-nav-item`
 
-子元素：`.cb-count`
+子元素：`.cb-count` `.cb-nav-item`
 状态：focus / hover / selected
 
 ```html
-<a class="cb-nav-item" aria-selected="true">
+<a class="cb-nav-item" href="#" aria-current="page">
   <span class="fluent-icon">&#xE80F;</span>
   <span>概览</span></a>
 ```
@@ -1082,14 +1082,14 @@
   <div class="cb-nav-header">
     <span class="fluent-icon">&#xE8FD;</span>
     <span>示例应用</span></div>
-  <a class="cb-nav-item" aria-selected="true">
+  <a class="cb-nav-item" href="#" aria-current="page">
     <span class="fluent-icon">&#xE80F;</span>
     <span>概览</span></a>
-  <a class="cb-nav-item">
+  <a class="cb-nav-item" href="#">
     <span class="fluent-icon">&#xE8A5;</span>
     <span>部署</span>
     <span class="cb-count">24</span></a>
-  <a class="cb-nav-item">
+  <a class="cb-nav-item" href="#">
     <span class="fluent-icon">&#xE8FD;</span>
     <span>日志</span></a>
   <!-- … 中间省略 -->

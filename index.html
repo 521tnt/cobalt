@@ -172,6 +172,16 @@
 </footer>
 
 <script>
+// 先读回上次的选择（不然下面的 setItem 写的是没人读的死数据）
+(function () {
+  try {
+    var th = localStorage.getItem('cobalt-theme');
+    if (th && th !== 'system') document.documentElement.setAttribute('data-theme', th);
+    var de = localStorage.getItem('cobalt-density');
+    if (de) document.documentElement.setAttribute('data-density', de);
+  } catch (e) {}
+})();
+
 function d(attr, val) {
   var r = document.documentElement;
   if (val === null) r.removeAttribute(attr); else r.setAttribute(attr, val);

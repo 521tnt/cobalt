@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.102.0 — 单文件构建
+ * Cobalt 2.103.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -535,6 +535,7 @@ body {
   background: var(--control-fill-default); color: var(--text-fill-primary);
   border: 1px solid var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-secondary);
+  text-decoration: none;      /* <a class="cb-btn"> 不该带下划线 */
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
     border-color var(--duration-faster) var(--curve-easy-ease);
 }
@@ -1905,11 +1906,13 @@ body {
   background: var(--subtle-fill-secondary);
 }
 
-.cb-nav-item[aria-selected="true"] {
+.cb-nav-item[aria-selected="true"],
+.cb-nav-item[aria-current="page"] {
   background: var(--subtle-fill-secondary);
 }
 
-.cb-nav-item[aria-selected="true"]::before {
+.cb-nav-item[aria-selected="true"]::before,
+.cb-nav-item[aria-current="page"]::before {
   content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
   width: 3px; height: 16px; border-radius: 1.5px; background: var(--accent-fill-default);
 }

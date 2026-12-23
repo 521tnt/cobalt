@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.103.0 | 2026-12-22 | 键盘与语义：审计剩的最后三条 |
 | 2.102.0 | 2026-12-22 | components.css 的缩进：一半顶格一半缩进 |
 | 2.101.0 | 2026-12-22 | 第二轮子代理审计（示例页 / 集成片段）：先修 8 条 |
 | 2.100.0 | 2026-12-21 | `python cobalt.py --version` 之前是「未知命令」 |
@@ -125,6 +126,35 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.103.0] — 2026-12-22
+
+### 键盘与语义：审计剩的最后三条
+
+| # | 问题 | 修法 |
+|---|---|---|
+| 10 | Flyout 菜单项是 `div[role=menuitem]`，**没有原生 Enter/Space 激活** —— 方向键能移进去但按 Enter 没反应 | `onKey` 里加 Enter/Space → `el.click()` |
+| 10 | TOC 面板里点章节后 `close()`，焦点跟着被隐藏的 `<a>` 消失 | `close()` 之后 `btn.focus()`（Esc 分支本来就有，点击分支漏了） |
+| 11 | `<a class="cb-nav-item">` **没有 href** → 不在 Tab 顺序里；而且 `<a>` 上写 `aria-selected` 不合法 | 加 `href="#"`，选中态改 `aria-current="page"`；CSS 加 `[aria-current="page"]` 选择器 |
+| 11 | `.cb-combobox` 是 `<div>` 却写了 `:focus-visible` —— 没 tabindex，永远命不中 | 加 `role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox"` |
+| 12 | `<a class="cb-btn cb-btn--accent">` 带下划线（`.cb-btn` 没重置 text-decoration） | `.cb-btn` 加 `text-decoration: none` |
+| 12 | index.html 只写 `localStorage.setItem`，**没有任何读取方** —— 刷新就丢，写的是死数据 | `<script>` 开头读回 `cobalt-theme` / `cobalt-density` |
+
+第 11 条里那个 `<a>` 没有 `href` 是典型的「看起来能点」：有 hover 背景、有选中态条，
+偏偏 Tab 走不进去。
+
+### 新增检查 78 / 79
+
+```
+78  导航链接要能 Tab 到、选中态用 aria-current   （<a> 无 href / 用 aria-selected → 报错）
+79  可聚焦的 div 必须带 tabindex                （cb-combobox 没 tabindex → 报错）
+```
+
+负向验证：去掉一个 `href` → `preview.html:157`；去掉一个 `tabindex` → `settings.html:57`。
+
+### 检查项 103 → 105
 
 ---
 
