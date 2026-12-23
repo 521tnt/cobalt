@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.108.0 | 2026-12-23 | `init` 生成的项目，`smoke.py` 说它「没用 components.css」 |
 | 2.107.0 | 2026-12-23 | 检查 57 的判定收紧到 `class=` 属性 |
 | 2.106.0 | 2026-12-23 | `.cb-chart-card` 名叫 card 却不是 card |
 | 2.105.0 | 2026-12-23 | 第三轮子代理审计（未使用的 token / 变体）：先修 7 条 |
@@ -130,6 +131,35 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.108.0] — 2026-12-23
+
+### `init` 生成的项目，`smoke.py` 说它「没用 components.css」
+
+走了一遍新用户流程：`python cobalt.py init <dir>` 生成 index.html，引的是**单文件包
+`cobalt.css`**（tokens + components 合在一起）。然后跑 smoke：
+
+```
+✗ 用了 cb- 组件类但没有引用 components.css —— 组件会完全没样式
+```
+
+它只看 href 里有没有 `components.css` 这个名字 —— 打包文件当然没有。
+`cobalt.py doctor` 的 `[7] 项目引用` 有同样的假设。
+
+修法：`cobalt.css` 视为同时提供 tokens + components（按文件名判断，不是子串）。
+
+### 检查 12 加了一个用例
+
+```
+✓ smoke.py 认得单文件包 cobalt.css
+```
+
+用临时页面引 `../dist/cobalt.css` + `cb-btn` 类，断言 smoke 通过 ——
+以后谁再改坏这条判定，`test` 会先红。
+
+### 检查项 107 → 108
 
 ---
 

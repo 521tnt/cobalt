@@ -96,7 +96,10 @@ def check(path: Path, web_root: Path | None, notes: list | None = None) -> list:
 
     # ---- 2. 用了 Cobalt token 却没引 tokens.css ----
     uses_cobalt = bool(re.search(r"var\(--(accent|text-fill|control-fill|space|corner|density)", text))
-    has_tokens = any("tokens.css" in h for h in hrefs)
+    # 单文件包 cobalt.css = tokens + components + 基础层 —— 引了它就两样都有
+    _names = {h.split("?")[0].rstrip("/").split("/")[-1] for h in hrefs}
+    _has_bundle = "cobalt.css" in _names
+    has_tokens = _has_bundle or any("tokens.css" in h for h in hrefs)
     if uses_cobalt and not has_tokens:
         issues.append((
             "error",
@@ -105,7 +108,7 @@ def check(path: Path, web_root: Path | None, notes: list | None = None) -> list:
 
     # ---- 2b. 用了 cb- 组件类却没引 components.css ----
     uses_components = bool(re.search(r'class\s*=\s*"[^"]*\bcb-', text))
-    has_components = any("components.css" in h for h in hrefs)
+    has_components = _has_bundle or any("components.css" in h for h in hrefs)
     if uses_components and not has_components:
         issues.append((
             "error",

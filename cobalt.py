@@ -1613,11 +1613,13 @@ def cmd_doctor() -> int:
             text = h.read_text(encoding="utf-8", errors="replace")
             uses_cb = re.search(r'class\s*=\s*"[^"]*\bcb-', text) is not None
             uses_tok = any(t in text for t in COBALT_TOKENS)
-            if uses_cb and "components.css" not in text:
+            # cobalt.css = tokens + components 的单文件包，引了它两样都有
+            _bundle = "cobalt.css" in text
+            if uses_cb and "components.css" not in text and not _bundle:
                 issues += 1
                 warn(f"{h.name}: 用了 cb- 类但没引用 components.css",
                      '加 <link rel="stylesheet" href=".../components.css">')
-            if uses_tok and "tokens.css" not in text:
+            if uses_tok and "tokens.css" not in text and not _bundle:
                 issues += 1
                 warn(f"{h.name}: 用了 Cobalt token 但没引用 tokens.css",
                      '加 <link rel="stylesheet" href=".../tokens.css">')
@@ -2444,6 +2446,24 @@ def cmd_test(argv=None) -> int:
             ok("smoke.py 对正常页面不误报")
         else:
             no("smoke.py 误报", (r2.stdout or "")[-300:])
+
+        # 单文件包 cobalt.css（init 生成的页面用的就是它）
+        bundle = tmpdir / "bundle.html"
+        write_lf(bundle, """<!doctype html>
+<html lang="zh-CN" data-density="default">
+<head><link rel="stylesheet" href="../dist/cobalt.css"></head>
+<body><button class="cb-btn cb-btn--accent">保存</button>
+<p style="color: var(--text-fill-secondary)">x</p></body>
+</html>
+""")
+        r3 = run_cmd([sys.executable, "smoke.py", str(bundle), "--root", str(ROOT)],
+                     cwd=ROOT, capture_output=True, text=True,
+                     encoding="utf-8", errors="replace")
+        if r3.returncode == 0:
+            ok("smoke.py 认得单文件包 cobalt.css")
+        else:
+            no("smoke.py 不认 cobalt.css（会误报 init 生成的页面）",
+               (r3.stdout or "")[-300:])
 
         import shutil
         shutil.rmtree(tmpdir, ignore_errors=True)
