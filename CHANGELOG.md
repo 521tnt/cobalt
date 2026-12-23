@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.106.0 | 2026-12-23 | `.cb-chart-card` 名叫 card 却不是 card |
 | 2.105.0 | 2026-12-23 | 第三轮子代理审计（未使用的 token / 变体）：先修 7 条 |
 | 2.104.0 | 2026-12-23 | 表单控件的「假标签」 |
 | 2.103.0 | 2026-12-22 | 键盘与语义：审计剩的最后三条 |
@@ -128,6 +129,43 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.106.0] — 2026-12-23
+
+### `.cb-chart-card` 名叫 card 却不是 card
+
+```
+.cb-card       { background / border / radius / shadow / padding }
+.cb-chart-card { padding: var(--space-4); }     ← 只有这一条
+```
+
+preview 里两处都是 `class="cb-card cb-chart-card"`，所以看不出问题 ——
+但单独写 `<div class="cb-chart-card">` 就**只剩一条 padding**，没有背景、没有边框。
+
+现在 `.cb-chart-card` 共享卡片外观：
+
+```css
+.cb-card,
+.cb-chart-card { … 同一套背景/边框/圆角/阴影/padding … }
+```
+
+### SPEC 里补了「组件不消费」的说明
+
+- `--chart-*` / `--chart-sequential-*`：组件只给壳，画布是应用层的事
+- `--grid-columns` / `--grid-gutter` / `--grid-margin`：同断点表，组件 CSS 里没有栅格类
+
+以前 `--pane-min/--pane-max` 有这句说明，图表和栅格没有 —— 读到的人会以为有现成实现。
+
+### 第三轮审计的进度
+
+```
+已修 9 条：#1 #5 #6 #7 #9 #10 #11 #14 #15
+待处理 4 条：#2 quality 组零消费、#8 shadow-sticky、#12 检查 57 的判定太松、#13 变体覆盖
+```
+
+### 检查项 107（不变）
 
 ---
 

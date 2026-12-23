@@ -297,6 +297,8 @@
 
 ### `.cb-card`
 
+子元素：`.cb-chart-card`
+
 ```html
 <div class="cb-card">
   <div class="spec-row">

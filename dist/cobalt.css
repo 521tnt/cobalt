@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.105.0 — 单文件构建
+ * Cobalt 2.106.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -985,7 +985,10 @@ body {
    容器 Container
    ========================================================================== */
 
-.cb-card {
+/* .cb-chart-card 也共享卡片外观 —— 以前它只有 padding，
+   单独用（不叠 .cb-card）就只剩一条 padding、没有背景没有边框。 */
+.cb-card,
+.cb-chart-card {
   background: var(--card-background-default);
   border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control);

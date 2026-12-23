@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.105.0",
+  "version": "2.106.0",
   "counts": {
     "baseClasses": 152,
     "variants": 62
@@ -189,7 +189,9 @@
     "cb-card": {
       "group": "容器",
       "variants": [],
-      "descendants": [],
+      "descendants": [
+        "cb-chart-card"
+      ],
       "states": [],
       "example": "<div class=\"cb-card\">\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Display 68/92</span>\n    <span>构建</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title Large 40/52</span>\n    <span>部署流水线</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title 28/36</span>\n    <span>最近部署</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Subtitle 20/28 · 600</span>\n    <span>服务健康度</span></div>\n  <div class=\"spec-row\">\n    <!-- … 中间省略 -->\n  </div>\n</div>"
     },
