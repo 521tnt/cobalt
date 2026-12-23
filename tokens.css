@@ -59,18 +59,8 @@
   --focus-inner-thickness: 1px;
 
   /* ---- 尺寸 ---- */
-  --control-height-sm: 24px;
-  --control-height: 32px;
-  --control-height-lg: 40px;
-  --chip-height: 28px;
-  --list-item-height: 40px;
-  --list-item-height-dense: 32px;
-  --navigation-item-height: 36px;
   --navigation-pane-width: 320px;
   --navigation-pane-compact: 48px;
-  --stroke-thickness: 1px;
-  --focus-outer-thickness: 2px;
-  --focus-inner-thickness: 1px;
 
   /* ---- 密度（默认） ---- */
   --control-height-sm: 24px;

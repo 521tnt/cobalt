@@ -117,8 +117,8 @@
   height: var(--control-height-lg); padding: 0 var(--space-4);
   font-size: var(--font-size-body); gap: var(--space-2);
 }
-.cb-btn--icon.cb-btn--sm { width: var(--control-height-sm); }
-.cb-btn--icon.cb-btn--lg { width: var(--control-height-lg); }
+.cb-btn--icon.cb-btn--sm { width: var(--control-height-sm); padding: 0; }
+.cb-btn--icon.cb-btn--lg { width: var(--control-height-lg); padding: 0; }
 
 /* Toast 容器：固定在右下角堆叠。
    RECIPES.md 里的 toast helper 一直在用这个类，但 CSS 里从来没定义过 ——
@@ -856,9 +856,11 @@
 }
 
 .cb-chip {
-/* chip 同理：行内标签，固定高度，不参与页面级密度节奏 */
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; /* cobalt-ignore no-hardcoded-control-height */
-    border-radius: 14px; font-size: var(--font-size-caption);
+  /* 行内标签。高度走 --chip-height（默认 28 / 紧凑 24 / 宽松 32）——
+     以前写死 28px 加 cobalt-ignore，密度块为它输出的值永远没人用。 */
+  display: inline-flex; align-items: center; gap: 6px;
+  height: var(--chip-height); padding: 0 12px;
+  border-radius: 14px; font-size: var(--font-size-caption);
   background: var(--control-fill-default); color: var(--text-fill-primary);
   border: 1px solid var(--control-stroke-default); cursor: pointer;
 }
@@ -1213,7 +1215,7 @@
 
 .cb-flyout-anchor > .cb-flyout {
   position: absolute; top: calc(100% + var(--space-1)); left: 0;
-  z-index: var(--z-overlay);
+  z-index: var(--z-dropdown);
   animation: cb-dialog-in var(--duration-fast) var(--curve-decelerate-min);
 }
 
@@ -1658,6 +1660,7 @@ details.cb-tree-item {
    眼睛和手都在键盘上，面板出现在上方三分之一处最省移动。 */
 .cb-scrim--palette {
   place-items: start center; padding-top: 12vh;
+  z-index: var(--z-palette);
   animation: cb-fade-in var(--duration-fast) var(--curve-easy-ease);
 }
 

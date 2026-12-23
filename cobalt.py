@@ -3440,6 +3440,39 @@ def cmd_test(argv=None) -> int:
     else:
         ok("导航链接都有 href，选中态用 aria-current")
 
+    _section("81. 同一个块里不能重复声明同一个变量");
+    # adapt.py 把 size 组和 density 组都写进 :root —— 10 个变量（控件高度、chip 高度、
+    # 描边粗细）各出现两次。值相同所以没人看得出；但改其中一个就会开始「后者赢」。
+    # 检查 22 用 set() 收集变量名，天然看不到重复。
+    _tok81 = (ROOT / "tokens.css").read_text(encoding="utf-8")
+    _dup81 = []
+    _blocks81 = 0
+    for _m81 in re.finditer(r"(\[data-[\w-]+=\"[^\"]+\"\]|:root(?::not\([^)]*\))?)\s*\{",
+                            _tok81):
+        _blocks81 += 1
+        _start81 = _m81.end()
+        _depth81 = 1
+        _i81 = _start81
+        while _i81 < len(_tok81) and _depth81:
+            if _tok81[_i81] == "{":
+                _depth81 += 1
+            elif _tok81[_i81] == "}":
+                _depth81 -= 1
+            _i81 += 1
+        _body81 = _tok81[_start81:_i81]
+        _seen81 = {}
+        for _mm81 in re.finditer(r"(?m)^\s*(--[\w-]+)\s*:", _body81):
+            _seen81[_mm81.group(1)] = _seen81.get(_mm81.group(1), 0) + 1
+        for _k81, _v81 in _seen81.items():
+            if _v81 > 1:
+                _dup81.append(f"{_k81} × {_v81}")
+
+    if _dup81:
+        no(f"{len(_dup81)} 个变量在同一个块里声明了多次",
+           "、".join(_dup81[:6]))
+    else:
+        ok(f"tokens.css 的 {_blocks81} 个块里没有重复声明")
+
     _section("80. 表单控件必须有可访问名");
     # preview 里 5 个 .cb-field 的 <label> 没有 for、也没包住 input ——
     # 看着有标签，读屏软件读到的却是「编辑框，空白」。

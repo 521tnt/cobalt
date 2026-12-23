@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.105.0 | 2026-12-23 | 第三轮子代理审计（未使用的 token / 变体）：先修 7 条 |
 | 2.104.0 | 2026-12-23 | 表单控件的「假标签」 |
 | 2.103.0 | 2026-12-22 | 键盘与语义：审计剩的最后三条 |
 | 2.102.0 | 2026-12-22 | components.css 的缩进：一半顶格一半缩进 |
@@ -127,6 +128,36 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.105.0] — 2026-12-23
+
+### 第三轮子代理审计（未使用的 token / 变体）：先修 7 条
+
+| # | 问题 | 修法 |
+|---|---|---|
+| 1 | `:root` 里 **10 个变量各声明两遍**（控件高度、chip 高度、描边粗细）—— adapt.py 的 `size` 组和 `density` 组都写了它们；值相同所以看不出来 | adapt.py 的 size 输出去掉重复的键（按「谁来写」显式列 10 个） |
+| 11 | `.cb-btn--icon.cb-btn--sm` 只补了 width，`--sm` 的 `padding: 0 12px` 仍在 → 24px 宽 − 24px padding = **内容区 0 宽**（16px 图标溢出） | `--icon.--sm` / `--icon.--lg` 补 `padding: 0` |
+| 7 | `.cb-chip` 写死 `height: 28px` + `cobalt-ignore`，而 density 块为它输出的 24/32 **永远没人用** | 改 `height: var(--chip-height)` |
+| 5 | `--z-palette` 零引用 → 命令面板的 z-index 仍是 dialog(300)，而 toast 是 400 —— **toast 会盖在面板上** | `.cb-scrim--palette` 加 `z-index: var(--z-palette)` |
+| 6 | `--z-dropdown` 零引用，flyout 用的是 `--z-overlay`(200) | flyout 改 `var(--z-dropdown)` |
+| 12 | 检查 57 的判定是「类名出现在页面**全文**中」—— 145/214 个类只在 preview 里出现过 | （下一轮处理） |
+| 14 | `.cb-chart-card` 名叫 card 却不是 card，必须与 `.cb-card` 同用且无人告知 | （下一轮处理） |
+
+### 新增检查 81
+
+```
+✓ tokens.css 的 11 个块里没有重复声明
+```
+
+先按 `:root` 扫描发现 10 个重复，第一版 filter 只挡住一半 ——
+`core["density"]["default"]` 是嵌套结构（`controlHeight: {sm,md,lg}`），
+用顶层键去过滤只能拦住 `chipHeight` 这类。
+
+验证：往 `:root` 重复插一行 `--space-1` → `--space-1 × 2`。
+
+### 检查项 106 → 107
 
 ---
 

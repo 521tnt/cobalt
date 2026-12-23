@@ -173,7 +173,20 @@ def gen_web(plat: dict) -> dict:
     z = "\n".join(f"  --z-{k}: {v};" for k, v in core["zIndex"].items())
     fam = core["font"]["family"]
     css_fam = lambda f: ", ".join([f'"{f["primary"]}"'] + [f'"{x}"' if " " in x else x for x in f["fallback"]])
-    size = "\n".join(f"  {size_var(k)}: {v:g}px;" for k, v in core["size"].items())
+    # size 组里有几项和「密度（默认）」/「描边」重复：同样名字同样值，
+    # 在同一个 :root 里声明两遍（之前 10 个变量各出现两次）。
+    # core["density"]["default"] 是嵌套的（controlHeight: {sm,md,lg}），
+    # 拿它的顶层键去过滤只能挡住一半 —— 所以这里按「谁输出」显式列。
+    _dup_keys = {
+        "controlHeightSm", "controlHeight", "controlHeightLg", "chipHeight",
+        "listItemHeight", "listItemHeightDense", "navigationItemHeight",
+        "strokeThickness", "focusOuterThickness", "focusInnerThickness",
+    }
+    size = "\n".join(
+        f"  {size_var(k)}: {v:g}px;"
+        for k, v in core["size"].items()
+        if k not in _dup_keys
+    )
 
     css = f"""/* ==========================================================================
    Cobalt Design Language — Web 产物
