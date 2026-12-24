@@ -175,7 +175,7 @@ L3 对话框文案：
 
 ## 2.4 焦点管理规则
 
-- 弹层打开：焦点移入弹层的第一个可聚焦元素；`ContentDialog` 焦点默认落在主按钮
+- 弹层打开：焦点移入弹层的第一个可聚焦元素；普通 `ContentDialog` 落主按钮，**破坏性确认（删除之类）落「取消」更安全**
 - 弹层关闭：焦点返回触发它的元素
 - 弹层打开时背景 `aria-hidden="true"` 且不可 Tab 到达（焦点陷阱）
 - 元素被移除时：焦点移到逻辑上的相邻元素，不要丢到 `body`
@@ -385,48 +385,22 @@ python cobalt.py check                     # 校验 + 检查产物同步
 ## 5.3 Tailwind 映射
 
 ```js
-// 由 tokens.json 生成
+// 完整映射由 python cobalt.py build 生成 → dist/tailwind.config.js
+// 不要从文档手抄：生成物跟着 tokens.json 走，抄下来的这份一定会过期。
+// 形状（节选，只示意结构）：
 export default {
   theme: {
     extend: {
       colors: {
         accent: {
           DEFAULT: 'var(--accent-fill-default)',
-          secondary: 'var(--accent-fill-secondary)',
-          tertiary: 'var(--accent-fill-tertiary)',
-          text: 'var(--accent-text-primary)',
+          // + secondary / tertiary / subtle / text / on-accent
         },
         text: {
           primary: 'var(--text-fill-primary)',
-          secondary: 'var(--text-fill-secondary)',
-          tertiary: 'var(--text-fill-tertiary)',
+          // + secondary / tertiary / disabled
         },
-        card: 'var(--card-background-default)',
-        surface: 'var(--solid-background-base)',
-      },
-      spacing: {
-        1: 'var(--space-1)', 2: 'var(--space-2)', 3: 'var(--space-3)',
-        4: 'var(--space-4)', 5: 'var(--space-5)', 6: 'var(--space-6)',
-        8: 'var(--space-8)', 10: 'var(--space-10)', 12: 'var(--space-12)',
-      },
-      borderRadius: {
-        control: 'var(--corner-control)',
-        overlay: 'var(--corner-overlay)',
-      },
-      height: {
-        control: 'var(--control-height)',
-        'control-sm': 'var(--control-height-sm)',
-        'control-lg': 'var(--control-height-lg)',
-      },
-      boxShadow: {
-        card: 'var(--shadow-card)',
-        flyout: 'var(--shadow-flyout)',
-        dialog: 'var(--shadow-dialog)',
-      },
-      transitionDuration: {
-        faster: 'var(--duration-faster)',
-        fast: 'var(--duration-fast)',
-        normal: 'var(--duration-normal)',
+        // + control / card / surface / elevated / subtle / divider / system-*
       },
     },
   },

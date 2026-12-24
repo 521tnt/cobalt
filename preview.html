@@ -1230,6 +1230,7 @@ body { min-height: 100vh; }
       });
     });
     list.addEventListener('dragover', (e) => {
+      if (!dragging) return;    // 从页面外拖进来的文件/文本没有 dragstart
       e.preventDefault();   // 不拦截就不会触发 drop
       const over = e.target.closest('.cb-list-item');
       if (!over || over === dragging) return;
@@ -1317,7 +1318,14 @@ body { min-height: 100vh; }
 
     const select = (el) => {
       items().forEach((i) => i.setAttribute('aria-selected', String(i === el)));
-      if (el) el.scrollIntoView({ block: 'nearest' });
+      // 焦点留在输入框，当前项靠 aria-activedescendant 告诉读屏软件
+      if (el) {
+        if (!el.id) el.id = 'palette-item-' + items().indexOf(el);
+        input.setAttribute('aria-activedescendant', el.id);
+        el.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
     };
 
     // 分组标题也要跟着藏 —— 只留一个「文件」却下面什么都没有，很怪
@@ -1373,6 +1381,16 @@ body { min-height: 100vh; }
       if (e.key === 'ArrowUp') {
         e.preventDefault(); select(list[(i - 1 + list.length) % list.length] || null); return;
       }
+      if (e.key === 'Tab') {
+        // aria-modal 不拦 Tab —— 不拦的话焦点会跑到遮罩后面
+        const f = [...scrim.querySelectorAll('input, button, [href], [tabindex]:not([tabindex=\"-1\"])')]
+          .filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        return;
+      }
       if (e.key === 'Enter') {
         e.preventDefault();
         const cur = list[i];
@@ -1386,7 +1404,13 @@ body { min-height: 100vh; }
     input.addEventListener('input', () => filter(input.value));
     openBtn.addEventListener('click', open);
     scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
-    items().forEach((el) => el.addEventListener('click', () => { select(el); }));
+    // 点击 = Enter：选中、执行、关闭（以前只 select，点了像没反应）
+    const run = (el) => {
+      const label = el.dataset.label || el.textContent.trim();
+      close();
+      if (window.Cobalt && Cobalt.toast) Cobalt.toast({ variant: 'success', title: '已执行', message: label });
+    };
+    items().forEach((el) => el.addEventListener('click', () => { select(el); run(el); }));
 
     // Ctrl / Cmd + K 全局唤起
     document.addEventListener('keydown', (e) => {
@@ -1540,6 +1564,7 @@ body { min-height: 100vh; }
       const el = document.createElement('div');
       el.className = 'cb-toast' + (mod ? ' cb-toast--' + mod : '');
       el.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+      el.setAttribute('aria-live', variant === 'error' ? 'assertive' : 'polite');
 
       const body = document.createElement('div');
       body.className = 'cb-body';
@@ -1619,7 +1644,8 @@ body { min-height: 100vh; }
     });
   })();
 
-  // 对话框 / 抽屉 —— 和 REFERENCE.md「模态对话框」配方一致
+  // 对话框 / 抽屉 —— 以 REFERENCE.md「模态对话框」配方为蓝本
+  // （多一个 onClose 回调；id 带 Scrim 后缀，因为 preview 里还有静态示例的 .cb-dialog）
   (() => {
     const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
       'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

@@ -163,8 +163,6 @@ AI 最常只写「数据态」。任何列表页都必须实现四种状态，�
 ### 状态切换的 JS（照抄）
 
 ```js
-const STATES = ['loading', 'empty', 'error', 'ready'];
-
 function setState(state) {
   document.querySelectorAll('[data-state]').forEach(el => {
     el.hidden = el.dataset.state !== state;
@@ -194,7 +192,7 @@ async function load() {
 ## 模板 B · 表单页
 
 ```html
-<form class="cb-stack" novalidate>
+<form class="cb-stack" id="deployForm" novalidate>
 
   <div class="cb-field">
     <label for="name">服务名 <span aria-hidden="true">*</span></label>
@@ -211,6 +209,10 @@ async function load() {
     <label for="port">端口</label>
     <input id="port" class="cb-textbox" name="port" type="number"
            inputmode="numeric" placeholder="8080">
+    <!-- 校验逻辑会给任何 .cb-textbox 找 p.cb-err —— 每个字段都要有 -->
+    <p class="cb-err" hidden>
+      <span class="fluent-icon">&#xE783;</span><span data-err-text></span>
+    </p>
   </div>
 
   <div class="cb-field">
@@ -219,6 +221,9 @@ async function load() {
       <option value="prod">生产环境</option>
       <option value="stage">预发环境</option>
     </select>
+    <p class="cb-err" hidden>
+      <span class="fluent-icon">&#xE783;</span><span data-err-text></span>
+    </p>
   </div>
 
   <div class="cb-row">
@@ -232,7 +237,7 @@ async function load() {
 ### 校验逻辑（照抄，注意时机）
 
 ```js
-const form = document.querySelector('.cb-stack');
+const form = document.getElementById('deployForm');
 
 // 只在失焦时校验 —— 不要边打字边报错
 form.querySelectorAll('.cb-textbox').forEach(input => {
@@ -245,8 +250,9 @@ form.querySelectorAll('.cb-textbox').forEach(input => {
 
 function validateField(input) {
   const field = input.closest('.cb-field');
-  const errEl = field.querySelector('p.cb-err');
-  const errText = errEl.querySelector('[data-err-text]');
+  // 字段可能没有错误容器（比如自建的 cb-textbox）—— 不能假设它一定在
+  const errEl = field && field.querySelector('p.cb-err');
+  const errText = errEl && errEl.querySelector('[data-err-text]');
 
   let msg = '';
   if (input.required && !input.value.trim()) {
@@ -259,12 +265,12 @@ function validateField(input) {
   }
 
   if (msg) {
-    errText.textContent = msg;
-    errEl.hidden = false;
+    if (errText) errText.textContent = msg;
+    if (errEl) errEl.hidden = false;
     input.setAttribute('aria-invalid', 'true');
     input.classList.add('cb-textbox--error');
   } else {
-    errEl.hidden = true;
+    if (errEl) errEl.hidden = true;
     input.setAttribute('aria-invalid', 'false');
     input.classList.remove('cb-textbox--error');
   }

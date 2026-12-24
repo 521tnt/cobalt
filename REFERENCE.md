@@ -1702,9 +1702,9 @@
       <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
     </div>
     <table>
-      <thead><tr><th>服务</th><th>版本</th><th class="cb-num">耗时</th></tr></thead>
+      <thead><tr><th style="width: 32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择全部行"></label></th><th>服务</th><th>版本</th><th class="cb-num">耗时</th></tr></thead>
       <tbody>
-        <tr><td>api-gateway</td><td class="cb-mono">rev_8f3a91</td><td class="cb-num">1.24s</td></tr>
+        <tr><td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 api-gateway"></label></td><td>api-gateway</td><td class="cb-mono">rev_8f3a91</td><td class="cb-num">1.24s</td></tr>
       </tbody>
     </table>
   </div>
@@ -1721,32 +1721,44 @@
 交互：
 
 ```js
-const grid = document.querySelector('.cb-datagrid');
-const bulk = grid.querySelector('.cb-bulkbar');
-const count = bulk.querySelector('span');
+(() => {
+  const grid = document.querySelector('.cb-datagrid');
+  const bulk = grid.querySelector('.cb-bulkbar');
+  const count = bulk.querySelector('span');
 
-function syncBulk() {
-  const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
-  // 没有选中项就整条隐藏，不要留一条空壳
-  bulk.hidden = n === 0;
-  count.textContent = `已选 ${n} 项`;
-}
+  function syncBulk() {
+    const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
+    // 没有选中项就整条隐藏，不要留一条空壳
+    bulk.hidden = n === 0;
+    count.textContent = `已选 ${n} 项`;
+  }
 
-grid.addEventListener('change', (e) => {
-  if (e.target.type === 'checkbox') syncBulk();
-});
-
-// 「取消选择」
-bulk.querySelectorAll('.cb-btn').forEach((btn) => {
-  if (btn.textContent.trim() !== '取消选择') return;
-  btn.addEventListener('click', () => {
-    grid.querySelectorAll('tbody input[type=checkbox]')
-        .forEach((c) => { c.checked = false; });
-    syncBulk();
+  grid.addEventListener('change', (e) => {
+    if (e.target.type === 'checkbox') syncBulk();
   });
-});
 
-syncBulk();
+  // 全选：表头复选框驱动所有行
+  const all = grid.querySelector('thead input[type=checkbox]');
+  if (all) {
+    all.addEventListener('change', () => {
+      grid.querySelectorAll('tbody input[type=checkbox]')
+          .forEach((c) => { c.checked = all.checked; });
+      syncBulk();
+    });
+  }
+
+  // 「取消选择」
+  bulk.querySelectorAll('.cb-btn').forEach((btn) => {
+    if (btn.textContent.trim() !== '取消选择') return;
+    btn.addEventListener('click', () => {
+      grid.querySelectorAll('tbody input[type=checkbox]')
+          .forEach((c) => { c.checked = false; });
+      syncBulk();
+    });
+  });
+
+  syncBulk();
+})();
 ```
 
 ### 危险操作确认
@@ -1765,8 +1777,8 @@ syncBulk();
   <h3 class="cb-title">删除项目 api-gateway？</h3>
   <p class="cb-caption">这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。</p>
   <div class="cb-confirm-input cb-field">
-    <label>请输入 <span class="cb-code">api-gateway</span> 以确认</label>
-    <input class="cb-textbox" placeholder="api-gateway">
+    <label for="confirmName">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+    <input id="confirmName" class="cb-textbox" placeholder="api-gateway">
   </div>
   <div class="cb-actions">
     <button class="cb-btn">取消</button>
@@ -1778,15 +1790,17 @@ syncBulk();
 交互：
 
 ```js
-const dialog = document.querySelector('.cb-dialog');
-const input = dialog.querySelector('.cb-textbox');
-const danger = dialog.querySelector('.cb-btn--danger');
-const WANT = 'api-gateway';
+(() => {
+  const dialog = document.querySelector('.cb-dialog');
+  const input = dialog.querySelector('.cb-textbox');
+  const danger = dialog.querySelector('.cb-btn--danger');
+  const WANT = 'api-gateway';
 
-input.addEventListener('input', () => {
-  // 精确匹配，不 trim：资源名里的空格也是名字的一部分
-  danger.disabled = input.value !== WANT;
-});
+  input.addEventListener('input', () => {
+    // 精确匹配，不 trim：资源名里的空格也是名字的一部分
+    danger.disabled = input.value !== WANT;
+  });
+})();
 ```
 
 ### 空状态
@@ -1856,29 +1870,31 @@ input.addEventListener('input', () => {
 交互：
 
 ```js
-const zone = document.querySelector('.cb-dropzone');
+(() => {
+  const zone = document.querySelector('.cb-dropzone');
 
-// dragover 必须 preventDefault，否则浏览器会直接打开文件
-['dragenter', 'dragover'].forEach((ev) => {
-  zone.addEventListener(ev, (e) => {
-    e.preventDefault();
-    zone.classList.add('cb-dropzone--active');
+  // dragover 必须 preventDefault，否则浏览器会直接打开文件
+  ['dragenter', 'dragover'].forEach((ev) => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zone.classList.add('cb-dropzone--active');
+    });
   });
-});
 
-['dragleave', 'drop'].forEach((ev) => {
-  zone.addEventListener(ev, (e) => {
-    e.preventDefault();
-    zone.classList.remove('cb-dropzone--active');
+  ['dragleave', 'drop'].forEach((ev) => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zone.classList.remove('cb-dropzone--active');
+    });
   });
-});
 
-zone.addEventListener('drop', (e) => {
-  const files = [...e.dataTransfer.files];
-  // 在这里发起上传。不要在这里改 DOM —— 等上传成功再往列表里加条目，
-  // 否则失败的文件会永远留在“已上传”里。
-  console.log('待上传', files);
-});
+  zone.addEventListener('drop', (e) => {
+    const files = [...e.dataTransfer.files];
+    // 在这里发起上传。不要在这里改 DOM —— 等上传成功再往列表里加条目，
+    // 否则失败的文件会永远留在“已上传”里。
+    console.log('待上传', files);
+  });
+})();
 ```
 
 ### 拖拽排序
@@ -1895,7 +1911,7 @@ zone.addEventListener('drop', (e) => {
 - 排序完成后记得把新顺序**持久化**，并在失败时回滚 —— 不要只改 DOM
 
 ```html
-<div class="cb-listview">
+<div class="cb-listview" id="sortableList">
   <div class="cb-list-item" draggable="true">
     <button class="cb-drag-handle" type="button" aria-label="拖动排序">
       <span class="fluent-icon">&#xE700;</span>
@@ -1920,32 +1936,35 @@ zone.addEventListener('drop', (e) => {
 交互：
 
 ```js
-const list = document.querySelector('.cb-listview');
-let dragging = null;
+(() => {
+  const list = document.getElementById('sortableList');
+  let dragging = null;
 
-list.addEventListener('dragstart', (e) => {
-  const item = e.target.closest('.cb-list-item');
-  if (!item) return;
-  dragging = item;
-  item.classList.add('cb-list-item--dragging');
-  e.dataTransfer.effectAllowed = 'move';
-  // Firefox 不加这句不会触发 dragstart
-  e.dataTransfer.setData('text/plain', '');
-});
+  list.addEventListener('dragstart', (e) => {
+    const item = e.target.closest('.cb-list-item');
+    if (!item) return;
+    dragging = item;
+    item.classList.add('cb-list-item--dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    // Firefox 不加这句不会触发 dragstart
+    e.dataTransfer.setData('text/plain', '');
+  });
 
-list.addEventListener('dragend', () => {
-  if (dragging) dragging.classList.remove('cb-list-item--dragging');
-  dragging = null;
-});
+  list.addEventListener('dragend', () => {
+    if (dragging) dragging.classList.remove('cb-list-item--dragging');
+    dragging = null;
+  });
 
-list.addEventListener('dragover', (e) => {
-  e.preventDefault();               // 不拦截就不会触发 drop
-  const over = e.target.closest('.cb-list-item');
-  if (!over || over === dragging) return;
-  const rect = over.getBoundingClientRect();
-  const after = e.clientY > rect.top + rect.height / 2;
-  list.insertBefore(dragging, after ? over.nextSibling : over);
-});
+  list.addEventListener('dragover', (e) => {
+    if (!dragging) return;            // 从页面外拖进来的文件/文本没有 dragstart
+    e.preventDefault();               // 不拦截就不会触发 drop
+    const over = e.target.closest('.cb-list-item');
+    if (!over || over === dragging) return;
+    const rect = over.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    list.insertBefore(dragging, after ? over.nextSibling : over);
+  });
+})();
 ```
 
 ### 分段控件的键盘导航
@@ -1972,40 +1991,42 @@ list.addEventListener('dragover', (e) => {
 交互：
 
 ```js
-const group = document.querySelector('.cb-segmented[role="tablist"]');
-// 禁用的段不参与键盘循环
-const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
+(() => {
+  const group = document.querySelector('.cb-segmented[role="tablist"]');
+  // 禁用的段不参与键盘循环
+  const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
 
-function select(tab, moveFocus) {
-  tabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    // roving tabindex：只有选中的那一段能被 Tab 键到达，
-    // 否则用户要按 4 次 Tab 才是「跳过这个控件」
-    t.tabIndex = on ? 0 : -1;
+  function select(tab, moveFocus) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      // roving tabindex：只有选中的那一段能被 Tab 键到达，
+      // 否则用户要按 4 次 Tab 才是「跳过这个控件」
+      t.tabIndex = on ? 0 : -1;
+    });
+    if (moveFocus) tab.focus();
+  }
+
+  group.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i === -1) return;
+    let next = null;
+    if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    if (!next) return;
+    e.preventDefault();   // 否则方向键会滚动页面
+    select(next, true);
   });
-  if (moveFocus) tab.focus();
-}
 
-group.addEventListener('keydown', (e) => {
-  const i = tabs.indexOf(document.activeElement);
-  if (i === -1) return;
-  let next = null;
-  if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-  else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-  else if (e.key === 'Home') next = tabs[0];
-  else if (e.key === 'End') next = tabs[tabs.length - 1];
-  if (!next) return;
-  e.preventDefault();   // 否则方向键会滚动页面
-  select(next, true);
-});
+  group.addEventListener('click', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (tab && tabs.includes(tab)) select(tab, false);
+  });
 
-group.addEventListener('click', (e) => {
-  const tab = e.target.closest('[role="tab"]');
-  if (tab && tabs.includes(tab)) select(tab, false);
-});
-
-select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
+  select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
+})();
 ```
 
 ### 模态对话框与抽屉
@@ -2025,6 +2046,7 @@ select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], 
 ```html
 <!-- 触发按钮 -->
 <button class="cb-btn cb-btn--accent" id="openDlg">删除项目</button>
+<button class="cb-btn" id="openDrawer">打开抽屉</button>
 
 <!-- 浮层：默认 hidden -->
 <div class="cb-scrim" id="dlg" hidden>
@@ -2050,60 +2072,62 @@ select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], 
 交互：
 
 ```js
-// 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
-  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+(() => {
+  // 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样
+  const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function makeModal(openBtn, scrim) {
-  const panel = scrim.querySelector('[role="dialog"]');
-  let lastFocus = null;
+  function makeModal(openBtn, scrim) {
+    const panel = scrim.querySelector('[role="dialog"]');
+    let lastFocus = null;
 
-  // 只算真正可见的可聚焦元素（display:none 的拿不到 offsetParent）
-  const focusables = () => [...panel.querySelectorAll(FOCUSABLE)]
-    .filter((el) => el.offsetParent !== null);
+    // 只算真正可见的可聚焦元素（display:none 的拿不到 offsetParent）
+    const focusables = () => [...panel.querySelectorAll(FOCUSABLE)]
+      .filter((el) => el.offsetParent !== null);
 
-  function close() {
-    scrim.hidden = true;
-    document.removeEventListener('keydown', onKey);
-    // 焦点必须回到打开它的那个按钮，否则键盘用户会掉到页面开头
-    if (lastFocus) lastFocus.focus();
-  }
-
-  function onKey(e) {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key !== 'Tab') return;
-    // 焦点陷阱：不拦 Tab 的话，按几次就跑到遮罩背后的页面上了
-    const items = focusables();
-    if (!items.length) return;
-    const first = items[0], last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault(); last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault(); first.focus();
+    function close() {
+      scrim.hidden = true;
+      document.removeEventListener('keydown', onKey);
+      // 焦点必须回到打开它的那个按钮，否则键盘用户会掉到页面开头
+      if (lastFocus) lastFocus.focus();
     }
+
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      // 焦点陷阱：不拦 Tab 的话，按几次就跑到遮罩背后的页面上了
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
+
+    function open() {
+      // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。
+      // 直接拿 body 当返回目标，关闭后焦点会落到页面开头。
+      lastFocus = (document.activeElement && document.activeElement !== document.body)
+        ? document.activeElement
+        : openBtn;
+      scrim.hidden = false;
+      document.addEventListener('keydown', onKey);
+      const items = focusables();
+      if (items.length) items[0].focus();
+    }
+
+    openBtn.addEventListener('click', open);
+    // 点遮罩空白处关闭；点面板内部不关
+    scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+    scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    return { open, close };
   }
 
-  function open() {
-    // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。
-    // 直接拿 body 当返回目标，关闭后焦点会落到页面开头。
-    lastFocus = (document.activeElement && document.activeElement !== document.body)
-      ? document.activeElement
-      : openBtn;
-    scrim.hidden = false;
-    document.addEventListener('keydown', onKey);
-    const items = focusables();
-    if (items.length) items[0].focus();
-  }
-
-  openBtn.addEventListener('click', open);
-  // 点遮罩空白处关闭；点面板内部不关
-  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
-  scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-  return { open, close };
-}
-
-makeModal(document.getElementById('openDlg'), document.getElementById('dlg'));
-makeModal(document.getElementById('openDrawer'), document.getElementById('drawer'));
+  makeModal(document.getElementById('openDlg'), document.getElementById('dlg'));
+  makeModal(document.getElementById('openDrawer'), document.getElementById('drawer'));
+})();
 ```
 
 ### 表格排序
@@ -2146,52 +2170,54 @@ makeModal(document.getElementById('openDrawer'), document.getElementById('drawer
 交互：
 
 ```js
-const grid = document.querySelector('.cb-datagrid table');
-const tbody = grid.tBodies[0];
+(() => {
+  const grid = document.querySelector('.cb-datagrid table');
+  const tbody = grid.tBodies[0];
 
-// 把显示文本转成可比较的值。
-// 不这么做的话 "12.40s" < "3.81s"（字符串比较），"1,284,930" 也排不对。
-function valueOf(td) {
-  const t = td.textContent.trim();
-  if (t === '' || t === '—') return null;      // 空值单独处理
-  if (t.endsWith('%')) return parseFloat(t) / 100;
-  if (t.endsWith('s')) return parseFloat(t);
-  const n = Number(t.replace(/,/g, ''));        // 去掉千分位
-  return Number.isNaN(n) ? t.toLowerCase() : n; // 纯文本按下标比较
-}
+  // 把显示文本转成可比较的值。
+  // 不这么做的话 "12.40s" < "3.81s"（字符串比较），"1,284,930" 也排不对。
+  function valueOf(td) {
+    const t = td.textContent.trim();
+    if (t === '' || t === '—') return null;      // 空值单独处理
+    if (t.endsWith('%')) return parseFloat(t) / 100;
+    if (t.endsWith('s')) return parseFloat(t);
+    const n = Number(t.replace(/,/g, ''));        // 去掉千分位
+    return Number.isNaN(n) ? t.toLowerCase() : n; // 纯文本按下标比较
+  }
 
-function sortBy(col, dir) {
-  const rows = [...tbody.rows];
-  const sign = dir === 'descending' ? -1 : 1;
-  rows.sort((a, b) => {
-    const va = valueOf(a.cells[col]);
-    const vb = valueOf(b.cells[col]);
-    // 空值永远沉底 —— 正序反序都不该把「暂无数据」顶到最上面
-    if (va === null && vb === null) return 0;
-    if (va === null) return 1;
-    if (vb === null) return -1;
-    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sign;
-    return String(va).localeCompare(String(vb)) * sign;
-  });
-  rows.forEach((r) => tbody.appendChild(r));
-}
-
-grid.querySelectorAll('th[data-col]').forEach((th) => {
-  th.querySelector('.cb-sort-btn').addEventListener('click', () => {
-    // 三态：none → ascending → descending → ascending …
-    const cur = th.getAttribute('aria-sort');
-    const next = cur === 'ascending' ? 'descending' : 'ascending';
-    // 同一时刻只有一列有排序状态，否则读屏软件会念出两个排序列
-    grid.querySelectorAll('th[data-col]').forEach((o) => {
-      if (o !== th) o.setAttribute('aria-sort', 'none');
+  function sortBy(col, dir) {
+    const rows = [...tbody.rows];
+    const sign = dir === 'descending' ? -1 : 1;
+    rows.sort((a, b) => {
+      const va = valueOf(a.cells[col]);
+      const vb = valueOf(b.cells[col]);
+      // 空值永远沉底 —— 正序反序都不该把「暂无数据」顶到最上面
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sign;
+      return String(va).localeCompare(String(vb)) * sign;
     });
-    th.setAttribute('aria-sort', next);
-    sortBy(Number(th.dataset.col), next);
-  });
-});
+    rows.forEach((r) => tbody.appendChild(r));
+  }
 
-// 初始排序要和 aria-sort 声明的状态一致，否则第一次点击的行为会反直觉
-sortBy(1, 'ascending');
+  grid.querySelectorAll('th[data-col]').forEach((th) => {
+    th.querySelector('.cb-sort-btn').addEventListener('click', () => {
+      // 三态：none → ascending → descending → ascending …
+      const cur = th.getAttribute('aria-sort');
+      const next = cur === 'ascending' ? 'descending' : 'ascending';
+      // 同一时刻只有一列有排序状态，否则读屏软件会念出两个排序列
+      grid.querySelectorAll('th[data-col]').forEach((o) => {
+        if (o !== th) o.setAttribute('aria-sort', 'none');
+      });
+      th.setAttribute('aria-sort', next);
+      sortBy(Number(th.dataset.col), next);
+    });
+  });
+
+  // 初始排序要和 aria-sort 声明的状态一致，否则第一次点击的行为会反直觉
+  sortBy(1, 'ascending');
+})();
 ```
 
 ### 命令面板
@@ -2216,7 +2242,7 @@ sortBy(1, 'ascending');
   <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
     <div class="cb-search">
       <span class="fluent-icon">&#xE721;</span>
-      <input id="paletteInput" placeholder="搜索命令…" autocomplete="off">
+      <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off">
     </div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
       <div class="cb-palette-group">命令</div>
@@ -2237,99 +2263,118 @@ sortBy(1, 'ascending');
 交互：
 
 ```js
-const scrim = document.getElementById('paletteScrim');
-const input = document.getElementById('paletteInput');
-const results = document.getElementById('paletteResults');
-const empty = document.getElementById('paletteEmpty');
-const openBtn = document.getElementById('openPalette');
+(() => {
+  const scrim = document.getElementById('paletteScrim');
+  const input = document.getElementById('paletteInput');
+  const results = document.getElementById('paletteResults');
+  const empty = document.getElementById('paletteEmpty');
+  const openBtn = document.getElementById('openPalette');
 
-const items = () => [...results.querySelectorAll('.cb-palette-item')];
-// 过滤时要按「可见项」移动，否则方向键会落到被隐藏的项上
-const visible = () => items().filter((el) => !el.hidden);
-let lastFocus = null;
+  const items = () => [...results.querySelectorAll('.cb-palette-item')];
+  // 过滤时要按「可见项」移动，否则方向键会落到被隐藏的项上
+  const visible = () => items().filter((el) => !el.hidden);
+  let lastFocus = null;
 
-function select(el) {
-  items().forEach((i) => i.setAttribute('aria-selected', String(i === el)));
-  if (el) el.scrollIntoView({ block: 'nearest' });
-}
-
-// 分组标题跟着藏：只留一个「文件」标题、下面空无一物，很怪
-function syncGroups() {
-  const kids = [...results.children];
-  kids.forEach((el, i) => {
-    if (!el.classList.contains('cb-palette-group')) return;
-    let has = false;
-    for (let k = i + 1; k < kids.length; k++) {
-      const s = kids[k];
-      if (s.classList.contains('cb-palette-group')) break;
-      if (s.classList.contains('cb-palette-item') && !s.hidden) { has = true; break; }
+  function select(el) {
+    items().forEach((i) => i.setAttribute('aria-selected', String(i === el)));
+    // 焦点留在输入框，当前项靠 aria-activedescendant 告诉读屏软件
+    if (el) {
+      if (!el.id) el.id = 'palette-item-' + items().indexOf(el);
+      input.setAttribute('aria-activedescendant', el.id);
+      el.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
     }
-    el.hidden = !has;
-  });
-}
-
-function filter(q) {
-  const needle = q.trim().toLowerCase();
-  items().forEach((el) => {
-    // data-label 是给搜索用的「纯文本」——直接拿 textContent 会把
-    // 快捷键、图标字符也拼进来，搜 "ctrl" 会命中一堆无关项
-    const label = (el.dataset.label || el.textContent || '').toLowerCase();
-    el.hidden = !!needle && !label.includes(needle);
-  });
-  syncGroups();
-  const list = visible();
-  empty.hidden = list.length > 0;
-  select(list[0] || null);
-}
-
-function open() {
-  // 兜底：程序化 click 不会聚焦按钮
-  lastFocus = (document.activeElement && document.activeElement !== document.body)
-    ? document.activeElement : openBtn;
-  scrim.hidden = false;
-  input.value = '';
-  filter('');
-  input.focus();          // 打开就聚焦输入框，用户可以直接打字
-  document.addEventListener('keydown', onKey);
-}
-
-function close() {
-  scrim.hidden = true;
-  document.removeEventListener('keydown', onKey);
-  if (lastFocus) lastFocus.focus();
-}
-
-function onKey(e) {
-  const list = visible();
-  const i = list.findIndex((el) => el.getAttribute('aria-selected') === 'true');
-  if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-  if (e.key === 'ArrowDown') { e.preventDefault(); select(list[(i + 1) % list.length] || null); return; }
-  if (e.key === 'ArrowUp') { e.preventDefault(); select(list[(i - 1 + list.length) % list.length] || null); return; }
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    const cur = list[i];
-    if (!cur) return;
-    run(cur);
-    close();
   }
-}
 
-function run(item) {
-  // 这里接你自己的动作
-  console.log('执行：', item.dataset.label);
-}
-
-input.addEventListener('input', () => filter(input.value));
-openBtn.addEventListener('click', open);
-scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
-items().forEach((el) => el.addEventListener('click', () => { select(el); run(el); close(); }));
-
-// Ctrl / Cmd + K 全局唤起
-document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
-    e.preventDefault();
-    scrim.hidden ? open() : close();
+  // 分组标题跟着藏：只留一个「文件」标题、下面空无一物，很怪
+  function syncGroups() {
+    const kids = [...results.children];
+    kids.forEach((el, i) => {
+      if (!el.classList.contains('cb-palette-group')) return;
+      let has = false;
+      for (let k = i + 1; k < kids.length; k++) {
+        const s = kids[k];
+        if (s.classList.contains('cb-palette-group')) break;
+        if (s.classList.contains('cb-palette-item') && !s.hidden) { has = true; break; }
+      }
+      el.hidden = !has;
+    });
   }
-});
+
+  function filter(q) {
+    const needle = q.trim().toLowerCase();
+    items().forEach((el) => {
+      // data-label 是给搜索用的「纯文本」——直接拿 textContent 会把
+      // 快捷键、图标字符也拼进来，搜 "ctrl" 会命中一堆无关项
+      const label = (el.dataset.label || el.textContent || '').toLowerCase();
+      el.hidden = !!needle && !label.includes(needle);
+    });
+    syncGroups();
+    const list = visible();
+    empty.hidden = list.length > 0;
+    select(list[0] || null);
+  }
+
+  function open() {
+    // 兜底：程序化 click 不会聚焦按钮
+    lastFocus = (document.activeElement && document.activeElement !== document.body)
+      ? document.activeElement : openBtn;
+    scrim.hidden = false;
+    input.value = '';
+    filter('');
+    input.focus();          // 打开就聚焦输入框，用户可以直接打字
+    document.addEventListener('keydown', onKey);
+  }
+
+  function close() {
+    scrim.hidden = true;
+    document.removeEventListener('keydown', onKey);
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function onKey(e) {
+    const list = visible();
+    const i = list.findIndex((el) => el.getAttribute('aria-selected') === 'true');
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); select(list[(i + 1) % list.length] || null); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); select(list[(i - 1 + list.length) % list.length] || null); return; }
+    if (e.key === 'Tab') {
+      // aria-modal 不拦 Tab —— 不拦的话焦点会跑到遮罩后面
+      const f = [...scrim.querySelectorAll('input, button, [href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const cur = list[i];
+      if (!cur) return;
+      run(cur);
+      close();
+    }
+  }
+
+  function run(item) {
+    // 这里接你自己的动作
+    console.log('执行：', item.dataset.label);
+  }
+
+  input.addEventListener('input', () => filter(input.value));
+  openBtn.addEventListener('click', open);
+  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+  items().forEach((el) => el.addEventListener('click', () => { select(el); run(el); close(); }));
+
+  // Ctrl / Cmd + K 全局唤起
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      scrim.hidden ? open() : close();
+    }
+  });
+})();
 ```
 

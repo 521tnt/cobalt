@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.111.0 | 2026-12-24 | 第四轮子代理审计：文档 JS 片段与示例逻辑（15 条，修 12） |
 | 2.110.0 | 2026-12-24 | 命令面板分组标题「sticky」只写在规格里 |
 | 2.109.0 | 2026-12-24 | `init` 项目的 `cobalt-local/` 是个装饰 |
 | 2.108.0 | 2026-12-23 | `init` 生成的项目，`smoke.py` 说它「没用 components.css」 |
@@ -133,6 +134,45 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.111.0] — 2026-12-24
+
+### 第四轮子代理审计：文档 JS 片段与示例逻辑（15 条，修 12）
+
+| # | 问题 | 修法 |
+|---|---|---|
+| 1 | RECIPES 表单校验对 port / env 必然 `TypeError`：模板只有 name 字段有 `p.cb-err`，JS 却对每个 `.cb-textbox` 找它 | port/env 补错误容器；JS 加 `errEl && …` 判空 |
+| 2 | 模态配方调用 `#openDrawer`，HTML 里没有这个按钮 | 补 `<button id="openDrawer">打开抽屉</button>` |
+| 3 | 拖拽排序的 `dragover` 不检查 `dragging` —— 从页面外拖入会 `insertBefore(null)` | `if (!dragging) return;`（配方 + preview） |
+| 4 | 多个配方共用顶层作用域：`const grid` / `const input` / `function select` 重名 → 同页共用时 `SyntaxError` | 8 段配方 JS 统一包 `(() => { … })()` |
+| 5 | preview 命令面板点击条目只 `select(el)`，不执行不关闭 | 点击 = Enter：执行 + 关闭 + toast |
+| 6 | 列表页配方的表格没有复选框，`syncBulk()` 永远数到 0、bulkbar 永远隐藏 | 补表头/行复选框（`cb-checkbox--sm`）+ 全选逻辑 |
+| 9 | 命令面板没有 Tab 焦点陷阱（`aria-modal` 不拦 Tab） | 配方 + preview 都在 `onKey` 里加 Tab 循环 |
+| 10 | preview 的 toast 只设 `role`，没设 `aria-live`（PATTERNS 要求显式） | 加 `aria-live`（error → assertive） |
+| 11 | 命令面板输入框在文档里没有可访问名、没有 `aria-activedescendant` | 加 `aria-label` + `select()` 同步 `aria-activedescendant`（配方 + preview） |
+| 12 | PATTERNS 说「对话框焦点默认落主按钮」，破坏性确认理应落「取消」 | 规则改成：普通对话框落主按钮，破坏性确认落「取消」 |
+| 14 | PATTERNS 的 Tailwind 配置块是过期的手抄精简版（缺 control 色组等） | 改成生成物指针（`dist/tailwind.config.js`）+ 形状节选 |
+| 15 | RECIPES `const STATES` 声明后没用 | 删掉 |
+
+### 顺手修的两处
+
+- 配方里 `document.querySelector('.cb-listview')` → 具体 id（`#sortableList`）；RECIPES 表单改 `#deployForm`
+- RECIPES 的 `<form>` 配上了 id，确认输入框补了 `label[for]`
+
+### 未修（留待下轮）
+
+**#13** 弹层打开时不设背景 `aria-hidden` / `inert`（PATTERNS 4.4 有要求）；
+**#8** 仍有 `confirm-destroy` 用 `.cb-dialog` 通用选择器；
+**#11** 没加 `role="combobox"`。
+
+### 验证
+
+- 20 段 JS（配方 8 + 文档 12）全部 `node --check` 通过
+- `verify` 5/5（含浏览器行为审计）
+
+### 检查项 108（不变）
 
 ---
 
