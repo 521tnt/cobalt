@@ -173,13 +173,20 @@ python cobalt.py init 你的项目目录
 你的项目/
 ├── cobalt.css              单文件包（tokens + components）
 ├── cobalt-local/           你的本地覆盖，不会被上游更新覆盖
-│   ├── tokens.json         换强调色、圆角
+│   ├── tokens.json         换强调色、圆角（需要工具链，见下）
 │   ├── rules.json          项目专属 lint 规则
 │   └── README.md           怎么用
 └── index.html              起手页：卡片 + 表格排序 + 对话框 + Toast
 ```
 
 打开 `index.html` 就能看到效果，所有交互都是能用的（不是截图）。
+
+> **`cobalt-local/` 里的改动要重新生成才生效，而重新生成需要工具链**
+> （`cobalt.py` / `extract_core.py` / `adapt.py`）。`init` 只放 `cobalt.css`，
+> 所以纯 `init` 的项目里改 `cobalt-local/tokens.json` 不会影响页面。
+> 换强调色用 `python cobalt.py build --accent '#0078D4'` 再 `init 你的项目 --update`；
+> 要改更多 token，就把 `cobalt/` 以 submodule 或直接复制的方式放进项目，
+> 再按 `cobalt-local/README.md` 重新生成。
 
 **升级设计系统时**：
 
@@ -390,6 +397,14 @@ python cobalt.py build --accent '#0078D4'
 
 预设：Fluent 默认 `#005FB8`、Windows 经典蓝 `#0078D4`、Steel `#106EBE`、
 Deep `#004578`、紫、青、品红。见 `SPEC.md` §1.1。
+
+`build --accent` 改的是仓库里的 `tokens.json`。已经用 `init` 装进项目的话，
+再加一步刷新项目的 `cobalt.css`：
+
+```bash
+python cobalt.py build --accent '#0078D4'
+python cobalt.py init 你的项目目录 --update
+```
 
 ---
 

@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.109.0 | 2026-12-24 | `init` 项目的 `cobalt-local/` 是个装饰 |
 | 2.108.0 | 2026-12-23 | `init` 生成的项目，`smoke.py` 说它「没用 components.css」 |
 | 2.107.0 | 2026-12-23 | 检查 57 的判定收紧到 `class=` 属性 |
 | 2.106.0 | 2026-12-23 | `.cb-chart-card` 名叫 card 却不是 card |
@@ -131,6 +132,35 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.109.0] — 2026-12-24
+
+### `init` 项目的 `cobalt-local/` 是个装饰
+
+`init` 生成的目录里没有工具链（`cobalt.py` / `extract_core.py` / `adapt.py`），
+只有 `cobalt.css` —— 但 `init` 的下一步写着「改 cobalt-local/tokens.json 换强调色」，
+`cobalt-local/README.md` 也写着「改完跑 extract_core.py」。**都跑不了**：
+
+- `find_local_dir` 查找的 `cobalt-local/` 要被工具链读才有意义
+- 纯 `init` 项目里没有工具链 → 改了 `tokens.json` 不会影响页面
+
+没有偷偷加一条「临时改仓库 tokens.json 再改回来」的路径 —— 中途失败会把仓库弄脏。
+改成如实说明：
+
+| 位置 | 补的话 |
+|---|---|
+| `init` 打印的下一步 | 第 2 条补「需要工具链；只有 cobalt.css 时用 build --accent 再 init --update」 |
+| README 快速开始 | 文件树标「需要工具链」，补引用块说明两条路径 |
+| README 换强调色 | 补「已经 init 进项目的话再加一步 init --update」 |
+| `cobalt-local/README.md` | 重新生成那段补「需要工具链在项目里」的前置说明 |
+
+真正的用法：换强调色 `python cobalt.py build --accent '#0078D4'` →
+`python cobalt.py init 你的项目 --update`；要改更多 token，把 `cobalt/` 以
+submodule / 直接复制放进来，再用本地覆盖。
+
+### 检查项 108（不变）
 
 ---
 

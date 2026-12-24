@@ -59,6 +59,11 @@ python cobalt/extract_core.py
 python cobalt/adapt.py web
 ```
 
+> **这需要工具链在项目里**（submodule 或直接复制 `cobalt/` 目录）。
+> 如果项目是 `python cobalt.py init` 装的（只有 `cobalt.css`，没有 `cobalt.py`），
+> 这一层不会被读取 —— 换强调色用仓库里的
+> `python cobalt.py build --accent '#0078D4'`，再 `python cobalt.py init 你的项目 --update`。
+
 ---
 
 ## 用法二：加 lint 规则

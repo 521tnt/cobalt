@@ -1400,6 +1400,8 @@ def cmd_init(args) -> int:
     print("下一步：")
     print("  1. 打开 index.html 看看效果")
     print("  2. 改 cobalt-local/tokens.json 换强调色、圆角、密度")
+    print("     （需要项目里有 cobalt.py 工具链；只有 cobalt.css 时，在仓库里跑")
+    print("       python cobalt.py build --accent '#0078D4' 再 init 这个目录 --update）")
     print("  3. 把 <link rel=\"stylesheet\" href=\"cobalt.css\"> 加进你的页面")
     print("  4. 查组件用法：REFERENCE.md（每个类都有 HTML 示例）")
     print()
