@@ -491,6 +491,9 @@
   border: 1px solid var(--card-stroke-default);
   border-radius: var(--corner-control);
   box-shadow: var(--shadow-card);
+}
+
+.cb-card {
   padding: var(--density-card-padding);
 }
 
@@ -596,12 +599,6 @@
 }
 
 /* 行式控件用 inset 焦点环：外扩的环会被列表容器裁掉 */
-.cb-list-item:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
-}
-
-
 .cb-list-item:hover {
   background: var(--subtle-fill-secondary);
 }
@@ -731,10 +728,14 @@
   .cb-nav-item:focus-visible {
   outline: none; box-shadow: inset 0 0 0 2px var(--focus-stroke-outer);
 }
-.cb-tab:focus-visible,
-  .cb-menu-item:focus-visible,
+.cb-menu-item:focus-visible,
   .cb-palette-item:focus-visible {
   outline: none; box-shadow: var(--focus-ring);
+  position: relative; z-index: 1;
+}
+
+.cb-tab:focus-visible {
+  /* 视觉环由下方 .cb-tab:focus-visible 的 inset 环负责（这里只抬层） */
   position: relative; z-index: 1;
 }
 
@@ -2037,21 +2038,29 @@ textarea.cb-textbox {
 }
 
 @keyframes cb-shimmer {
-  0%   { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
-/* 骨架屏底色块：与骨架屏的布局子元素配合使用 */
+/* 骨架屏底色块：与骨架屏的布局子元素配合使用。
+   微光做成 ::after 上的 transform 位移 —— 以前动的是 background-position，
+   渐变每帧都要重新栅格化（一屏 9 块 = 9 个逐帧重绘任务）。 */
 .cb-skeleton {
-  background: linear-gradient(90deg,
-    var(--subtle-fill-secondary) 25%,
-    var(--subtle-fill-tertiary) 37%,
-    var(--subtle-fill-secondary) 63%);
-  background-size: 200% 100%;
-  animation: cb-shimmer 1.6s var(--curve-linear) infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--subtle-fill-secondary);
   border-radius: var(--corner-control);
 }
 
+.cb-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent,
+    var(--subtle-fill-tertiary), transparent);
+  animation: cb-shimmer 1.6s var(--curve-linear) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cb-skeleton { animation: none; }
+  .cb-skeleton::after { animation: none; }
 }

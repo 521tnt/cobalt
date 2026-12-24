@@ -1032,7 +1032,7 @@
 
 ### `.cb-menu-item`
 
-子元素：`.cb-accelerator`
+子元素：`.cb-accelerator` `.cb-palette-item`
 状态：focus / hover
 
 ```html
@@ -1183,7 +1183,7 @@
 
 ### `.cb-tab`
 
-子元素：`.cb-close` `.cb-menu-item` `.cb-palette-item`
+子元素：`.cb-close`
 状态：focus / hover / selected
 
 ```html

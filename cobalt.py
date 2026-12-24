@@ -1074,6 +1074,22 @@ def gen_bundle(t) -> str:
     return header + tokens.rstrip() + "\n\n" + comps.rstrip() + "\n"
 
 
+def strip_css_comments(css: str) -> str:
+    """只做「去注释 + 去空行」的 dist/cobalt.min.css。
+
+    刻意不做真正的压缩器（见 gen_bundle 的说明）：自己写的压缩器要处理
+    字符串里的空格、选择器的后代组合符，弄错就是「本地好的、线上坏」。
+    去注释是纯词法层面的事 —— 保留 /*! 许可证头，其余注释删掉、空行丢掉。
+    """
+    def _keep(m):
+        s = m.group(0)
+        return s if s.startswith("/*!") else ""
+
+    out = re.sub(r"/\*.*?\*/", _keep, css, flags=re.S)
+    out = "\n".join(ln for ln in out.splitlines() if ln.strip())
+    return out + "\n"
+
+
 def cmd_build(t, custom_accent=None):
     """生成全部产物。
 
@@ -1126,6 +1142,7 @@ def cmd_build(t, custom_accent=None):
     # 或者给不方便管理多文件的场景，一个文件更省事。
     bundle = gen_bundle(t)
     outputs["cobalt.css"] = bundle
+    outputs["cobalt.min.css"] = strip_css_comments(bundle)
 
     for name, content in outputs.items():
         p = DIST / name
@@ -2707,6 +2724,15 @@ def cmd_test(argv=None) -> int:
         else:
             _kb = len(_expect.encode()) / 1024
             ok(f"单文件包最新（{_kb:.1f} KB，tokens + components 已拼合）")
+            _mp = DIST / "cobalt.min.css"
+            _mexpect = strip_css_comments(_expect)
+            if not _mp.exists():
+                no("dist/cobalt.min.css 不存在", "运行 python cobalt.py build")
+            elif _mp.read_text(encoding="utf-8") != _mexpect:
+                no("dist/cobalt.min.css 已过期",
+                   "应等于去注释的 cobalt.css —— 运行 python cobalt.py build")
+            else:
+                ok(f"去注释版最新（{len(_mexpect.encode()) / 1024:.1f} KB）")
 
     _section("32. 文档里的数值必须和实现一致（COMPONENTS.md + SPEC.md）")
     # 文档和代码脱节是慢慢发生的：改 CSS 时想不到文档，改文档时忘了 CSS。
@@ -4007,6 +4033,14 @@ def cmd_test(argv=None) -> int:
             break
     if re.search(r"will-change", _pc63):
         _perf_bad.append("will-change（常驻合成层，内存换速度）")
+    # keyframes 里只该动 opacity / transform —— 动 background-position、宽高、位置
+    # 这类属性会每帧重新栅格化/重排（骨架屏的微光曾经就是 background-position）。
+    for _kf63 in re.finditer(r"@keyframes\s+[\w-]+\s*\{((?:[^{}]|\{[^{}]*\})*)\}", _pc63):
+        for _prop63 in ("background-position", "width", "height", "top", "left",
+                        "right", "bottom", "margin", "padding"):
+            if re.search(r"(?<![\w-])" + _prop63 + r"\s*:", _kf63.group(1)):
+                _perf_bad.append(f"@keyframes 里动 {_prop63}（每帧重排/重绘）")
+                break
 
     if _perf_bad:
         no(f"{len(_perf_bad)} 处性能守则被破坏", "、".join(_perf_bad))
@@ -4631,8 +4665,10 @@ def cmd_test(argv=None) -> int:
         "cb-expander", "cb-combobox", "cb-chip", "cb-list-item", "cb-tab",
         "cb-close",
     ]
+    # 选择器可能跨行（`.cb-list-item:focus-visible,\n  .cb-nav-item:focus-visible {`）——
+    # 旧版按行匹配只认「行首到 {」，合并规则里的第一个选择器会被漏掉。
     _sels46 = [" ".join(m.group(1).split())
-               for m in re.finditer(r"(?m)^([^\n{}@/][^\n{}]*)\{", _css46)]
+               for m in re.finditer(r"([^{}@]+)\{", _css46)]
     _nofocus46 = []
     for _c46 in _FOCUS46:
         if not any(_c46 in s and ":focus" in s for s in _sels46):

@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.113.0 | 2026-12-24 | 第五轮子代理审计：CSS 性能与冗余（12 条，动手 4） |
 | 2.112.0 | 2026-12-24 | 第四轮审计剩下的 3 条 |
 | 2.111.0 | 2026-12-24 | 第四轮子代理审计：文档 JS 片段与示例逻辑（15 条，修 12） |
 | 2.110.0 | 2026-12-24 | 命令面板分组标题「sticky」只写在规格里 |
@@ -135,6 +136,62 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.113.0] — 2026-12-24
+
+### 第五轮子代理审计：CSS 性能与冗余（12 条，动手 4）
+
+**骨架屏微光是库里唯一的连续非合成动画**
+
+```css
+@keyframes cb-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+```
+
+`background-position` 每帧都要把渐变重新栅格化 —— preview 一屏 9 个骨架块
+就是 9 个逐帧重绘任务。改成在 `::after` 上做 `transform: translateX()`，
+底色退成纯色 `--subtle-fill-secondary`。其余 6 个 keyframes 本来只动 opacity / transform。
+
+**dist 的体积三分之一是注释** —— 新增 `dist/cobalt.min.css`
+
+只做「去注释 + 去空行」，**刻意不写压缩器**（`gen_bundle` 注释里说清了原因：
+处理字符串里的空格、选择器后代组合符，弄错就是「本地好的、线上坏」）。
+保留 `/*!` 许可证头。实测：
+
+```
+cobalt.css       87.2 KB / gzip 17.1 KB
+cobalt.min.css   72.7 KB / gzip 10.7 KB   (−38%)
+```
+
+检查 33 同时验证 min 文件与 `strip_css_comments(bundle)` 一致。
+
+**两处确实被覆盖的规则**：
+
+- `.cb-list-item:focus-visible` 出现两次（599 / 730），删掉前面那条
+- `.cb-card, .cb-chart-card` 共享块里的 `padding` 对 chart-card 无效（后面改成 `--space-4`）→
+  拆成 `.cb-card { padding: … }`
+- `.cb-tab:focus-visible` 的 `box-shadow: var(--focus-ring)` 被后面的 inset 环覆盖 →
+  只保留 `position: relative; z-index: 1`
+
+**检查扩展**：
+
+- 63：`@keyframes` 里禁止动 `background-position` / 宽高 / top / left / margin / padding（固定 shimmer 的修复）
+- 46：选择器扫描支持跨行（`.cb-list-item:focus-visible,
+  .cb-nav-item:focus-visible {` 的第一个选择器以前会被漏掉）
+
+**文档**：README 的 gzip 数字更新（13.7 / 17），加了 `cobalt.min.css` 说明。
+检查项 108 → 109。
+
+### 没动的（审计说不值）
+
+- `backdrop-filter` 5 处（SPEC 记录的 Mica 近似；nav 的常驻模糊在 preview 里没有移动背景）
+- 40 组重复声明块（gzip 已压得很平，改逗号选择器有级联风险）
+- 深色主题的 83 条在两处重复（纯 CSS 必须写两遍）
+- 选择器深度最高 4、`:has()` 0、`!important` 0 —— 不需要动
 
 ---
 
