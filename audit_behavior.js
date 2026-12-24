@@ -233,6 +233,12 @@
       // 隐藏的浮层必须真的 display:none，否则里面的按钮还能被 Tab 到
       eq(`${label} 打开后是 display:grid`, getComputedStyle(scrim).display, 'grid');
 
+      // 背景必须被 inert + aria-hidden 关掉（PATTERNS 4.4）
+      const bgSec = [...document.querySelectorAll('main > *')].find((el) => !el.contains(scrim));
+      eq(`${label} 打开后背景 inert`, !!(bgSec && bgSec.inert), true);
+      eq(`${label} 打开后背景 aria-hidden`,
+        !!(bgSec && bgSec.getAttribute('aria-hidden') === 'true'), true);
+
       // 焦点陷阱：Tab 从最后一个回到第一个，Shift+Tab 从第一个跳到最后
       const items = [...panel.querySelectorAll(FOCUSABLE)].filter((e) => e.offsetParent !== null);
       if (items.length < 2) bad(`${label} 可聚焦元素不足`, String(items.length));
@@ -252,6 +258,7 @@
       await Promise.resolve();
       eq(`${label} Esc 关闭`, scrim.hidden, true);
       eq(`${label} 焦点回到触发按钮`, document.activeElement, btn);
+      eq(`${label} 关闭后背景 inert 恢复`, document.querySelectorAll('[inert]').length, 0);
     }
 
     // 关闭后必须是 display:none —— 这是「假模态」的判定点
@@ -424,6 +431,14 @@
       eq('Esc 后 aria-expanded=false', btn.getAttribute('aria-expanded'), 'false');
       eq('Esc 后焦点回到按钮', document.activeElement, btn);
 
+      // 菜单项是 div[role=menuitem]，没有原生 Enter 激活 —— 靠 onKey 里 el.click()
+      btn.click();
+      await tick();
+      items[0].focus();
+      items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      eq('Enter 激活菜单项后关闭', panel.hidden, true);
+
       // 点外部关闭
       btn.click();
       await tick();
@@ -562,6 +577,16 @@
       eq('Esc 关闭', scrim.hidden, true);
       eq('Esc 后焦点回到触发按钮', document.activeElement, openBtn);
 
+      // Tab 陷阱：命令面板是 aria-modal，Tab 不该跑到遮罩后面
+      openBtn.focus();
+      openBtn.click();
+      await Promise.resolve();
+      eq('打开后焦点在输入框', document.activeElement, input);
+      key('Tab'); await Promise.resolve();
+      eq('Tab 后焦点仍在面板内', scrim.contains(document.activeElement), true);
+      key('Escape'); await Promise.resolve();
+      eq('Tab 测试后 Esc 关闭', scrim.hidden, true);
+
       // Enter 执行：应当关闭面板并产生一条 toast
       openBtn.focus();
       openBtn.click();
@@ -574,6 +599,17 @@
       eq('Enter 执行后关闭', scrim.hidden, true);
       eq('Enter 产生一条 toast',
         document.querySelectorAll('.cb-toast-host .cb-toast').length, before + 1);
+
+      // 点击条目 = Enter：执行并关闭
+      openBtn.focus();
+      openBtn.click();
+      await Promise.resolve();
+      const clickBefore = document.querySelectorAll('.cb-toast-host .cb-toast').length;
+      pal.visible()[0].click();
+      await Promise.resolve();
+      eq('点击条目后关闭', scrim.hidden, true);
+      eq('点击条目产生一条 toast',
+        document.querySelectorAll('.cb-toast-host .cb-toast').length, clickBefore + 1);
 
       // 收尾：清掉测试过程中产生的 toast
       const host = document.querySelector('.cb-toast-host');
@@ -671,6 +707,7 @@
       eq('点击条目后关闭面板', toc.panel.hidden, true);
       eq('点击条目后发生滚动', y !== before, true);
       eq('目标章节对齐到视口顶部', Math.abs(sec.getBoundingClientRect().top) < 3, true);
+      eq('点击条目后焦点回到按钮', document.activeElement, toc.btn);
       // 地址栏要跟着走 —— 否则当前章节不可分享、刷新回到顶部
       eq('点击后地址栏锚点更新', location.hash,
         '#' + target.getAttribute('href').slice(1));
