@@ -1,6 +1,6 @@
 {
   "$comment": "公共 API 快照。这些名字是契约 —— 改名会破坏所有下游项目。改动后必须：1) python cobalt.py api --update  2) 升版本号  3) 写 CHANGELOG",
-  "version": "2.109.0",
+  "version": "2.110.0",
   "cssVariables": [
     "--accent-fill-default",
     "--accent-fill-disabled",

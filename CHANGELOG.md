@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.110.0 | 2026-12-24 | 命令面板分组标题「sticky」只写在规格里 |
 | 2.109.0 | 2026-12-24 | `init` 项目的 `cobalt-local/` 是个装饰 |
 | 2.108.0 | 2026-12-23 | `init` 生成的项目，`smoke.py` 说它「没用 components.css」 |
 | 2.107.0 | 2026-12-23 | 检查 57 的判定收紧到 `class=` 属性 |
@@ -132,6 +133,39 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.110.0] — 2026-12-24
+
+### 命令面板分组标题「sticky」只写在规格里
+
+`COMPONENTS.md` D4 写着「分组标题 Caption 12 text-fill-secondary · **sticky**」——
+但 `.cb-palette-group` 没有任何 sticky 声明。规格与实现不一致。
+
+```css
+.cb-palette .cb-palette-group {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--acrylic-background-default);
+  box-shadow: var(--shadow-sticky);
+}
+```
+
+顺带把 `--shadow-sticky` 从零引用变成有消费者（6 个 shadow 里唯一没人用的那个）。
+
+### 换色流程实测
+
+按 README 的两步走了一遍：
+
+```
+python cobalt.py build --accent '#0078D4'   → 亮 #0078D4 / 暗 #61E4FF
+python cobalt.py init <dir> --update        → cobalt.css 刷新
+再 build --accent '#005FB8' + init --update → 回到 #005FB8 / #61DDFF
+```
+
+两条命令都能用、产物跟着变。仓库已还原。
+
+### 检查项 108（不变）
 
 ---
 

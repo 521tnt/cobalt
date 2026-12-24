@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.109.0 — 单文件构建
+ * Cobalt 2.110.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -2149,6 +2149,12 @@ details.cb-tree-item {
 .cb-palette .cb-palette-group {
   padding: 8px 12px 4px; font-size: var(--font-size-caption);
   color: var(--text-fill-secondary);
+  /* COMPONENTS.md D4 写了「分组标题 sticky」—— 以前只有规格没有实现。
+     sticky 要盖住滚过去的项，所以得有不透明一点的底 + --shadow-sticky
+     （这个 token 之前零引用）。 */
+  position: sticky; top: 0; z-index: 1;
+  background: var(--acrylic-background-default);
+  box-shadow: var(--shadow-sticky);
 }
 
 .cb-palette .cb-palette-item {
