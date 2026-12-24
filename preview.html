@@ -901,7 +901,7 @@ body { min-height: 100vh; }
         <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="cb-search">
             <span class="fluent-icon">&#xE721;</span>
-            <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
+            <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
           </div>
           <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
             <div class="cb-palette-group">命令</div>
@@ -1185,6 +1185,20 @@ body { min-height: 100vh; }
 </div>
 
 <script>
+  // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
+  function inertOutside(scrim, on) {
+    let node = scrim;
+    while (node && node.parentElement && node.parentElement !== document.documentElement) {
+      const parent = node.parentElement;
+      for (const el of parent.children) {
+        if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        el.toggleAttribute('inert', on);
+        if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+      }
+      node = parent;
+    }
+  }
+
   const root = document.documentElement;
   const themeBtn = document.getElementById('themeBtn');
   const densityBtn = document.getElementById('densityBtn');
@@ -1359,6 +1373,7 @@ body { min-height: 100vh; }
       lastFocus = (document.activeElement && document.activeElement !== document.body)
         ? document.activeElement : openBtn;
       scrim.hidden = false;
+      inertOutside(scrim, true);
       input.value = '';
       filter('');
       input.focus();
@@ -1367,6 +1382,7 @@ body { min-height: 100vh; }
 
     function close() {
       scrim.hidden = true;
+      inertOutside(scrim, false);
       document.removeEventListener('keydown', onKey);
       if (lastFocus) lastFocus.focus();
     }
@@ -1660,6 +1676,7 @@ body { min-height: 100vh; }
 
       function close() {
         scrim.hidden = true;
+        inertOutside(scrim, false);
         document.removeEventListener('keydown', onKey);
         if (lastFocus) lastFocus.focus();
         if (onClose) onClose();
@@ -1687,6 +1704,7 @@ body { min-height: 100vh; }
           ? document.activeElement
           : openBtn;
         scrim.hidden = false;
+        inertOutside(scrim, true);
         document.addEventListener('keydown', onKey);
         const items = focusables();
         if (items.length) items[0].focus();

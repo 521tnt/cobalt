@@ -458,7 +458,7 @@
   <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
     <div class="cb-search">
       <span class="fluent-icon">&#xE721;</span>
-      <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+      <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
       <div class="cb-palette-group">命令</div>
       <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
@@ -1107,7 +1107,7 @@
 <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
   <div class="cb-search">
     <span class="fluent-icon">&#xE721;</span>
-    <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+    <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
   <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
     <div class="cb-palette-group">命令</div>
     <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
@@ -1619,7 +1619,7 @@
 ```html
 <div class="cb-search">
   <span class="fluent-icon">&#xE721;</span>
-  <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
+  <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
 ```
 
 ### `.cb-sort`
@@ -1773,7 +1773,7 @@
 - 文案要写清**具体会失去什么**：「24 个部署记录、3 个环境变量」，不是「此操作不可撤销」
 
 ```html
-<div class="cb-dialog">
+<div class="cb-dialog" id="confirmDialog">
   <h3 class="cb-title">删除项目 api-gateway？</h3>
   <p class="cb-caption">这会永久删除 24 个部署记录、3 个环境变量和全部构建历史。</p>
   <div class="cb-confirm-input cb-field">
@@ -1791,7 +1791,7 @@
 
 ```js
 (() => {
-  const dialog = document.querySelector('.cb-dialog');
+  const dialog = document.getElementById('confirmDialog');
   const input = dialog.querySelector('.cb-textbox');
   const danger = dialog.querySelector('.cb-btn--danger');
   const WANT = 'api-gateway';
@@ -2077,7 +2077,21 @@
   const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
     'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-  function makeModal(openBtn, scrim) {
+    // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
+  function inertOutside(scrim, on) {
+    let node = scrim;
+    while (node && node.parentElement && node.parentElement !== document.documentElement) {
+      const parent = node.parentElement;
+      for (const el of parent.children) {
+        if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        el.toggleAttribute('inert', on);
+        if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+      }
+      node = parent;
+    }
+  }
+
+function makeModal(openBtn, scrim) {
     const panel = scrim.querySelector('[role="dialog"]');
     let lastFocus = null;
 
@@ -2242,7 +2256,7 @@
   <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
     <div class="cb-search">
       <span class="fluent-icon">&#xE721;</span>
-      <input id="paletteInput" aria-label="搜索命令" placeholder="搜索命令…" autocomplete="off">
+      <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off">
     </div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
       <div class="cb-palette-group">命令</div>
@@ -2316,11 +2330,26 @@
     select(list[0] || null);
   }
 
+  // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
+  function inertOutside(scrim, on) {
+    let node = scrim;
+    while (node && node.parentElement && node.parentElement !== document.documentElement) {
+      const parent = node.parentElement;
+      for (const el of parent.children) {
+        if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        el.toggleAttribute('inert', on);
+        if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+      }
+      node = parent;
+    }
+  }
+
   function open() {
     // 兜底：程序化 click 不会聚焦按钮
     lastFocus = (document.activeElement && document.activeElement !== document.body)
       ? document.activeElement : openBtn;
     scrim.hidden = false;
+    inertOutside(scrim, true);
     input.value = '';
     filter('');
     input.focus();          // 打开就聚焦输入框，用户可以直接打字
@@ -2329,6 +2358,7 @@
 
   function close() {
     scrim.hidden = true;
+    inertOutside(scrim, false);
     document.removeEventListener('keydown', onKey);
     if (lastFocus) lastFocus.focus();
   }
