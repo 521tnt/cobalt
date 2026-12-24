@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.114.0 — 单文件构建
+ * Cobalt 2.115.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -755,7 +755,7 @@ body {
 }
 .cb-datepicker--placeholder { color: var(--text-fill-secondary); }
 .cb-calendar {
-  width: 296px; padding: var(--space-3);
+  width: 296px; max-width: 100%; padding: var(--space-3);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
@@ -917,7 +917,7 @@ body {
 }
 .cb-datagrid {
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
-  background: var(--card-background-default); overflow: hidden;
+  background: var(--card-background-default); overflow-x: auto; overflow-y: hidden;
 }
 .cb-datagrid table {
   width: 100%; border-collapse: collapse;
@@ -1321,13 +1321,13 @@ body {
   position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-tooltip); width: max-content;
-  opacity: 0; visibility: hidden; pointer-events: none;
+  display: none; opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity var(--duration-fast) var(--curve-easy-ease);
   transition-delay: 0s;
 }
 .cb-tooltip-anchor:hover > .cb-tooltip,
   .cb-tooltip-anchor:focus-within > .cb-tooltip {
-  opacity: 1; visibility: visible;
+  display: block; opacity: 1; visibility: visible;
   transition-delay: 600ms;
 }
 .cb-tooltip-anchor--bottom > .cb-tooltip {
@@ -1380,7 +1380,7 @@ body {
   display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6);
 }
 .cb-drawer {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, 100%);
   background: var(--solid-background-base); border-left: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay) 0 0 var(--corner-overlay);
   box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
@@ -1437,6 +1437,9 @@ body {
   padding: var(--space-1) var(--space-1) var(--space-2);
   position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto;
 }
+.cb-navview--flush {
+  top: 0; height: 100vh;
+}
 .cb-nav-header {
   height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
@@ -1485,12 +1488,14 @@ body {
 .cb-tabs {
   display: flex; gap: var(--space-1); padding: 0 var(--space-1);
   border-bottom: 1px solid var(--divider-stroke-default);
+  overflow-x: auto;           
 }
 .cb-tab {
   height: var(--control-height); padding: 0 var(--space-3);
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
+  white-space: nowrap;        
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 .cb-tab:focus-visible {
@@ -1598,7 +1603,7 @@ details.cb-tree-item {
   font-size: 16px; color: var(--text-fill-secondary);
 }
 .cb-tree-item .cb-lbl {
-  flex: 1;
+  flex: 1; min-width: 0;
 }
 .cb-tree-item .cb-tree-count {
   font-size: var(--font-size-caption); color: var(--text-fill-secondary);

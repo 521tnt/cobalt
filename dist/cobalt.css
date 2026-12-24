@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.114.0 — 单文件构建
+ * Cobalt 2.115.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -932,7 +932,7 @@ body {
 .cb-datepicker--placeholder { color: var(--text-fill-secondary); }
 
 .cb-calendar {
-  width: 296px; padding: var(--space-3);
+  width: 296px; max-width: 100%; padding: var(--space-3);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
@@ -1129,7 +1129,7 @@ body {
 
 .cb-datagrid {
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
-  background: var(--card-background-default); overflow: hidden;
+  background: var(--card-background-default); overflow-x: auto; overflow-y: hidden;
 }
 
 .cb-datagrid table {
@@ -1686,7 +1686,7 @@ body {
   position: absolute; bottom: calc(100% + var(--space-2)); left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-tooltip); width: max-content;
-  opacity: 0; visibility: hidden; pointer-events: none;
+  display: none; opacity: 0; visibility: hidden; pointer-events: none;
   /* 只过渡 opacity。把 visibility 也写进 transition 是个坑：
      它是离散属性，过渡不推进时（后台标签页、动画被禁用）会一直停在
      hidden —— 表现就是 tooltip 永远不出来。让它立即切换。
@@ -1702,7 +1702,7 @@ body {
 
 .cb-tooltip-anchor:hover > .cb-tooltip,
   .cb-tooltip-anchor:focus-within > .cb-tooltip {
-  opacity: 1; visibility: visible;
+  display: block; opacity: 1; visibility: visible;
   transition-delay: 600ms;
 }
 
@@ -1776,7 +1776,7 @@ body {
 }
 
 .cb-drawer {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 400px;
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, 100%);
   background: var(--solid-background-base); border-left: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay) 0 0 var(--corner-overlay);
   box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
@@ -1871,6 +1871,11 @@ body {
   position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto;
 }
 
+/* 没有 48px 标题栏的外壳用这个：top:0 贴顶，高度铺满 */
+.cb-navview--flush {
+  top: 0; height: 100vh;
+}
+
 .cb-nav-header {
   height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
@@ -1929,6 +1934,7 @@ body {
 .cb-tabs {
   display: flex; gap: var(--space-1); padding: 0 var(--space-1);
   border-bottom: 1px solid var(--divider-stroke-default);
+  overflow-x: auto;           /* 标签多了横向滚动，不挤成竖排 */
 }
 
 .cb-tab {
@@ -1936,6 +1942,7 @@ body {
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
+  white-space: nowrap;        /* 固定高度 + 换行 = 文字压进下一块内容 */
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 
@@ -2082,7 +2089,7 @@ details.cb-tree-item {
 }
 
 .cb-tree-item .cb-lbl {
-  flex: 1;
+  flex: 1; min-width: 0;
 }
 
 .cb-tree-item .cb-tree-count {

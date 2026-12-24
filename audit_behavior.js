@@ -289,6 +289,16 @@
       await Promise.resolve();
     }
 
+    // 叠层：对话框开着时打开命令面板再关掉，对话框的背景 inert 不能被一起清掉
+    if (dl && ds && window.__cobaltPalette) {
+      dl.click(); await Promise.resolve();
+      document.getElementById('openPalette').click(); await Promise.resolve();
+      window.__cobaltPalette.close(); await Promise.resolve();
+      eq('关掉上层后下层的 inert 仍在', document.querySelectorAll('[inert]').length > 0, true);
+      esc(); await Promise.resolve();
+      eq('两层都关后 inert 归零', document.querySelectorAll('[inert]').length, 0);
+    }
+
     st.remove();
   }
 
@@ -706,7 +716,12 @@
       const sec = document.getElementById(target.getAttribute('href').slice(1));
       eq('点击条目后关闭面板', toc.panel.hidden, true);
       eq('点击条目后发生滚动', y !== before, true);
-      eq('目标章节对齐到视口顶部', Math.abs(sec.getBoundingClientRect().top) < 3, true);
+      const tb = document.querySelector('.titlebar');
+      const tbBottom = tb ? tb.getBoundingClientRect().bottom : 0;
+      eq('目标章节在标题栏下方', Math.abs(sec.getBoundingClientRect().top - tbBottom) < 3, true);
+      const hit = document.elementFromPoint(
+        sec.getBoundingClientRect().left + 8, sec.getBoundingClientRect().top + 6);
+      eq('目标章节没有被标题栏遮住', !!(hit && hit.closest('h2') === sec), true);
       eq('点击条目后焦点回到按钮', document.activeElement, toc.btn);
       // 地址栏要跟着走 —— 否则当前章节不可分享、刷新回到顶部
       eq('点击后地址栏锚点更新', location.hash,

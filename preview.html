@@ -12,6 +12,8 @@
    ========================================================================== */
 
 body { min-height: 100vh; }
+/* 目录跳转时把标题栏高度让出来 —— 否则标题会落在 sticky 标题栏后面 */
+html { scroll-padding-top: 48px; }
 /* ---------- 标题栏 ---------- */
 .titlebar {
   height: 48px; display: flex; align-items: center; gap: var(--space-3);
@@ -85,6 +87,9 @@ body { min-height: 100vh; }
   background: linear-gradient(135deg, var(--accent-fill-subtle), transparent 60%);
   border: 1px solid var(--divider-stroke-default); overflow: hidden; }
 .dialog-demo::before { content: ""; position: absolute; inset: 0; background: var(--smoke-fill-default); }
+/* Navigation demo */
+.nav-demo { max-width: 320px; height: 220px; overflow: hidden;
+  border: 1px solid var(--divider-stroke-default); border-radius: var(--corner-control); }
 /* Drawer */
 .drawer-demo { position: relative; height: 260px; border-radius: var(--corner-overlay);
   overflow: hidden; border: 1px solid var(--divider-stroke-default);
@@ -121,8 +126,9 @@ body { min-height: 100vh; }
   border-radius: var(--corner-control); padding: 10px 12px; margin-top: 10px;
   font-size: var(--font-size-caption); color: var(--text-fill-primary); }
 /* 样张 */
-.spec-row { display: grid; grid-template-columns: 190px 1fr; gap: var(--space-4);
+.spec-row { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: var(--space-4);
   align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--divider-stroke-default); }
+@media (max-width: 760px) { .spec-row { grid-template-columns: 1fr; gap: var(--space-1); } }
 .spec-row:last-child { border-bottom: 0; }
 .spec-key { font-family: var(--font-family-mono); font-size: 11px; color: var(--text-fill-secondary); }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--space-2); }
@@ -458,6 +464,21 @@ body { min-height: 100vh; }
           <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">legacy-reporter</span>
           <span class="cb-meta">rev_8f3a5c</span><span class="cb-status cb-status--idle">已停止</span>
         </div>
+      </div>
+    </section>
+
+    <!-- 导航 -->
+    <section class="group">
+      <h2>导航</h2>
+      <p class="desc">cb-navview 默认贴在 48px 标题栏下；没有标题栏的外壳（如 examples/dashboard.html）加 cb-navview--flush 贴顶</p>
+      <div class="nav-demo">
+        <nav class="cb-navview cb-navview--flush" aria-label="导航示例">
+          <div class="cb-nav-header"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>示例应用</span></div>
+          <a class="cb-nav-item" href="#" aria-current="page"><span class="fluent-icon" aria-hidden="true">&#xE80F;</span><span>概览</span></a>
+          <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
+          <div class="cb-nav-sep"></div>
+          <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE713;</span><span>设置</span></a>
+        </nav>
       </div>
     </section>
 
@@ -1185,17 +1206,31 @@ body { min-height: 100vh; }
 </div>
 
 <script>
-  // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
+  // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到。
+  // 支持叠层：多个弹层同时开着时，只关它们之外的区域 —— 关闭上层时
+  // 不能把下层的 inert 一起清掉（之前是「谁关谁清空」）。
+  const openLayers = new Set();
   function inertOutside(scrim, on) {
-    let node = scrim;
-    while (node && node.parentElement && node.parentElement !== document.documentElement) {
-      const parent = node.parentElement;
-      for (const el of parent.children) {
-        if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
-        el.toggleAttribute('inert', on);
-        if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+    if (on) openLayers.add(scrim); else openLayers.delete(scrim);
+    document.querySelectorAll('[data-inert-mark]').forEach((el) => {
+      el.inert = false;
+      el.removeAttribute('aria-hidden');
+      el.removeAttribute('data-inert-mark');
+    });
+    for (const layer of openLayers) {
+      let node = layer;
+      while (node && node.parentElement && node.parentElement !== document.documentElement) {
+        const parent = node.parentElement;
+        for (const el of parent.children) {
+          if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+          // 别把「包含某个打开中弹层」的祖先也 inert 掉（那会禁用弹层自己）
+          if ([...openLayers].some((s) => el === s || el.contains(s))) continue;
+          el.inert = true;
+          el.setAttribute('aria-hidden', 'true');
+          el.setAttribute('data-inert-mark', '');
+        }
+        node = parent;
       }
-      node = parent;
     }
   }
 
@@ -1518,7 +1553,7 @@ body { min-height: 100vh; }
         // replaceState 而不是 pushState：翻 26 个章节不该在历史里留 26 条。
         history.replaceState(null, '', '#' + h.id);
         close();
-        btn.focus();          // 面板隐藏后焦点不能跟着 <a> 一起消失
+        btn.focus({ preventScroll: true });   // 面板隐藏后焦点回到按钮；preventScroll 防止把页面滚走
       });
       panel.appendChild(a);
     });

@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **152** 个基础类，**62** 个变体。
+共 **152** 个基础类，**63** 个变体。
 
 ## 索引
 
@@ -1078,6 +1078,8 @@
 ```
 
 ### `.cb-navview`
+
+变体：`.cb-navview--flush`
 
 ```html
 <nav class="cb-navview">

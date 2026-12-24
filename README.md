@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 214 个类（152 基础 + 62 变体）· 448 条规则 · gzip 13.7 KB |
+| 有什么 | 215 个类（152 基础 + 63 变体）· 449 条规则 · gzip 13.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 109 + 17 + 31 + 162 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 109 + 17 + 31 + 165 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2066 行 / 448 个规则 / 214 个类**（152 基础 + 62 变体），零硬编码颜色，全部走 token。
+`components.css`：**2073 行 / 449 个规则 / 215 个类**（152 基础 + 63 变体），零硬编码颜色，全部走 token。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -243,7 +243,7 @@ python adapt.py umg      # → dist/umg-tokens.json
 ```
 cobalt/
 ├── 核心产物
-│   ├── components.css     ★ 组件库：214 个类，40+ 组件，直接用
+│   ├── components.css     ★ 组件库：215 个类，40+ 组件，直接用
 │   ├── tokens.css         ★ 设计变量：色值/字号/间距/圆角/动效/阴影
 │   ├── tokens.json        ★ 唯一事实来源（生成上面两个 + 各平台产物）
 │   ├── core.json          跨平台内核（生成物）
@@ -253,7 +253,7 @@ cobalt/
 │   ├── AI-CONTRACT.md     ★ AI 协作约束（不占用项目的 AGENTS.md）
 │   ├── REFERENCE.md       ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
 │   ├── SPEC.md            基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标/主题
-│   ├── COMPONENTS.md      约 214 个类的视觉规格参数
+│   ├── COMPONENTS.md      约 215 个类的视觉规格参数
 │   ├── PATTERNS.md        交互模式 / 键盘 / 文案术语 / 无障碍
 │   ├── RECIPES.md         结构与交互模板（HTML + JS，无 CSS）
 │   ├── PLATFORMS.md       多平台架构：内核/平台边界、降级阶梯、怎么加平台
@@ -558,7 +558,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**162 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**165 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -638,7 +638,7 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 31 + 行为 162（headless Chrome）
+node browser_audit.mjs                    渲染 31 + 行为 165（headless Chrome）
 node browser_audit.mjs --reduced-motion   减少动效：行为 148
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步

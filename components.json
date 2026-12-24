@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.114.0",
+  "version": "2.115.0",
   "counts": {
     "baseClasses": 152,
-    "variants": 62
+    "variants": 63
   },
   "components": {
     "cb-accelerator": {
@@ -725,7 +725,9 @@
     },
     "cb-navview": {
       "group": "导航",
-      "variants": [],
+      "variants": [
+        "cb-navview--flush"
+      ],
       "descendants": [],
       "states": [],
       "example": "<nav class=\"cb-navview\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" href=\"#\" aria-current=\"page\">\n    <span class=\"fluent-icon\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … 中间省略 -->\n</nav>"

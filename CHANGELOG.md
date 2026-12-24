@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.115.0 | 2026-12-24 | 第六轮子代理审计：窄视口 / 主题 / 密度走查（9 条，修 9） |
 | 2.114.0 | 2026-12-24 | 给最近四轮修的交互补上行为回归断言 |
 | 2.113.0 | 2026-12-24 | 第五轮子代理审计：CSS 性能与冗余（12 条，动手 4） |
 | 2.112.0 | 2026-12-24 | 第四轮审计剩下的 3 条 |
@@ -137,6 +138,72 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.115.0] — 2026-12-24
+
+### 第六轮子代理审计：窄视口 / 主题 / 密度走查（9 条，修 9）
+
+**1. DataGrid 列被裁掉，没有横向滚动（高）**
+
+`.cb-datagrid { overflow: hidden }` + `table { width: 100% }` ——
+容器窄到 255px 时 8 列只剩 4 列，计算出的 `overflow-x` 是 `hidden`，连滚动条都没有。
+改成 `overflow-x: auto; overflow-y: hidden`。dashboard 640 宽的五列表现在也能横滚。
+
+**2. dashboard 的 `.cb-navview` 硬编码 48px 标题栏 → 顶部空洞 + 根页面可滚（高）**
+
+dashboard 没有 48px 标题栏，但 `.cb-navview` 自带 `top: 48px; height: calc(100vh - 48px)`，
+sticky 把导航往下推 48px，页面能整体上滚出空白。
+新增 `.cb-navview--flush { top: 0; height: 100vh; }`，dashboard 用它；
+preview 加了「导航」展示节（不然检查 57 会说 preview 没展示它）。
+
+**3. preview 640 横向溢出：日历 296px + `.spec-row` 固定 190px 列（高）**
+
+- `.cb-calendar` 加 `max-width: 100%`
+- preview 的 `.spec-row` 改 `minmax(0, 190px) minmax(0, 1fr)`，≤760px 塌成一列
+
+**4. 目录跳转后标题落在 sticky 标题栏后面（中）**
+
+`scrollIntoView` 顶到 0，标题栏盖住 48px。preview 加 `html { scroll-padding-top: 48px }`。
+**还顺手挖出一个真 bug**：修完后测试仍报「目标章节不在标题栏下方」——
+`btn.focus()` 恢复焦点时（按钮在 sticky 标题栏里）**把页面反滚了 402px**。
+改成 `btn.focus({ preventScroll: true })`。
+
+**5. 叠层时关掉上层会清掉下层的 inert（中）**
+
+`inertOutside` 之前是「谁关谁清空」。改成 `openLayers` 集合 + `data-inert-mark` 重算：
+多个弹层同时开着时只关它们之外的区域；跳过包含打开中弹层的祖先。
+现在「对话框开着 → 打开命令面板 → 关面板」之后对话框的背景仍保持 inert（实测 38 个）。
+
+**6. Tab 标签窄屏折行压进下方内容（中）**
+
+`.cb-tab` 加 `white-space: nowrap`，`.cb-tabs` 加 `overflow-x: auto`。
+
+**7. 隐藏的 tooltip 撑出「幽灵」横向滚动条（低）**
+
+`visibility: hidden` 仍占布局。隐藏态加 `display: none`，hover/focus-within 时 `display: block`。
+
+**8. preview 640 的静态抽屉示例被左裁（低）**
+
+`.cb-drawer` 的 `width: 400px` 改成 `min(400px, 100%)` —— 视口小于 400px 时实时抽屉也不会溢出。
+
+**9. spacious + 640 下树节点标签溢出（低）**
+
+`.cb-tree-item .cb-lbl { flex: 1; min-width: 0; }`。
+
+### 回归断言（162 → 165）
+
+- `目标章节在标题栏下方` + `目标章节没有被标题栏遮住`（elementFromPoint 命中标题栏 → 失败）
+- `关掉上层后下层的 inert 仍在` + `两层都关后 inert 归零`
+
+实测：6 个页面 × 4 个宽度**零横向溢出**；表格 overflowX=auto；
+叠层 inert 从 6 → 38。
+
+### 数字
+
+`components.css`：2073 行 / 449 规则 / 215 个类（152 基础 + 63 变体）/ gzip 13.9 KB。
+README / index.html / AI-CONTRACT 同步。检查项 109 不变。
 
 ---
 

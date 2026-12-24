@@ -23,7 +23,7 @@
 `node browser_audit.mjs` 默认会打开这三个页面：
 
 ```
-preview.html             组件全集        渲染 31 项 + 行为 162 项
+preview.html             组件全集        渲染 31 项 + 行为 165 项
 examples/dashboard.html  完整应用外壳    渲染 12 项 + 行为 1 项
 examples/settings.html   表单页          渲染 15 项 + 行为 0 项
 examples/monitor.html    单列页面        渲染 11 项 + 行为 1 项
