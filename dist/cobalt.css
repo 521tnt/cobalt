@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.119.0 — 单文件构建
+ * Cobalt 2.120.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -2169,6 +2169,10 @@ details.cb-tree-item {
   height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);
 }
+
+/* [hidden] 的 UA display:none 斗不过上面的 display:flex：过滤掉的项会留在画面和 AX 树里。 */
+.cb-palette .cb-palette-item[hidden],
+.cb-palette .cb-palette-group[hidden] { display: none; }
 
 .cb-palette .cb-palette-item .fluent-icon {
   font-size: 16px; color: var(--text-fill-secondary);

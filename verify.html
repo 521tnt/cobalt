@@ -24,6 +24,7 @@
 </style>
 </head>
 <body>
+<main>
 
 <h1>生成产物验证</h1>
 
@@ -55,8 +56,9 @@
 </div>
 
 <h2>运行时读数</h2>
-<div class="readout" id="out"></div>
+<div class="readout" id="out" aria-live="polite"></div>
 
+</main>
 <script>
   const root = document.documentElement;
   const out = document.getElementById('out');

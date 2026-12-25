@@ -239,6 +239,15 @@
       eq(`${label} 打开后背景 aria-hidden`,
         !!(bgSec && bgSec.getAttribute('aria-hidden') === 'true'), true);
 
+      // toast 宿主是 live region：弹层打开时不能被 inert / aria-hidden 闷掉（a11y 审计第 4 条）
+      if (window.Cobalt && typeof Cobalt.toast === 'function') {
+        Cobalt.toast({ variant: 'info', title: '测试', message: '弹层打开期间的通知', duration: 60000 });
+        const th = document.querySelector('.cb-toast-host');
+        eq(`${label} 打开时 toast 宿主不被 inert`,
+          !!(th && th.inert === false && th.getAttribute('aria-hidden') !== 'true'), true);
+        if (th) th.querySelectorAll('.cb-toast').forEach((n) => n.remove());
+      }
+
       // 焦点陷阱：Tab 从最后一个回到第一个，Shift+Tab 从第一个跳到最后
       const items = [...panel.querySelectorAll(FOCUSABLE)].filter((e) => e.offsetParent !== null);
       if (items.length < 2) bad(`${label} 可聚焦元素不足`, String(items.length));
@@ -565,6 +574,10 @@
       await Promise.resolve();
       eq('输入即过滤', pal.visible().length, 4);
       eq('过滤后选中第一项', sel(), 0);
+      // [hidden] 的 UA display:none 会被 .cb-palette-item 的 display:flex 盖掉 →
+      // 过滤掉的项还在画面和 AX 树里（a11y 审计第 1 条）。必须量真实盒模型。
+      const shownItems = [...scrim.querySelectorAll('.cb-palette-item')].filter((el) => el.offsetParent !== null).length;
+      eq('过滤后真正可见的项 = 4', shownItems, 4);
 
       key('ArrowDown'); await Promise.resolve();
       eq('ArrowDown 下移', sel(), 1);
@@ -576,6 +589,8 @@
       await Promise.resolve();
       eq('无结果时列表为空', pal.visible().length, 0);
       eq('无结果时有提示', empty.hidden, false);
+      eq('无结果时过滤项真的不可见（display:none）',
+        [...scrim.querySelectorAll('.cb-palette-item')].filter((el) => el.offsetParent !== null).length, 0);
 
       // 恢复
       type('');

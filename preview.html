@@ -144,7 +144,7 @@ html { scroll-padding-top: 48px; }
 <body>
 
 <header class="titlebar">
-  <div class="brand"><span class="fluent-icon">&#xE8FD;</span> Cobalt</div>
+  <div class="brand"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span> Cobalt</div>
   <span class="cb-spacer"></span>
   <button class="ctrl" id="themeBtn">主题：跟随系统</button>
   <button class="ctrl" id="densityBtn">密度：default</button>
@@ -157,19 +157,19 @@ html { scroll-padding-top: 48px; }
 <div class="toc-panel" id="tocPanel" hidden role="navigation" aria-label="组件目录"></div>
 
 <div class="shell">
-  <nav class="cb-navview">
-    <div class="cb-nav-header"><span class="fluent-icon">&#xE8FD;</span><span>示例应用</span></div>
-    <a class="cb-nav-item" href="#" aria-current="page"><span class="fluent-icon">&#xE80F;</span><span>概览</span></a>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8FD;</span><span>日志</span></a>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE716;</span><span>成员</span></a>
+  <nav class="cb-navview" aria-label="主导航">
+    <div class="cb-nav-header"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>示例应用</span></div>
+    <a class="cb-nav-item" href="#" aria-current="page"><span class="fluent-icon" aria-hidden="true">&#xE80F;</span><span>概览</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>日志</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE716;</span><span>成员</span></a>
     <div class="cb-nav-sep"></div>
     <div class="cb-nav-group">数据</div>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE9D9;</span><span>指标</span></a>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE8A9;</span><span>报表</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE9D9;</span><span>指标</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE8A9;</span><span>报表</span></a>
     <div class="cb-nav-sep"></div>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE713;</span><span>设置</span></a>
-    <a class="cb-nav-item" href="#"><span class="fluent-icon">&#xE946;</span><span>关于</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE713;</span><span>设置</span></a>
+    <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE946;</span><span>关于</span></a>
   </nav>
 
   <main class="content">
@@ -258,10 +258,10 @@ html { scroll-padding-top: 48px; }
           <button class="cb-btn" disabled>禁用</button>
         </div>
         <div class="cb-row">
-          <button class="cb-btn"><span class="fluent-icon">&#xE710;</span>新建</button>
-          <button class="cb-btn"><span class="fluent-icon">&#xE896;</span>下载</button>
-          <button class="cb-btn cb-btn--icon" title="设置"><span class="fluent-icon">&#xE713;</span></button>
-          <button class="cb-btn cb-btn--subtle cb-btn--icon" title="更多"><span class="fluent-icon">&#xE712;</span></button>          <div class="cb-segmented">
+          <button class="cb-btn"><span class="fluent-icon" aria-hidden="true">&#xE710;</span>新建</button>
+          <button class="cb-btn"><span class="fluent-icon" aria-hidden="true">&#xE896;</span>下载</button>
+          <button class="cb-btn cb-btn--icon" title="设置"><span class="fluent-icon" aria-hidden="true">&#xE713;</span></button>
+          <button class="cb-btn cb-btn--subtle cb-btn--icon" title="更多"><span class="fluent-icon" aria-hidden="true">&#xE712;</span></button>          <div class="cb-segmented">
             <button aria-selected="true">列表</button>
             <button>网格</button>
             <button>时间线</button>
@@ -271,7 +271,7 @@ html { scroll-padding-top: 48px; }
           <button class="cb-btn cb-btn--sm">小 24</button>
           <button class="cb-btn">默认 32</button>
           <button class="cb-btn cb-btn--lg">大 40</button>
-          <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon">&#xE713;</span></button>
+          <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon" aria-hidden="true">&#xE713;</span></button>
         </div>
         <div class="cb-row" style="margin-top: var(--space-3); gap: var(--space-4)">
           <div class="cb-segmented" id="segKbd" role="tablist" aria-label="视图切换">
@@ -285,9 +285,9 @@ html { scroll-padding-top: 48px; }
             <button>已停止</button>
           </div>
           <div class="cb-segmented cb-segmented--icons">
-            <button aria-selected="true" aria-label="列表"><span class="fluent-icon">&#xE8FD;</span></button>
-            <button aria-label="网格"><span class="fluent-icon">&#xE8A9;</span></button>
-            <button aria-label="时间线" disabled><span class="fluent-icon">&#xE823;</span></button>
+            <button aria-selected="true" aria-label="列表"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span></button>
+            <button aria-label="网格"><span class="fluent-icon" aria-hidden="true">&#xE8A9;</span></button>
+            <button aria-label="时间线" disabled><span class="fluent-icon" aria-hidden="true">&#xE823;</span></button>
           </div>
         </div>
         <div class="cb-segmented cb-segmented--block" style="margin-top: var(--space-3)">
@@ -315,7 +315,7 @@ html { scroll-padding-top: 48px; }
         <div class="cb-field">
           <label for="tbError">错误</label>
           <input class="cb-textbox cb-textbox--error" id="tbError" value="v1.2">
-          <span class="cb-err"><span class="fluent-icon">&#xE783;</span>该标签在仓库中不存在</span>
+          <span class="cb-err"><span class="fluent-icon" aria-hidden="true">&#xE783;</span>该标签在仓库中不存在</span>
         </div>
         <div class="cb-field">
           <label for="tbDisabled">禁用</label>
@@ -328,9 +328,9 @@ html { scroll-padding-top: 48px; }
         </div>
       </div>
       <div class="cb-row" style="margin-top:var(--space-2)">
-        <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+        <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-label="环境">生产环境 <span class="fluent-icon" aria-hidden="true">&#xE70D;</span></div>
         <div class="cb-searchbox">
-          <span class="fluent-icon">&#xE721;</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
           <input aria-label="搜索部署" placeholder="搜索部署…">
         </div>
         <div class="cb-numberbox">
@@ -350,8 +350,8 @@ html { scroll-padding-top: 48px; }
       <div class="cb-row" style="margin-top:var(--space-2)">
         <div class="cb-slider"><div class="cb-track"></div><div class="cb-fill"></div><div class="cb-thumb"></div></div>
         <div class="cb-taginput">
-          <span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
-          <span class="cb-title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+          <span class="cb-title">production <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
+          <span class="cb-title">us-east-1 <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
           <input aria-label="添加标签" placeholder="添加标签…">
         </div>
       </div>
@@ -364,26 +364,26 @@ html { scroll-padding-top: 48px; }
       <div class="cb-card">
         <div class="cb-row mb-5">
           <button class="cb-datepicker" type="button">
-            <span class="fluent-icon">&#xE787;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE787;</span>
             <span>2026-12-13</span>
-            <span class="fluent-icon cb-icon-end">&#xE70D;</span>
+            <span class="fluent-icon cb-icon-end" aria-hidden="true">&#xE70D;</span>
           </button>
           <button class="cb-datepicker cb-datepicker--placeholder" type="button">
-            <span class="fluent-icon">&#xE787;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE787;</span>
             <span>选择日期</span>
-            <span class="fluent-icon cb-icon-end">&#xE70D;</span>
+            <span class="fluent-icon cb-icon-end" aria-hidden="true">&#xE70D;</span>
           </button>
           <button class="cb-datepicker" type="button" disabled>
-            <span class="fluent-icon">&#xE787;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE787;</span>
             <span>不可用</span>
           </button>
         </div>
 
         <div class="cb-calendar">
           <div class="cb-calendar-head">
-            <button class="cb-calendar-nav" type="button" aria-label="上个月"><span class="fluent-icon">&#xE76B;</span></button>
+            <button class="cb-calendar-nav" type="button" aria-label="上个月"><span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
             <span class="cb-calendar-title">2026 年 12 月</span>
-            <button class="cb-calendar-nav" type="button" aria-label="下个月"><span class="fluent-icon">&#xE76C;</span></button>
+            <button class="cb-calendar-nav" type="button" aria-label="下个月"><span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button>
           </div>
           <div class="cb-calendar-weekdays">
             <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
@@ -435,33 +435,33 @@ html { scroll-padding-top: 48px; }
       <p class="desc">选中态 = 微填充背景 + 左侧 3×16 强调色胶囊</p>
       <div class="grid2">
         <div class="cb-card">
-          <div class="cb-card-head"><span class="fluent-icon">&#xE9D9;</span><span class="cb-card-title">构建状态</span></div>
+          <div class="cb-card-head"><span class="fluent-icon" aria-hidden="true">&#xE9D9;</span><span class="cb-card-title">构建状态</span></div>
           <div class="cb-card-body">最近一次构建于 3 分钟前完成，耗时 1.24s，无警告。</div>
         </div>
         <div class="cb-card">
-          <div class="cb-card-head"><span class="fluent-icon">&#xE8C8;</span><span class="cb-card-title">修订版本</span></div>
+          <div class="cb-card-head"><span class="fluent-icon" aria-hidden="true">&#xE8C8;</span><span class="cb-card-title">修订版本</span></div>
           <div class="cb-card-body">当前部署 <code class="cb-code">rev_8f3a91</code>，对应提交 <code class="cb-code">a41f0e2</code>。</div>
         </div>
       </div>
       <div class="cb-listview">
         <div class="cb-list-item" aria-selected="true">
-          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">api-gateway</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">api-gateway</span>
           <span class="cb-meta">rev_8f3a91</span><span class="cb-status cb-status--ok">运行中</span>
         </div>
         <div class="cb-list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">auth-service</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">auth-service</span>
           <span class="cb-meta">rev_8f3a8c</span><span class="cb-status cb-status--info">部署中</span>
         </div>
         <div class="cb-list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">billing-worker</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">billing-worker</span>
           <span class="cb-meta">rev_8f3a7f</span><span class="cb-status cb-status--warn">降级</span>
         </div>
         <div class="cb-list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">search-indexer</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">search-indexer</span>
           <span class="cb-meta">rev_8f3a71</span><span class="cb-status cb-status--err">失败</span>
         </div>
         <div class="cb-list-item">
-          <span class="fluent-icon">&#xE8A5;</span><span class="cb-name">legacy-reporter</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">legacy-reporter</span>
           <span class="cb-meta">rev_8f3a5c</span><span class="cb-status cb-status--idle">已停止</span>
         </div>
       </div>
@@ -489,17 +489,17 @@ html { scroll-padding-top: 48px; }
       <div class="cb-card">
         <div class="cb-listview" id="sortableDemo">
           <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
             <span class="cb-name">api-gateway</span>
             <span class="cb-meta">第 1 位</span>
           </div>
           <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
             <span class="cb-name">auth-service</span>
             <span class="cb-meta">第 2 位</span>
           </div>
           <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
             <span class="cb-name">billing-worker</span>
             <span class="cb-meta">第 3 位</span>
           </div>
@@ -507,7 +507,7 @@ html { scroll-padding-top: 48px; }
         <p class="desc" style="margin-top:var(--space-4)">拖动时的两种状态（静态示意）：</p>
         <div class="cb-listview">
           <div class="cb-list-item cb-list-item--dragging">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon">&#xE700;</span></button>
+            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
             <span class="cb-name">auth-service</span>
             <span class="cb-meta">拖动中</span>
           </div>
@@ -522,26 +522,26 @@ html { scroll-padding-top: 48px; }
       <p class="desc">默认虚线边框 · 拖入时变实线强调色 · 禁用态降透明度</p>
       <div class="cb-card">
         <div class="cb-dropzone">
-          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <span class="fluent-icon cb-dropzone-icon" aria-hidden="true">&#xE898;</span>
           <div class="cb-dropzone-title">把文件拖到这里</div>
           <div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
           <div class="cb-dropzone-actions"><button class="cb-btn cb-btn--sm">选择文件</button></div>
         </div>
         <div class="cb-dropzone cb-dropzone--active" style="margin-top: var(--space-3)">
-          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <span class="fluent-icon cb-dropzone-icon" aria-hidden="true">&#xE898;</span>
           <div class="cb-dropzone-title">松手即可上传</div>
           <div class="cb-dropzone-hint">release-2.3.0.zip · 18.4 MB</div>
         </div>
         <div class="cb-dropzone cb-dropzone--disabled" style="margin-top: var(--space-3)">
-          <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+          <span class="fluent-icon cb-dropzone-icon" aria-hidden="true">&#xE898;</span>
           <div class="cb-dropzone-title">当前环境不允许上传</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3)">
           <div class="cb-file-item">
-            <span class="fluent-icon">&#xE7C3;</span><span>release-2.3.0.zip</span><span class="cb-meta">18.4 MB</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE7C3;</span><span>release-2.3.0.zip</span><span class="cb-meta">18.4 MB</span>
           </div>
           <div class="cb-file-item">
-            <span class="fluent-icon">&#xE7C3;</span><span>checksums.txt</span><span class="cb-meta">1.2 KB</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE7C3;</span><span>checksums.txt</span><span class="cb-meta">1.2 KB</span>
           </div>
         </div>
       </div>
@@ -554,22 +554,22 @@ html { scroll-padding-top: 48px; }
       <div class="cb-card">
         <div class="cb-row mb-5">
           <div class="cb-rating">
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star" type="button" aria-label="5 星"><span class="fluent-icon">&#xE734;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star" type="button" aria-label="5 星"><span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
             <span class="cb-rating-value">4.0</span>
           </div>
         </div>
         <div class="cb-row mb-5">
           <span class="cb-lbl" style="margin-right:var(--space-2)">只读</span>
           <div class="cb-rating cb-rating--readonly">
-            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="1 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="2 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="3 星"><span class="fluent-icon">&#xE735;</span></button>
-            <button class="cb-rating-star" type="button" disabled aria-label="4 星"><span class="fluent-icon">&#xE734;</span></button>
-            <button class="cb-rating-star" type="button" disabled aria-label="5 星"><span class="fluent-icon">&#xE734;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="1 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="2 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" disabled aria-label="3 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star" type="button" disabled aria-label="4 星"><span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
+            <button class="cb-rating-star" type="button" disabled aria-label="5 星"><span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
             <span class="cb-rating-value">3.0 · 128 人评分</span>
           </div>
         </div>
@@ -592,11 +592,11 @@ html { scroll-padding-top: 48px; }
           <thead>
             <tr>
               <th style="width:32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择全部行"></label></th>
-              <th aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button></th>
+              <th aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
               <th>修订</th><th>状态</th><th>提交</th>
-              <th class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button></th>
-              <th class="cb-num" aria-sort="none" data-col="6"><button class="cb-sort-btn" type="button">请求<span class="cb-sort">&#xE70D;</span></button></th>
-              <th class="cb-num" aria-sort="none" data-col="7"><button class="cb-sort-btn" type="button">错误率<span class="cb-sort">&#xE70D;</span></button></th>
+              <th class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th class="cb-num" aria-sort="none" data-col="6"><button class="cb-sort-btn" type="button">请求<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th class="cb-num" aria-sort="none" data-col="7"><button class="cb-sort-btn" type="button">错误率<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
             </tr>
           </thead>
           <tbody>
@@ -646,19 +646,19 @@ html { scroll-padding-top: 48px; }
       <div class="cb-card">
         <div class="cb-tree">
           <details class="cb-tree-item" open>
-            <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></summary>
-            <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
+            <summary class="cb-tree-summary"><span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span><span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></summary>
+            <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
             <details class="cb-tree-item cb-tree-indent-1">
-              <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">manifests</span></summary>
-              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
-              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">service.yaml</span></div>
+              <summary class="cb-tree-summary"><span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span><span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span class="cb-lbl">manifests</span></summary>
+              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
+              <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">service.yaml</span></div>
             </details>
-            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">auth-service</span></div>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">auth-service</span></div>
           </details>
           <details class="cb-tree-item">
-            <summary class="cb-tree-summary"><span class="cb-tree-chevron">&#xE76C;</span><span class="fluent-icon">&#xE8B7;</span><span class="cb-lbl">infra</span><span class="cb-tree-count">12</span></summary>
-            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">k8s</span></div>
-            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden"></span><span class="fluent-icon">&#xE8A5;</span><span class="cb-lbl">terraform</span></div>
+            <summary class="cb-tree-summary"><span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span><span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span class="cb-lbl">infra</span><span class="cb-tree-count">12</span></summary>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">k8s</span></div>
+            <div class="cb-tree-item cb-tree-indent-1"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">terraform</span></div>
           </details>
         </div>
       </div>
@@ -675,7 +675,7 @@ html { scroll-padding-top: 48px; }
           <div class="cb-avatar cb-avatar--sq" style="background:var(--chart-5)">AC</div>
           <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-6)">W</div>
           <div class="cb-avatar cb-avatar--lg" style="background:var(--chart-7)">陈</div>
-          <div class="cb-avatar" style="background:var(--chart-9)">刘<span class="cb-dot" style="background:var(--system-success)"></span></div>
+          <div class="cb-avatar" style="background:var(--chart-9)">刘<span class="cb-dot" style="background:var(--system-success)" aria-hidden="true"></span></div>
           <div class="cb-avatar-group">
             <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-1)">A</div>
             <div class="cb-avatar cb-avatar--sm" style="background:var(--chart-3)">B</div>
@@ -687,16 +687,16 @@ html { scroll-padding-top: 48px; }
           <span class="cb-badge">3</span>
           <span class="cb-badge">99+</span>
           <span class="cb-tag">production</span>
-          <span class="cb-tag cb-tag--ok"><span class="fluent-icon">&#xE73E;</span>已通过</span>
+          <span class="cb-tag cb-tag--ok"><span class="fluent-icon" aria-hidden="true">&#xE73E;</span>已通过</span>
           <span class="cb-tag cb-tag--warn">待审核</span>
           <span class="cb-tag cb-tag--err">失败</span>
-          <span class="cb-tag">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+          <span class="cb-tag">us-east-1 <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
         </div>
         <div class="cb-row">
-          <button class="cb-chip" aria-pressed="true"><span class="fluent-icon">&#xE73E;</span>生产环境</button>
+          <button class="cb-chip" aria-pressed="true"><span class="fluent-icon" aria-hidden="true">&#xE73E;</span>生产环境</button>
           <button class="cb-chip">预发环境</button>
           <button class="cb-chip">测试环境</button>
-          <button class="cb-chip"><span class="fluent-icon">&#xE710;</span>添加筛选</button>
+          <button class="cb-chip"><span class="fluent-icon" aria-hidden="true">&#xE710;</span>添加筛选</button>
         </div>
       </div>
     </section>
@@ -707,25 +707,25 @@ html { scroll-padding-top: 48px; }
       <p class="desc">圆角 4 · 边框与图标取系统色 · 背景为对应系统色的浅色底</p>
       <div style="display:flex;flex-direction:column;gap:var(--space-3)">
         <div class="cb-infobar cb-infobar--info">
-          <span class="fluent-icon">&#xE946;</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE946;</span>
           <div class="cb-body"><div class="cb-title">有可用更新</div>
             <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
           <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--ok">
-          <span class="fluent-icon">&#xE73E;</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE73E;</span>
           <div class="cb-body"><div class="cb-title">部署成功</div>
             <div class="cb-message">api-gateway 已切换到 rev_8f3a91。</div></div>
           <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--warn">
-          <span class="fluent-icon">&#xE7BA;</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
           <div class="cb-body"><div class="cb-title">配额接近上限</div>
             <div class="cb-message">本月已使用 87% 的构建分钟数。</div></div>
           <button class="cb-close" aria-label="关闭">&#xE711;</button>
         </div>
         <div class="cb-infobar cb-infobar--err">
-          <span class="fluent-icon">&#xE783;</span>
+          <span class="fluent-icon" aria-hidden="true">&#xE783;</span>
           <div class="cb-body"><div class="cb-title">构建失败</div>
             <div class="cb-message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
           <button class="cb-close" aria-label="关闭">&#xE711;</button>
@@ -815,7 +815,7 @@ html { scroll-padding-top: 48px; }
       <div class="grid2">
         <div class="cb-card">
           <div class="cb-empty">
-            <span class="fluent-icon">&#xE8FD;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
             <div class="cb-title">还没有部署记录</div>
             <div class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
             <button class="cb-btn cb-btn--accent">连接仓库</button>
@@ -823,7 +823,7 @@ html { scroll-padding-top: 48px; }
         </div>
         <div class="cb-card">
           <div class="cb-empty">
-            <span class="fluent-icon">&#xE71C;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE71C;</span>
             <div class="cb-title">没有匹配的结果</div>
             <div class="cb-caption">当前筛选条件下没有部署记录。</div>
             <button class="cb-btn">清除全部筛选</button>
@@ -838,11 +838,11 @@ html { scroll-padding-top: 48px; }
       <p class="desc">标签高 32 · 圆角 4 4 0 0 · 选中用控件填充色</p>
       <div class="cb-card" style="padding:0">
         <div class="cb-tabs">
-          <button class="cb-tab" aria-selected="true">概览 <span class="cb-close">&#xE711;</span></button>
-          <button class="cb-tab">配置 <span class="cb-close">&#xE711;</span></button>
-          <button class="cb-tab">环境变量 <span class="cb-close">&#xE711;</span></button>
-          <button class="cb-tab">日志 <span class="cb-close">&#xE711;</span></button>
-          <button class="cb-tab" aria-label="新建标签"><span class="fluent-icon" style="font-size:14px">&#xE710;</span></button>
+          <button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+          <button class="cb-tab">配置 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+          <button class="cb-tab">环境变量 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+          <button class="cb-tab">日志 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+          <button class="cb-tab" aria-label="新建标签"><span class="fluent-icon" style="font-size:14px" aria-hidden="true">&#xE710;</span></button>
         </div>
         <div style="padding:var(--space-4);font-size:var(--font-size-body);color:var(--text-fill-secondary)">
           标签内容区。切换时内容淡入 150ms。
@@ -876,11 +876,11 @@ html { scroll-padding-top: 48px; }
         <div class="cb-flyout-anchor" id="flyoutAnchor">
           <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
           <div class="cb-flyout" id="flyout" role="menu" hidden>
-            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE898;</span>导出</div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
             <div class="cb-menu-sep"></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
+            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
           </div>
         </div>
 
@@ -896,15 +896,15 @@ html { scroll-padding-top: 48px; }
         <!-- Tooltip：纯 CSS，不需要 JS -->
         <div style="display:flex;gap:var(--space-6);align-items:center">
           <div class="cb-tooltip-anchor">
-            <button class="cb-btn cb-btn--icon" aria-label="自动切换流量" aria-describedby="tip1"><span class="fluent-icon">&#xE946;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="自动切换流量" aria-describedby="tip1"><span class="fluent-icon" aria-hidden="true">&#xE946;</span></button>
             <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div>
           </div>
           <div class="cb-tooltip-anchor cb-tooltip-anchor--bottom">
-            <button class="cb-btn cb-btn--icon" aria-label="更多操作" aria-describedby="tip2"><span class="fluent-icon">&#xE765;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="更多操作" aria-describedby="tip2"><span class="fluent-icon" aria-hidden="true">&#xE765;</span></button>
             <div class="cb-tooltip" id="tip2" role="tooltip">下方弹出</div>
           </div>
           <div class="cb-tooltip-anchor cb-tooltip-anchor--right">
-            <button class="cb-btn cb-btn--icon" aria-label="固定到侧栏" aria-describedby="tip3"><span class="fluent-icon">&#xE8BD;</span></button>
+            <button class="cb-btn cb-btn--icon" aria-label="固定到侧栏" aria-describedby="tip3"><span class="fluent-icon" aria-hidden="true">&#xE8BD;</span></button>
             <div class="cb-tooltip" id="tip3" role="tooltip">右侧弹出</div>
           </div>
         </div>
@@ -921,41 +921,41 @@ html { scroll-padding-top: 48px; }
       <div class="cb-scrim cb-scrim--palette" id="paletteScrim" hidden>
         <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
           <div class="cb-search">
-            <span class="fluent-icon">&#xE721;</span>
+            <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
             <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false">
           </div>
           <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
             <div class="cb-palette-group">命令</div>
             <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
-              <span class="fluent-icon">&#xE768;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
               <span><mark>Deploy</mark> 当前分支</span>
               <span class="cb-accelerator">Ctrl+D</span>
             </div>
             <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
-              <span class="fluent-icon">&#xE72C;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>
               <span>重新 <mark>deploy</mark> 上次修订</span>
               <span class="cb-accelerator">Ctrl+Shift+D</span>
             </div>
             <div class="cb-palette-item" role="option" aria-selected="false" data-label="取消进行中的 deploy">
-              <span class="fluent-icon">&#xE71A;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE71A;</span>
               <span>取消进行中的 <mark>deploy</mark></span>
             </div>
             <div class="cb-palette-group">文件</div>
             <div class="cb-palette-item" role="option" aria-selected="false" data-label="services api-gateway deployment.yaml">
-              <span class="fluent-icon">&#xE8A5;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
               <span>services/api-gateway/<mark>deploy</mark>ment.yaml</span>
             </div>
             <div class="cb-palette-item" role="option" aria-selected="false" data-label="打开日志">
-              <span class="fluent-icon">&#xE9F9;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE9F9;</span>
               <span>打开日志</span>
             </div>
             <div class="cb-palette-item" role="option" aria-selected="false" data-label="切换主题">
-              <span class="fluent-icon">&#xE793;</span>
+              <span class="fluent-icon" aria-hidden="true">&#xE793;</span>
               <span>切换主题</span>
               <span class="cb-accelerator">Ctrl+T</span>
             </div>
-            <div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
           </div>
+          <div class="cb-palette-empty" id="paletteEmpty" role="status" hidden>没有匹配的命令</div>
           <div class="cb-foot">
             <span>↑↓ 选择</span><span>↵ 执行</span><span>Esc 关闭</span>
           </div>
@@ -1023,7 +1023,7 @@ html { scroll-padding-top: 48px; }
       <!-- 真浮层 -->
       <div class="cb-scrim cb-scrim--drawer" id="drawerScrim" hidden>
         <div class="cb-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-          <div class="cb-head" id="drawerTitle">环境变量 <button class="cb-close" id="drawerClose" aria-label="关闭">&#xE711;</button></div>
+          <div class="cb-head"><span id="drawerTitle">环境变量</span> <button class="cb-close" id="drawerClose" aria-label="关闭">&#xE711;</button></div>
           <div class="cb-body">
             环境变量会在容器启动时注入。敏感值建议改用密钥管理，避免明文出现在配置文件中。
           </div>
@@ -1042,10 +1042,10 @@ html { scroll-padding-top: 48px; }
       <div class="grid2">
         <div class="cb-card">
           <div class="cb-steps" style="margin-top:var(--space-2)">
-            <div class="cb-step cb-step--done"><div class="cb-dot">&#xE73E;</div><div class="cb-lbl">选择仓库</div></div>
-            <div class="cb-step cb-step--done"><div class="cb-dot">&#xE73E;</div><div class="cb-lbl">配置构建</div></div>
-            <div class="cb-step cb-step--active"><div class="cb-dot">3</div><div class="cb-lbl">设置环境</div></div>
-            <div class="cb-step"><div class="cb-dot">4</div><div class="cb-lbl">确认部署</div></div>
+            <div class="cb-step cb-step--done"><div class="cb-dot" aria-hidden="true">&#xE73E;</div><div class="cb-lbl">选择仓库</div></div>
+            <div class="cb-step cb-step--done"><div class="cb-dot" aria-hidden="true">&#xE73E;</div><div class="cb-lbl">配置构建</div></div>
+            <div class="cb-step cb-step--active"><div class="cb-dot" aria-hidden="true">3</div><div class="cb-lbl">设置环境</div></div>
+            <div class="cb-step"><div class="cb-dot" aria-hidden="true">4</div><div class="cb-lbl">确认部署</div></div>
           </div>
         </div>
         <div class="cb-card">
@@ -1174,7 +1174,7 @@ html { scroll-padding-top: 48px; }
       </div>
 
       <details class="cb-expander" open>
-        <summary>部署说明<span class="cb-expander-chevron">&#xE70D;</span></summary>
+        <summary>部署说明<span class="cb-expander-chevron" aria-hidden="true">&#xE70D;</span></summary>
         <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>
       </details>
 
@@ -1223,6 +1223,8 @@ html { scroll-padding-top: 48px; }
         const parent = node.parentElement;
         for (const el of parent.children) {
           if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+          // toast 是 live region：inert / aria-hidden 会让读屏听不到弹层打开期间的通知
+          if (el.classList.contains('cb-toast-host')) continue;
           // 别把「包含某个打开中弹层」的祖先也 inert 掉（那会禁用弹层自己）
           if ([...openLayers].some((s) => el === s || el.contains(s))) continue;
           el.inert = true;
@@ -1645,7 +1647,7 @@ html { scroll-padding-top: 48px; }
       close.className = 'cb-close';
       close.type = 'button';
       close.setAttribute('aria-label', '关闭通知');
-      close.innerHTML = '<span class="fluent-icon">&#xE711;</span>';
+      close.innerHTML = '<span class="fluent-icon" aria-hidden="true">&#xE711;</span>';
       close.addEventListener('click', () => dismiss());
       el.appendChild(close);
 

@@ -100,10 +100,10 @@
 <div class="cb-calendar">
   <div class="cb-calendar-head">
     <button class="cb-calendar-nav" type="button" aria-label="上个月">
-      <span class="fluent-icon">&#xE76B;</span></button>
+      <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
     <span class="cb-calendar-title">2026 年 12 月</span>
     <button class="cb-calendar-nav" type="button" aria-label="下个月">
-      <span class="fluent-icon">&#xE76C;</span></button></div>
+      <span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button></div>
   <div class="cb-calendar-weekdays">
     <span>一</span>
     <span>二</span>
@@ -151,10 +151,10 @@
 ```html
 <div class="cb-calendar-head">
   <button class="cb-calendar-nav" type="button" aria-label="上个月">
-    <span class="fluent-icon">&#xE76B;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
   <span class="cb-calendar-title">2026 年 12 月</span>
   <button class="cb-calendar-nav" type="button" aria-label="下个月">
-    <span class="fluent-icon">&#xE76C;</span></button></div>
+    <span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button></div>
 ```
 
 ### `.cb-calendar-nav`
@@ -163,7 +163,7 @@
 
 ```html
 <button class="cb-calendar-nav" type="button" aria-label="上个月">
-  <span class="fluent-icon">&#xE76B;</span></button>
+  <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
 ```
 
 ### `.cb-calendar-title`
@@ -200,7 +200,7 @@
 状态：focus / hover
 
 ```html
-<div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox">生产环境 <span class="fluent-icon">&#xE70D;</span></div>
+<div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-label="环境">生产环境 <span class="fluent-icon" aria-hidden="true">&#xE70D;</span></div>
 ```
 
 ### `.cb-datepicker`
@@ -211,9 +211,9 @@
 
 ```html
 <button class="cb-datepicker" type="button">
-  <span class="fluent-icon">&#xE787;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE787;</span>
   <span>2026-12-13</span>
-  <span class="fluent-icon cb-icon-end">&#xE70D;</span></button>
+  <span class="fluent-icon cb-icon-end" aria-hidden="true">&#xE70D;</span></button>
 ```
 
 ### `.cb-numberbox`
@@ -243,7 +243,7 @@
 
 ```html
 <div class="cb-searchbox">
-  <span class="fluent-icon">&#xE721;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
   <input aria-label="搜索部署" placeholder="搜索部署…"></div>
 ```
 
@@ -266,8 +266,8 @@
 
 ```html
 <div class="cb-taginput">
-  <span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
-  <span class="cb-title">us-east-1 <span class="fluent-icon">&#xE711;</span></span>
+  <span class="cb-title">production <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
+  <span class="cb-title">us-east-1 <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
   <input aria-label="添加标签" placeholder="添加标签…"></div>
 ```
 
@@ -323,7 +323,7 @@
 
 ```html
 <div class="cb-card-head">
-  <span class="fluent-icon">&#xE9D9;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE9D9;</span>
   <span class="cb-card-title">构建状态</span></div>
 ```
 
@@ -391,7 +391,7 @@
 
 ```html
 <details class="cb-expander" open>
-  <summary>部署说明<span class="cb-expander-chevron">&#xE70D;</span></summary>
+  <summary>部署说明<span class="cb-expander-chevron" aria-hidden="true">&#xE70D;</span></summary>
   <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div></details>
 ```
 
@@ -404,7 +404,7 @@
 ### `.cb-expander-chevron`
 
 ```html
-<span class="cb-expander-chevron">&#xE70D;</span>
+<span class="cb-expander-chevron" aria-hidden="true">&#xE70D;</span>
 ```
 
 ### `.cb-flyout`
@@ -412,14 +412,14 @@
 ```html
 <div class="cb-flyout" id="flyout" role="menu" hidden>
   <div class="cb-menu-item" role="menuitem" tabindex="0">
-    <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+    <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
   <div class="cb-menu-item" role="menuitem" tabindex="0">
-    <span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+    <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
   <div class="cb-menu-item" role="menuitem" tabindex="0">
-    <span class="fluent-icon">&#xE898;</span>导出</div>
+    <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
   <div class="cb-menu-sep"></div>
   <div class="cb-menu-item" role="menuitem" tabindex="0">
-    <span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
+    <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
 ```
 
 ### `.cb-flyout-anchor`
@@ -432,14 +432,14 @@
   <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
   <div class="cb-flyout" id="flyout" role="menu" hidden>
     <div class="cb-menu-item" role="menuitem" tabindex="0">
-      <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+      <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
     <div class="cb-menu-item" role="menuitem" tabindex="0">
-      <span class="fluent-icon">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
+      <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
     <div class="cb-menu-item" role="menuitem" tabindex="0">
-      <span class="fluent-icon">&#xE898;</span>导出</div>
+      <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
     <div class="cb-menu-sep"></div>
     <div class="cb-menu-item" role="menuitem" tabindex="0">
-      <span class="fluent-icon">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div></div>
+      <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div></div>
 ```
 
 ### `.cb-scrim`
@@ -451,17 +451,17 @@
 <div class="cb-scrim cb-scrim--palette" id="paletteScrim" hidden>
   <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
     <div class="cb-search">
-      <span class="fluent-icon">&#xE721;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
       <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
       <div class="cb-palette-group">命令</div>
       <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
-        <span class="fluent-icon">&#xE768;</span>
+        <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
         <span>
           <mark>Deploy</mark> 当前分支</span>
         <span class="cb-accelerator">Ctrl+D</span></div>
       <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
-        <span class="fluent-icon">&#xE72C;</span>
+        <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>
         <!-- … 中间省略 -->
       </div>
     </div>
@@ -486,7 +486,7 @@
 ```html
 <div class="cb-tooltip-anchor">
   <button class="cb-btn cb-btn--icon" aria-label="自动切换流量" aria-describedby="tip1">
-    <span class="fluent-icon">&#xE946;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE946;</span></button>
   <div class="cb-tooltip" id="tip1" role="tooltip">部署完成后自动切换流量，无需手动操作</div></div>
 ```
 
@@ -539,7 +539,7 @@
 
 ```html
 <button class="cb-drag-handle" type="button" aria-label="拖动排序">
-  <span class="fluent-icon">&#xE700;</span></button>
+  <span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
 ```
 
 ### `.cb-dropzone`
@@ -549,7 +549,7 @@
 
 ```html
 <div class="cb-dropzone">
-  <span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+  <span class="fluent-icon cb-dropzone-icon" aria-hidden="true">&#xE898;</span>
   <div class="cb-dropzone-title">把文件拖到这里</div>
   <div class="cb-dropzone-hint">支持 .zip .tar.gz，单个不超过 200 MB</div>
   <div class="cb-dropzone-actions">
@@ -572,7 +572,7 @@
 ### `.cb-dropzone-icon`
 
 ```html
-<span class="fluent-icon cb-dropzone-icon">&#xE898;</span>
+<span class="fluent-icon cb-dropzone-icon" aria-hidden="true">&#xE898;</span>
 ```
 
 ### `.cb-dropzone-title`
@@ -587,7 +587,7 @@
 
 ```html
 <div class="cb-file-item">
-  <span class="fluent-icon">&#xE7C3;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE7C3;</span>
   <span>release-2.3.0.zip</span>
   <span class="cb-meta">18.4 MB</span></div>
 ```
@@ -600,7 +600,7 @@
 
 ```html
 <div class="cb-list-item" aria-selected="true">
-  <span class="fluent-icon">&#xE8A5;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
   <span class="cb-name">api-gateway</span>
   <span class="cb-meta">rev_8f3a91</span>
   <span class="cb-status cb-status--ok">运行中</span></div>
@@ -611,17 +611,17 @@
 ```html
 <div class="cb-listview">
   <div class="cb-list-item" aria-selected="true">
-    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">api-gateway</span>
     <span class="cb-meta">rev_8f3a91</span>
     <span class="cb-status cb-status--ok">运行中</span></div>
   <div class="cb-list-item">
-    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">auth-service</span>
     <span class="cb-meta">rev_8f3a8c</span>
     <span class="cb-status cb-status--info">部署中</span></div>
   <div class="cb-list-item">
-    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">billing-worker</span>
     <!-- … 中间省略 -->
   </div>
@@ -714,7 +714,7 @@
 
 ```html
 <button class="cb-chip" aria-pressed="true">
-  <span class="fluent-icon">&#xE73E;</span>生产环境</button>
+  <span class="fluent-icon" aria-hidden="true">&#xE73E;</span>生产环境</button>
 ```
 
 ### `.cb-count`
@@ -734,7 +734,7 @@
 ### `.cb-dot`
 
 ```html
-<span class="cb-dot"></span>
+<span class="cb-dot" aria-hidden="true"></span>
 ```
 
 ### `.cb-empty`
@@ -743,7 +743,7 @@
 
 ```html
 <div class="cb-empty">
-  <span class="fluent-icon">&#xE8FD;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
   <div class="cb-title">还没有部署记录</div>
   <div class="cb-caption">连接你的代码仓库后，每次推送都会自动触发一次部署。</div>
   <button class="cb-btn cb-btn--accent">连接仓库</button></div>
@@ -809,15 +809,15 @@
 ```html
 <div class="cb-rating">
   <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星">
-    <span class="fluent-icon">&#xE735;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
   <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星">
-    <span class="fluent-icon">&#xE735;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
   <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星">
-    <span class="fluent-icon">&#xE735;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
   <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星">
-    <span class="fluent-icon">&#xE735;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
   <button class="cb-rating-star" type="button" aria-label="5 星">
-    <span class="fluent-icon">&#xE734;</span></button>
+    <span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
   <span class="cb-rating-value">4.0</span></div>
 ```
 
@@ -828,7 +828,7 @@
 
 ```html
 <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星">
-  <span class="fluent-icon">&#xE735;</span></button>
+  <span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
 ```
 
 ### `.cb-rating-value`
@@ -917,7 +917,7 @@
 
 ```html
 <div class="cb-step cb-step--done">
-  <div class="cb-dot">&#xE73E;</div>
+  <div class="cb-dot" aria-hidden="true">&#xE73E;</div>
   <div class="cb-lbl">选择仓库</div></div>
 ```
 
@@ -926,16 +926,16 @@
 ```html
 <div class="cb-steps">
   <div class="cb-step cb-step--done">
-    <div class="cb-dot">&#xE73E;</div>
+    <div class="cb-dot" aria-hidden="true">&#xE73E;</div>
     <div class="cb-lbl">选择仓库</div></div>
   <div class="cb-step cb-step--done">
-    <div class="cb-dot">&#xE73E;</div>
+    <div class="cb-dot" aria-hidden="true">&#xE73E;</div>
     <div class="cb-lbl">配置构建</div></div>
   <div class="cb-step cb-step--active">
-    <div class="cb-dot">3</div>
+    <div class="cb-dot" aria-hidden="true">3</div>
     <div class="cb-lbl">设置环境</div></div>
   <div class="cb-step">
-    <div class="cb-dot">4</div>
+    <div class="cb-dot" aria-hidden="true">4</div>
     <div class="cb-lbl">确认部署</div></div></div>
 ```
 
@@ -1031,7 +1031,7 @@
 
 ```html
 <div class="cb-menu-item" role="menuitem" tabindex="0">
-  <span class="fluent-icon">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+  <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
 ```
 
 ### `.cb-menu-sep`
@@ -1050,7 +1050,7 @@
 
 ```html
 <div class="cb-nav-header">
-  <span class="fluent-icon">&#xE8FD;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
   <span>示例应用</span></div>
 ```
 
@@ -1061,7 +1061,7 @@
 
 ```html
 <a class="cb-nav-item" href="#" aria-current="page">
-  <span class="fluent-icon">&#xE80F;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE80F;</span>
   <span>概览</span></a>
 ```
 
@@ -1076,19 +1076,19 @@
 变体：`.cb-navview--flush`
 
 ```html
-<nav class="cb-navview">
+<nav class="cb-navview" aria-label="主导航">
   <div class="cb-nav-header">
-    <span class="fluent-icon">&#xE8FD;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
     <span>示例应用</span></div>
   <a class="cb-nav-item" href="#" aria-current="page">
-    <span class="fluent-icon">&#xE80F;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE80F;</span>
     <span>概览</span></a>
   <a class="cb-nav-item" href="#">
-    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span>部署</span>
     <span class="cb-count">24</span></a>
   <a class="cb-nav-item" href="#">
-    <span class="fluent-icon">&#xE8FD;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
     <span>日志</span></a>
   <!-- … 中间省略 -->
 </nav>
@@ -1102,17 +1102,17 @@
 ```html
 <div class="cb-palette" role="dialog" aria-modal="true" aria-label="命令面板">
   <div class="cb-search">
-    <span class="fluent-icon">&#xE721;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
     <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
   <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
     <div class="cb-palette-group">命令</div>
     <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
-      <span class="fluent-icon">&#xE768;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
       <span>
         <mark>Deploy</mark> 当前分支</span>
       <span class="cb-accelerator">Ctrl+D</span></div>
     <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
-      <span class="fluent-icon">&#xE72C;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>
       <span>重新 <mark>deploy</mark> 上次修订</span>
       <!-- … 中间省略 -->
     </div>
@@ -1123,7 +1123,7 @@
 ### `.cb-palette-empty`
 
 ```html
-<div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
+<div class="cb-palette-empty" id="paletteEmpty" role="status" hidden>没有匹配的命令</div>
 ```
 
 ### `.cb-palette-group`
@@ -1138,7 +1138,7 @@
 
 ```html
 <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
-  <span class="fluent-icon">&#xE768;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
   <span>
     <mark>Deploy</mark> 当前分支</span>
   <span class="cb-accelerator">Ctrl+D</span></div>
@@ -1150,16 +1150,16 @@
 <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
   <div class="cb-palette-group">命令</div>
   <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
-    <span class="fluent-icon">&#xE768;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
     <span>
       <mark>Deploy</mark> 当前分支</span>
     <span class="cb-accelerator">Ctrl+D</span></div>
   <div class="cb-palette-item" role="option" aria-selected="false" data-label="重新 deploy 上次修订">
-    <span class="fluent-icon">&#xE72C;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE72C;</span>
     <span>重新 <mark>deploy</mark> 上次修订</span>
     <span class="cb-accelerator">Ctrl+Shift+D</span></div>
   <div class="cb-palette-item" role="option" aria-selected="false" data-label="取消进行中的 deploy">
-    <span class="fluent-icon">&#xE71A;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE71A;</span>
     <span>取消进行中的 <mark>deploy</mark></span></div>
   <!-- … 中间省略 -->
 </div>
@@ -1183,19 +1183,19 @@
 状态：focus / hover / selected
 
 ```html
-<button class="cb-tab" aria-selected="true">概览 <span class="cb-close">&#xE711;</span></button>
+<button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
 ```
 
 ### `.cb-tabs`
 
 ```html
 <div class="cb-tabs">
-  <button class="cb-tab" aria-selected="true">概览 <span class="cb-close">&#xE711;</span></button>
-  <button class="cb-tab">配置 <span class="cb-close">&#xE711;</span></button>
-  <button class="cb-tab">环境变量 <span class="cb-close">&#xE711;</span></button>
-  <button class="cb-tab">日志 <span class="cb-close">&#xE711;</span></button>
+  <button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+  <button class="cb-tab">配置 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+  <button class="cb-tab">环境变量 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+  <button class="cb-tab">日志 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
   <button class="cb-tab" aria-label="新建标签">
-    <span class="fluent-icon">&#xE710;</span></button></div>
+    <span class="fluent-icon" aria-hidden="true">&#xE710;</span></button></div>
 ```
 
 ## 反馈
@@ -1208,7 +1208,7 @@
 
 ```html
 <div class="cb-infobar cb-infobar--info">
-  <span class="fluent-icon">&#xE946;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE946;</span>
   <div class="cb-body">
     <div class="cb-title">有可用更新</div>
     <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
@@ -1256,17 +1256,17 @@
 <div class="cb-tree">
   <details class="cb-tree-item" open>
     <summary class="cb-tree-summary">
-      <span class="cb-tree-chevron">&#xE76C;</span>
-      <span class="fluent-icon">&#xE8B7;</span>
+      <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
       <span class="cb-lbl">services</span>
       <span class="cb-tree-count">4</span></summary>
     <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-      <span class="cb-tree-chevron"></span>
-      <span class="fluent-icon">&#xE8A5;</span>
+      <span class="cb-tree-chevron" aria-hidden="true"></span>
+      <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
       <span class="cb-lbl">api-gateway</span></div>
     <details class="cb-tree-item cb-tree-indent-1">
       <summary class="cb-tree-summary">
-        <span class="cb-tree-chevron">&#xE76C;</span>
+        <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
         <!-- … 中间省略 -->
       </summary>
     </details>
@@ -1277,7 +1277,7 @@
 ### `.cb-tree-chevron`
 
 ```html
-<span class="cb-tree-chevron">&#xE76C;</span>
+<span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
 ```
 
 ### `.cb-tree-count`
@@ -1290,8 +1290,8 @@
 
 ```html
 <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-  <span class="cb-tree-chevron"></span>
-  <span class="fluent-icon">&#xE8A5;</span>
+  <span class="cb-tree-chevron" aria-hidden="true"></span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
   <span class="cb-lbl">api-gateway</span></div>
 ```
 
@@ -1299,8 +1299,8 @@
 
 ```html
 <div class="cb-tree-item cb-tree-indent-2">
-  <span class="cb-tree-chevron"></span>
-  <span class="fluent-icon">&#xE8A5;</span>
+  <span class="cb-tree-chevron" aria-hidden="true"></span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
   <span class="cb-lbl">deployment.yaml</span></div>
 ```
 
@@ -1312,18 +1312,18 @@
 ```html
 <details class="cb-tree-item" open>
   <summary class="cb-tree-summary">
-    <span class="cb-tree-chevron">&#xE76C;</span>
-    <span class="fluent-icon">&#xE8B7;</span>
+    <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
     <span class="cb-lbl">services</span>
     <span class="cb-tree-count">4</span></summary>
   <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-    <span class="cb-tree-chevron"></span>
-    <span class="fluent-icon">&#xE8A5;</span>
+    <span class="cb-tree-chevron" aria-hidden="true"></span>
+    <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-lbl">api-gateway</span></div>
   <details class="cb-tree-item cb-tree-indent-1">
     <summary class="cb-tree-summary">
-      <span class="cb-tree-chevron">&#xE76C;</span>
-      <span class="fluent-icon">&#xE8B7;</span>
+      <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
       <!-- … 中间省略 -->
     </summary>
   </details>
@@ -1336,8 +1336,8 @@
 
 ```html
 <summary class="cb-tree-summary">
-  <span class="cb-tree-chevron">&#xE76C;</span>
-  <span class="fluent-icon">&#xE8B7;</span>
+  <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
   <span class="cb-lbl">services</span>
   <span class="cb-tree-count">4</span></summary>
 ```
@@ -1529,7 +1529,7 @@
 
 ```html
 <span class="cb-err">
-  <span class="fluent-icon">&#xE783;</span>该标签在仓库中不存在</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE783;</span>该标签在仓库中不存在</span>
 ```
 
 ### `.cb-fg`
@@ -1578,7 +1578,7 @@
 ### `.cb-icon-end`
 
 ```html
-<span class="fluent-icon cb-icon-end">&#xE70D;</span>
+<span class="fluent-icon cb-icon-end" aria-hidden="true">&#xE70D;</span>
 ```
 
 ### `.cb-message`
@@ -1609,7 +1609,7 @@
 
 ```html
 <th class="cb-num" aria-sort="none" data-col="5">
-  <button class="cb-sort-btn" type="button">耗时<span class="cb-sort">&#xE70D;</span></button></th>
+  <button class="cb-sort-btn" type="button">耗时<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
 ```
 
 ### `.cb-search`
@@ -1618,14 +1618,14 @@
 
 ```html
 <div class="cb-search">
-  <span class="fluent-icon">&#xE721;</span>
+  <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
   <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
 ```
 
 ### `.cb-sort`
 
 ```html
-<span class="cb-sort">&#xE70D;</span>
+<span class="cb-sort" aria-hidden="true">&#xE70D;</span>
 ```
 
 ### `.cb-sort-btn`
@@ -1633,7 +1633,7 @@
 状态：focus / hover
 
 ```html
-<button class="cb-sort-btn" type="button">服务<span class="cb-sort">&#xE70D;</span></button>
+<button class="cb-sort-btn" type="button">服务<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button>
 ```
 
 ### `.cb-spacer`
@@ -1653,7 +1653,7 @@
 ### `.cb-title`
 
 ```html
-<span class="cb-title">production <span class="fluent-icon">&#xE711;</span></span>
+<span class="cb-title">production <span class="fluent-icon" aria-hidden="true">&#xE711;</span></span>
 ```
 
 ### `.cb-track`
@@ -2080,6 +2080,8 @@
       const parent = node.parentElement;
       for (const el of parent.children) {
         if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        // toast 是 live region，不能被 inert / aria-hidden 闷掉
+        if (el.classList.contains('cb-toast-host')) continue;
         el.toggleAttribute('inert', on);
         if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
       }
@@ -2339,6 +2341,8 @@
       const parent = node.parentElement;
       for (const el of parent.children) {
         if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        // toast 是 live region，不能被 inert / aria-hidden 闷掉
+        if (el.classList.contains('cb-toast-host')) continue;
         el.toggleAttribute('inert', on);
         if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
       }
@@ -2461,6 +2465,8 @@
       const parent = node.parentElement;
       for (const el of parent.children) {
         if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        // toast 是 live region，不能被 inert / aria-hidden 闷掉
+        if (el.classList.contains('cb-toast-host')) continue;
         el.toggleAttribute('inert', on);
         if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
       }

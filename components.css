@@ -1668,6 +1668,10 @@ details.cb-tree-item {
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);
 }
 
+/* [hidden] 的 UA display:none 斗不过上面的 display:flex：过滤掉的项会留在画面和 AX 树里。 */
+.cb-palette .cb-palette-item[hidden],
+.cb-palette .cb-palette-group[hidden] { display: none; }
+
 .cb-palette .cb-palette-item .fluent-icon {
   font-size: 16px; color: var(--text-fill-secondary);
 }

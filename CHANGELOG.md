@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.120.0 | 2026-12-25 | 第八轮子代理审计：AX 无障碍树完整走查（12 条，本轮修 7） |
 | 2.119.0 | 2026-12-25 | `doctor` 里还写着「行为 149 项」 |
 | 2.118.0 | 2026-12-25 | `cobalt.min.css` 的第一次行为烟测 |
 | 2.117.0 | 2026-12-25 | 新用户审计的最后一条：REFERENCE 的「子元素」有假后代 |
@@ -142,6 +143,53 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.120.0] — 2026-12-25
+
+### 第八轮子代理审计：AX 无障碍树完整走查（12 条，本轮修 7）
+
+用 headless Chrome 的 `Accessibility.getFullAXTree` 对 6 个页面做真实无障碍树走查
+（preview 2116 个 AX 节点 / dashboard 322 / settings 201 / monitor 218 / index 168 / verify 125）。
+
+**阴性（已核过没问题）**：重复 id = 0；aria-labelledby / describedby / controls /
+activedescendant / for / headers 无悬空；每页恰好一个 h1 且不跳级；基线 aria-hidden
+里没有可聚焦元素；模态打开后 221 个 focusable 全 inert 且 Tab 25 步没跑出去。
+
+**高危 4 条，全修：**
+
+1. **过滤掉的命令面板项还留在画面和 AX 树里**。`.cb-palette-item[hidden]` 的 UA `display:none`
+   被 `.cb-palette .cb-palette-item { display: flex }` 盖掉 → 输入 `zzzz` 后 6 条还在，
+   和「没有匹配的命令」同屏；AX listbox 里还有 6 个 option。
+   原始测试只看 `.hidden` 属性所以一直绿。→ CSS 加
+   `.cb-palette .cb-palette-item[hidden], .cb-palette .cb-palette-group[hidden] { display:none }`；
+   行为测试加 2 条：过滤后 `offsetParent !== null` 的项 = 4，无结果时 = 0。
+2. **图标字体私用区字符进入 AX 可访问名**。34 个 AX 节点名字含 U+E000–U+F8FF
+   （link「\ue80f 概览」、button「\ue710 新建」、columnheader「服务 \ue70d」…）。
+   → preview / settings 的 115 个字形元素（`.fluent-icon`、`.cb-sort`、`.cb-tree-chevron`、
+   `.cb-expander-chevron`、`.cb-dot`、span `.cb-close`）加 `aria-hidden="true"`。
+   纯图标按钮本来就有 aria-label 或 title。
+3. **preview 的 `.cb-combobox` 在 AX 里没名字**（全 6 页唯一 unnamed 交互节点）。
+   → 加 `aria-label="环境"`。
+4. **模态打开时 toast 的 live region 被 inert + aria-hidden** → AX 树里 status/alert 归零。
+   → `inertOutside` 跳过 `.cb-toast-host`（preview + 3 个 recipes 里的副本）；
+   行为测试加 2 条：对话框 / 抽屉打开时 toast 宿主 inert=false 且无 aria-hidden。
+
+**中 / 低危 3 条顺手修：**
+
+- 命令面板无结果时没有任何 live region → `#paletteEmpty` 加 `role="status"`，
+  并移出 listbox（listbox 只允许 option / group）。
+- 抽屉 dialog 的 `aria-labelledby="drawerTitle"` 指在含关闭按钮的 `.cb-head` 上 →
+  AX 名字是「环境变量 关闭」→ id 挪到包着标题文字的 `<span>`。
+- landmark：verify.html 没 `<main>` → 包上；preview 主 `<nav class="cb-navview">` 加
+  `aria-label="主导航"`；verify 的读数 `#out` 加 `aria-live="polite"`。
+
+**还没修的中危 4 条（下一轮）**：`.cb-palette-group` 是 listbox 的 generic 子节点；
+`aria-selected` 用在 button / div / tr 等不支持它的角色上；有 tablist/tab 但没有 tabpanel / aria-controls；
+错误 / 帮助文本没有 aria-describedby；进度条 / 图表没有 progressbar 语义。
+
+### 行为审计 165 → 169；检查项 111 不变
 
 ---
 
