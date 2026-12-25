@@ -340,7 +340,7 @@
   <div class="cb-chart-head">
     <span class="cb-title">每日部署</span>
     <span class="cb-chart-label">近 7 天</span></div>
-  <div class="bars">
+  <div class="bars" role="img" aria-label="近 7 天每日部署柱状图，周四最高">
     <div class="b">
       <div class="bar"></div>
       <div class="bl">一</div></div>
@@ -454,7 +454,7 @@
       <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
       <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
-      <div class="cb-palette-group">命令</div>
+      <div class="cb-palette-group" role="group" aria-label="命令">命令</div>
       <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
         <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
         <span>
@@ -798,7 +798,7 @@
 子元素：`.cb-fill`
 
 ```html
-<div class="cb-progressbar">
+<div class="cb-progressbar" role="progressbar" aria-label="部署进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
   <div class="cb-fill"></div></div>
 ```
 
@@ -842,7 +842,7 @@
 子元素：`.cb-bg` `.cb-fg`
 
 ```html
-<svg class="cb-ring" width="32" height="32" viewBox="0 0 32 32">
+<svg class="cb-ring" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="环形进度 64%">
   <circle class="cb-bg" cx="16" cy="16" r="14"></circle>
   <circle class="cb-fg" cx="16" cy="16" r="14"></circle></svg>
 ```
@@ -1105,7 +1105,7 @@
     <span class="fluent-icon" aria-hidden="true">&#xE721;</span>
     <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off" spellcheck="false"></div>
   <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
-    <div class="cb-palette-group">命令</div>
+    <div class="cb-palette-group" role="group" aria-label="命令">命令</div>
     <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
       <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
       <span>
@@ -1129,7 +1129,7 @@
 ### `.cb-palette-group`
 
 ```html
-<div class="cb-palette-group">命令</div>
+<div class="cb-palette-group" role="group" aria-label="命令">命令</div>
 ```
 
 ### `.cb-palette-item`
@@ -1148,7 +1148,7 @@
 
 ```html
 <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
-  <div class="cb-palette-group">命令</div>
+  <div class="cb-palette-group" role="group" aria-label="命令">命令</div>
   <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
     <span class="fluent-icon" aria-hidden="true">&#xE768;</span>
     <span>
@@ -1172,9 +1172,9 @@
 
 ```html
 <div class="cb-segmented">
-  <button aria-selected="true">列表</button>
-  <button>网格</button>
-  <button>时间线</button></div>
+  <button aria-pressed="true">列表</button>
+  <button aria-pressed="false">网格</button>
+  <button aria-pressed="false">时间线</button></div>
 ```
 
 ### `.cb-tab`
@@ -1528,7 +1528,7 @@
 ### `.cb-err`
 
 ```html
-<span class="cb-err">
+<span class="cb-err" id="tbErrorMsg">
   <span class="fluent-icon" aria-hidden="true">&#xE783;</span>该标签在仓库中不存在</span>
 ```
 
@@ -1572,7 +1572,7 @@
 ### `.cb-help`
 
 ```html
-<span class="cb-help">1024–65535 之间的端口</span>
+<span class="cb-help" id="tbHelpMsg">1024–65535 之间的端口</span>
 ```
 
 ### `.cb-icon-end`
@@ -2263,7 +2263,7 @@
       <input id="paletteInput" role="combobox" aria-label="搜索命令" aria-controls="paletteResults" aria-expanded="true" aria-autocomplete="list" placeholder="搜索命令…" autocomplete="off">
     </div>
     <div class="cb-palette-results" id="paletteResults" role="listbox" aria-label="命令">
-      <div class="cb-palette-group">命令</div>
+      <div class="cb-palette-group" role="group" aria-label="命令">命令</div>
       <div class="cb-palette-item" role="option" aria-selected="true" data-label="deploy 当前分支">
         <span class="fluent-icon">&#xE768;</span><span>Deploy 当前分支</span>
         <span class="cb-accelerator">Ctrl+D</span>
@@ -2271,8 +2271,8 @@
       <div class="cb-palette-item" role="option" aria-selected="false" data-label="打开日志">
         <span class="fluent-icon">&#xE9F9;</span><span>打开日志</span>
       </div>
-      <div class="cb-palette-empty" id="paletteEmpty" hidden>没有匹配的命令</div>
     </div>
+    <div class="cb-palette-empty" id="paletteEmpty" role="status" hidden>没有匹配的命令</div>
     <div class="cb-foot"><span>↑↓ 选择</span><span>↵ 执行</span><span>Esc 关闭</span></div>
   </div>
 </div>

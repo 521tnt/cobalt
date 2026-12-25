@@ -42,20 +42,20 @@
     <div class="cb-stack">
       <div class="cb-field">
         <label for="wsName">工作区名称</label>
-        <input class="cb-textbox" id="wsName" value="acme-prod" placeholder="请输入名称">
-        <span class="cb-help">显示在侧栏顶部，最多 32 个字符。</span>
+        <input class="cb-textbox" id="wsName" value="acme-prod" placeholder="请输入名称" aria-describedby="wsNameHelp">
+        <span class="cb-help" id="wsNameHelp">显示在侧栏顶部，最多 32 个字符。</span>
       </div>
 
       <div class="cb-field">
         <label for="slug">标识符</label>
-        <input class="cb-textbox cb-textbox--error" id="slug" value="acme prod" aria-invalid="true">
-        <span class="cb-err"><span class="fluent-icon" aria-hidden="true">&#xE783;</span>不能包含空格</span>
+        <input class="cb-textbox cb-textbox--error" id="slug" value="acme prod" aria-invalid="true" aria-describedby="slugErr">
+        <span class="cb-err" id="slugErr"><span class="fluent-icon" aria-hidden="true">&#xE783;</span>不能包含空格</span>
       </div>
 
       <div class="cb-field">
         <span class="cb-lbl" id="regionLbl">区域</span>
-        <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="regionLbl">ap-east-1 <span class="fluent-icon" aria-hidden="true">&#xE70D;</span></div>
-        <span class="cb-help">决定数据驻留位置，创建后不可更改。</span>
+        <div class="cb-combobox" role="combobox" tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="regionLbl" aria-describedby="regionHelp">ap-east-1 <span class="fluent-icon" aria-hidden="true">&#xE70D;</span></div>
+        <span class="cb-help" id="regionHelp">决定数据驻留位置，创建后不可更改。</span>
       </div>
 
       <div class="cb-field">

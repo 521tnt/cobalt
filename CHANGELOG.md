@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.121.0 | 2026-12-25 | 第八轮 a11y 审计剩下的中危 4 条（#5 #6 #9 #10） |
 | 2.120.0 | 2026-12-25 | 第八轮子代理审计：AX 无障碍树完整走查（12 条，本轮修 7） |
 | 2.119.0 | 2026-12-25 | `doctor` 里还写着「行为 149 项」 |
 | 2.118.0 | 2026-12-25 | `cobalt.min.css` 的第一次行为烟测 |
@@ -143,6 +144,43 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.121.0] — 2026-12-25
+
+### 第八轮 a11y 审计剩下的中危 4 条（#5 #6 #9 #10）
+
+1. **`.cb-palette-group` 是 listbox 的 generic 子节点** → 两个分组改
+   `role="group" aria-label="命令 / 文件"`（recipes 的 command-palette 同步）。
+   AX 复查：listbox children 变成 `group:…, option:…`。
+2. **`aria-selected` 用在 button 上** → 分段控件里不带 `role=tab` 的 14 个按钮改
+   `aria-pressed`（4 组：普通 / sm / icons / block）；CSS 的选中态 / 悬停同时接
+   `[aria-pressed="true"]`；`#segKbd` 那组 `role=tablist/tab` 的真 tab 保留 `aria-selected`。
+3. **错误 / 帮助文本没和输入框关联** → preview 的 `#tbError` 加 `aria-invalid` + `aria-describedby`
+   指向带 id 的 `.cb-err`；`#tbHelp` 同样；settings 的 `wsName` / `slug` / `region`
+   三处补上（combobox 用 `aria-describedby`）。
+4. **进度条 / 图表没有语义** → `.cb-progressbar` 确定态加
+   `role="progressbar" aria-valuemin/max/now`（64），不确定态只给 role + aria-label；
+   `.cb-ring` SVG、柱状图 `.bars`、折线图 SVG 加 `role="img" aria-label`。
+
+**顺手**：PATTERNS 4.3 屏幕阅读器表补 4 行（装饰性图标 / 分段控件 / 表单说明 / 命令面板）。
+
+### AX 复查
+
+| | 修前 | 修后 |
+|---|---|---|
+| preview 无名交互节点 | 1（combobox） | 0 |
+| preview AX 节点数 | 2116 | 1845（271 个字形节点不再进 AX 树） |
+| listbox 子节点 | generic / option | group / option |
+| preview nav 名 | "" | 主导航 |
+| live region | 只有 toast | + `#paletteEmpty role=status` |
+
+**还没动**：`tr[aria-selected]`（plain table 的 row 不支持，要 role=grid 或去掉）、
+`.cb-list-item` / `.cb-tree-item` 的 aria-selected、`.cb-tab` 无 role=tab 的 TabView、
+tablist 无 tabpanel、slider 语义、calendar 日期上下文。
+
+### 检查项 111 / 行为 169（不变）
 
 ---
 

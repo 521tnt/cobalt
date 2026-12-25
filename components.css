@@ -1491,7 +1491,8 @@
   width: calc(var(--control-height-sm) - 4px);
 }
 
-.cb-segmented button[aria-selected="true"] {
+.cb-segmented button[aria-selected="true"],
+.cb-segmented button[aria-pressed="true"] {
   background: var(--solid-background-quarternary); color: var(--text-fill-primary);
   box-shadow: var(--shadow-card);
 }
@@ -1505,7 +1506,8 @@
 }
 
 .cb-segmented button:hover { background: var(--subtle-fill-tertiary); }
-.cb-segmented button[aria-selected="true"]:hover { background: var(--solid-background-quarternary); }
+.cb-segmented button[aria-selected="true"]:hover,
+.cb-segmented button[aria-pressed="true"]:hover { background: var(--solid-background-quarternary); }
 .cb-segmented button[disabled] { color: var(--text-fill-disabled); cursor: default; background: transparent; }
 
 .cb-taginput {

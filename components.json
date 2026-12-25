@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.120.0",
+  "version": "2.121.0",
   "counts": {
     "baseClasses": 152,
     "variants": 63
@@ -217,7 +217,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-card cb-chart-card\">\n  <div class=\"cb-chart-head\">\n    <span class=\"cb-title\">每日部署</span>\n    <span class=\"cb-chart-label\">近 7 天</span></div>\n  <div class=\"bars\">\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">一</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">二</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">三</div></div>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
+      "example": "<div class=\"cb-card cb-chart-card\">\n  <div class=\"cb-chart-head\">\n    <span class=\"cb-title\">每日部署</span>\n    <span class=\"cb-chart-label\">近 7 天</span></div>\n  <div class=\"bars\" role=\"img\" aria-label=\"近 7 天每日部署柱状图，周四最高\">\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">一</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">二</div></div>\n    <div class=\"b\">\n      <div class=\"bar\"></div>\n      <div class=\"bl\">三</div></div>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
     },
     "cb-chart-head": {
       "group": "展示",
@@ -437,7 +437,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<span class=\"cb-err\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE783;</span>该标签在仓库中不存在</span>"
+      "example": "<span class=\"cb-err\" id=\"tbErrorMsg\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE783;</span>该标签在仓库中不存在</span>"
     },
     "cb-expander": {
       "group": "容器",
@@ -545,7 +545,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<span class=\"cb-help\">1024–65535 之间的端口</span>"
+      "example": "<span class=\"cb-help\" id=\"tbHelpMsg\">1024–65535 之间的端口</span>"
     },
     "cb-icon-end": {
       "group": "通用子元素",
@@ -828,7 +828,7 @@
         "focus",
         "selected"
       ],
-      "example": "<div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE721;</span>\n    <input id=\"paletteInput\" role=\"combobox\" aria-label=\"搜索命令\" aria-controls=\"paletteResults\" aria-expanded=\"true\" aria-autocomplete=\"list\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n  <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n    <div class=\"cb-palette-group\">命令</div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … 中间省略 -->\n    </div>\n  </div>\n</div>"
+      "example": "<div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n  <div class=\"cb-search\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE721;</span>\n    <input id=\"paletteInput\" role=\"combobox\" aria-label=\"搜索命令\" aria-controls=\"paletteResults\" aria-expanded=\"true\" aria-autocomplete=\"list\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n  <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n    <div class=\"cb-palette-group\" role=\"group\" aria-label=\"命令\">命令</div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n      <span>\n        <mark>Deploy</mark> 当前分支</span>\n      <span class=\"cb-accelerator\">Ctrl+D</span></div>\n    <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n      <span>重新 <mark>deploy</mark> 上次修订</span>\n      <!-- … 中间省略 -->\n    </div>\n  </div>\n</div>"
     },
     "cb-palette-empty": {
       "group": "导航",
@@ -842,7 +842,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-palette-group\">命令</div>"
+      "example": "<div class=\"cb-palette-group\" role=\"group\" aria-label=\"命令\">命令</div>"
     },
     "cb-palette-item": {
       "group": "导航",
@@ -859,7 +859,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n  <div class=\"cb-palette-group\">命令</div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n    <span>\n      <mark>Deploy</mark> 当前分支</span>\n    <span class=\"cb-accelerator\">Ctrl+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n    <span>重新 <mark>deploy</mark> 上次修订</span>\n    <span class=\"cb-accelerator\">Ctrl+Shift+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"取消进行中的 deploy\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE71A;</span>\n    <span>取消进行中的 <mark>deploy</mark></span></div>\n  <!-- … 中间省略 -->\n</div>"
+      "example": "<div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n  <div class=\"cb-palette-group\" role=\"group\" aria-label=\"命令\">命令</div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n    <span>\n      <mark>Deploy</mark> 当前分支</span>\n    <span class=\"cb-accelerator\">Ctrl+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n    <span>重新 <mark>deploy</mark> 上次修订</span>\n    <span class=\"cb-accelerator\">Ctrl+Shift+D</span></div>\n  <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"取消进行中的 deploy\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE71A;</span>\n    <span>取消进行中的 <mark>deploy</mark></span></div>\n  <!-- … 中间省略 -->\n</div>"
     },
     "cb-progressbar": {
       "group": "展示",
@@ -870,7 +870,7 @@
         "cb-fill"
       ],
       "states": [],
-      "example": "<div class=\"cb-progressbar\">\n  <div class=\"cb-fill\"></div></div>"
+      "example": "<div class=\"cb-progressbar\" role=\"progressbar\" aria-label=\"部署进度\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"64\">\n  <div class=\"cb-fill\"></div></div>"
     },
     "cb-radio": {
       "group": "输入",
@@ -918,7 +918,7 @@
         "cb-fg"
       ],
       "states": [],
-      "example": "<svg class=\"cb-ring\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\">\n  <circle class=\"cb-bg\" cx=\"16\" cy=\"16\" r=\"14\"></circle>\n  <circle class=\"cb-fg\" cx=\"16\" cy=\"16\" r=\"14\"></circle></svg>"
+      "example": "<svg class=\"cb-ring\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" role=\"img\" aria-label=\"环形进度 64%\">\n  <circle class=\"cb-bg\" cx=\"16\" cy=\"16\" r=\"14\"></circle>\n  <circle class=\"cb-fg\" cx=\"16\" cy=\"16\" r=\"14\"></circle></svg>"
     },
     "cb-row": {
       "group": "布局",
@@ -940,7 +940,7 @@
         "cb-dialog"
       ],
       "states": [],
-      "example": "<div class=\"cb-scrim cb-scrim--palette\" id=\"paletteScrim\" hidden>\n  <div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n    <div class=\"cb-search\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE721;</span>\n      <input id=\"paletteInput\" role=\"combobox\" aria-label=\"搜索命令\" aria-controls=\"paletteResults\" aria-expanded=\"true\" aria-autocomplete=\"list\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n    <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n      <div class=\"cb-palette-group\">命令</div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n        <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n        <span>\n          <mark>Deploy</mark> 当前分支</span>\n        <span class=\"cb-accelerator\">Ctrl+D</span></div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n        <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n        <!-- … 中间省略 -->\n      </div>\n    </div>\n  </div>\n</div>"
+      "example": "<div class=\"cb-scrim cb-scrim--palette\" id=\"paletteScrim\" hidden>\n  <div class=\"cb-palette\" role=\"dialog\" aria-modal=\"true\" aria-label=\"命令面板\">\n    <div class=\"cb-search\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE721;</span>\n      <input id=\"paletteInput\" role=\"combobox\" aria-label=\"搜索命令\" aria-controls=\"paletteResults\" aria-expanded=\"true\" aria-autocomplete=\"list\" placeholder=\"搜索命令…\" autocomplete=\"off\" spellcheck=\"false\"></div>\n    <div class=\"cb-palette-results\" id=\"paletteResults\" role=\"listbox\" aria-label=\"命令\">\n      <div class=\"cb-palette-group\" role=\"group\" aria-label=\"命令\">命令</div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"true\" data-label=\"deploy 当前分支\">\n        <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE768;</span>\n        <span>\n          <mark>Deploy</mark> 当前分支</span>\n        <span class=\"cb-accelerator\">Ctrl+D</span></div>\n      <div class=\"cb-palette-item\" role=\"option\" aria-selected=\"false\" data-label=\"重新 deploy 上次修订\">\n        <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE72C;</span>\n        <!-- … 中间省略 -->\n      </div>\n    </div>\n  </div>\n</div>"
     },
     "cb-search": {
       "group": "通用子元素",
@@ -974,7 +974,7 @@
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-segmented\">\n  <button aria-selected=\"true\">列表</button>\n  <button>网格</button>\n  <button>时间线</button></div>"
+      "example": "<div class=\"cb-segmented\">\n  <button aria-pressed=\"true\">列表</button>\n  <button aria-pressed=\"false\">网格</button>\n  <button aria-pressed=\"false\">时间线</button></div>"
     },
     "cb-skel-av": {
       "group": "展示",
