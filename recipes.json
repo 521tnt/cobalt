@@ -127,24 +127,26 @@
     {
       "id": "sortable",
       "title": "拖拽排序",
-      "when": "列表顺序本身是数据（优先级、执行顺序、看板列）",
+      "when": "调整固定列表的优先级或执行顺序。可拖手柄，也可点按或用键盘操作上移、下移按钮。",
       "uses": [
         "cb-listview",
         "cb-list-item",
         "cb-drag-handle",
         "cb-name",
+        "cb-meta",
+        "cb-row",
+        "cb-btn",
+        "cb-btn--subtle",
         "cb-list-item--dragging"
       ],
       "notes": [
-        "列表项要加 `draggable=\"true\"`，否则 `dragstart` 不会触发",
-        "`dragover` 必须 `preventDefault()`，否则浏览器不会触发 `drop`",
-        "落点判断用「鼠标是否越过中线」：`clientY > top + height / 2` 就插到后面",
-        "拖动中的项加 `cb-list-item--dragging`（阴影 + 微透明），让别人看得出在拖",
-        "Firefox 需要在 `dragstart` 里 `setData` 才会启动拖拽，哪怕用不到数据",
-        "排序完成后记得把新顺序**持久化**，并在失败时回滚 —— 不要只改 DOM"
+        "需 JS：在页面末尾放一次下方脚本，或用 defer 加载 examples/sortable.js。仅增强标有 data-cb-sortable 的有序列表；不加载时保留原顺序和位次。",
+        "每个 li 保留手柄、名称和位次三个部件。仅手柄可拖动，经过行时以中线判断前后，只绘制虚线。放下才移动；取消或放回原位不产生变更。",
+        "脚本创建带项目名的上移、下移按钮。Tab 定位后用 Enter 或空格激活。到达首尾时保留焦点，阻止无效操作；状态区播报项目名和新位次。",
+        "在列表上监听 cobalt:reorder，event.detail 提供 item 节点和从 0 起算的 from、to。应用自行保存稳定 ID 对应的顺序并处理失败；示例不访问后端。"
       ],
-      "html": "<div class=\"cb-listview\" id=\"sortableList\">\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">api-gateway</span>\n  </div>\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">auth-service</span>\n  </div>\n  <div class=\"cb-list-item\" draggable=\"true\">\n    <button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n      <span class=\"fluent-icon\">&#xE700;</span>\n    </button>\n    <span class=\"cb-name\">billing-worker</span>\n  </div>\n</div>",
-      "js": "(() => {\n  const list = document.getElementById('sortableList');\n  let dragging = null;\n\n  list.addEventListener('dragstart', (e) => {\n    const item = e.target.closest('.cb-list-item');\n    if (!item) return;\n    dragging = item;\n    item.classList.add('cb-list-item--dragging');\n    e.dataTransfer.effectAllowed = 'move';\n    // Firefox 不加这句不会触发 dragstart\n    e.dataTransfer.setData('text/plain', '');\n  });\n\n  list.addEventListener('dragend', () => {\n    if (dragging) dragging.classList.remove('cb-list-item--dragging');\n    dragging = null;\n  });\n\n  list.addEventListener('dragover', (e) => {\n    if (!dragging) return;            // 从页面外拖进来的文件/文本没有 dragstart\n    e.preventDefault();               // 不拦截就不会触发 drop\n    const over = e.target.closest('.cb-list-item');\n    if (!over || over === dragging) return;\n    const rect = over.getBoundingClientRect();\n    const after = e.clientY > rect.top + rect.height / 2;\n    list.insertBefore(dragging, after ? over.nextSibling : over);\n  });\n})();"
+      "html": "<ol class=\"cb-listview\" data-cb-sortable aria-label=\"服务部署顺序\">\n  <li class=\"cb-list-item\" data-id=\"gateway\">\n    <span class=\"cb-drag-handle\" aria-hidden=\"true\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE700;</span></span>\n    <span class=\"cb-name\">api-gateway</span>\n    <span class=\"cb-meta\">第 1 位</span>\n  </li>\n  <li class=\"cb-list-item\" data-id=\"auth\">\n    <span class=\"cb-drag-handle\" aria-hidden=\"true\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE700;</span></span>\n    <span class=\"cb-name\">auth-service</span>\n    <span class=\"cb-meta\">第 2 位</span>\n  </li>\n  <li class=\"cb-list-item\" data-id=\"billing\">\n    <span class=\"cb-drag-handle\" aria-hidden=\"true\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE700;</span></span>\n    <span class=\"cb-name\">billing-worker</span>\n    <span class=\"cb-meta\">第 3 位</span>\n  </li>\n</ol>",
+      "jsFile": "examples/sortable.js"
     },
     {
       "id": "segmented-keyboard",

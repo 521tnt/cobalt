@@ -128,34 +128,65 @@
     const list = document.getElementById('sortableDemo');
     if (!list) skip('拖拽演示列表');
     else {
-      ok();
-      const items = () => [...list.querySelectorAll('.cb-list-item')];
-      const names = () => items().map((e) => e.querySelector('.cb-name').textContent.trim());
-      const before = names();
+      const items = [...list.children];
+      const order = () => [...list.children].map(el => items.indexOf(el));
+      const [first, second, last] = items;
+      const handle = last.querySelector('.cb-drag-handle');
+      const up = second.querySelector('[data-cb-move="up"]');
+      const down = second.querySelector('[data-cb-move="down"]');
+      const status = list.nextElementSibling;
+      const original = status.textContent;
+      const previous = document.activeElement;
+      const moves = [];
+      const record = ({ detail }) => moves.push([items.indexOf(detail.item), detail.from, detail.to]);
       const dt = new DataTransfer();
-      const src = items()[2];
-      const dst = items()[0];
-      src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
-      await Promise.resolve();
-      eq('拖动中有 dragging 类', src.classList.contains('cb-list-item--dragging'), true);
-
-      const rect = dst.getBoundingClientRect();
-      dst.dispatchEvent(new DragEvent('dragover', {
-        bubbles: true, cancelable: true, dataTransfer: dt, clientY: rect.top + 2,
+      const drag = (target, type, y = 0) => target.dispatchEvent(new DragEvent(type, {
+        bubbles: true, cancelable: true, dataTransfer: dt, clientY: y,
       }));
-      await Promise.resolve();
-      const after = names();
-      eq('拖到第一项上沿 → 排到它前面', after[0], before[2]);
-
-      src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
-      await Promise.resolve();
-      eq('松手后清除 dragging 类', src.classList.contains('cb-list-item--dragging'), false);
-
-      // 还原顺序，方便重复运行
-      const now = items();
-      list.insertBefore(now[0], null);
-      await Promise.resolve();
-      eq('顺序可还原', names().sort().join(','), before.slice().sort().join(','));
+      const positions = () => [...list.querySelectorAll('.cb-meta')].map(m => m.textContent);
+      list.addEventListener('cobalt:reorder', record);
+      try {
+        eq('排序列表保留原生结构', list.matches('ol') && items.every(el => el.matches('li')), true);
+        eq('只从手柄开始拖动', handle.draggable && !last.draggable, true);
+        eq('外来拖动不被接管', drag(first, 'dragover'), true);
+        drag(handle, 'dragstart');
+        eq('拖动中有抬起样式', last.classList.contains('cb-list-item--dragging'), true);
+        drag(first, 'dragover', first.getBoundingClientRect().top + 2);
+        eq('上沿显示前插标记', first.dataset.cbDrop, 'before');
+        eq('经过其他行不改变顺序', order(), [0, 1, 2]);
+        drag(handle, 'dragend');
+        eq('取消后原顺序不变', order(), [0, 1, 2]);
+        eq('取消后不留拖动状态', !!list.querySelector('[data-cb-drop], .cb-list-item--dragging'), false);
+        eq('取消不触发持久化事件', moves.length, 0);
+        drag(handle, 'dragstart');
+        drag(first, 'dragover', first.getBoundingClientRect().top + 2);
+        drag(first, 'drop');
+        drag(handle, 'dragend');
+        eq('放到首行之前', order(), [2, 0, 1]);
+        eq('更新实际位次', positions(), ['第 1 位', '第 2 位', '第 3 位']);
+        eq('移动结果有状态播报', status.matches('[role="status"]') && status.textContent.includes('第 1 位'), true);
+        drag(handle, 'dragstart');
+        drag(second, 'dragover', second.getBoundingClientRect().bottom - 2);
+        eq('下沿显示后插标记', second.dataset.cbDrop, 'after');
+        drag(second, 'drop');
+        drag(handle, 'dragend');
+        eq('放到末行后精确还原', order(), [0, 1, 2]);
+        eq('移动事件与顺序一致', moves, [[2, 2, 0], [2, 0, 2]]);
+        eq('上移按钮包含项目名', up.ariaLabel, `上移 ${second.querySelector('.cb-name').textContent.trim()}`);
+        up.click();
+        eq('点击上移', order(), [1, 0, 2]);
+        eq('到达边界仍保留焦点', document.activeElement, up);
+        eq('首行上移不可用', up.getAttribute('aria-disabled'), 'true');
+        up.click();
+        eq('边界按键不多发事件', moves.length, 3);
+        down.click();
+        eq('点击下移后精确还原', order(), [0, 1, 2]);
+        eq('恢复中间项按钮状态', [up.ariaDisabled, down.ariaDisabled], ['false', 'false']);
+      } finally {
+        list.removeEventListener('cobalt:reorder', record);
+        status.textContent = original;
+        previous?.focus({ preventScroll: true });
+      }
     }
   }
 

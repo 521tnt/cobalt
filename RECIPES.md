@@ -359,6 +359,21 @@ form.addEventListener('submit', async (e) => {
 
 ---
 
+### 有序列表：改变执行顺序
+
+复制[拖拽排序](REFERENCE.md#拖拽排序)中的 `ol`，再用 `defer` 加载 [sortable.js](examples/sortable.js) 一次。脚本增强页面上已存在的固定列表，生成上移和下移按钮。保存时使用业务 ID，不要把当前位次当作 ID。
+
+```js
+document.querySelector('ol[data-cb-sortable]').addEventListener('cobalt:reorder', event => {
+  const { item, from, to } = event.detail;
+  const ids = Array.from(event.currentTarget.children, row => row.dataset.id);
+  // 在这里把 ids 交给应用保存；from 和 to 从 0 开始，界面位次从 1 开始。
+  console.log(item.dataset.id, from, to, ids);
+});
+```
+
+取消拖动或放回原位不会触发事件。演示只改变当前页面；持久化、失败提示和回滚由应用负责。
+
 ## 模板 D · 数据表格
 
 行和表头使用原生复选框。选中行标记跟随 `checked`，不在普通 `tr` 上维护第二套状态。表头半选、计数和取消需 JS：用 `defer` 加载 [table-selection.js](examples/table-selection.js) 一次，或复制[列表页全貌](REFERENCE.md#列表页全貌)里的脚本。行复选框请保留 `td > label > input` 结构。

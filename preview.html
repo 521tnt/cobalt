@@ -539,29 +539,29 @@ html { scroll-padding-top: 48px; }
     <!-- 拖拽排序 -->
     <section class="group">
       <h2>Sortable / Drag handle</h2>
-      <p class="desc">真的可以拖 · 手柄默认三级文字 · 拖动中的项抬起 · 落点是虚线强调色框</p>
+      <p class="desc">拖动左侧手柄，在虚线处放下。也可以点“上移 / 下移”，或聚焦按钮后按 Enter 或空格。</p>
       <div class="cb-card">
-        <div class="cb-listview" id="sortableDemo">
-          <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
+        <ol class="cb-listview" id="sortableDemo" data-cb-sortable aria-label="服务部署顺序">
+          <li class="cb-list-item">
+            <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
             <span class="cb-name">api-gateway</span>
             <span class="cb-meta">第 1 位</span>
-          </div>
-          <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
+          </li>
+          <li class="cb-list-item">
+            <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
             <span class="cb-name">auth-service</span>
             <span class="cb-meta">第 2 位</span>
-          </div>
-          <div class="cb-list-item" draggable="true">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
+          </li>
+          <li class="cb-list-item">
+            <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
             <span class="cb-name">billing-worker</span>
             <span class="cb-meta">第 3 位</span>
-          </div>
-        </div>
+          </li>
+        </ol>
         <p class="desc" style="margin-top:var(--space-4)">拖动时的两种状态（静态示意）：</p>
         <div class="cb-listview">
           <div class="cb-list-item cb-list-item--dragging">
-            <button class="cb-drag-handle" type="button" aria-label="拖动排序"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
+            <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
             <span class="cb-name">auth-service</span>
             <span class="cb-meta">拖动中</span>
           </div>
@@ -1314,38 +1314,6 @@ html { scroll-padding-top: 48px; }
     densityBtn.textContent = '密度：' + densities[di];
   });
 
-  // 拖拽排序演示 —— 这段和 REFERENCE.md「拖拽排序」配方里的代码一致
-  (() => {
-    const list = document.getElementById('sortableDemo');
-    if (!list) return;
-    let dragging = null;
-    list.addEventListener('dragstart', (e) => {
-      const item = e.target.closest('.cb-list-item');
-      if (!item) return;
-      dragging = item;
-      item.classList.add('cb-list-item--dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      // Firefox 不加这句不会触发 dragstart
-      e.dataTransfer.setData('text/plain', '');
-    });
-    list.addEventListener('dragend', () => {
-      if (dragging) dragging.classList.remove('cb-list-item--dragging');
-      dragging = null;
-      [...list.querySelectorAll('.cb-meta')].forEach((m, i) => {
-        m.textContent = '第 ' + (i + 1) + ' 位';
-      });
-    });
-    list.addEventListener('dragover', (e) => {
-      if (!dragging) return;    // 从页面外拖进来的文件/文本没有 dragstart
-      e.preventDefault();   // 不拦截就不会触发 drop
-      const over = e.target.closest('.cb-list-item');
-      if (!over || over === dragging) return;
-      const rect = over.getBoundingClientRect();
-      const after = e.clientY > rect.top + rect.height / 2;
-      list.insertBefore(dragging, after ? over.nextSibling : over);
-    });
-  })();
-
   // Flyout —— 点击开合、Esc 关闭、点外关闭、方向键移动
   (() => {
     function makeFlyout(btn, panel) {
@@ -1861,6 +1829,7 @@ html { scroll-padding-top: 48px; }
 </script>
 <script src="examples/tabs.js" defer></script>
 <script src="examples/table-selection.js" defer></script>
+<script src="examples/sortable.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

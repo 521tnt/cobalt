@@ -269,7 +269,9 @@ function checkLargeText() {
 
 async function pressKey(cdp, key, code, modifiers = 0) {
   const params = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code, modifiers };
-  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
+  // Enter 的原生按钮激活需要 keypress；rawKeyDown 不会产生字符事件。
+  const down = key === 'Enter' ? { type: 'keyDown', text: '\r' } : { type: 'rawKeyDown' };
+  await cdp.send('Input.dispatchKeyEvent', { ...down, ...params });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
 }
 
@@ -300,6 +302,86 @@ async function checkTableKeys(cdp, evaluate) {
   } finally {
     await read(`(rows.forEach((box, i) => box.checked = ${JSON.stringify(saved)}[i]),
       rows[0].dispatchEvent(new Event('change', { bubbles: true })), document.activeElement.blur())`);
+  }
+  return { total: 4, fails };
+}
+
+// 让浏览器原生激活按钮，不在示例脚本中再实现一套 Enter / Space。
+async function checkReorderKeys(cdp, evaluate) {
+  const fails = [];
+  const read = expr => evaluate(`(() => {
+    const list = document.getElementById('sortableDemo');
+    const current = document.activeElement;
+    return ${expr};
+  })()`);
+  const original = await read('list.nextElementSibling.textContent');
+  try {
+    await read('list.children[1].querySelector("[data-cb-move=down]").focus()');
+    await pressKey(cdp, 'Enter', 13);
+    const state = await read('[current.ariaLabel, current.ariaDisabled, current === list.lastElementChild.querySelector("[data-cb-move=down]")]');
+    if (state[1] !== 'true' || !state[2]) fails.push(`Enter 下移后焦点应留在末项的下移按钮：${state}`);
+    await pressKey(cdp, ' ', 32);
+    if (!await read('current === list.lastElementChild.querySelector("[data-cb-move=down]")')) fails.push('边界空格不应改变顺序或焦点');
+    await pressKey(cdp, 'Tab', 9, 8);
+    if (!await read('current === list.lastElementChild.querySelector("[data-cb-move=up]")')) fails.push('Shift+Tab 应到达同一项的上移按钮');
+    await pressKey(cdp, ' ', 32);
+    if (!await read('current === list.children[1].querySelector("[data-cb-move=up]") && current.matches(":focus-visible")')) {
+      fails.push('空格上移后应回到第二项并保留可见焦点');
+    }
+  } finally {
+    await read(`(list.nextElementSibling.textContent = ${JSON.stringify(original)}, current.blur())`);
+  }
+  return { total: 4, fails };
+}
+
+// 真正从手柄发起拖放。悬停、取消和提交分开检查，避免只看最终顺序漏掉提前重排。
+async function checkReorderDrag(cdp, evaluate) {
+  const fails = [];
+  const read = expr => evaluate(`(() => {
+    const list = document.getElementById('sortableDemo');
+    const rows = [...list.children];
+    return ${expr};
+  })()`);
+  const saved = await read('[list.nextElementSibling.textContent, ...rows.map(row => row.querySelector(".cb-name").textContent)]');
+  const order = () => read('rows.map(row => row.querySelector(".cb-name").textContent)');
+  const drag = async (from, to, cancel) => {
+    const [x, y, dest] = await read(`(() => {
+      list.scrollIntoView({block:'center', behavior:'instant'});
+      const handle = rows[${from}].querySelector('.cb-drag-handle').getBoundingClientRect();
+      const target = rows[${to}].getBoundingClientRect();
+      return [handle.left + handle.width / 2, handle.top + handle.height / 2, target.${from < to ? 'bottom - 5' : 'top + 5'}];
+    })()`);
+    const mouse = (type, top, buttons) => cdp.send('Input.dispatchMouseEvent', {
+      type, x, y: top, buttons, button: 'left', clickCount: 1,
+    });
+    await mouse('mouseMoved', y, 0);
+    await mouse('mousePressed', y, 1);
+    try {
+      await mouse('mouseMoved', y + Math.sign(dest - y) * 10, 1);
+      await mouse('mouseMoved', dest, 1);
+      await mouse('mouseMoved', dest, 1);
+      if (cancel) {
+        if (!await read('!!list.querySelector("[data-cb-drop]")') || (await order()).join() !== saved.slice(1).join()) {
+          fails.push('拖动预览未显示落点或提前改变顺序');
+        }
+        // 拖动由浏览器进程接管，发给页面的合成 Esc 不会终止系统拖动。
+        await cdp.send('Input.cancelDragging');
+      }
+    } finally {
+      await mouse('mouseReleased', dest, 0);
+    }
+  };
+  try {
+    await drag(2, 0, true);
+    if ((await order()).join() !== saved.slice(1).join() || await read('!!list.querySelector("[data-cb-drop], .cb-list-item--dragging")')) {
+      fails.push(`取消拖动后未恢复：${await order()}`);
+    }
+    await drag(2, 0, false);
+    if ((await order()).join() !== [saved[3], saved[1], saved[2]].join()) fails.push(`实际拖至首位失败：${await order()}`);
+    await drag(0, 2, false);
+    if ((await order()).join() !== saved.slice(1).join()) fails.push(`实际拖回末位失败：${await order()}`);
+  } finally {
+    await read(`list.nextElementSibling.textContent = ${JSON.stringify(saved[0])}`);
   }
   return { total: 4, fails };
 }
@@ -654,6 +736,8 @@ try {
     if (!customUrl && target === targets[0]) {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
       results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
+      results.push({ label: '键盘排序', ...await checkReorderKeys(cdp, evaluate) });
+      results.push({ label: '手柄拖放', ...await checkReorderDrag(cdp, evaluate) });
     }
     if (!customUrl && (target === targets[0] || target.endsWith('/dashboard.html'))) {
       results.push({ label: '窄屏标签导航与长文本', ...await checkNarrowTabs(cdp, evaluate) });

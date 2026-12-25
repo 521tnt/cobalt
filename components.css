@@ -40,7 +40,7 @@
   outline: none; box-shadow: var(--focus-ring);
 }
 
-.cb-btn[disabled] {
+.cb-btn[disabled], .cb-btn[data-cb-move][aria-disabled="true"] {
   background: var(--control-fill-disabled); color: var(--text-fill-disabled);
   border-color: var(--control-stroke-default); border-bottom-color: var(--control-stroke-default);
   cursor: not-allowed;
@@ -801,6 +801,15 @@ ul.cb-listview, ol.cb-listview { margin: 0; }
 .cb-drag-handle:hover { background: var(--subtle-fill-secondary); color: var(--text-fill-secondary); }
 .cb-drag-handle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .cb-drag-handle:active { cursor: grabbing; }
+
+/* 未启用可选脚本时只展示有序清单。落点在行内绘制，不挤动其他行。 */
+[data-cb-sortable] .cb-drag-handle:not([draggable="true"]) { display: none; }
+.cb-list-item[data-cb-drop]::after {
+  content: ""; position: absolute; left: 0; right: 0; pointer-events: none;
+  border-top: 2px dashed var(--accent-fill-default);
+}
+.cb-list-item[data-cb-drop="before"]::after { top: 0; }
+.cb-list-item[data-cb-drop="after"]::after { bottom: 0; }
 
 /* 拖动中的项：抬起 */
 .cb-list-item--dragging {
@@ -2163,6 +2172,8 @@ textarea.cb-textbox {
   .cb-datagrid tr[aria-selected="true"], .cb-palette-item[aria-selected="true"] {
     outline: 1px dashed CanvasText; outline-offset: -1px;
   }
+  .cb-list-item[data-cb-drop]::after { border-color: Highlight; }
+  .cb-btn[data-cb-move][aria-disabled="true"] { color: GrayText; }
 
   .cb-slider .cb-track, .cb-progressbar { border: 1px solid CanvasText; }
   .cb-slider .cb-fill, .cb-progressbar .cb-fill, .cb-slider .cb-thumb { background: Highlight; }

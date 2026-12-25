@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.127.0",
+  "version": "2.128.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -370,7 +370,7 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-drag-handle\" type=\"button\" aria-label=\"拖动排序\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE700;</span></button>"
+      "example": "<span class=\"cb-drag-handle\" aria-hidden=\"true\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE700;</span></span>"
     },
     "cb-drawer": {
       "group": "容器",

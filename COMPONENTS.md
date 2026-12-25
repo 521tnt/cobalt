@@ -271,6 +271,9 @@ Hex 输入框 + RGB/HSV 切换
 
 静态清单用 `ul` 与 `li`，当前项标 `aria-current="true"`。列表项不会自动生成复选框；需要多选时请显式提供有名称的原生复选框。**需 JS**：全选、范围选择和批量操作由应用维护。已有 `role="option"` 等选择控件仍可沿用 `aria-selected` 样式。
 
+**有序列表（需 JS）**：使用 [拖拽排序配方](REFERENCE.md#拖拽排序)。`ol[data-cb-sortable]` 的直接子项使用 `li.cb-list-item`，每行保留 `.cb-drag-handle`、`.cb-name` 和显示位次的 `.cb-meta`。未加载脚本时仍按原顺序展示，手柄隐藏。
+
+启用后可拖手柄，也可用原生“上移 / 下移”按钮。拖动时行使用 `.cb-list-item--dragging`，目标行上沿或下沿显示 2px 虚线。放下才更改顺序，取消不改动。`.cb-list-item--placeholder` 仍可用于独立占位示意，不是交互配方的必需节点。
 
 ## B3 DataGrid 【Cobalt】
 

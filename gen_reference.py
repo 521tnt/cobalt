@@ -394,6 +394,8 @@ def main():
                 md.extend(["以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。", ""])
             if base in {"cb-datagrid", "cb-bulkbar"}:
                 md.extend(["下方仅展示局部结构。完整表格、半选及取消逻辑见[列表页全貌](#列表页全貌)。", ""])
+            if base == "cb-drag-handle":
+                md.extend(["手柄本身不是按钮。完整列表、上移和下移操作见[拖拽排序](#拖拽排序)。", ""])
             if "example" in e:
                 md.append("```html")
                 md.append(e["example"].replace("  ", "", 1) if e["example"].startswith("  ") else e["example"])

@@ -544,9 +544,11 @@
 
 状态：active / focus / hover
 
+手柄本身不是按钮。完整列表、上移和下移操作见[拖拽排序](#拖拽排序)。
+
 ```html
-<button class="cb-drag-handle" type="button" aria-label="拖动排序">
-  <span class="fluent-icon" aria-hidden="true">&#xE700;</span></button>
+<span class="cb-drag-handle" aria-hidden="true">
+  <span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
 ```
 
 ### `.cb-dropzone`
@@ -1931,72 +1933,144 @@ document.querySelectorAll('.cb-datagrid[data-cb-selection]').forEach(grid => {
 
 ### 拖拽排序
 
-**什么时候用**：列表顺序本身是数据（优先级、执行顺序、看板列）
+**什么时候用**：调整固定列表的优先级或执行顺序。可拖手柄，也可点按或用键盘操作上移、下移按钮。
 
-用到：`.cb-listview` `.cb-list-item` `.cb-drag-handle` `.cb-name` `.cb-list-item--dragging`
+用到：`.cb-listview` `.cb-list-item` `.cb-drag-handle` `.cb-name` `.cb-meta` `.cb-row` `.cb-btn` `.cb-btn--subtle` `.cb-list-item--dragging`
 
-- 列表项要加 `draggable="true"`，否则 `dragstart` 不会触发
-- `dragover` 必须 `preventDefault()`，否则浏览器不会触发 `drop`
-- 落点判断用「鼠标是否越过中线」：`clientY > top + height / 2` 就插到后面
-- 拖动中的项加 `cb-list-item--dragging`（阴影 + 微透明），让别人看得出在拖
-- Firefox 需要在 `dragstart` 里 `setData` 才会启动拖拽，哪怕用不到数据
-- 排序完成后记得把新顺序**持久化**，并在失败时回滚 —— 不要只改 DOM
+- 需 JS：在页面末尾放一次下方脚本，或用 defer 加载 examples/sortable.js。仅增强标有 data-cb-sortable 的有序列表；不加载时保留原顺序和位次。
+- 每个 li 保留手柄、名称和位次三个部件。仅手柄可拖动，经过行时以中线判断前后，只绘制虚线。放下才移动；取消或放回原位不产生变更。
+- 脚本创建带项目名的上移、下移按钮。Tab 定位后用 Enter 或空格激活。到达首尾时保留焦点，阻止无效操作；状态区播报项目名和新位次。
+- 在列表上监听 cobalt:reorder，event.detail 提供 item 节点和从 0 起算的 from、to。应用自行保存稳定 ID 对应的顺序并处理失败；示例不访问后端。
 
 ```html
-<div class="cb-listview" id="sortableList">
-  <div class="cb-list-item" draggable="true">
-    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
-      <span class="fluent-icon">&#xE700;</span>
-    </button>
+<ol class="cb-listview" data-cb-sortable aria-label="服务部署顺序">
+  <li class="cb-list-item" data-id="gateway">
+    <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
     <span class="cb-name">api-gateway</span>
-  </div>
-  <div class="cb-list-item" draggable="true">
-    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
-      <span class="fluent-icon">&#xE700;</span>
-    </button>
+    <span class="cb-meta">第 1 位</span>
+  </li>
+  <li class="cb-list-item" data-id="auth">
+    <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
     <span class="cb-name">auth-service</span>
-  </div>
-  <div class="cb-list-item" draggable="true">
-    <button class="cb-drag-handle" type="button" aria-label="拖动排序">
-      <span class="fluent-icon">&#xE700;</span>
-    </button>
+    <span class="cb-meta">第 2 位</span>
+  </li>
+  <li class="cb-list-item" data-id="billing">
+    <span class="cb-drag-handle" aria-hidden="true"><span class="fluent-icon" aria-hidden="true">&#xE700;</span></span>
     <span class="cb-name">billing-worker</span>
-  </div>
-</div>
+    <span class="cb-meta">第 3 位</span>
+  </li>
+</ol>
 ```
 
 交互：
 
 ```js
-(() => {
-  const list = document.getElementById('sortableList');
-  let dragging = null;
+// 可选配方：固定条目的有序列表。没有脚本时仍能阅读原始顺序。
+document.querySelectorAll('ol[data-cb-sortable]').forEach(list => {
+  // 先检查整组，避免重复加载或某一项结构不完整时出现半成品控件。
+  const initial = [...list.children];
+  if (!initial.length || list.querySelector('[data-cb-move]') || initial.some(item =>
+    !item.matches('li.cb-list-item') || !item.querySelector('.cb-drag-handle') ||
+    !item.querySelector('.cb-name') || !item.querySelector('.cb-meta'))) return;
 
-  list.addEventListener('dragstart', (e) => {
-    const item = e.target.closest('.cb-list-item');
-    if (!item) return;
-    dragging = item;
-    item.classList.add('cb-list-item--dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    // Firefox 不加这句不会触发 dragstart
-    e.dataTransfer.setData('text/plain', '');
+  const status = document.createElement('span');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  list.after(status);
+  const name = item => item.querySelector('.cb-name').textContent.trim();
+  const itemOf = target => {
+    const item = target.closest('.cb-list-item');
+    return item?.parentElement === list ? item : null;
+  };
+
+  initial.forEach((item, index) => {
+    item.querySelector('.cb-drag-handle').draggable = true;
+    const actions = document.createElement('span');
+    actions.className = 'cb-row';
+    for (const [direction, label] of [['up', '上移'], ['down', '下移']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cb-btn cb-btn--subtle';
+      button.dataset.cbMove = direction;
+      button.textContent = label;
+      button.setAttribute('aria-label', `${label} ${name(item)}`);
+      actions.append(button);
+    }
+    item.append(actions);
+    update(item, index);
   });
 
-  list.addEventListener('dragend', () => {
-    if (dragging) dragging.classList.remove('cb-list-item--dragging');
-    dragging = null;
+  function update(item, index) {
+    item.querySelector('.cb-meta').textContent = `第 ${index + 1} 位`;
+    // 保留刚到达边界的按钮焦点，防止连续按键时方向反转。
+    item.querySelector('[data-cb-move="up"]').setAttribute('aria-disabled', String(index === 0));
+    item.querySelector('[data-cb-move="down"]').setAttribute('aria-disabled', String(index === list.children.length - 1));
+  }
+
+  function move(item, before, button) {
+    if (before === item || before === item.nextElementSibling) return;
+    const rows = list.children;
+    const from = Array.prototype.indexOf.call(rows, item);
+    list.insertBefore(item, before);
+    const to = Array.prototype.indexOf.call(rows, item);
+    for (let i = Math.min(from, to); i <= Math.max(from, to); i++) update(rows[i], i);
+    button?.focus();
+    status.textContent = `${name(item)} 已移至第 ${to + 1} 位，共 ${rows.length} 项`;
+    list.dispatchEvent(new CustomEvent('cobalt:reorder', { bubbles: true, detail: { item, from, to } }));
+  }
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button[data-cb-move]');
+    const item = itemOf(event.target);
+    if (!button || !item || button.getAttribute('aria-disabled') === 'true') return;
+    const up = button.dataset.cbMove === 'up';
+    const neighbor = up ? item.previousElementSibling : item.nextElementSibling;
+    if (neighbor) move(item, up ? neighbor : neighbor.nextElementSibling, button);
   });
 
-  list.addEventListener('dragover', (e) => {
-    if (!dragging) return;            // 从页面外拖进来的文件/文本没有 dragstart
-    e.preventDefault();               // 不拦截就不会触发 drop
-    const over = e.target.closest('.cb-list-item');
-    if (!over || over === dragging) return;
-    const rect = over.getBoundingClientRect();
-    const after = e.clientY > rect.top + rect.height / 2;
-    list.insertBefore(dragging, after ? over.nextSibling : over);
+  let source = null, marked = null;
+  function clearMark() {
+    marked?.removeAttribute('data-cb-drop');
+    marked = null;
+  }
+  function finish() {
+    clearMark();
+    source?.classList.remove('cb-list-item--dragging');
+    source = null;
+  }
+  list.addEventListener('dragstart', event => {
+    if (!event.target.matches('.cb-drag-handle') || !event.dataTransfer) return;
+    source = itemOf(event.target);
+    if (!source) return;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', '');
+    source.classList.add('cb-list-item--dragging');
   });
-})();
+  // 经过行时只标记落点，不重排 DOM；取消、拖出或放回原处无需回滚。
+  list.addEventListener('dragover', event => {
+    if (!source) return;
+    const target = itemOf(event.target);
+    if (!target || target === source) return clearMark();
+    event.preventDefault();
+    const rect = target.getBoundingClientRect();
+    const side = event.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    if (marked === target && marked.dataset.cbDrop === side) return;
+    clearMark();
+    marked = target;
+    marked.dataset.cbDrop = side;
+  });
+  list.addEventListener('dragleave', event => {
+    if (marked && !marked.contains(event.relatedTarget)) clearMark();
+  });
+  list.addEventListener('drop', event => {
+    if (!source) return;
+    event.preventDefault();
+    const item = source, target = marked;
+    const after = target?.dataset.cbDrop === 'after';
+    finish();
+    if (target && target === itemOf(event.target)) move(item, after ? target.nextElementSibling : target);
+  });
+  list.addEventListener('dragend', finish);
+});
 ```
 
 ### 分段控件的键盘导航
