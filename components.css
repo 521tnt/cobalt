@@ -1391,6 +1391,18 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   top: 0; height: 100vh;
 }
 
+/* 可选窄屏布局：父容器改纵向排列，导航保留可读文字，在自己的行内滚动。 */
+@media (max-width: 959px) {
+  .cb-navview--responsive {
+    position: static; display: flex; align-items: center; width: 100%; height: auto;
+    overflow-x: auto; padding: var(--space-1); border-right: 0;
+    border-bottom: 1px solid var(--divider-stroke-default);
+  }
+  .cb-navview--responsive > .cb-nav-item { flex: none; white-space: nowrap; }
+  .cb-navview--responsive > .cb-nav-group, .cb-navview--responsive > .cb-nav-header,
+  .cb-navview--responsive > .cb-nav-sep { display: none; }
+}
+
 .cb-nav-header {
   height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
@@ -1448,6 +1460,7 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 
 .cb-tabs {
   display: flex; gap: var(--space-1); padding: 0 var(--space-1);
+  flex: none; min-width: 0; max-width: 100%;
   border-bottom: 1px solid var(--divider-stroke-default);
   overflow-x: auto;           /* 标签多了横向滚动，不挤成竖排 */
 }
@@ -1474,7 +1487,16 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 
 .cb-tab[aria-selected="true"] {
   background: var(--control-fill-default); color: var(--text-fill-primary);
+  text-decoration: underline 2px var(--accent-fill-default); text-underline-offset: 3px;
 }
+
+.cb-tab:disabled, .cb-tab[aria-disabled="true"] { cursor: not-allowed; color: var(--text-fill-disabled); }
+.cb-tab[hidden] { display: none; }
+
+/* 面板可叠加布局类；避免 display:flex/grid 把 hidden 的面板重新显示出来。 */
+.cb-tabpanel { min-width: 0; overflow-wrap: anywhere; }
+.cb-tabpanel[hidden] { display: none; }
+.cb-tabpanel:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-stroke-outer); }
 
 .cb-tab .cb-close {
   font-family: var(--font-family-icon); font-size: 8px; opacity: .8;
@@ -1483,6 +1505,9 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   display: inline-flex; gap: 2px; padding: 2px;
   background: var(--subtle-fill-secondary); border-radius: var(--corner-control);
 }
+.cb-segmented[role="tablist"] { max-width: 100%; overflow-x: auto; }
+.cb-segmented [role="tab"] { white-space: nowrap; min-height: 1.5em; }
+.cb-segmented [role="tab"][aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 3px; }
 
 .cb-segmented button {
   height: calc(var(--control-height) - 4px); padding: 0 var(--space-3);
@@ -1521,6 +1546,7 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   outline: none; box-shadow: var(--focus-ring);
   position: relative; z-index: 1;
 }
+.cb-segmented [role="tab"]:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-stroke-outer); }
 
 .cb-segmented button:hover { background: var(--subtle-fill-tertiary); }
 .cb-segmented button[aria-selected="true"]:hover,
@@ -2097,7 +2123,8 @@ textarea.cb-textbox {
 
 /* 强制配色：保留系统调色板。焦点轮廓由基础层提供，滚动容器内改为内圈。 */
 @media (forced-colors: active) {
-  .cb-tab:focus-visible, .cb-nav-item:focus-visible, .cb-list-item:focus-visible,
+  .cb-tab:focus-visible, .cb-tabpanel:focus-visible, .cb-segmented [role="tab"]:focus-visible,
+  .cb-nav-item:focus-visible, .cb-list-item:focus-visible,
   .cb-tree-summary:focus-visible, .cb-numberbox button:focus-visible,
   .cb-sort-btn:focus-visible, .cb-palette-item:focus-visible { outline-offset: -2px; }
 

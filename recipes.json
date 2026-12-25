@@ -140,20 +140,18 @@
     {
       "id": "segmented-keyboard",
       "title": "分段控件的键盘导航",
-      "when": "任何用 .cb-segmented 做的视图切换或筛选",
+      "when": "分段控件或横向标签栏切换本地已有的内容面板。没有面板的筛选用 aria-pressed，不套 tablist。",
       "uses": [
-        "cb-segmented"
+        "cb-segmented", "cb-tabs", "cb-tab", "cb-tabpanel"
       ],
       "notes": [
-        "容器加 `role=\"tablist\"`，每一段加 `role=\"tab\"` —— 否则读屏软件只念一串按钮，不知道它们在互斥",
-        "**roving tabindex**：只有选中的段 `tabindex=\"0\"`，其余 `-1`。否则用户要按 4 次 Tab 才能跳过这个控件",
-        "方向键循环切换，`Home` / `End` 跳到首尾 —— 这是 tablist 的标准键盘行为",
-        "`keydown` 里必须 `preventDefault()`，否则方向键会滚动页面",
-        "点击切换时不要抢焦点（`select(tab, false)`）—— 鼠标用户点了之后焦点该留在原处",
-        "禁用的段要从 `tabs` 数组里排除，否则方向键会跳到一个按不动的段上"
+        "每个按钮的 `aria-controls` 指向唯一面板，面板的 `aria-labelledby` 指回按钮；同页复制时同时改两端 ID。",
+        "只有选中标签 `tabindex=\"0\"`。左右键循环，Home / End 跳到首尾，Tab 进入当前面板。禁用项用原生 `disabled`。",
+        "要换成普通标签栏，把 `.cb-segmented` 改为 `.cb-tabs` 并给每个按钮加 `.cb-tab`。保留 `data-cb-tabs` 和全部关联属性。",
+        "需 JS：页面末尾放一次下方脚本或通过 defer 加载 examples/tabs.js，二选一。只处理显式标记、结构固定的组。"
       ],
-      "html": "<div class=\"cb-segmented\" role=\"tablist\" aria-label=\"视图切换\">\n  <button role=\"tab\" aria-selected=\"true\" tabindex=\"0\">列表</button>\n  <button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">网格</button>\n  <button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">时间线</button>\n</div>",
-      "js": "(() => {\n  const group = document.querySelector('.cb-segmented[role=\"tablist\"]');\n  // 禁用的段不参与键盘循环\n  const tabs = [...group.querySelectorAll('[role=\"tab\"]:not([disabled])')];\n\n  function select(tab, moveFocus) {\n    tabs.forEach((t) => {\n      const on = t === tab;\n      t.setAttribute('aria-selected', String(on));\n      // roving tabindex：只有选中的那一段能被 Tab 键到达，\n      // 否则用户要按 4 次 Tab 才是「跳过这个控件」\n      t.tabIndex = on ? 0 : -1;\n    });\n    if (moveFocus) tab.focus();\n  }\n\n  group.addEventListener('keydown', (e) => {\n    const i = tabs.indexOf(document.activeElement);\n    if (i === -1) return;\n    let next = null;\n    if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];\n    else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];\n    else if (e.key === 'Home') next = tabs[0];\n    else if (e.key === 'End') next = tabs[tabs.length - 1];\n    if (!next) return;\n    e.preventDefault();   // 否则方向键会滚动页面\n    select(next, true);\n  });\n\n  group.addEventListener('click', (e) => {\n    const tab = e.target.closest('[role=\"tab\"]');\n    if (tab && tabs.includes(tab)) select(tab, false);\n  });\n\n  select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);\n})();"
+      "html": "<div class=\"cb-segmented\" role=\"tablist\" data-cb-tabs aria-label=\"部署记录视图\">\n  <button type=\"button\" role=\"tab\" id=\"listTab\" aria-controls=\"listPanel\" aria-selected=\"true\" tabindex=\"0\">列表</button>\n  <button type=\"button\" role=\"tab\" id=\"timeTab\" aria-controls=\"timePanel\" aria-selected=\"false\" tabindex=\"-1\">时间线</button>\n</div>\n<div class=\"cb-tabpanel\" role=\"tabpanel\" id=\"listPanel\" aria-labelledby=\"listTab\" tabindex=\"0\">api-gateway · 正在运行</div>\n<div class=\"cb-tabpanel\" role=\"tabpanel\" id=\"timePanel\" aria-labelledby=\"timeTab\" tabindex=\"0\" hidden>14:32 · api-gateway 部署成功</div>",
+      "jsFile": "examples/tabs.js"
     },
     {
       "id": "modal",

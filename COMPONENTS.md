@@ -238,7 +238,8 @@ Hex 输入框 + RGB/HSV 切换
 选中：背景 solid-background-quarternary + shadow-card，文字 text-fill-primary
 未选：透明，文字 text-fill-secondary
 选中态直接切换，不做滑动指示器（滑块动画在段数变化时会露馅）
-键盘：roving tabindex + 方向键循环 + Home/End（见 REFERENCE.md 配方）
+切换面板：用标签语义和对应面板，键盘规则见 D2（需 JS）
+仅作筛选：保留原生按钮，用 aria-pressed 反映按压状态，不设 tablist
 变体：--sm（工具条）· --block（等分整行）· --icons（纯图标方形）
 ```
 
@@ -789,23 +790,26 @@ CSS 只负责错误态的边色和文字色。
 | 主导航 | 自适应 | 滚动 |
 | 底部固定 | — | 设置、帮助 |
 
-收起态：只显示图标，悬停显示 Tooltip。**选中胶囊在收起态下保留。**
+48px 图标收起态是应用层可选模式，不是自动断点。窄屏可选 `.cb-navview--responsive`：在视口 ≤959px 时把导航放到一行，保留文字与选中胶囊，隐藏分组标题、分隔线和导航头部，在行内横向滚动。外壳需同时改为纵向布局。不要把唯一的操作入口放进会隐藏的头部。
 
-没有 48px 标题栏的外壳：加 .cb-navview--flush（	op: 0 / 高 100vh）。
+没有 48px 标题栏的外壳：加 `.cb-navview--flush`（`top: 0` / 高 100vh）。
 默认的 .cb-navview 假定上方有 48px 标题栏（sticky 到 48px 之下），没有标题栏时
 导航会被向下推 48px 并让页面整体可滚。
 
 ## D2 Tabs 【Fluent】
 
 ```
-标签高 32 · 圆角 4 4 0 0
+最小高度跟随 control-height（默认 32）· 圆角 4 4 0 0
 未选 透明 · 文字 text-fill-secondary
 悬停 背景 subtle-fill-secondary
-选中 背景 control-fill-default · 文字 text-fill-primary
+选中 背景 control-fill-default · 文字 text-fill-primary · 2px 强调色下划线
 内容区顶边 1px divider-stroke-default
-可关闭：右侧 × 10px
-溢出：左右滚动箭头，或「更多」下拉
+溢出：标签不换行，标签栏内部横向滚动
 ```
+
+**切换需 JS**。`.cb-tabs` 中的 `.cb-tab` 用 `button type="button" role="tab"`，容器用带名称的 `role="tablist"`。每个 `aria-controls` 指向 `.cb-tabpanel[role="tabpanel"]` 的唯一 ID，面板用 `aria-labelledby` 指回标签。非活动面板加 `hidden`，即使叠加 `.cb-grid` 或 `.cb-stack` 也不参与布局。
+
+只有选中项 `aria-selected="true" tabindex="0"`，其余为 `false` 和 `-1`。静态内容面板用 `tabindex="0"`，方便按 Tab 进入。示例是固定的横向标签组，不提供新增或关闭动作。复制 [配方](REFERENCE.md#分段控件的键盘导航)，或保留 `data-cb-tabs` 并用 `defer` 加载 [同一脚本](examples/tabs.js)，不要重复绑定。
 
 ## D3 CommandBar 【Cobalt】
 

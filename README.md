@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 215 个类（152 基础 + 63 变体）· 471 条规则 · gzip 14.8 KB |
+| 有什么 | 217 个类（153 基础 + 64 变体）· 484 条规则 · gzip 15.1 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 39 + 183 项，另测系统配色、两倍文字、日期和原生输入 |
+| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 39 + 212 项，另测系统配色、放大阅读、窄屏键盘和原生输入 |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2133 行 / 471 个规则 / 215 个类**（152 基础 + 63 变体），常规配色使用 token，强制配色使用系统色。
+`components.css`：**2160 行 / 484 个规则 / 217 个类**（153 基础 + 64 变体），常规配色使用 token，强制配色使用系统色。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -119,11 +119,11 @@ curl -O <raw地址>/components.css
 `dist/cobalt.css` 是两者按顺序拼起来的，由 `python cobalt.py build` 生成，
 检查 33 会验证它没有过期。
 
-`dist/cobalt.min.css` 是同一个文件去掉注释与空行后的版本（gzip 约 11 KB，
+`dist/cobalt.min.css` 是同一个文件去掉注释与空行后的版本（gzip 约 12 KB，
 比未去注释的少 38%）—— 构建不做真正的压缩，只做纯词法层面的去注释。
 
 > 所有方式都**不需要** npm、不需要构建。
-> 单文件版约 92 KB，gzip 后约 18 KB —— 服务器开 gzip 就行，不需要预压缩。
+> 单文件版约 93 KB，gzip 后约 19 KB —— 服务器开 gzip 就行，不需要预压缩。
 
 ---
 
@@ -152,7 +152,7 @@ curl -O <raw地址>/components.css
 <span class="cb-status cb-status--ok">运行中</span>
 ```
 
-**没有一行样式。**
+**没有一行样式。** 原生控件无需脚本。需联动多个内容面板时，可复制 [标签配方](REFERENCE.md#分段控件的键盘导航)，或在标好 `data-cb-tabs` 的页面单独加载 [示例脚本](examples/tabs.js)。它不打进 CSS，也不接管其他组件。
 
 完整可跑的三个页面：
 
@@ -247,7 +247,7 @@ python adapt.py umg      # → dist/umg-tokens.json
 ```
 cobalt/
 ├── 核心产物
-│   ├── components.css     ★ 组件库：215 个类，40+ 组件，直接用
+│   ├── components.css     ★ 组件库：217 个类，40+ 组件，直接用
 │   ├── tokens.css         ★ 设计变量：色值/字号/间距/圆角/动效/阴影
 │   ├── tokens.json        ★ 唯一事实来源（生成上面两个 + 各平台产物）
 │   ├── core.json          跨平台内核（生成物）
@@ -257,7 +257,7 @@ cobalt/
 │   ├── AI-CONTRACT.md     ★ AI 协作约束（不占用项目的 AGENTS.md）
 │   ├── REFERENCE.md       ★ 组件用法参考（类名/变体/子元素 + 真实 HTML，自动生成）
 │   ├── SPEC.md            基础规范：颜色/字体/尺寸密度/焦点/动效/层级/图标/主题
-│   ├── COMPONENTS.md      约 215 个类的视觉规格参数
+│   ├── COMPONENTS.md      约 217 个类的视觉规格参数
 │   ├── PATTERNS.md        交互模式 / 键盘 / 文案术语 / 无障碍
 │   ├── RECIPES.md         结构与交互模板（HTML + JS，无 CSS）
 │   ├── PLATFORMS.md       多平台架构：内核/平台边界、降级阶梯、怎么加平台
@@ -266,7 +266,7 @@ cobalt/
 │   └── CHANGELOG.md       变更记录（带版本索引）
 ├── 数据
 │   ├── components.json    机器可读的组件清单（给 AI 查，自动生成）
-│   ├── recipes.json       组合配方清单
+│   ├── recipes.json       组合配方清单（交互可内联 js 或通过 jsFile 引用示例脚本）
 │   ├── rules.json         lint 规则（数据驱动，可被本地覆盖）
 │   ├── names.json         命名映射（显式查表，不启发式推导）
 │   ├── api.snapshot.json  公共 API 契约快照
@@ -293,6 +293,7 @@ cobalt/
 │   └── examples/
 │       ├── README.md      每个示例演示什么
 │       ├── dashboard.html ★ 完整应用外壳：导航 + 命令栏 + 标签 + 卡片 + 表格 + 侧栏
+│       ├── tabs.js        可选的横向标签与面板切换配方
 │       ├── settings.html  表单页：输入框五态 + 开关 + 单选 + 复选 + 数字框 + 标签输入
 │       ├── monitor.html   单列页面（表格 + 提示条 + 指标卡）
 │       └── task-brief.md  给 AI 的任务简报，可当模板改
@@ -309,7 +310,7 @@ cobalt/
 │       └── umg.json       UE5 能力与降级
 └── dist/                  次生产物（由 build 生成）
     ├── cobalt.css         ★ 单文件包：tokens + components 拼合
-    ├── cobalt.min.css     去注释/空行版（gzip 约 11 KB）
+    ├── cobalt.min.css     去注释/空行版（gzip 约 12 KB）
     ├── tokens.d.ts        TypeScript 类型
     ├── tailwind.config.js Tailwind 预设
     ├── figma-variables.json
@@ -562,7 +563,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**183 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**212 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -597,6 +598,8 @@ CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算
 真正会出问题的是「组件都对，拼起来不对」。
 
 自动化入口在仓库预览页额外检查强制配色（28 项）、增强对比度（3 项）、两倍文字与跨年日历（5 项），并通过浏览器输入通道检查原生滑块（14 项，含键盘、鼠标拖动、模拟触摸和禁用）。设置页另测数字框放大（1 项）。这些固定样本不计入上面的通用审计；`?audit` 和 `--url` 不会替换使用者的系统配色或模拟指针操作。
+
+预览页和部署控制台还会分别在 390px、640px 宽度运行键盘测试（每页共 12 项）：检查窄屏导航、滚动到末项、Tab 进入面板并返回、跳过禁用标签和从右向左的阅读顺序。
 
 也可以指向你自己的页面（跨域也行，审计是内联注入的）：
 
@@ -644,8 +647,8 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 39 + 行为 183，另测系统配色、两倍文字、日期与原生滑块
-node browser_audit.mjs --reduced-motion   减少动效：行为 182（不测渐隐中间帧）
+node browser_audit.mjs                    渲染 39 + 行为 212，另测系统配色、两倍文字、日期、原生滑块与窄屏标签
+node browser_audit.mjs --reduced-motion   减少动效：行为 211（不测渐隐中间帧）
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步
 python cobalt.py api                      公共 API 必须是快照里的样子

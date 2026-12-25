@@ -33,14 +33,15 @@
        实测和另外两页的区块间距不一样。 */
     display: flex; flex-direction: column; gap: var(--space-6);
   }
-  .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); align-items: start; }
-  /* 窄屏：内容区塌成一列。
-     再窄也不去改 .cb-navview 的样式 —— 那是组件库的职责，
-     在这里重写它就会变成两份真相（lint 会拦下来，我第一次就被拦了）。
-     纯 CSS 也做不到 WinUI 那种「只剩图标的紧凑导航」，那需要 JS 记住状态。
-     所以这里让整个外壳横向滚动，至少所有内容都还够得着。 */
-  @media (max-width: 1023px) { .split { grid-template-columns: 1fr; } }
-  @media (max-width: 760px) { .app { overflow-x: auto; } }
+  .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--space-4); align-items: start; }
+  /* 横向滚动限制在导航、标签栏和表格内部，页面外壳不横移。 */
+  @media (max-width: 1119px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 959px) {
+    .app { flex-direction: column; }
+    .main { min-height: 0; }
+    .content, .bar { padding-inline: var(--space-3); }
+  }
+  @media (max-width: 640px) { .bar-search { flex-basis: 100%; max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@
 <div class="app">
 
   <!-- 导航窗格：外观全部来自 cb-navview -->
-  <nav class="cb-navview cb-navview--flush" aria-label="主导航">
+  <nav class="cb-navview cb-navview--flush cb-navview--responsive" aria-label="主导航">
     <div class="cb-nav-header">
       <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>部署控制台</span>
     </div>
@@ -94,21 +95,22 @@
     </header>
 
     <!-- 标签栏 -->
-    <div class="cb-tabs" role="tablist" aria-label="部署视图" style="padding: 0 var(--density-page-padding)">
-      <button class="cb-tab" role="tab" aria-selected="true" type="button">概览</button>
-      <button class="cb-tab" role="tab" aria-selected="false" type="button">指标</button>
-      <button class="cb-tab" role="tab" aria-selected="false" type="button">环境变量</button>
+    <div class="cb-tabs" id="deployTabs" role="tablist" data-cb-tabs aria-label="部署视图" style="padding: 0 var(--density-page-padding)">
+      <button class="cb-tab" role="tab" type="button" id="deployOverview" aria-controls="deploySummary" aria-selected="true" tabindex="0">概览</button>
+      <button class="cb-tab" role="tab" type="button" id="deployMetrics" aria-controls="deployStats" aria-selected="false" tabindex="-1">指标</button>
+      <button class="cb-tab" role="tab" type="button" id="deployEnv" aria-controls="deployVariables" aria-selected="false" tabindex="-1">环境变量</button>
     </div>
 
     <main class="content">
 
       <header class="cb-page-head">
         <div>
-          <h1 class="cb-page-title">概览</h1>
-          <p class="cb-page-desc">所有服务的健康状态与流量指标。</p>
+          <h1 class="cb-page-title">部署控制台</h1>
+          <p class="cb-page-desc">生产环境 · ap-east-1</p>
         </div>
       </header>
 
+      <section class="cb-tabpanel cb-stack cb-stack--loose" role="tabpanel" id="deploySummary" aria-labelledby="deployOverview" tabindex="0">
       <!-- 提示条 -->
       <div class="cb-infobar cb-infobar--warn" role="status">
         <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
@@ -236,6 +238,24 @@
 
       </div>
 
+      </section>
+
+      <section class="cb-tabpanel cb-stack" id="deployStats" role="tabpanel" aria-labelledby="deployMetrics" tabindex="0" hidden>
+        <h2 class="cb-card-title">过去 24 小时 · 各服务请求量与平均延迟</h2>
+        <div class="cb-card cb-kv">
+          <div class="cb-kv-item"><span class="cb-kv-key">api-gateway</span><span class="cb-kv-val">1,284,930 次 · 124 ms</span></div>
+          <div class="cb-kv-item"><span class="cb-kv-key">auth-service</span><span class="cb-kv-val">482,104 次 · 86 ms</span></div>
+          <div class="cb-kv-item"><span class="cb-kv-key">billing-worker</span><span class="cb-kv-val">94,201 次 · 3,810 ms</span></div>
+        </div>
+      </section>
+      <section class="cb-tabpanel cb-stack" id="deployVariables" role="tabpanel" aria-labelledby="deployEnv" tabindex="0" hidden>
+        <h2 class="cb-card-title">api-gateway · 当前版本的环境变量</h2>
+        <div class="cb-card cb-kv cb-mono">
+          <div class="cb-kv-item"><span class="cb-kv-key">REGION</span><span class="cb-kv-val">ap-east-1</span></div>
+          <div class="cb-kv-item"><span class="cb-kv-key">LOG_LEVEL</span><span class="cb-kv-val">info</span></div>
+          <div class="cb-kv-item"><span class="cb-kv-key">PORT</span><span class="cb-kv-val">8080</span></div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -257,6 +277,7 @@
   });
 })();
 </script>
+<script src="tabs.js" defer></script>
 <script src="../audit_runner.js" defer></script>
 </body>
 </html>

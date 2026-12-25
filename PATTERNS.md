@@ -148,6 +148,8 @@ L3 对话框文案：
 | `Ctrl/Cmd + F` | 页内搜索 |
 | `?` | 快捷键帮助 |
 
+横向标签栏：左右键按阅读方向循环切换，`Home` / `End` 到首尾，跳过禁用和带 `hidden` 的项。`Tab` 从选中标签进入面板，`Shift+Tab` 返回。不拦截系统组合键。自动激活适用于本地已有面板；远程加载的内容应另做手动激活，避免每次移动焦点都发请求。
+
 ## 2.2 列表 / 表格
 
 | 键 | 行为 |
@@ -308,7 +310,7 @@ L3 对话框文案：
 | 状态点 | 必须有文字，或 `aria-label` |
 | 表格 | `<th scope="col">`；排序状态用 `aria-sort` |
 | 树 | `role="tree"` / `treeitem` / `aria-expanded` / `aria-level` |
-| 标签页 | `role="tablist"` / `tab` / `tabpanel` / `aria-selected` |
+| 标签页 | `tablist` 有名称，`tab` 和 `tabpanel` 通过 `aria-controls` / `aria-labelledby` 互指，只有选中项进 Tab 顺序，其他面板用 `hidden` |
 | 对话框 | `role="dialog"` / `aria-modal="true"` / `aria-labelledby` |
 | Toast | `role="status"` `aria-live="polite"`；错误用 `role="alert"` `assertive` |
 | 加载 | `aria-busy="true"` + `aria-live="polite"` 播报 |

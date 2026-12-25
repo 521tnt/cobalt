@@ -1,9 +1,9 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.125.0",
+  "version": "2.126.0",
   "counts": {
-    "baseClasses": 152,
-    "variants": 63
+    "baseClasses": 153,
+    "variants": 64
   },
   "components": {
     "cb-accelerator": {
@@ -532,7 +532,7 @@
       ],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-grid\">\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">总请求数</div>\n    <div class=\"cb-val\">1,284,930</div>\n    <div class=\"cb-delta cb-delta--up\">&#x25B2; 12.4% 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">平均延迟</div>\n    <div class=\"cb-val\">248<span class=\"cb-unit\">ms</span></div>\n    <div class=\"cb-delta cb-delta--down\">&#x25BC; 8.1% 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <div class=\"cb-lbl\">错误率</div>\n    <div class=\"cb-val\">0.02<span class=\"cb-unit\">%</span></div>\n    <div class=\"cb-delta cb-delta--up\">&#x25BC; 0.03pp 较昨日</div></div>\n  <div class=\"cb-card cb-stat\">\n    <!-- … 中间省略 -->\n  </div>\n</div>"
+      "example": "<div class=\"cb-grid\">\n  <div class=\"cb-card\">api-gateway · 3 分钟前</div>\n  <div class=\"cb-card\">auth-service · 26 分钟前</div></div>"
     },
     "cb-head": {
       "group": "通用子元素",
@@ -719,11 +719,12 @@
     "cb-navview": {
       "group": "导航",
       "variants": [
-        "cb-navview--flush"
+        "cb-navview--flush",
+        "cb-navview--responsive"
       ],
       "descendants": [],
       "states": [],
-      "example": "<nav class=\"cb-navview\" aria-label=\"主导航\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" href=\"#\" aria-current=\"page\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … 中间省略 -->\n</nav>"
+      "example": "<nav class=\"cb-navview cb-navview--responsive\" aria-label=\"主导航\">\n  <div class=\"cb-nav-header\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8FD;</span>\n    <span>示例应用</span></div>\n  <a class=\"cb-nav-item\" href=\"#\" aria-current=\"page\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE80F;</span>\n    <span>概览</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span>部署</span>\n    <span class=\"cb-count\">24</span></a>\n  <a class=\"cb-nav-item\" href=\"#\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8FD;</span>\n    <span>日志</span></a>\n  <!-- … 中间省略 -->\n</nav>"
     },
     "cb-num": {
       "group": "通用子元素",
@@ -1139,18 +1140,28 @@
         "cb-close"
       ],
       "states": [
+        "disabled",
         "focus",
         "hover",
         "selected"
       ],
-      "example": "<button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\" aria-hidden=\"true\">&#xE711;</span></button>"
+      "example": "<button class=\"cb-tab\" type=\"button\" role=\"tab\" id=\"serviceOverview\" aria-controls=\"serviceSummary\" aria-selected=\"true\" tabindex=\"0\">概览</button>"
+    },
+    "cb-tabpanel": {
+      "group": "导航",
+      "variants": [],
+      "descendants": [],
+      "states": [
+        "focus"
+      ],
+      "example": "<div class=\"cb-tabpanel\" id=\"panelList\" role=\"tabpanel\" aria-labelledby=\"viewList\" tabindex=\"0\">\n  <ul>\n    <li>api-gateway · 3 分钟前</li>\n    <li>auth-service · 26 分钟前</li></ul></div>"
     },
     "cb-tabs": {
       "group": "导航",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tabs\">\n  <button class=\"cb-tab\" aria-selected=\"true\">概览 <span class=\"cb-close\" aria-hidden=\"true\">&#xE711;</span></button>\n  <button class=\"cb-tab\">配置 <span class=\"cb-close\" aria-hidden=\"true\">&#xE711;</span></button>\n  <button class=\"cb-tab\">环境变量 <span class=\"cb-close\" aria-hidden=\"true\">&#xE711;</span></button>\n  <button class=\"cb-tab\">日志 <span class=\"cb-close\" aria-hidden=\"true\">&#xE711;</span></button>\n  <button class=\"cb-tab\" aria-label=\"新建标签\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE710;</span></button></div>"
+      "example": "<div class=\"cb-tabs\" id=\"serviceTabs\" role=\"tablist\" data-cb-tabs aria-label=\"api-gateway 服务详情\">\n  <button class=\"cb-tab\" type=\"button\" role=\"tab\" id=\"serviceOverview\" aria-controls=\"serviceSummary\" aria-selected=\"true\" tabindex=\"0\">概览</button>\n  <button class=\"cb-tab\" type=\"button\" role=\"tab\" id=\"serviceConfig\" aria-controls=\"serviceSettings\" aria-selected=\"false\" tabindex=\"-1\">配置</button>\n  <button class=\"cb-tab\" type=\"button\" role=\"tab\" id=\"serviceEnv\" aria-controls=\"serviceVariables\" aria-selected=\"false\" tabindex=\"-1\">环境变量</button>\n  <button class=\"cb-tab\" type=\"button\" role=\"tab\" id=\"serviceLogs\" aria-controls=\"serviceEvents\" aria-selected=\"false\" tabindex=\"-1\">运行日志</button></div>"
     },
     "cb-tag": {
       "group": "展示",

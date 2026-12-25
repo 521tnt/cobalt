@@ -22,6 +22,12 @@
   const bad = (name, detail) => { n++; fails.push(`${name}${detail ? ' — ' + detail : ''}`); };
   const eq = (name, actual, want) => {
     n++;
+    // DOM 元素序列化后往往都是 {}，校验焦点必须比较节点本身。
+    if (actual instanceof Node || want instanceof Node) {
+      const describe = el => el?.outerHTML?.split('>')[0].slice(0, 100) || String(el);
+      if (actual !== want) fails.push(`${name}: 实际 ${describe(actual)}，期望 ${describe(want)}`);
+      return;
+    }
     if (JSON.stringify(actual) !== JSON.stringify(want)) {
       fails.push(`${name}: 实际 ${JSON.stringify(actual)}，期望 ${JSON.stringify(want)}`);
     }
@@ -139,56 +145,58 @@
     }
   }
 
-  // ---------- 5. 分段控件键盘导航 ----------
+  // ---------- 5. 标签与分段控件：选中、焦点、面板必须同步 ----------
   {
-    const g = document.getElementById('segKbd');
-    // 两件事要分开：页面里没有这个组件 → 跳过；
-    // 有但语义不对 → 失败。混在一起会把「没装」当成「装错了」。
-    if (!g) skip('分段控件（页面里没有 #segKbd）');
-    else if (g.getAttribute('role') !== 'tablist') bad('分段控件有 tablist 语义');
-    else {
-      ok();
-      const tabs = [...g.querySelectorAll('[role="tab"]')];
-      const state = () => tabs.map((t) => t.getAttribute('aria-selected') === 'true' ? 'S' : '-').join('');
-      const idx = (k) => {
-        const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-        if (cur < 0) return -1;
-        return k === 'ArrowRight' ? (cur + 1) % tabs.length
-             : k === 'ArrowLeft' ? (cur - 1 + tabs.length) % tabs.length
-             : k === 'Home' ? 0
-             : k === 'End' ? tabs.length - 1 : -1;
+    const groups = [...document.querySelectorAll('[data-cb-tabs]')];
+    if (!groups.length) skip('标签面板');
+    const previous = document.activeElement;
+    for (const group of groups) {
+      const label = group.ariaLabel || group.id;
+      const tabs = [...group.querySelectorAll(':scope > [role="tab"]')];
+      const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+      const available = tabs.filter(t => !t.matches(':disabled, [hidden], [aria-disabled="true"]'));
+      const selected = () => tabs.find(t => t.ariaSelected === 'true');
+      const initial = selected();
+      if (!group.matches('[role="tablist"]') || !available.includes(initial) || !group.ariaLabel ||
+          panels.some((p, i) => !p?.matches('[role="tabpanel"]') || !tabs[i].id ||
+            p.getAttribute('aria-labelledby') !== tabs[i].id || !p.textContent.trim())) {
+        bad(`${label} 标签和面板应有名称、选中项和双向引用`);
+        continue;
+      }
+      const others = groups.filter(g => g !== group);
+      const otherSelection = () => others.map(g => g.querySelector('[aria-selected="true"]')?.id);
+      const before = otherSelection();
+      const check = (step, target) => {
+        eq(`${label} ${step} 选中及唯一 Tab 入口`, tabs.every(t =>
+          t.ariaSelected === String(t === target) && t.tabIndex === (t === target ? 0 : -1)), true);
+        eq(`${label} ${step} 只有对应面板参与布局`, panels.every((p, i) =>
+          p.hidden === (tabs[i] !== target) && !!p.getClientRects().length === (tabs[i] === target)), true);
       };
-      const press = async (k) => {
-        tabs.find((t) => t.getAttribute('aria-selected') === 'true').focus();
-        const want = idx(k);
-        g.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-        await Promise.resolve();
-        eq(`方向键 ${k} 选中正确`, state(), tabs.map((_, i) => i === want ? 'S' : '-').join(''));
-        eq(`方向键 ${k} 焦点跟随`, document.activeElement, tabs[want]);
+      const press = (key, target) => {
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        eq(`${label} ${key} 焦点`, document.activeElement, target);
+        check(key, target);
       };
-
-      eq('初始只有一段被选中', state().replace(/-/g, '').length, 1);
-      // roving tabindex：只有选中的那个能被 Tab 到达
-      eq('roving tabindex', tabs.filter((t) => t.tabIndex === 0).length, 1);
-
-      await press('ArrowRight');
-      await press('End');
-      await press('ArrowRight');   // 从最后一段往右应循环回第一段
-      await press('Home');
-      await press('ArrowLeft');    // 从第一段往左应循环到最后一段
-
-      // 焦点环可见
-      const focused = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-      focused.focus();
-      await Promise.resolve();
-      const ring = getComputedStyle(focused).boxShadow;
-      eq('焦点环可见', ring !== 'none' && ring.length > 10, true);
-
-      // 收尾：回到第一段
-      tabs.forEach((t, i) => {
-        t.setAttribute('aria-selected', String(i === 0));
-        t.tabIndex = i === 0 ? 0 : -1;
-      });
+      const first = available[0], last = available.at(-1);
+      const next = group.matches(':dir(rtl)') ? 'ArrowLeft' : 'ArrowRight';
+      const prev = next === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+      try {
+        check('初始', initial);
+        initial.focus({ preventScroll: true });
+        press('End', last);
+        press(next, first);
+        press(prev, last);
+        press('Home', first);
+        press(next, available[1] || first);
+        const style = getComputedStyle(document.activeElement);
+        eq(`${label} 焦点可见`, style.boxShadow !== 'none' || style.outlineStyle !== 'none', true);
+        last.click();
+        check('点击', last);
+        eq(`${label} 其他组未切换`, otherSelection(), before);
+      } finally {
+        initial.click();
+        previous?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -567,6 +575,8 @@
 
       eq('初始隐藏', scrim.hidden, true);
 
+      // 快捷键应回到原操作位置，点击入口则应回到入口按钮。
+      const origin = document.activeElement === document.body ? openBtn : document.activeElement;
       kv('k', { ctrlKey: true });
       await Promise.resolve();
       eq('Ctrl+K 打开', scrim.hidden, false);
@@ -604,7 +614,7 @@
 
       key('Escape'); await Promise.resolve();
       eq('Esc 关闭', scrim.hidden, true);
-      eq('Esc 后焦点回到触发按钮', document.activeElement, openBtn);
+      eq('快捷键打开后 Esc 返回原焦点', document.activeElement, origin);
 
       // Tab 陷阱：命令面板是 aria-modal，Tab 不该跑到遮罩后面
       openBtn.focus();
@@ -615,6 +625,7 @@
       eq('Tab 后焦点仍在面板内', scrim.contains(document.activeElement), true);
       key('Escape'); await Promise.resolve();
       eq('Tab 测试后 Esc 关闭', scrim.hidden, true);
+      eq('点击打开后 Esc 返回触发按钮', document.activeElement, openBtn);
 
       // Enter 执行：应当关闭面板并产生一条 toast
       openBtn.focus();

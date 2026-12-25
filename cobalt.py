@@ -1664,8 +1664,8 @@ def cmd_doctor() -> int:
         _found = next((b for b in _browsers if Path(b).exists()), None)
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
-            print("    渲染 39 项 + 行为 183 项可以跑：node browser_audit.mjs")
-            print("    预览页另测系统配色、两倍文字、跨年日历和原生滑块输入")
+            print("    渲染 39 项 + 行为 212 项可以跑：node browser_audit.mjs")
+            print("    另测系统配色、两倍文字、跨年日历、原生滑块输入和窄屏标签导航")
             print("    会测 4 个页面：preview.html + examples/dashboard.html、")
             print("    examples/settings.html、examples/monitor.html")
         else:
@@ -3141,8 +3141,8 @@ def cmd_test(argv=None) -> int:
     if not _rp.exists():
         no("recipes.json 不存在")
     else:
-        _rec = json.loads(_rp.read_text(encoding="utf-8-sig"))
-        _list = _rec.get("recipes", [])
+        from gen_reference import load_recipes
+        _list = load_recipes()
         _cc2 = (ROOT / "components.css").read_text(encoding="utf-8")
         _lib2 = set(re.findall(r"\.(cb-[\w-]+)", _cc2))
         _bad = []
@@ -3528,10 +3528,13 @@ def cmd_test(argv=None) -> int:
             if not _hit82:
                 _bad82.append(f"{_n82} → {_d82}")
 
-    from gen_reference import parse_states
+    from gen_reference import parse_classes, parse_states
     _states82 = parse_states('.cb-a[aria-pressed="true"]:not(:disabled), '
                              '.cb-b[aria-selected="true"], .cb-c:disabled { color: inherit; }')
-    if _states82 != {"cb-a": ["pressed"], "cb-b": ["selected"], "cb-c": ["disabled"]}:
+    _media82 = parse_classes('@media (max-width: 600px) { .cb-nav--small { display: flex; } }')
+    if _media82.get('cb-nav', {}).get('variants') != ['small']:
+        no("媒体查询内的类被参考文档漏掉了")
+    elif _states82 != {"cb-a": ["pressed"], "cb-b": ["selected"], "cb-c": ["disabled"]}:
         no("并列选择器的状态提取不正确", str(_states82))
     elif _bad82:
         no(f"{len(_bad82)} 个子元素在 CSS 里找不到真后代选择器",

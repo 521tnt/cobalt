@@ -3,7 +3,7 @@
 > 本文件由 `gen_reference.py` 从 `components.css` 和 `preview.html` 自动生成。
 > 不要手改 —— 改了会在自检里报错。重新生成：`python cobalt.py ref`
 
-共 **152** 个基础类，**63** 个变体。
+共 **153** 个基础类，**64** 个变体。
 
 ## 索引
 
@@ -56,7 +56,8 @@
   [`cb-navview`](#cb-navview) · [`cb-palette`](#cb-palette) ·
   [`cb-palette-empty`](#cb-palette-empty) · [`cb-palette-group`](#cb-palette-group) ·
   [`cb-palette-item`](#cb-palette-item) · [`cb-palette-results`](#cb-palette-results) ·
-  [`cb-segmented`](#cb-segmented) · [`cb-tab`](#cb-tab) · [`cb-tabs`](#cb-tabs)
+  [`cb-segmented`](#cb-segmented) · [`cb-tab`](#cb-tab) · [`cb-tabpanel`](#cb-tabpanel) ·
+  [`cb-tabs`](#cb-tabs)
 
 **反馈** — [`cb-infobar`](#cb-infobar) · [`cb-toast`](#cb-toast) ·
   [`cb-toast-action`](#cb-toast-action) · [`cb-toast-host`](#cb-toast-host)
@@ -1078,10 +1079,10 @@
 
 ### `.cb-navview`
 
-变体：`.cb-navview--flush`
+变体：`.cb-navview--flush` `.cb-navview--responsive`
 
 ```html
-<nav class="cb-navview" aria-label="主导航">
+<nav class="cb-navview cb-navview--responsive" aria-label="主导航">
   <div class="cb-nav-header">
     <span class="fluent-icon" aria-hidden="true">&#xE8FD;</span>
     <span>示例应用</span></div>
@@ -1185,22 +1186,37 @@
 ### `.cb-tab`
 
 子元素：`.cb-close`
-状态：focus / hover / selected
+状态：disabled / focus / hover / selected
+
+以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。
 
 ```html
-<button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
+<button class="cb-tab" type="button" role="tab" id="serviceOverview" aria-controls="serviceSummary" aria-selected="true" tabindex="0">概览</button>
+```
+
+### `.cb-tabpanel`
+
+状态：focus
+
+以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。
+
+```html
+<div class="cb-tabpanel" id="panelList" role="tabpanel" aria-labelledby="viewList" tabindex="0">
+  <ul>
+    <li>api-gateway · 3 分钟前</li>
+    <li>auth-service · 26 分钟前</li></ul></div>
 ```
 
 ### `.cb-tabs`
 
+以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。
+
 ```html
-<div class="cb-tabs">
-  <button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-  <button class="cb-tab">配置 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-  <button class="cb-tab">环境变量 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-  <button class="cb-tab">日志 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-  <button class="cb-tab" aria-label="新建标签">
-    <span class="fluent-icon" aria-hidden="true">&#xE710;</span></button></div>
+<div class="cb-tabs" id="serviceTabs" role="tablist" data-cb-tabs aria-label="api-gateway 服务详情">
+  <button class="cb-tab" type="button" role="tab" id="serviceOverview" aria-controls="serviceSummary" aria-selected="true" tabindex="0">概览</button>
+  <button class="cb-tab" type="button" role="tab" id="serviceConfig" aria-controls="serviceSettings" aria-selected="false" tabindex="-1">配置</button>
+  <button class="cb-tab" type="button" role="tab" id="serviceEnv" aria-controls="serviceVariables" aria-selected="false" tabindex="-1">环境变量</button>
+  <button class="cb-tab" type="button" role="tab" id="serviceLogs" aria-controls="serviceEvents" aria-selected="false" tabindex="-1">运行日志</button></div>
 ```
 
 ## 反馈
@@ -1355,22 +1371,8 @@
 
 ```html
 <div class="cb-grid">
-  <div class="cb-card cb-stat">
-    <div class="cb-lbl">总请求数</div>
-    <div class="cb-val">1,284,930</div>
-    <div class="cb-delta cb-delta--up">&#x25B2; 12.4% 较昨日</div></div>
-  <div class="cb-card cb-stat">
-    <div class="cb-lbl">平均延迟</div>
-    <div class="cb-val">248<span class="cb-unit">ms</span></div>
-    <div class="cb-delta cb-delta--down">&#x25BC; 8.1% 较昨日</div></div>
-  <div class="cb-card cb-stat">
-    <div class="cb-lbl">错误率</div>
-    <div class="cb-val">0.02<span class="cb-unit">%</span></div>
-    <div class="cb-delta cb-delta--up">&#x25BC; 0.03pp 较昨日</div></div>
-  <div class="cb-card cb-stat">
-    <!-- … 中间省略 -->
-  </div>
-</div>
+  <div class="cb-card">api-gateway · 3 分钟前</div>
+  <div class="cb-card">auth-service · 26 分钟前</div></div>
 ```
 
 ### `.cb-page`
@@ -1973,64 +1975,72 @@
 
 ### 分段控件的键盘导航
 
-**什么时候用**：任何用 .cb-segmented 做的视图切换或筛选
+**什么时候用**：分段控件或横向标签栏切换本地已有的内容面板。没有面板的筛选用 aria-pressed，不套 tablist。
 
-用到：`.cb-segmented`
+用到：`.cb-segmented` `.cb-tabs` `.cb-tab` `.cb-tabpanel`
 
-- 容器加 `role="tablist"`，每一段加 `role="tab"` —— 否则读屏软件只念一串按钮，不知道它们在互斥
-- **roving tabindex**：只有选中的段 `tabindex="0"`，其余 `-1`。否则用户要按 4 次 Tab 才能跳过这个控件
-- 方向键循环切换，`Home` / `End` 跳到首尾 —— 这是 tablist 的标准键盘行为
-- `keydown` 里必须 `preventDefault()`，否则方向键会滚动页面
-- 点击切换时不要抢焦点（`select(tab, false)`）—— 鼠标用户点了之后焦点该留在原处
-- 禁用的段要从 `tabs` 数组里排除，否则方向键会跳到一个按不动的段上
+- 每个按钮的 `aria-controls` 指向唯一面板，面板的 `aria-labelledby` 指回按钮；同页复制时同时改两端 ID。
+- 只有选中标签 `tabindex="0"`。左右键循环，Home / End 跳到首尾，Tab 进入当前面板。禁用项用原生 `disabled`。
+- 要换成普通标签栏，把 `.cb-segmented` 改为 `.cb-tabs` 并给每个按钮加 `.cb-tab`。保留 `data-cb-tabs` 和全部关联属性。
+- 需 JS：页面末尾放一次下方脚本或通过 defer 加载 examples/tabs.js，二选一。只处理显式标记、结构固定的组。
 
 ```html
-<div class="cb-segmented" role="tablist" aria-label="视图切换">
-  <button role="tab" aria-selected="true" tabindex="0">列表</button>
-  <button role="tab" aria-selected="false" tabindex="-1">网格</button>
-  <button role="tab" aria-selected="false" tabindex="-1">时间线</button>
+<div class="cb-segmented" role="tablist" data-cb-tabs aria-label="部署记录视图">
+  <button type="button" role="tab" id="listTab" aria-controls="listPanel" aria-selected="true" tabindex="0">列表</button>
+  <button type="button" role="tab" id="timeTab" aria-controls="timePanel" aria-selected="false" tabindex="-1">时间线</button>
 </div>
+<div class="cb-tabpanel" role="tabpanel" id="listPanel" aria-labelledby="listTab" tabindex="0">api-gateway · 正在运行</div>
+<div class="cb-tabpanel" role="tabpanel" id="timePanel" aria-labelledby="timeTab" tabindex="0" hidden>14:32 · api-gateway 部署成功</div>
 ```
 
 交互：
 
 ```js
-(() => {
-  const group = document.querySelector('.cb-segmented[role="tablist"]');
-  // 禁用的段不参与键盘循环
-  const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
+// 可选配方：只接管显式标记的横向标签组。放在页面末尾，或用 defer 引入一次。
+document.querySelectorAll('[data-cb-tabs][role="tablist"]').forEach(group => {
+  const tabs = [...group.querySelectorAll(':scope > button[role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const enabled = tab => !tab.matches(':disabled, [hidden], [aria-disabled="true"]');
+  const initial = tabs.find(tab => enabled(tab) && tab.getAttribute('aria-selected') === 'true') || tabs.find(enabled);
+  // 配错引用时不要把别组的面板隐藏，也不要留下半初始化的键盘行为。
+  if (!initial || panels.some((panel, i) => !tabs[i].id || panel?.getAttribute('role') !== 'tabpanel' ||
+      panel.getAttribute('aria-labelledby') !== tabs[i].id)) return;
 
-  function select(tab, moveFocus) {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      // roving tabindex：只有选中的那一段能被 Tab 键到达，
-      // 否则用户要按 4 次 Tab 才是「跳过这个控件」
-      t.tabIndex = on ? 0 : -1;
+  function select(target) {
+    tabs.forEach((tab, i) => {
+      const active = tab === target;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[i].hidden = !active;
     });
-    if (moveFocus) tab.focus();
   }
 
-  group.addEventListener('keydown', (e) => {
-    const i = tabs.indexOf(document.activeElement);
-    if (i === -1) return;
-    let next = null;
-    if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-    else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-    else if (e.key === 'Home') next = tabs[0];
-    else if (e.key === 'End') next = tabs[tabs.length - 1];
-    if (!next) return;
-    e.preventDefault();   // 否则方向键会滚动页面
-    select(next, true);
+  group.addEventListener('click', event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tabs.includes(tab) && enabled(tab)) {
+      select(tab);
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   });
-
-  group.addEventListener('click', (e) => {
-    const tab = e.target.closest('[role="tab"]');
-    if (tab && tabs.includes(tab)) select(tab, false);
+  group.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    const { key } = event;
+    if (!['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+    const available = tabs.filter(enabled);
+    const index = available.indexOf(event.target);
+    if (index < 0) return;
+    const last = available.length - 1;
+    const forward = (key === 'ArrowRight') !== (getComputedStyle(group).direction === 'rtl');
+    const next = key === 'Home' ? 0 : key === 'End' ? last :
+      (index + (forward ? 1 : -1) + available.length) % available.length;
+    event.preventDefault();
+    select(available[next]);
+    // 部分可见时 focus() 不一定滚动，宽标签的尾部仍可能被截断。
+    available[next].focus({ preventScroll: true });
+    available[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
-
-  select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
-})();
+  select(initial);
+});
 ```
 
 ### 模态对话框与抽屉

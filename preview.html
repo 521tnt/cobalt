@@ -141,6 +141,14 @@ html { scroll-padding-top: 48px; }
 .sub-h { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); margin-bottom: 10px; }
 .mb-5 { margin-bottom: var(--space-5); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+@media (max-width: 959px) {
+  .shell { flex-direction: column; }
+  .content { padding-inline: var(--space-3); }
+}
+@media (max-width: 640px) {
+  .titlebar { padding-inline: var(--space-2); gap: var(--space-1); }
+  .caption-btn { display: none; }
+}
 </style>
 </head>
 <body>
@@ -159,7 +167,7 @@ html { scroll-padding-top: 48px; }
 <div class="toc-panel" id="tocPanel" hidden role="navigation" aria-label="组件目录"></div>
 
 <div class="shell">
-  <nav class="cb-navview" aria-label="主导航">
+  <nav class="cb-navview cb-navview--responsive" aria-label="主导航">
     <div class="cb-nav-header"><span class="fluent-icon" aria-hidden="true">&#xE8FD;</span><span>示例应用</span></div>
     <a class="cb-nav-item" href="#" aria-current="page"><span class="fluent-icon" aria-hidden="true">&#xE80F;</span><span>概览</span></a>
     <a class="cb-nav-item" href="#"><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span>部署</span><span class="cb-count">24</span></a>
@@ -276,11 +284,6 @@ html { scroll-padding-top: 48px; }
           <button class="cb-btn cb-btn--icon cb-btn--sm" title="小图标"><span class="fluent-icon" aria-hidden="true">&#xE713;</span></button>
         </div>
         <div class="cb-row" style="margin-top: var(--space-3); gap: var(--space-4)">
-          <div class="cb-segmented" id="segKbd" role="tablist" aria-label="视图切换">
-            <button role="tab" aria-selected="true" tabindex="0">列表</button>
-            <button role="tab" aria-selected="false" tabindex="-1">网格</button>
-            <button role="tab" aria-selected="false" tabindex="-1">时间线</button>
-          </div>
           <div class="cb-segmented cb-segmented--sm">
             <button aria-pressed="true">全部</button>
             <button aria-pressed="false">运行中</button>
@@ -297,6 +300,24 @@ html { scroll-padding-top: 48px; }
           <button aria-pressed="false">指标</button>
           <button aria-pressed="false">日志</button>
           <button aria-pressed="false">设置</button>
+        </div>
+      </div>
+      <div class="cb-card">
+        <div class="cb-segmented" id="segKbd" data-cb-tabs role="tablist" aria-label="部署记录视图">
+          <button type="button" role="tab" id="viewList" aria-controls="panelList" aria-selected="true" tabindex="0">列表</button>
+          <button type="button" role="tab" id="viewGrid" aria-controls="panelGrid" aria-selected="false" tabindex="-1">网格</button>
+          <button type="button" role="tab" id="viewTime" aria-controls="panelTime" aria-selected="false" tabindex="-1">时间线</button>
+        </div>
+        <div class="cb-tabpanel" id="panelList" role="tabpanel" aria-labelledby="viewList" tabindex="0">
+          <ul><li>api-gateway · 3 分钟前</li><li>auth-service · 26 分钟前</li></ul>
+        </div>
+        <div class="cb-tabpanel" id="panelGrid" role="tabpanel" aria-labelledby="viewGrid" tabindex="0" hidden>
+          <div class="cb-grid">
+            <div class="cb-card">api-gateway · 3 分钟前</div><div class="cb-card">auth-service · 26 分钟前</div>
+          </div>
+        </div>
+        <div class="cb-tabpanel" id="panelTime" role="tabpanel" aria-labelledby="viewTime" tabindex="0" hidden>
+          <ol><li>26 分钟前 · auth-service 部署完成</li><li>3 分钟前 · api-gateway 部署完成</li></ol>
         </div>
       </div>
     </section>
@@ -868,18 +889,20 @@ html { scroll-padding-top: 48px; }
     <!-- Tabs -->
     <section class="group">
       <h2>TabView</h2>
-      <p class="desc">标签高 32 · 圆角 4 4 0 0 · 选中用控件填充色</p>
-      <div class="cb-card" style="padding:0">
-        <div class="cb-tabs">
-          <button class="cb-tab" aria-selected="true">概览 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-          <button class="cb-tab">配置 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-          <button class="cb-tab">环境变量 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-          <button class="cb-tab">日志 <span class="cb-close" aria-hidden="true">&#xE711;</span></button>
-          <button class="cb-tab" aria-label="新建标签"><span class="fluent-icon" style="font-size:14px" aria-hidden="true">&#xE710;</span></button>
+      <p class="desc">左右方向键切换服务详情，Home / End 跳到首尾，Tab 进入当前面板。</p>
+      <div class="cb-card cb-stack">
+        <div class="cb-tabs" id="serviceTabs" role="tablist" data-cb-tabs aria-label="api-gateway 服务详情">
+          <button class="cb-tab" type="button" role="tab" id="serviceOverview" aria-controls="serviceSummary" aria-selected="true" tabindex="0">概览</button>
+          <button class="cb-tab" type="button" role="tab" id="serviceConfig" aria-controls="serviceSettings" aria-selected="false" tabindex="-1">配置</button>
+          <button class="cb-tab" type="button" role="tab" id="serviceEnv" aria-controls="serviceVariables" aria-selected="false" tabindex="-1">环境变量</button>
+          <button class="cb-tab" type="button" role="tab" id="serviceLogs" aria-controls="serviceEvents" aria-selected="false" tabindex="-1">运行日志</button>
         </div>
-        <div style="padding:var(--space-4);font-size:var(--font-size-body);color:var(--text-fill-secondary)">
-          标签内容区。切换时内容淡入 150ms。
+        <div class="cb-tabpanel" role="tabpanel" id="serviceSummary" aria-labelledby="serviceOverview" tabindex="0">api-gateway · 3 个副本均在运行，当前版本 <code class="cb-code">rev_8f3a91</code>。</div>
+        <div class="cb-tabpanel" role="tabpanel" id="serviceSettings" aria-labelledby="serviceConfig" tabindex="0" hidden>每个副本分配 4 vCPU、16 GiB 内存，服务端口为 8080。</div>
+        <div class="cb-tabpanel cb-stack" role="tabpanel" id="serviceVariables" aria-labelledby="serviceEnv" tabindex="0" hidden>
+          <code class="cb-code">REGION=ap-east-1</code><code class="cb-code">LOG_LEVEL=info</code>
         </div>
+        <div class="cb-tabpanel" role="tabpanel" id="serviceEvents" aria-labelledby="serviceLogs" tabindex="0" hidden>14:32:06 · 新副本通过健康检查，流量已全部切换。</div>
       </div>
     </section>
 
@@ -1826,38 +1849,6 @@ html { scroll-padding-top: 48px; }
     window.__cobaltModal = { dlg, drw };
   })();
 
-  // 分段控件键盘导航 —— 和 REFERENCE.md「分段控件的键盘导航」配方一致
-  (() => {
-    const group = document.getElementById('segKbd');
-    if (!group) return;
-    const tabs = [...group.querySelectorAll('[role="tab"]:not([disabled])')];
-    const select = (tab, moveFocus) => {
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;   // roving tabindex
-      });
-      if (moveFocus) tab.focus();
-    };
-    group.addEventListener('keydown', (e) => {
-      const i = tabs.indexOf(document.activeElement);
-      if (i === -1) return;
-      let next = null;
-      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-      else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-      else if (e.key === 'Home') next = tabs[0];
-      else if (e.key === 'End') next = tabs[tabs.length - 1];
-      if (!next) return;
-      e.preventDefault();
-      select(next, true);
-    });
-    group.addEventListener('click', (e) => {
-      const tab = e.target.closest('[role="tab"]');
-      if (tab && tabs.includes(tab)) select(tab, false);
-    });
-    select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
-  })();
-
   // 只有演示读数需要脚本。output 也是可重置的表单元素，与 range 一起恢复初值。
   const rangeDemo = document.getElementById('rangeDemo');
   for (const output of rangeDemo.querySelectorAll('output')) {
@@ -1869,6 +1860,7 @@ html { scroll-padding-top: 48px; }
   }
 
 </script>
+<script src="examples/tabs.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

@@ -40,7 +40,7 @@ GROUPS = [
               "steps", "step", "delta", "unit", "val", "lbl", "dot", "rating",
               "chart-head", "chart-label", "count"]),
     ("导航", ["navview", "nav-item", "nav-group", "nav-header", "nav-sep",
-              "tabs", "tab", "palette", "palette-group", "palette-item",
+              "tabs", "tab", "tabpanel", "palette", "palette-group", "palette-item",
               "palette-results", "menu-item", "menu-sep", "segmented",
               "breadcrumb", "breadcrumb-item", "breadcrumb-sep"]),
     ("反馈", ["infobar", "toast"]),
@@ -65,31 +65,19 @@ def classify(base: str) -> str:
     return "其它"
 
 
-def parse_classes(css: str):
-    """返回 (base -> {variants, descendants, states})。"""
+def selector_groups(css: str):
+    """读取规则头，包含媒体查询内部的类；跳过 @media 本身及关键帧。"""
     nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for m in re.finditer(r"([^{}]+)\{", nc):
+        group = m.group(1).strip()
+        if not group.startswith("@") and ".cb-" in group:
+            yield group
 
-    # 收集所有选择器
-    sels = []
-    i, n = 0, len(nc)
-    while i < n:
-        b = nc.find("{", i)
-        if b == -1:
-            break
-        sel = nc[i:b].strip()
-        depth, j = 1, b + 1
-        while j < n and depth:
-            if nc[j] == "{":
-                depth += 1
-            elif nc[j] == "}":
-                depth -= 1
-            j += 1
-        if sel and not sel.startswith("@"):
-            sels.append(re.sub(r"\s+", " ", sel))
-        i = j
 
+def parse_classes(css: str):
+    """返回 (base -> {variants, descendants})。"""
     bases = {}
-    for sel in sels:
+    for sel in selector_groups(css):
         # 选择器组要按逗号拆开：`.a:focus-within, .b:focus-within { … }` 里的 .b
         # 不是 .a 的后代。之前整组当一个选择器，把 .cb-taginput 算成了
         # .cb-searchbox 的子元素（REFERENCE 里「子元素：.cb-taginput」就是这么来的）。
@@ -122,14 +110,10 @@ def parse_classes(css: str):
 
 def parse_states(css: str):
     """这个类有哪些状态样式（:hover/:active/:focus/[disabled]/[aria-*]）。"""
-    nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     states = {}
     markers = {"hover": ":hover", "active": ":active", "focus": ":focus",
                "selected": "[aria-selected", "pressed": "[aria-pressed"}
-    for m in re.finditer(r"([^{}]+)\{", nc):
-        group = m.group(1).strip()
-        if group.startswith("@"):
-            continue
+    for group in selector_groups(css):
         # 共享声明不代表共享状态；排除条件 :not(:disabled) 不是禁用态样式。
         for part in group.split(","):
             sel = re.sub(r":not\([^()]*\)", "", part)
@@ -296,6 +280,19 @@ LAYOUT_EXAMPLES = {
 }
 
 
+def load_recipes():
+    """示例页、配方语法检查和参考文档共用同一份可选交互脚本。"""
+    recipes = json.loads((ROOT / "recipes.json").read_text(encoding="utf-8-sig"))["recipes"]
+    for recipe in recipes:
+        if "jsFile" not in recipe:
+            continue
+        source = recipe["jsFile"]
+        if "js" in recipe or not re.fullmatch(r"examples/[\w-]+\.js", source):
+            raise ValueError(f"{recipe['id']}：脚本应只引用一个 examples 下的 JS 文件")
+        recipe["js"] = (ROOT / source).read_text(encoding="utf-8").rstrip()
+    return recipes
+
+
 def main():
     css = (ROOT / "components.css").read_text(encoding="utf-8")
     html = (ROOT / "preview.html").read_text(encoding="utf-8-sig")
@@ -392,6 +389,8 @@ def main():
             if bits:
                 md.extend(bits)
                 md.append("")
+            if base in {"cb-tab", "cb-tabs", "cb-tabpanel"}:
+                md.extend(["以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。", ""])
             if "example" in e:
                 md.append("```html")
                 md.append(e["example"].replace("  ", "", 1) if e["example"].startswith("  ") else e["example"])
@@ -402,13 +401,13 @@ def main():
     rec_path = ROOT / "recipes.json"
     recipe_missing = []
     if rec_path.exists():
-        rec = json.loads(rec_path.read_text(encoding="utf-8-sig"))
+        recipes = load_recipes()
         md.append("## 组合配方")
         md.append("")
         md.append("> 单个组件好抄，难的是知道怎么拼。下面是高频组合，")
         md.append("> 以及那些「不写下来就一定会做错」的规则。")
         md.append("")
-        for r in rec.get("recipes", []):
+        for r in recipes:
             md.append(f"### {r['title']}")
             md.append("")
             md.append(f"**什么时候用**：{r['when']}")
@@ -433,7 +432,6 @@ def main():
                 md.append(r["js"])
                 md.append("```")
                 md.append("")
-        manifest["recipes"] = [r["id"] for r in rec.get("recipes", [])]
 
     md_text = "\n".join(md) + "\n"
 

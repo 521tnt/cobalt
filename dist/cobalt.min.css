@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.125.0 — 单文件构建
+ * Cobalt 2.126.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -1465,6 +1465,16 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 .cb-navview--flush {
   top: 0; height: 100vh;
 }
+@media (max-width: 959px) {
+  .cb-navview--responsive {
+    position: static; display: flex; align-items: center; width: 100%; height: auto;
+    overflow-x: auto; padding: var(--space-1); border-right: 0;
+    border-bottom: 1px solid var(--divider-stroke-default);
+  }
+  .cb-navview--responsive > .cb-nav-item { flex: none; white-space: nowrap; }
+  .cb-navview--responsive > .cb-nav-group, .cb-navview--responsive > .cb-nav-header,
+  .cb-navview--responsive > .cb-nav-sep { display: none; }
+}
 .cb-nav-header {
   height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
   padding: 0 var(--space-3); margin: var(--space-1) var(--space-1) var(--space-2);
@@ -1512,6 +1522,7 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 }
 .cb-tabs {
   display: flex; gap: var(--space-1); padding: 0 var(--space-1);
+  flex: none; min-width: 0; max-width: 100%;
   border-bottom: 1px solid var(--divider-stroke-default);
   overflow-x: auto;           
 }
@@ -1532,7 +1543,13 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 }
 .cb-tab[aria-selected="true"] {
   background: var(--control-fill-default); color: var(--text-fill-primary);
+  text-decoration: underline 2px var(--accent-fill-default); text-underline-offset: 3px;
 }
+.cb-tab:disabled, .cb-tab[aria-disabled="true"] { cursor: not-allowed; color: var(--text-fill-disabled); }
+.cb-tab[hidden] { display: none; }
+.cb-tabpanel { min-width: 0; overflow-wrap: anywhere; }
+.cb-tabpanel[hidden] { display: none; }
+.cb-tabpanel:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-stroke-outer); }
 .cb-tab .cb-close {
   font-family: var(--font-family-icon); font-size: 8px; opacity: .8;
 }
@@ -1540,6 +1557,9 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   display: inline-flex; gap: 2px; padding: 2px;
   background: var(--subtle-fill-secondary); border-radius: var(--corner-control);
 }
+.cb-segmented[role="tablist"] { max-width: 100%; overflow-x: auto; }
+.cb-segmented [role="tab"] { white-space: nowrap; min-height: 1.5em; }
+.cb-segmented [role="tab"][aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 3px; }
 .cb-segmented button {
   height: calc(var(--control-height) - 4px); padding: 0 var(--space-3);
   font-family: inherit; font-size: var(--font-size-caption); color: var(--text-fill-secondary);
@@ -1566,6 +1586,7 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   outline: none; box-shadow: var(--focus-ring);
   position: relative; z-index: 1;
 }
+.cb-segmented [role="tab"]:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-stroke-outer); }
 .cb-segmented button:hover { background: var(--subtle-fill-tertiary); }
 .cb-segmented button[aria-selected="true"]:hover,
 .cb-segmented button[aria-pressed="true"]:hover { background: var(--solid-background-quarternary); }
@@ -1991,7 +2012,8 @@ textarea.cb-textbox {
   .cb-skeleton::after { animation: none; }
 }
 @media (forced-colors: active) {
-  .cb-tab:focus-visible, .cb-nav-item:focus-visible, .cb-list-item:focus-visible,
+  .cb-tab:focus-visible, .cb-tabpanel:focus-visible, .cb-segmented [role="tab"]:focus-visible,
+  .cb-nav-item:focus-visible, .cb-list-item:focus-visible,
   .cb-tree-summary:focus-visible, .cb-numberbox button:focus-visible,
   .cb-sort-btn:focus-visible, .cb-palette-item:focus-visible { outline-offset: -2px; }
   .cb-checkbox input, .cb-radio input { appearance: auto; }

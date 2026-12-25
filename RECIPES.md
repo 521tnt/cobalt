@@ -97,9 +97,9 @@ AI 最常只写「数据态」。**数据来自异步请求**的列表页必须�
     <button class="cb-chip" aria-pressed="true">生产环境</button>
     <button class="cb-chip">预发环境</button>
     <span class="cb-toolbar-spacer"></span>
-    <div class="cb-segmented" role="tablist">
-      <button role="tab" aria-selected="true">列表</button>
-      <button role="tab">网格</button>
+    <div class="cb-segmented" role="group" aria-label="显示方式">
+      <button type="button" aria-pressed="true">列表</button>
+      <button type="button" aria-pressed="false">网格</button>
     </div>
   </div>
 
@@ -112,6 +112,8 @@ AI 最常只写「数据态」。**数据来自异步请求**的列表页必须�
 ```
 
 ---
+
+上面的按钮只改变同一组数据的显示方式，由应用更新 `aria-pressed`。如果每项分别对应一个内容面板，改用 [分段控件的键盘导航](REFERENCE.md#分段控件的键盘导航) 配方。普通标签栏与分段标签可共用一份 [可选脚本](examples/tabs.js)，每页只加载一次，静态 CSS 不负责切换。
 
 ## 模板 A · CRUD 列表页（最常用）
 

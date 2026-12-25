@@ -264,6 +264,73 @@ function checkLargeText() {
   return { total: selectors.length + Number(preview), fails };
 }
 
+async function pressKey(cdp, key, code, modifiers = 0) {
+  const params = { key, code: key, windowsVirtualKeyCode: code, modifiers };
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+}
+
+// 限定仓库样本，在常规审计之后走真正的 Tab 顺序。只限制标签栏宽度，
+// 让短文案也能复现长标签溢出，不允许靠外壳横向滚动才能访问最后一个标签。
+async function checkNarrowTabs(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const inspect = expr => evaluate(`(() => {
+    const list = document.querySelector('.cb-tabs[data-cb-tabs]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const first = tabs[0], last = tabs.at(-1);
+    const panel = document.getElementById(last.getAttribute('aria-controls'));
+    return ${expr};
+  })()`);
+  const saved = await inspect('[list.style.maxWidth, tabs[1].disabled, list.dir, list.scrollLeft]');
+  try {
+    for (const width of [640, 390]) {
+      const check = (ok, message) => { total++; if (!ok) fails.push(`${width}px：${message}`); };
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false });
+      const layout = await inspect(`(() => {
+        const nav = document.querySelector('.cb-navview--responsive');
+        const main = document.querySelector('main');
+        const root = document.documentElement;
+        return { viewport: root.clientWidth, page: root.scrollWidth, content: main.offsetWidth,
+          overflow: main.scrollWidth - main.clientWidth, above: nav.getBoundingClientRect().bottom <= main.getBoundingClientRect().top + 1 };
+      })()`);
+      // 不把系统滚动条计作内容溢出；外壳宽度必须等于实际布局视口。
+      check(layout.page <= layout.viewport + 1 && Math.abs(layout.viewport - layout.content) <= 1 &&
+        layout.overflow <= 1 && layout.above, `外壳或内容区溢出：${JSON.stringify(layout)}`);
+      await inspect('(list.style.maxWidth = "160px", first.click(), first.focus(), list.scrollIntoView({block:"center"}))');
+      await pressKey(cdp, 'End', 35);
+      const bounds = await inspect(`({ focus: document.activeElement === last, active: last.ariaSelected === 'true' && !panel.hidden,
+        overflow: list.scrollWidth - list.clientWidth, left: last.getBoundingClientRect().left - list.getBoundingClientRect().left,
+        right: list.getBoundingClientRect().right - last.getBoundingClientRect().right })`);
+      check(bounds.focus && bounds.active && bounds.overflow > 0 && bounds.left >= -1 && bounds.right >= -1,
+        `End 未让末尾标签完整可见：${JSON.stringify(bounds)}`);
+      await pressKey(cdp, 'Tab', 9);
+      check(await inspect('document.activeElement === panel'), 'Tab 未进入当前面板');
+      await pressKey(cdp, 'Tab', 9, 8);
+      check(await inspect('document.activeElement === last'), 'Shift+Tab 未返回当前标签');
+      await pressKey(cdp, 'Home', 36);
+      await inspect('(tabs[1].disabled = true)');
+      await pressKey(cdp, 'ArrowRight', 39);
+      check(await inspect('document.activeElement === tabs[2] && tabs[2].ariaSelected === "true"'), '未跳过禁用标签');
+      await inspect('(tabs[1].disabled = false, list.dir = "rtl", first.click(), first.focus())');
+      await pressKey(cdp, 'ArrowLeft', 37);
+      check(await inspect('document.activeElement === tabs[1] && tabs[1].ariaSelected === "true"'), '从右向左时方向键错误');
+      await inspect('(list.removeAttribute("dir"), list.style.maxWidth = "", first.click(), first.focus())');
+    }
+  } finally {
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+    await inspect(`(() => {
+      const [width, disabled, dir, left] = ${JSON.stringify(saved)};
+      list.style.maxWidth = width;
+      tabs[1].disabled = disabled;
+      if (dir) list.dir = dir; else list.removeAttribute('dir');
+      first.click();
+      list.scrollLeft = left;
+    })()`);
+  }
+  return { total, fails };
+}
+
 // 脚本合成的 KeyboardEvent 不会触发 range 的默认动作。通过浏览器输入通道
 // 操作预览表单，既验证实际步进与拖动，也检查读数是否跟随原生 input 事件。
 async function checkRangeInput(cdp, evaluate) {
@@ -274,11 +341,7 @@ async function checkRangeInput(cdp, evaluate) {
     const { rollout, offsetMs, limit } = form.elements;
     return ${expr};
   })()`);
-  const key = async (key, code) => {
-    const params = { key, code: key, windowsVirtualKeyCode: code };
-    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
-  };
+  const key = (name, code) => pressKey(cdp, name, code);
   const expect = async (action, want, offset = -5) => {
     total++;
     const values = await read('[rollout.value, offsetMs.value, limit.value, ...Array.from(form.querySelectorAll("output"), o => o.value)]');
@@ -530,6 +593,9 @@ try {
     }
     if (!customUrl && target === targets[0]) {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
+    }
+    if (!customUrl && (target === targets[0] || target.endsWith('/dashboard.html'))) {
+      results.push({ label: '窄屏标签导航', ...await checkNarrowTabs(cdp, evaluate) });
     }
 
     let failed = 0;

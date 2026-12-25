@@ -387,6 +387,8 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 **Hover 用 `--duration-faster`（100ms），Press 用 `--duration-ultra-fast`（50ms）。**
 不要一律用 200ms。
 
+标签选中和焦点分开表达：选中加 2px 下划线，键盘焦点用 2px 内圈，强制配色时保留系统轮廓。内容面板立即切换，不对高度做过渡。长标签只在栏内滚动；窄屏外壳可选 `.cb-navview--responsive`，在 ≤959px 时把左栏改为横排文字导航。
+
 ## 4.3 指针与光标 【Cobalt】
 
 | 元素 | 光标 | 本库是否已应用 |
