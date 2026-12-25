@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 215 个类（152 基础 + 63 变体）· 450 条规则 · gzip 13.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 31 + 169 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 31 + 172 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -558,7 +558,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**169 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**172 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -638,7 +638,7 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 31 + 行为 169（headless Chrome）
+node browser_audit.mjs                    渲染 31 + 行为 172（headless Chrome）
 node browser_audit.mjs --reduced-motion   减少动效：行为 148
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步

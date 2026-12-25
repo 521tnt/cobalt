@@ -430,12 +430,16 @@
       else {
         ok();
         eq('打开后焦点在第一项', document.activeElement, items[0]);
+        eq('菜单是 roving tabindex：只有一项 tabindex=0',
+          items.filter((el) => el.tabIndex === 0).length, 1);
 
         const key = (k) => panel.dispatchEvent(
           new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
         key('ArrowDown'); await Promise.resolve();
         eq('ArrowDown 到第二项', document.activeElement, items[1]);
+        eq('ArrowDown 后 tabindex=0 跟到第二项', items[1].tabIndex, 0);
+        eq('第一项 tabindex 变 -1', items[0].tabIndex, -1);
         key('End'); await Promise.resolve();
         eq('End 到最后一项', document.activeElement, items[items.length - 1]);
         key('ArrowDown'); await Promise.resolve();

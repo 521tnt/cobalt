@@ -122,26 +122,26 @@
 状态：disabled / focus / hover
 
 ```html
-<button class="cb-calendar-day cb-calendar-day--outside" type="button">30</button>
+<button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 30 日">30</button>
 ```
 
 ### `.cb-calendar-grid`
 
 ```html
 <div class="cb-calendar-grid">
-  <button class="cb-calendar-day cb-calendar-day--outside" type="button">30</button>
-  <button class="cb-calendar-day cb-calendar-day--outside" type="button">1</button>
-  <button class="cb-calendar-day" type="button">2</button>
-  <button class="cb-calendar-day" type="button">3</button>
-  <button class="cb-calendar-day" type="button">4</button>
-  <button class="cb-calendar-day" type="button">5</button>
-  <button class="cb-calendar-day" type="button">6</button>
-  <button class="cb-calendar-day" type="button">7</button>
-  <button class="cb-calendar-day" type="button">8</button>
-  <button class="cb-calendar-day" type="button">9</button>
-  <button class="cb-calendar-day cb-calendar-day--today" type="button">10</button>
-  <button class="cb-calendar-day" type="button">11</button>
-  <button class="cb-calendar-day" type="button">12</button>
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 30 日">30</button>
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 1 日">1</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月2日" aria-pressed="false">2</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月3日" aria-pressed="false">3</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月4日" aria-pressed="false">4</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月5日" aria-pressed="false">5</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月6日" aria-pressed="false">6</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月7日" aria-pressed="false">7</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月8日" aria-pressed="false">8</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月9日" aria-pressed="false">9</button>
+  <button class="cb-calendar-day cb-calendar-day--today" type="button" aria-label="2026年12月10日" aria-current="date" aria-pressed="false">10</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月11日" aria-pressed="false">11</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月12日" aria-pressed="false">12</button>
   <!-- … 中间省略 -->
 </div>
 ```
@@ -410,15 +410,15 @@
 ### `.cb-flyout`
 
 ```html
-<div class="cb-flyout" id="flyout" role="menu" hidden>
+<div class="cb-flyout" id="flyout" role="menu" aria-label="更多操作" hidden>
   <div class="cb-menu-item" role="menuitem" tabindex="0">
     <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="0">
+  <div class="cb-menu-item" role="menuitem" tabindex="-1">
     <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="0">
+  <div class="cb-menu-item" role="menuitem" tabindex="-1">
     <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
-  <div class="cb-menu-sep"></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="0">
+  <div class="cb-menu-sep" role="separator"></div>
+  <div class="cb-menu-item" role="menuitem" tabindex="-1">
     <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
 ```
 
@@ -430,15 +430,15 @@
 ```html
 <div class="cb-flyout-anchor" id="flyoutAnchor">
   <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
-  <div class="cb-flyout" id="flyout" role="menu" hidden>
+  <div class="cb-flyout" id="flyout" role="menu" aria-label="更多操作" hidden>
     <div class="cb-menu-item" role="menuitem" tabindex="0">
       <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="0">
+    <div class="cb-menu-item" role="menuitem" tabindex="-1">
       <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="0">
+    <div class="cb-menu-item" role="menuitem" tabindex="-1">
       <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
-    <div class="cb-menu-sep"></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="0">
+    <div class="cb-menu-sep" role="separator"></div>
+    <div class="cb-menu-item" role="menuitem" tabindex="-1">
       <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div></div>
 ```
 
@@ -1037,7 +1037,7 @@
 ### `.cb-menu-sep`
 
 ```html
-<div class="cb-menu-sep"></div>
+<div class="cb-menu-sep" role="separator"></div>
 ```
 
 ### `.cb-nav-group`

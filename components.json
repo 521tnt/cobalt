@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.121.0",
+  "version": "2.122.0",
   "counts": {
     "baseClasses": 152,
     "variants": 63
@@ -137,14 +137,14 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">30</button>"
+      "example": "<button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"相邻月份 30 日\">30</button>"
     },
     "cb-calendar-grid": {
       "group": "输入",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-calendar-grid\">\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">30</button>\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\">1</button>\n  <button class=\"cb-calendar-day\" type=\"button\">2</button>\n  <button class=\"cb-calendar-day\" type=\"button\">3</button>\n  <button class=\"cb-calendar-day\" type=\"button\">4</button>\n  <button class=\"cb-calendar-day\" type=\"button\">5</button>\n  <button class=\"cb-calendar-day\" type=\"button\">6</button>\n  <button class=\"cb-calendar-day\" type=\"button\">7</button>\n  <button class=\"cb-calendar-day\" type=\"button\">8</button>\n  <button class=\"cb-calendar-day\" type=\"button\">9</button>\n  <button class=\"cb-calendar-day cb-calendar-day--today\" type=\"button\">10</button>\n  <button class=\"cb-calendar-day\" type=\"button\">11</button>\n  <button class=\"cb-calendar-day\" type=\"button\">12</button>\n  <!-- … 中间省略 -->\n</div>"
+      "example": "<div class=\"cb-calendar-grid\">\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"相邻月份 30 日\">30</button>\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"相邻月份 1 日\">1</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月2日\" aria-pressed=\"false\">2</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月3日\" aria-pressed=\"false\">3</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月4日\" aria-pressed=\"false\">4</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月5日\" aria-pressed=\"false\">5</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月6日\" aria-pressed=\"false\">6</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月7日\" aria-pressed=\"false\">7</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月8日\" aria-pressed=\"false\">8</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月9日\" aria-pressed=\"false\">9</button>\n  <button class=\"cb-calendar-day cb-calendar-day--today\" type=\"button\" aria-label=\"2026年12月10日\" aria-current=\"date\" aria-pressed=\"false\">10</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月11日\" aria-pressed=\"false\">11</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月12日\" aria-pressed=\"false\">12</button>\n  <!-- … 中间省略 -->\n</div>"
     },
     "cb-calendar-head": {
       "group": "输入",
@@ -503,7 +503,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" hidden>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\"></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
+      "example": "<div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-label=\"更多操作\" hidden>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\" role=\"separator\"></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
     },
     "cb-flyout-anchor": {
       "group": "容器",
@@ -514,7 +514,7 @@
         "cb-flyout"
       ],
       "states": [],
-      "example": "<div class=\"cb-flyout-anchor\" id=\"flyoutAnchor\">\n  <button class=\"cb-btn\" id=\"flyoutBtn\" aria-haspopup=\"menu\" aria-expanded=\"false\">更多操作</button>\n  <div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" hidden>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n    <div class=\"cb-menu-sep\"></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div></div>"
+      "example": "<div class=\"cb-flyout-anchor\" id=\"flyoutAnchor\">\n  <button class=\"cb-btn\" id=\"flyoutBtn\" aria-haspopup=\"menu\" aria-expanded=\"false\">更多操作</button>\n  <div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-label=\"更多操作\" hidden>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n    <div class=\"cb-menu-sep\" role=\"separator\"></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div></div>"
     },
     "cb-foot": {
       "group": "通用子元素",
@@ -651,7 +651,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-menu-sep\"></div>"
+      "example": "<div class=\"cb-menu-sep\" role=\"separator\"></div>"
     },
     "cb-message": {
       "group": "通用子元素",
