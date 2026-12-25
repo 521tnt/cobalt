@@ -1664,7 +1664,7 @@ def cmd_doctor() -> int:
         _found = next((b for b in _browsers if Path(b).exists()), None)
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
-            print("    渲染 31 项 + 行为 149 项可以跑：node browser_audit.mjs")
+            print("    渲染 31 项 + 行为 165 项可以跑：node browser_audit.mjs")
             print("    会测 4 个页面：preview.html + examples/dashboard.html、")
             print("    examples/settings.html、examples/monitor.html")
         else:
@@ -3487,6 +3487,23 @@ def cmd_test(argv=None) -> int:
         no(f"{len(_bad78)} 处导航链接不可达或 ARIA 不合法", "；".join(_bad78[:3]))
     else:
         ok("导航链接都有 href，选中态用 aria-current")
+
+    _section("83. doctor 文案里的行为项数必须等于 README 写的");
+    # doctor 里有一句「渲染 31 项 + 行为 149 项可以跑」—— 数字是硬编码的，
+    # 行为审计从 149 涨到 165 它一直没变。文档由检查 53 守着，这句漏在检查外。
+    _doc83 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
+    _m83 = re.search(r"行为\s*(\d+)\s*项可以跑", _doc83)
+    _rd83 = (ROOT / "README.md").read_text(encoding="utf-8")
+    _m83b = re.search(r"verify`\s*——\s*\d+\s*\+\s*17\s*\+\s*31\s*\+\s*(\d+)\s*项", _rd83)
+    if not _m83:
+        no("doctor 文案里找不到「行为 N 项可以跑」", "改过措辞？")
+    elif not _m83b:
+        no("README 里找不到 verify 那一行的行为项数")
+    elif _m83.group(1) != _m83b.group(1):
+        no(f"doctor 写行为 {_m83.group(1)} 项，README 写 {_m83b.group(1)} 项",
+           "两处硬编码同一个数，改了一处忘了另一处")
+    else:
+        ok(f"doctor 与 README 的行为项数一致（{_m83.group(1)} 项）")
 
     _section("82. components.json 的子元素必须是真后代");
     # parse_classes 曾经不按逗号拆选择器组：`.cb-searchbox:focus-within, .cb-taginput:focus-within`
