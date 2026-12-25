@@ -3488,6 +3488,34 @@ def cmd_test(argv=None) -> int:
     else:
         ok("导航链接都有 href，选中态用 aria-current")
 
+    _section("82. components.json 的子元素必须是真后代");
+    # parse_classes 曾经不按逗号拆选择器组：`.cb-searchbox:focus-within, .cb-taginput:focus-within`
+    # 被当成「.cb-taginput 是 .cb-searchbox 的子元素」→ REFERENCE 写了「子元素：.cb-taginput」。
+    _comp82 = json.loads((ROOT / "components.json").read_text(encoding="utf-8"))
+    _css82 = re.sub(r"/\*.*?\*/", "",
+                    (ROOT / "components.css").read_text(encoding="utf-8"), flags=re.S)
+    _parts82 = []
+    for _m82 in re.finditer(r"([^{}@]+)\{", _css82):
+        _parts82 += [x.strip() for x in _m82.group(1).split(",")]
+    _bad82 = []
+    for _n82, _e82 in _comp82.get("components", {}).items():
+        for _d82 in (_e82.get("descendants") or []):
+            _hit82 = False
+            for _p82 in _parts82:
+                _a82 = re.search(r"\." + re.escape(_n82) + r"(?![\w-])", _p82)
+                _b82 = re.search(r"\." + re.escape(_d82) + r"(?![\w-])", _p82)
+                if _a82 and _b82 and _b82.start() > _a82.start():
+                    _hit82 = True
+                    break
+            if not _hit82:
+                _bad82.append(f"{_n82} → {_d82}")
+
+    if _bad82:
+        no(f"{len(_bad82)} 个子元素在 CSS 里找不到真后代选择器",
+           "、".join(_bad82[:4]) + " —— 多半是选择器组没按逗号拆开")
+    else:
+        ok("components.json 的子元素都有真实的后代选择器")
+
     _section("81. 同一个块里不能重复声明同一个变量");
     # adapt.py 把 size 组和 density 组都写进 :root —— 10 个变量（控件高度、chip 高度、
     # 描边粗细）各出现两次。值相同所以没人看得出；但改其中一个就会开始「后者赢」。

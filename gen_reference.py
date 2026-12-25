@@ -90,25 +90,30 @@ def parse_classes(css: str):
 
     bases = {}
     for sel in sels:
-        names = re.findall(r"\.(cb-[\w-]+)", sel)
-        if not names:
-            continue
-        for nm in names:
-            if "--" in nm:
-                base, variant = nm.split("--", 1)
-                bases.setdefault(base, {"variants": set(), "descendants": set()})
-                if base in bases:
-                    bases[base]["variants"].add(variant)
-            else:
-                bases.setdefault(nm, {"variants": set(), "descendants": set()})
-        # 后代关系：.cb-a .cb-b
-        if len(names) >= 2:
-            head = names[0]
-            if "--" not in head:
-                for child in names[1:]:
-                    if "--" not in child:
-                        bases.setdefault(head, {"variants": set(), "descendants": set()})
-                        bases[head]["descendants"].add(child)
+        # 选择器组要按逗号拆开：`.a:focus-within, .b:focus-within { … }` 里的 .b
+        # 不是 .a 的后代。之前整组当一个选择器，把 .cb-taginput 算成了
+        # .cb-searchbox 的子元素（REFERENCE 里「子元素：.cb-taginput」就是这么来的）。
+        for part in sel.split(","):
+            part = part.strip()
+            names = re.findall(r"\.(cb-[\w-]+)", part)
+            if not names:
+                continue
+            for nm in names:
+                if "--" in nm:
+                    base, variant = nm.split("--", 1)
+                    bases.setdefault(base, {"variants": set(), "descendants": set()})
+                    if base in bases:
+                        bases[base]["variants"].add(variant)
+                else:
+                    bases.setdefault(nm, {"variants": set(), "descendants": set()})
+            # 后代关系：.cb-a .cb-b
+            if len(names) >= 2:
+                head = names[0]
+                if "--" not in head:
+                    for child in names[1:]:
+                        if "--" not in child:
+                            bases.setdefault(head, {"variants": set(), "descendants": set()})
+                            bases[head]["descendants"].add(child)
 
     return {k: {"variants": sorted(v["variants"]),
                 "descendants": sorted(v["descendants"])}

@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.116.0",
+  "version": "2.117.0",
   "counts": {
     "baseClasses": 152,
     "variants": 63
@@ -173,9 +173,7 @@
     "cb-calendar-weekdays": {
       "group": "输入",
       "variants": [],
-      "descendants": [
-        "cb-calendar-grid"
-      ],
+      "descendants": [],
       "states": [],
       "example": "<div class=\"cb-calendar-weekdays\">\n  <span>一</span>\n  <span>二</span>\n  <span>三</span>\n  <span>四</span>\n  <span>五</span>\n  <span>六</span>\n  <span>日</span></div>"
     },
@@ -189,9 +187,7 @@
     "cb-card": {
       "group": "容器",
       "variants": [],
-      "descendants": [
-        "cb-chart-card"
-      ],
+      "descendants": [],
       "states": [],
       "example": "<div class=\"cb-card\">\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Display 68/92</span>\n    <span>构建</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title Large 40/52</span>\n    <span>部署流水线</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Title 28/36</span>\n    <span>最近部署</span></div>\n  <div class=\"spec-row\">\n    <span class=\"spec-key\">Subtitle 20/28 · 600</span>\n    <span>服务健康度</span></div>\n  <div class=\"spec-row\">\n    <!-- … 中间省略 -->\n  </div>\n</div>"
     },
@@ -307,7 +303,6 @@
       "group": "列表与表格",
       "variants": [],
       "descendants": [
-        "cb-datagrid",
         "cb-mono",
         "cb-num",
         "cb-sort",
@@ -623,8 +618,7 @@
       ],
       "descendants": [
         "cb-meta",
-        "cb-name",
-        "cb-nav-item"
+        "cb-name"
       ],
       "states": [
         "focus",
@@ -644,8 +638,7 @@
       "group": "导航",
       "variants": [],
       "descendants": [
-        "cb-accelerator",
-        "cb-palette-item"
+        "cb-accelerator"
       ],
       "states": [
         "focus",
@@ -706,8 +699,7 @@
       "group": "导航",
       "variants": [],
       "descendants": [
-        "cb-count",
-        "cb-nav-item"
+        "cb-count"
       ],
       "states": [
         "focus",
@@ -962,9 +954,7 @@
     "cb-searchbox": {
       "group": "输入",
       "variants": [],
-      "descendants": [
-        "cb-taginput"
-      ],
+      "descendants": [],
       "states": [
         "focus"
       ],
@@ -1038,7 +1028,6 @@
       "variants": [],
       "descendants": [
         "cb-fill",
-        "cb-slider",
         "cb-thumb",
         "cb-track"
       ],
@@ -1186,9 +1175,7 @@
         "cb-textbox--error",
         "cb-textbox--focused"
       ],
-      "descendants": [
-        "cb-textbox"
-      ],
+      "descendants": [],
       "states": [
         "disabled",
         "focus",
@@ -1314,8 +1301,7 @@
         "cb-tooltip-anchor--right"
       ],
       "descendants": [
-        "cb-tooltip",
-        "cb-tooltip-anchor"
+        "cb-tooltip"
       ],
       "states": [
         "focus",

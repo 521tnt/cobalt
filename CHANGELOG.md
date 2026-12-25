@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.117.0 | 2026-12-25 | 新用户审计的最后一条：REFERENCE 的「子元素」有假后代 |
 | 2.116.0 | 2026-12-25 | 第七轮子代理审计：只读文档从零建页面（12 条，修 11） |
 | 2.115.0 | 2026-12-24 | 第六轮子代理审计：窄视口 / 主题 / 密度走查（9 条，修 9） |
 | 2.114.0 | 2026-12-24 | 给最近四轮修的交互补上行为回归断言 |
@@ -139,6 +140,42 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.117.0] — 2026-12-25
+
+### 新用户审计的最后一条：REFERENCE 的「子元素」有假后代
+
+`.cb-searchbox` 的 REFERENCE 写着「子元素：`.cb-taginput`」—— 八竿子打不着。
+根因在 `gen_reference.py` 的 `parse_classes`：**不按逗号拆选择器组**。
+
+```css
+.cb-searchbox:focus-within,
+.cb-taginput:focus-within { … }
+```
+
+`names = [cb-searchbox, cb-taginput]` → `head = names[0]` → 把 `.cb-taginput`
+记成 `.cb-searchbox` 的后代。凡是用逗号合写的规则都会中招（这次一次修掉 9 处假后代，
+比如 `.cb-slider` 把自己也算成自己的子元素）。
+
+修法：先 `sel.split(",")` 再解析每个选择器。
+
+### 新增检查 82
+
+```
+✓ components.json 的子元素都有真实的后代选择器
+```
+
+判据：对每个 `descendants` 条目，必须存在一个（按逗号拆过的）选择器片段，
+`.base` 出现在 `.child` 之前。负向：把 `cb-taginput` 塞回 `cb-searchbox` 的 descendants → 立红。
+
+### 另一条：`.cb-search` 只在命令面板里生效
+
+COMPONENTS.md D4 补注：`.cb-search` 的聚焦/选中样式都带 `.cb-palette` 祖先；
+普通搜索框用 `.cb-searchbox`。
+
+### 检查项 109 → 110
 
 ---
 

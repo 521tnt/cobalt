@@ -174,8 +174,6 @@
 
 ### `.cb-calendar-weekdays`
 
-子元素：`.cb-calendar-grid`
-
 ```html
 <div class="cb-calendar-weekdays">
   <span>一</span>
@@ -241,7 +239,6 @@
 
 ### `.cb-searchbox`
 
-子元素：`.cb-taginput`
 状态：focus
 
 ```html
@@ -252,7 +249,7 @@
 
 ### `.cb-slider`
 
-子元素：`.cb-fill` `.cb-slider` `.cb-thumb` `.cb-track`
+子元素：`.cb-fill` `.cb-thumb` `.cb-track`
 状态：active / hover
 
 ```html
@@ -277,7 +274,6 @@
 ### `.cb-textbox`
 
 变体：`.cb-textbox--error` `.cb-textbox--focused`
-子元素：`.cb-textbox`
 状态：disabled / focus / hover
 
 ```html
@@ -296,8 +292,6 @@
 ## 容器
 
 ### `.cb-card`
-
-子元素：`.cb-chart-card`
 
 ```html
 <div class="cb-card">
@@ -486,7 +480,7 @@
 ### `.cb-tooltip-anchor`
 
 变体：`.cb-tooltip-anchor--bottom` `.cb-tooltip-anchor--right`
-子元素：`.cb-tooltip` `.cb-tooltip-anchor`
+子元素：`.cb-tooltip`
 状态：focus / hover
 
 ```html
@@ -513,7 +507,7 @@
 
 ### `.cb-datagrid`
 
-子元素：`.cb-datagrid` `.cb-mono` `.cb-num` `.cb-sort` `.cb-sort-btn`
+子元素：`.cb-mono` `.cb-num` `.cb-sort` `.cb-sort-btn`
 状态：focus / hover / selected
 
 ```html
@@ -601,7 +595,7 @@
 ### `.cb-list-item`
 
 变体：`.cb-list-item--dragging` `.cb-list-item--placeholder`
-子元素：`.cb-meta` `.cb-name` `.cb-nav-item`
+子元素：`.cb-meta` `.cb-name`
 状态：focus / hover / selected
 
 ```html
@@ -1032,7 +1026,7 @@
 
 ### `.cb-menu-item`
 
-子元素：`.cb-accelerator` `.cb-palette-item`
+子元素：`.cb-accelerator`
 状态：focus / hover
 
 ```html
@@ -1062,7 +1056,7 @@
 
 ### `.cb-nav-item`
 
-子元素：`.cb-count` `.cb-nav-item`
+子元素：`.cb-count`
 状态：focus / hover / selected
 
 ```html
