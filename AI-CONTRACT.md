@@ -113,7 +113,7 @@ grep -o '\.cb-[a-z0-9-]*' components.css | sort -u
    不写 500、700、`bold`；Tailwind 里不用 `font-medium` / `font-bold`。
 
 4. **禁止 `outline: none` 而不给焦点替代。**
-   焦点必须写成 `box-shadow: var(--focus-ring)`（1px 内圈 + 2px 外圈）。
+   独立控件默认用 `box-shadow: var(--focus-ring)`（1px 内圈 + 2px 外圈）。行式控件可用内圈，强制配色时保留基础层的系统色轮廓。
 
 5. **圆角上限 8px。**
    控件 `var(--corner-control)`（4px），浮层 `var(--corner-overlay)`（8px）。
@@ -124,7 +124,7 @@ grep -o '\.cb-[a-z0-9-]*' components.css | sort -u
 
 7. **输入框聚焦只改底边。**
    底边变 2px 强调色 + 背景变 `var(--control-fill-input-active)`，**其余三边不动**。
-   不要做成四边描边——这是最容易做错的地方。
+   不要做成四边描边。强制配色下的系统焦点轮廓是例外，不要清除。
 
 8. **按钮字重是 400，不是 600。**
    很多仿 Fluent 的都把按钮加粗了，一看就不对。
@@ -145,7 +145,7 @@ grep -o '\.cb-[a-z0-9-]*' components.css | sort -u
 
 这几处做到位，界面一眼就是 Cobalt：
 
-1. **焦点环**：`box-shadow: var(--focus-ring)`。用 Tab 走一遍，必须处处可见。
+1. **焦点环**：常规双圈，强制配色用系统轮廓。用 Tab 走一遍，必须处处可见。
 2. **导航 / 列表选中**：`var(--subtle-fill-secondary)` + **左侧 3×16 强调色胶囊**（圆角 1.5px，垂直居中）。
 3. **两段式阴影**：`var(--shadow-flyout)` 本身就是「大范围柔和 + 2px 贴边」。不要自己写单段阴影。
 4. **控件无阴影**：按钮、输入框、标签一律不加阴影。只有 e3 以上浮层才有。
@@ -221,7 +221,7 @@ node lint.mjs <你的目录>
 [ ] 全文搜索 "#" —— 没有硬编码色值（tokens.css 除外）
 [ ] 全文搜索 "transition: all" —— 没有
 [ ] 全文搜索 "font-weight" —— 只有 400 / 600
-[ ] 全文搜索 "outline: none" —— 每一处都跟着 box-shadow: var(--focus-ring)
+[ ] 全文搜索 "outline: none" —— 每一处都有替代焦点提示，强制配色下仍有轮廓
 [ ] 全文搜索 "border-radius" —— 没有超过 8px（Chip / 头像除外）
 [ ] Tab 键走一遍 —— 焦点环处处可见
 [ ] 切 data-density="compact" —— 不破版

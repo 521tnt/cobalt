@@ -34,7 +34,7 @@ tokens.json  →  core.json  →  adapt.py  →  各平台产物
 - 字重只用 `var(--font-weight-regular)` / `var(--font-weight-semibold)`
 - 按钮高度用 `var(--control-height)`，不要写死 px
 - 数字列右对齐 + `font-variant-numeric: tabular-nums`
-- 所有可交互元素有 `:focus-visible { outline: none; box-shadow: var(--focus-ring); }`
+- 所有可交互元素的 `:focus-visible` 清晰可见；强制配色时保留系统轮廓，不只依赖阴影
 - 状态用 8px 方块色点 + 文字，**不要彩色胶囊标签**
 - 图标按钮加 `aria-label`
 

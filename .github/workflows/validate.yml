@@ -87,7 +87,7 @@ jobs:
           node test.mjs
 
       - name: 浏览器审计（headless Chrome，零依赖）
-        # 渲染 31 项 + 行为 149 项是唯一「必须真浏览器」的两层。
+        # 真浏览器验证渲染与行为，并在预览页模拟强制配色与增强对比度。
         # 之前只能手动跑；现在用 Chrome 自带的 DevTools Protocol 驱动，
         # 一行 npm 都不装（Node 22+ 自带 WebSocket 和 fetch）。
         # macOS 上 Chrome 路径不稳定，先只在 Linux / Windows 跑。

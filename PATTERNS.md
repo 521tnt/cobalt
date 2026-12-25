@@ -277,7 +277,8 @@ L3 对话框文案：
 |---|---|---|---|
 | `text-fill-primary` / `solid-background-base` | 15.8:1 | 16.3:1 | ✅ AAA |
 | `text-fill-secondary` / `solid-background-base` | 5.7:1 | 10.5:1 | ✅ AA |
-| `text-fill-tertiary` / `solid-background-base` | 3.3:1 | 5.7:1 | ⚠️ 仅大字/图标 |
+| `text-fill-tertiary` / `solid-background-base` | 4.8:1 | 5.7:1 | ✅ AA |
+| `text-fill-tertiary` / `card-background-default` | 4.9:1 | 5.3:1 | ✅ AA |
 | `text-on-accent-primary` / `accent-fill-default` | 6.3:1 | 11.7:1 | ✅ AA |
 | `accent-text-primary` / `solid-background-base` | 9.0:1 | 12.2:1 | ✅ AAA |
 | `system-critical` / `system-critical-background` | 4.8:1 | 6.6:1 | ✅ AA |
@@ -285,14 +286,14 @@ L3 对话框文案：
 
 > 这些数字由检查 76 对账（用 `contrast.py` 现算）。
 
-**`text-fill-tertiary` 不能用于正文。** 只用于图标、占位符、禁用态。
+正文优先用 `text-fill-primary`。跨月日期等辅助小字可用 `text-fill-tertiary`，仍须达到 4.5:1；更换背景后按透明度重新合成计算。禁用态用 `text-fill-disabled`，不要把必要说明放在禁用控件里。
 
 ## 4.2 键盘可达性清单
 
 每个组件上线前用 Tab 走查：
 
 - [ ] 可 Tab 到达
-- [ ] 焦点环可见（双圈）
+- [ ] 焦点在正常和强制配色下均可见，且不会被滚动容器裁切
 - [ ] 焦点顺序符合视觉顺序
 - [ ] `Enter` / `Space` 可激活
 - [ ] `Esc` 可退出（如适用）
@@ -319,13 +320,15 @@ L3 对话框文案：
 | 命令面板 | listbox 只放 option / group；分组 `role="group"` + 名字；空结果 `role="status"` |
 | 菜单 | `role="menu"` + `aria-label`；menuitem 用 roving tabindex（只有一个 `tabindex="0"`） |
 | 滑块 | `role="slider"` + `tabindex="0"` + `aria-valuenow/min/max`；方向键 ±1、PageUp/PageDown ±10、Home/End |
+| 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed` |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。
 
 ## 4.4 动效与视觉
 
-- `prefers-reduced-motion: reduce` 时禁用所有非必要动画
-- `prefers-contrast: more` 时描边转 `currentColor`，阴影移除
+- `prefers-reduced-motion: reduce` 时过渡时长和延迟归零；清理逻辑不能只依赖 `transitionend`
+- `prefers-contrast: more` 时控件、卡片与分隔线描边转 `currentColor`，移除层级阴影
+- `forced-colors: active` 时单独检查焦点轮廓、原生勾选、开关圆点、选中标记和进度填充，不依赖阴影
 - 不用纯颜色传达信息：状态点配文字、折线配线型、图表提供数据表视图
 - 文字放大到 200% 时布局不破坏（不用固定高度容器装文本）
 

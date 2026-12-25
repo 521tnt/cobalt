@@ -1664,7 +1664,8 @@ def cmd_doctor() -> int:
         _found = next((b for b in _browsers if Path(b).exists()), None)
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
-            print("    渲染 31 项 + 行为 183 项可以跑：node browser_audit.mjs")
+            print("    渲染 37 项 + 行为 183 项可以跑：node browser_audit.mjs")
+            print("    预览页另测强制配色与增强对比度")
             print("    会测 4 个页面：preview.html + examples/dashboard.html、")
             print("    examples/settings.html、examples/monitor.html")
         else:
@@ -3097,7 +3098,7 @@ def cmd_test(argv=None) -> int:
 
     _section("27. 颜色对比度必须达到 WCAG 阈值")
     # 这是少数几件「不用看渲染也能验证」的事。
-    # 本仓库没有浏览器做视觉验证，而对比度不足是最常见的可访问性缺陷，
+    # 即使本机没有浏览器，也能检查颜色组合，
     # 而且真的发生过：危险按钮悬停时背景被盖掉，浅色文字几乎看不见。
     _tc = ROOT / "tokens.css"
     if not _tc.exists():
@@ -3488,24 +3489,24 @@ def cmd_test(argv=None) -> int:
     else:
         ok("导航链接都有 href，选中态用 aria-current")
 
-    _section("83. doctor 文案里的行为项数必须等于 README 写的");
-    # doctor 里有一句「渲染 31 项 + 行为 149 项可以跑」—— 数字是硬编码的，
-    # 行为审计从 149 涨到 165 它一直没变。文档由检查 53 守着，这句漏在检查外。
+    _section("83. doctor、README 和示例目录的浏览器审计项数必须一致");
+    # 同时对账渲染和行为，不能把其中一个计数写死在正则里。
     _doc83 = (ROOT / "cobalt.py").read_text(encoding="utf-8")
-    _m83 = re.search(r"行为\s*(\d+)\s*项可以跑", _doc83)
+    _counts83 = r"渲染\s*(\d+)\s*项\s*\+\s*行为\s*(\d+)\s*项"
+    _m83 = re.search(_counts83 + "可以跑", _doc83)
     _rd83 = (ROOT / "README.md").read_text(encoding="utf-8")
-    _m83b = re.search(r"verify`\s*——\s*\d+\s*\+\s*17\s*\+\s*31\s*\+\s*(\d+)\s*项", _rd83)
-    if not _m83:
-        no("doctor 文案里找不到「行为 N 项可以跑」", "改过措辞？")
-    elif not _m83b:
-        no("README 里找不到 verify 那一行的行为项数")
-    elif _m83.group(1) != _m83b.group(1):
-        no(f"doctor 写行为 {_m83.group(1)} 项，README 写 {_m83b.group(1)} 项",
-           "两处硬编码同一个数，改了一处忘了另一处")
+    _m83b = re.search(r"verify`\s*——\s*\d+\s*\+\s*\d+\s*\+\s*(\d+)\s*\+\s*(\d+)\s*项", _rd83)
+    _ex83 = (ROOT / "examples" / "README.md").read_text(encoding="utf-8")
+    _m83c = re.search(r"preview\.html.*?" + _counts83, _ex83)
+    if not (_m83 and _m83b and _m83c):
+        no("doctor 或两份 README 缺少预览页渲染/行为项数")
+    elif not (_m83.groups() == _m83b.groups() == _m83c.groups()):
+        no("预览页渲染/行为项数不一致",
+           f"doctor {_m83.groups()}，README {_m83b.groups()}，示例 {_m83c.groups()}")
     else:
-        ok(f"doctor 与 README 的行为项数一致（{_m83.group(1)} 项）")
+        ok(f"doctor 与两份 README 一致（渲染 {_m83.group(1)} 项 + 行为 {_m83.group(2)} 项）")
 
-    _section("82. components.json 的子元素必须是真后代");
+    _section("82. components.json 的子元素与状态不能跨选择器串用");
     # parse_classes 曾经不按逗号拆选择器组：`.cb-searchbox:focus-within, .cb-taginput:focus-within`
     # 被当成「.cb-taginput 是 .cb-searchbox 的子元素」→ REFERENCE 写了「子元素：.cb-taginput」。
     _comp82 = json.loads((ROOT / "components.json").read_text(encoding="utf-8"))
@@ -3527,11 +3528,16 @@ def cmd_test(argv=None) -> int:
             if not _hit82:
                 _bad82.append(f"{_n82} → {_d82}")
 
-    if _bad82:
+    from gen_reference import parse_states
+    _states82 = parse_states('.cb-a[aria-pressed="true"]:not(:disabled), '
+                             '.cb-b[aria-selected="true"], .cb-c:disabled { color: inherit; }')
+    if _states82 != {"cb-a": ["pressed"], "cb-b": ["selected"], "cb-c": ["disabled"]}:
+        no("并列选择器的状态提取不正确", str(_states82))
+    elif _bad82:
         no(f"{len(_bad82)} 个子元素在 CSS 里找不到真后代选择器",
            "、".join(_bad82[:4]) + " —— 多半是选择器组没按逗号拆开")
     else:
-        ok("components.json 的子元素都有真实的后代选择器")
+        ok("components.json 的子元素都是真后代，并列选择器的状态彼此独立")
 
     _section("81. 同一个块里不能重复声明同一个变量");
     # adapt.py 把 size 组和 density 组都写进 :root —— 10 个变量（控件高度、chip 高度、

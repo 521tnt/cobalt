@@ -87,10 +87,12 @@ Cobalt 默认使用 Fluent 2 的蓝色。
 |---|---|---|
 | `text-fill-primary` | `rgba(0,0,0,.8956)` | `rgba(255,255,255,1)` |
 | `text-fill-secondary` | `rgba(0,0,0,.6063)` | `rgba(255,255,255,.786)` |
-| `text-fill-tertiary` | `rgba(0,0,0,.4458)` | `rgba(255,255,255,.5442)` |
+| `text-fill-tertiary` | `rgba(0,0,0,.56)` | `rgba(255,255,255,.5442)` |
 | `text-fill-disabled` | `rgba(0,0,0,.3614)` | `rgba(255,255,255,.3628)` |
 
 **文本色是带 alpha 的黑/白，不是固定灰。** 这样才能在 Mica / 亚克力背景上正确叠加。不要替换成 `#1a1a1a` 这类实色。
+
+亮色三级文字是 Cobalt 对 Fluent 基线的调整：黑色不透明度从 44.58% 提高到 56%，保证跨月日期等小字在默认页面和卡片底色上达到 4.5:1。禁用文字用独立的 `text-fill-disabled`。
 
 ## 1.3 控件填充与描边 【Fluent】
 
@@ -344,7 +346,7 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 
 亮色下是「白内圈 + 黑外圈」，暗色下反过来。内圈的作用是把焦点环和控件本身隔开，避免混在一起。
 
-只用 `:focus-visible`，鼠标点击不显示焦点环。**任何情况下不要 `outline: none` 而不给替代。**
+用 `:focus-visible` 判断是否显示键盘焦点。**任何情况下不要 `outline: none` 而不给替代。** 强制配色会移除阴影，基础层改用系统色轮廓，见 §8.2。
 
 ## 4.2 状态阶梯 【Cobalt】
 
@@ -483,7 +485,7 @@ components.css 里真有规则在用它们。改了 token 却忘了改表，检�
 - 不用视差滚动
 - 不用装饰性循环动画（呼吸灯、流光边框）
 - 动画时长不超过 400ms
-- 必须尊重 `prefers-reduced-motion`
+- 必须尊重 `prefers-reduced-motion`。减少动效时 CSS 过渡时长和延迟归零，不能依赖 `transitionend` 完成清理。
 
 ---
 
@@ -660,10 +662,12 @@ CSS 变量在**计算值阶段**就被替换了：变量一变，用到它的属
 
 ## 8.2 高对比度 【Cobalt】
 
-`@media (prefers-contrast: more)` 下：
-- 所有描边转为 `currentColor`
-- `text-fill-secondary` / `tertiary` 提升为 `text-fill-primary`
-- 全部阴影移除，层级改用描边表达
+`prefers-contrast: more` 表示用户希望增强对比度，不一定替换调色板。亮色、自动暗色和显式暗色下：
+- 控件、强调色控件、卡片与分隔线的描边 token 转为 `currentColor`。
+- `text-fill-secondary` / `text-fill-tertiary` 提升为 `text-fill-primary`。
+- 移除 `--shadow-*` 层级阴影，用描边表达层级；常规键盘焦点环保留。
+
+`forced-colors: active` 独立生效，不要求同时匹配 `prefers-contrast: more`。使用系统 `Highlight` / `HighlightText` 标记选择，保留标签下划线和导航指示条。焦点轮廓宽 2px，默认外移 2px，在可能裁切的行和标签内缩 2px。不要在整页关闭系统强制配色。
 
 ## 8.3 材质建议 【Cobalt】
 

@@ -124,26 +124,21 @@ def parse_states(css: str):
     """这个类有哪些状态样式（:hover/:active/:focus/[disabled]/[aria-*]）。"""
     nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     states = {}
+    markers = {"hover": ":hover", "active": ":active", "focus": ":focus",
+               "selected": "[aria-selected", "pressed": "[aria-pressed"}
     for m in re.finditer(r"([^{}]+)\{", nc):
-        sel = re.sub(r"\s+", " ", m.group(1).strip())
-        if sel.startswith("@"):
+        group = m.group(1).strip()
+        if group.startswith("@"):
             continue
-        for nm in re.findall(r"\.(cb-[\w-]+)", sel):
-            if "--" in nm:
-                continue
-            found = set()
-            if ":hover" in sel:
-                found.add("hover")
-            if ":active" in sel:
-                found.add("active")
-            if ":focus" in sel or ":focus-visible" in sel:
-                found.add("focus")
+        # 共享声明不代表共享状态；排除条件 :not(:disabled) 不是禁用态样式。
+        for part in group.split(","):
+            sel = re.sub(r":not\([^()]*\)", "", part)
+            found = {name for name, marker in markers.items() if marker in sel}
             if "[disabled]" in sel or ":disabled" in sel:
                 found.add("disabled")
-            if "[aria-selected" in sel:
-                found.add("selected")
-            if found:
-                states.setdefault(nm, set()).update(found)
+            for nm in re.findall(r"\.(cb-[\w-]+)", sel):
+                if found and "--" not in nm:
+                    states.setdefault(nm, set()).update(found)
     return {k: sorted(v) for k, v in sorted(states.items())}
 
 

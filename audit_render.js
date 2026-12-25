@@ -33,13 +33,21 @@
   killAnim.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }';
   document.head.appendChild(killAnim);
 
-  const lum = (c) => {
-    const v = (c.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3)
-      .map(Number)
-      .map((x) => {
-        x /= 255;
-        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
-      });
+  // Cobalt 的文字和表面常用半透明黑/白。不能把 rgba(0,0,0,.45) 当纯黑，
+  // 也不能把透明背景当黑底。按祖先顺序合成纯色背景，不采样图片和滤镜。
+  const rgba = (css) => css.match(/[\d.]+/g).map(Number);
+  const overColor = ([r, g, b, a = 1], bg) =>
+    [r, g, b].map((channel, i) => channel * a + bg[i] * (1 - a));
+  const surface = (el) => {
+    if (!el) return [255, 255, 255];
+    const color = rgba(getComputedStyle(el).backgroundColor);
+    return color.length === 3 ? color : overColor(color, surface(el.parentElement));
+  };
+  const lum = (rgb) => {
+    const v = rgb.map((x) => {
+      x /= 255;
+      return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
   };
   const ratio = (a, b) => {
@@ -104,13 +112,17 @@
       ['正文/页面', document.body, 4.5],
       ['强调按钮', document.querySelector('.cb-btn--accent'), 4.5],
       ['危险按钮', document.querySelector('.cb-btn--danger'), 4.5],
+      ['跨月日期', document.querySelector('.cb-calendar-day--outside:enabled'), 4.5],
+      ['分页省略号', document.querySelector('.cb-pagination-ellipsis'), 4.5],
+      ['面包屑分隔符', document.querySelector('.cb-breadcrumb-sep'), 4.5],
     ];
     for (const [label, el, need] of pairs) {
       if (!el) { skip(`[${theme}] ${label}（页面里没有）`); continue; }
       const s = getComputedStyle(el);
       n++;
-      const r = ratio(s.color, s.backgroundColor);
-      if (r < need) fails.push(`[${theme}] ${label} 对比度 ${r.toFixed(2)} < ${need}`);
+      const bg = surface(el);
+      const r = ratio(overColor(rgba(s.color), bg), bg);
+      if (!(r >= need)) fails.push(`[${theme}] ${label} 对比度 ${r.toFixed(2)} < ${need}`);
     }
   }
   root.dataset.theme = 'light';

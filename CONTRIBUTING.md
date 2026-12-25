@@ -122,19 +122,17 @@ python cobalt.py test
 
 # 3. 做改动（见 §3 的场景）
 
-# 4. 重新生成产物（如果改了 tokens.json）
-python extract_core.py && python adapt.py web
+# 4. 按 §3 更新 tokens.json 的 $version、VERSION 和 CHANGELOG（含索引）
 
-# 5. 如果是 API 变化，更新快照
+# 5. 重新生成产物、参考文档和带版本号的快照，核对公开名字没有意外变化
+python cobalt.py build
+python gen_reference.py
 python cobalt.py api --update
 
-# 6. 跑全套自检 —— 必须全绿
-python cobalt.py test
+# 6. 全量验证（含正常 / 减少动效下的系统配色和两倍文字浏览器检查）
+python cobalt.py verify
 
-# 7. 升版本 + 写 CHANGELOG
-#    tokens.json 的 $version，按 §3 判断 patch/minor/major
-
-# 8. 提交
+# 7. 提交
 git add -A
 git commit -m "fix(button): 危险按钮补齐 hover/active，修复悬停不可见"
 git push origin <你的分支>

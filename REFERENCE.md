@@ -122,15 +122,15 @@
 状态：disabled / focus / hover
 
 ```html
-<button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 30 日">30</button>
+<button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日">30</button>
 ```
 
 ### `.cb-calendar-grid`
 
 ```html
 <div class="cb-calendar-grid">
-  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 30 日">30</button>
-  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="相邻月份 1 日">1</button>
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日">30</button>
+  <button class="cb-calendar-day" type="button" aria-label="2026年12月1日" aria-pressed="false">1</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月2日" aria-pressed="false">2</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月3日" aria-pressed="false">3</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月4日" aria-pressed="false">4</button>
@@ -219,7 +219,7 @@
 ### `.cb-numberbox`
 
 子元素：`.cb-unit` `.cb-val`
-状态：hover
+状态：focus / hover
 
 ```html
 <div class="cb-numberbox">
@@ -282,7 +282,7 @@
 
 ### `.cb-toggle`
 
-状态：focus
+状态：disabled / focus
 
 ```html
 <label class="cb-toggle">
@@ -710,7 +710,7 @@
 
 ### `.cb-chip`
 
-状态：focus / hover
+状态：focus / hover / pressed
 
 ```html
 <button class="cb-chip" aria-pressed="true">
@@ -1168,7 +1168,7 @@
 ### `.cb-segmented`
 
 变体：`.cb-segmented--block` `.cb-segmented--icons` `.cb-segmented--sm`
-状态：disabled / focus / hover / selected
+状态：disabled / focus / hover / pressed / selected
 
 ```html
 <div class="cb-segmented">

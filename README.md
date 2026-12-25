@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 215 个类（152 基础 + 63 变体）· 452 条规则 · gzip 13.9 KB |
+| 有什么 | 215 个类（152 基础 + 63 变体）· 468 条规则 · gzip 14.6 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 31 + 183 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 37 + 183 项，另测系统配色、两倍文字与日期边界 |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2083 行 / 452 个规则 / 215 个类**（152 基础 + 63 变体），零硬编码颜色，全部走 token。
+`components.css`：**2121 行 / 468 个规则 / 215 个类**（152 基础 + 63 变体），常规配色使用 token，强制配色使用系统色。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -123,7 +123,7 @@ curl -O <raw地址>/components.css
 比未去注释的少 38%）—— 构建不做真正的压缩，只做纯词法层面的去注释。
 
 > 所有方式都**不需要** npm、不需要构建。
-> 单文件版约 87 KB，gzip 后约 17 KB —— 服务器开 gzip 就行，不需要预压缩。
+> 单文件版约 91 KB，gzip 后约 18 KB —— 服务器开 gzip 就行，不需要预压缩。
 
 ---
 
@@ -551,7 +551,7 @@ python cobalt.py test --timing
 https://521tnt.github.io/cobalt/preview.html?audit
 ```
 
-**31 项**。读 `getComputedStyle` —— 浏览器实际渲染出来的值，不是源码推测。
+**37 项**。读 `getComputedStyle`，检查浏览器计算出的样式。对比度按文字与各层纯色背景的透明度合成，不采样图片或滤镜。
 
 密度是否真的三档递增、对比度是否真的达标（用渲染色算）、
 布局是否溢出、**聚焦时外观是否真的变化**（差分法：聚焦前后必须不同）。
@@ -591,6 +591,8 @@ CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算
 默认会跑**四个页面**：`preview.html`（组件全集）和 `examples/` 下的三个示例页
 （dashboard / settings / monitor —— 拿这个库搭出来的完整页面）。都要绿 —— 只测组件预览是不够的，
 真正会出问题的是「组件都对，拼起来不对」。
+
+自动化入口会在仓库预览页额外模拟 `forced-colors: active`（27 项）和 `prefers-contrast: more`（3 项），再检查两倍文字与跨年日历（5 项）。设置页另测数字框放大（1 项）。这些固定样本不计入上面的通用审计，`?audit` 和 `--url` 不会替换使用者的系统配色。
 
 也可以指向你自己的页面（跨域也行，审计是内联注入的）：
 
@@ -638,8 +640,8 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 31 + 行为 183（headless Chrome）
-node browser_audit.mjs --reduced-motion   减少动效：行为 148
+node browser_audit.mjs                    渲染 37 + 行为 183，另测系统配色、两倍文字与日期
+node browser_audit.mjs --reduced-motion   减少动效：行为 182（不测渐隐中间帧）
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步
 python cobalt.py api                      公共 API 必须是快照里的样子

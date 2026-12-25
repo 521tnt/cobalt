@@ -3,7 +3,7 @@
 这是少数几件「不用看渲染也能验证」的事：颜色之间的对比度是可以算出来的。
 
 为什么值得做：
-  这个仓库没有浏览器做视觉验证，而对比度不足是最常见的可访问性缺陷 ——
+  即使本机没有浏览器，也能发现常见的对比度问题 ——
   深色主题下一次糟糕的 hover 配色就能让按钮文字消失（本项目真实发生过）。
   与其等人眼发现，不如把阈值写进检查。
 
@@ -18,9 +18,10 @@ from pathlib import Path
 PAIRS = [
     ("--text-fill-primary", "--solid-background-base", 4.5, "正文 / 主文字"),
     ("--text-fill-secondary", "--solid-background-base", 4.5, "次要文字"),
-    ("--text-fill-tertiary", "--solid-background-base", 3.0, "三级文字（辅助信息，允许更低）"),
+    ("--text-fill-tertiary", "--solid-background-base", 4.5, "三级文字"),
     ("--text-fill-primary", "--card-background-default", 4.5, "卡片内正文"),
     ("--text-fill-secondary", "--card-background-default", 4.5, "卡片内次要文字"),
+    ("--text-fill-tertiary", "--card-background-default", 4.5, "卡片内三级文字"),
     ("--text-fill-primary", "--control-fill-default", 4.5, "输入框内文字"),
     ("--text-on-accent-primary", "--accent-fill-default", 4.5, "强调色按钮文字"),
     ("--text-on-accent-primary", "--accent-fill-secondary", 3.0, "强调色按钮悬停"),

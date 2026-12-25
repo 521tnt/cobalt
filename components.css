@@ -16,7 +16,7 @@
    ========================================================================== */
 
 .cb-btn {
-  height: var(--control-height); padding: 0 var(--density-padding-x);
+  min-height: var(--control-height); padding: 0 var(--density-padding-x); line-height: 1.4;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); font-weight: var(--font-weight-regular);
   border-radius: var(--corner-control); cursor: pointer; white-space: nowrap;
@@ -47,7 +47,7 @@
 }
 
 .cb-btn .fluent-icon {
-  font-size: 16px;
+  font-size: 16px; line-height: 1;
 }
 
 .cb-btn--accent {
@@ -104,17 +104,17 @@
 }
 
 .cb-btn--icon {
-  width: var(--control-height); padding: 0;
+  width: var(--control-height); min-width: min-content; padding: 0;
 }
 
 /* 尺寸：md 是默认（--control-height），sm / lg 是变体。
    COMPONENTS.md 里写了 24 / 32 / 40，但 CSS 一直没实现 —— 文档写了代码没有，抄过去量不出来。 */
 .cb-btn--sm {
-  height: var(--control-height-sm); padding: 0 var(--space-3);
+  min-height: var(--control-height-sm); padding: 0 var(--space-3);
   font-size: var(--font-size-caption); gap: var(--space-1);
 }
 .cb-btn--lg {
-  height: var(--control-height-lg); padding: 0 var(--space-4);
+  min-height: var(--control-height-lg); padding: 0 var(--space-4);
   font-size: var(--font-size-body); gap: var(--space-2);
 }
 .cb-btn--icon.cb-btn--sm { width: var(--control-height-sm); padding: 0; }
@@ -225,7 +225,7 @@
 }
 
 .cb-numberbox {
-  height: var(--control-height); display: inline-flex; align-items: stretch;
+  min-height: var(--control-height); display: inline-flex; align-items: stretch;
   border: 1px solid var(--control-stroke-default);
   border-bottom-color: var(--control-stroke-secondary);
   border-radius: var(--corner-control); overflow: hidden;
@@ -243,6 +243,7 @@
 
 .cb-numberbox .cb-val {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 2px;
+  line-height: 1.5; white-space: nowrap;
   font-size: var(--density-font-size); font-variant-numeric: tabular-nums;
   border-left: 1px solid var(--control-stroke-default);
   border-right: 1px solid var(--control-stroke-default);
@@ -434,7 +435,7 @@
 .cb-datepicker--placeholder { color: var(--text-fill-secondary); }
 
 .cb-calendar {
-  width: 296px; max-width: 100%; padding: var(--space-3);
+  width: max(296px, 12em); max-width: 100%; padding: var(--space-3);
   background: var(--acrylic-background-default); backdrop-filter: var(--acrylic-blur);
   border: 1px solid var(--control-stroke-default);
   border-radius: var(--corner-overlay); box-shadow: var(--shadow-flyout);
@@ -445,7 +446,7 @@
   margin-bottom: var(--space-2); padding: 0 var(--space-1);
 }
 .cb-calendar-title {
-  font-size: var(--font-size-body-strong); font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body-strong); font-weight: var(--font-weight-semibold); line-height: 1.5;
 }
 .cb-calendar-nav {
   width: 28px; height: calc(var(--control-height) - var(--space-1)); padding: 0; flex: none;
@@ -461,12 +462,12 @@
 }
 .cb-calendar-weekdays { margin-bottom: 2px; }
 .cb-calendar-weekdays span {
-/* 星期表头是文字行，不是控件；它跟着日历整体的字号走，不跟控件高度 */
-  height: 28px; display: flex; align-items: center; justify-content: center; /* cobalt-ignore no-hardcoded-control-height */
-    font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  min-height: 28px; display: flex; align-items: center; justify-content: center;
+  font-size: var(--font-size-caption); line-height: 1.5; color: var(--text-fill-secondary);
 }
 .cb-calendar-day {
-  height: var(--control-height); display: flex; align-items: center; justify-content: center;
+  min-height: var(--control-height); display: flex; align-items: center; justify-content: center;
+  padding: 0; line-height: 1.5;
   background: transparent; border: 0; border-radius: var(--corner-circle);
   color: var(--text-fill-primary); font-family: inherit;
   font-size: var(--font-size-body); font-variant-numeric: tabular-nums; cursor: pointer;
@@ -1440,11 +1441,11 @@
 }
 
 .cb-tab {
-  height: var(--control-height); padding: 0 var(--space-3);
+  min-height: var(--control-height); padding: 0 var(--space-3); line-height: 1.5;
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-family: inherit; font-size: var(--density-font-size); color: var(--text-fill-secondary);
   background: transparent; border: 0; border-radius: 4px 4px 0 0; cursor: pointer;
-  white-space: nowrap;        /* 固定高度 + 换行 = 文字压进下一块内容 */
+  white-space: nowrap;        /* 长标签由标签栏横向滚动，字号放大时允许行高增长 */
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
 }
 
@@ -2080,4 +2081,41 @@ textarea.cb-textbox {
 
 @media (prefers-reduced-motion: reduce) {
   .cb-skeleton::after { animation: none; }
+}
+
+/* 强制配色：保留系统调色板。焦点轮廓由基础层提供，滚动容器内改为内圈。 */
+@media (forced-colors: active) {
+  .cb-tab:focus-visible, .cb-nav-item:focus-visible, .cb-list-item:focus-visible,
+  .cb-tree-summary:focus-visible, .cb-numberbox button:focus-visible,
+  .cb-sort-btn:focus-visible, .cb-palette-item:focus-visible { outline-offset: -2px; }
+
+  /* 让浏览器绘制原生勾和圆点，避免自绘伪元素盖住它们。 */
+  .cb-checkbox input, .cb-radio input { appearance: auto; }
+  .cb-checkbox input:checked::after, .cb-radio input:checked::after { content: none; }
+  .cb-toggle input::after, .cb-toggle input:checked::after { background: ButtonText; }
+  .cb-toggle input:disabled::after { background: GrayText; }
+  .cb-toggle input:checked { background: ButtonFace; border-color: ButtonText; }
+
+  /* 选中与焦点相互独立；行保留左侧标记，不重着色行内的图标和次要文字。 */
+  .cb-calendar-day--selected:not(:disabled), .cb-page-btn--current:not(:disabled),
+  .cb-chip[aria-pressed="true"], .cb-segmented button[aria-selected="true"]:enabled,
+  .cb-segmented button[aria-pressed="true"]:enabled {
+    background: Highlight; color: HighlightText;
+  }
+  .cb-tab[aria-selected="true"], .cb-calendar-day--today {
+    text-decoration: underline 2px; text-underline-offset: 3px;
+  }
+  .cb-nav-item[aria-current="page"]::before, .cb-nav-item[aria-selected="true"]::before,
+  .cb-list-item[aria-selected="true"]::before, .cb-tree-item[aria-selected="true"]::before {
+    background: Highlight;
+  }
+  .cb-datagrid tr[aria-selected="true"], .cb-palette-item[aria-selected="true"] {
+    outline: 1px dashed CanvasText; outline-offset: -1px;
+  }
+
+  .cb-slider .cb-track, .cb-progressbar { border: 1px solid CanvasText; }
+  .cb-slider .cb-fill, .cb-progressbar .cb-fill, .cb-slider .cb-thumb { background: Highlight; }
+  .cb-slider .cb-thumb { border-color: CanvasText; }
+  .cb-ring .cb-bg { stroke: GrayText; }
+  .cb-ring .cb-fg { stroke: Highlight; }
 }

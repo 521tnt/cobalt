@@ -26,7 +26,7 @@ Accent 按钮边框用 `control-stroke-on-accent-default`，底边用 `control-s
 
 **按钮字重是 400，不是 600。** 这是最常被做错的一处。
 
-尺寸：`sm` 24 / `md` 32 / `lg` 40。图标按钮宽度 = 高度。
+默认密度下最小高度：`sm` 24 / `md` 32 / `lg` 40。普通字号下图标按钮为方形；文字放大时允许控件增高，不裁切文字。
 
 ## A2 TextBox 【Fluent】
 
@@ -109,7 +109,7 @@ placeholder text-fill-secondary
 刻度标记 4×4 圆点，control-stroke-secondary
 可操作滑块：role="slider" + tabindex="0" + aria-valuemin/max/now/valuetext
   方向键 ±1 · PageUp/PageDown ±10 · Home/End 到两端 · 点轨道跳到该处
-  :focus-visible 时滑块外圈画 focus-ring
+  :focus-visible 时滑块外圈画 focus-ring；强制配色改为控件轮廓和系统色轨道、滑块
 ```
 
 ## A8 NumberBox 【Cobalt】
@@ -118,8 +118,8 @@ WinUI 的 NumberBox 只有上下微调按钮。Cobalt 补充完整规格：
 
 ```
 结构 [ − ] [ 数值 ] [ + ]
-高度 var(--control-height) · 圆角 4
-数值区居中或右对齐，tabular-nums
+最小高度 var(--control-height) · 圆角 4
+数值区居中或右对齐，tabular-nums；数值和单位同排，行高 1.5
 两侧按钮宽 32，Subtle 样式，禁用时 40% 不透明度
 聚焦：整个控件底边 2px 强调色
 滚轮：悬停时滚轮改变数值，步长 = step
@@ -147,15 +147,14 @@ DatePicker 高度 var(--control-height) · 圆角 4
 CalendarView：
 
 ```
-面板宽 296 · 圆角 8 · 亚克力底 · shadow-flyout · 内边距 12
+面板默认宽 296，文字放大时至少 12em，不超过父容器 · 圆角 8 · 亚克力底 · shadow-flyout · 内边距 12
 星期表头 12px text-fill-secondary
-日期格 36×36 · 圆角 4（圆形可选）
-  今天    文字 accent-text-primary + 底部 2px 强调色点
+日期格七列等分 · 最小高 var(--control-height) · 行高 1.5 · 圆形圆角
+  今天    文字 accent-text-primary + 字重 600，强制配色下加下划线
   选中    背景 accent-fill-default，文字 text-on-accent-primary
   悬停    subtle-fill-secondary
-  范围中  背景 accent-fill-subtle
-  其他月  text-fill-tertiary
-月份标题 Subtitle 20/28 · 左右箭头按钮 32×32
+  其他月  text-fill-tertiary，aria-label 仍写完整年月日
+月份标题 Body Strong · 左右箭头按钮宽 28，高度跟随密度
 ```
 
 ## A10 AutoSuggestBox / SearchBox 【Cobalt】
@@ -953,6 +952,7 @@ Tooltip 同 Cobalt Tooltip，但显示数值时用 tabular-nums
 - 图标按钮必须有 `aria-label`
 - 状态不能只靠颜色，必须配图标或文字
 - 对比度：正文 ≥ 4.5:1，大字与图标 ≥ 3:1
+- 强制配色：保留系统焦点轮廓；复选、单选交给浏览器绘制，开关靠圆点位置区分状态
 - 触屏最小点击区 44×44
 - 弹层打开时焦点移入，关闭时返回触发元素
 - 弹层打开时背景内容 `aria-hidden`

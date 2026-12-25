@@ -3,8 +3,7 @@
  * ==========================================
  *
  * 为什么需要这个：
- *   audit_render.js / audit_behavior.js 是唯一两层「必须真浏览器」的验证。
- *   它们一直只能手动跑 —— 一份只在「想起来」时才跑的验证，等于没有验证。
+ *   自动运行渲染、行为审计；在仓库预览页另外模拟强制配色和增强对比度。
  *
  * 为什么不用 Playwright / Puppeteer：
  *   那会给这个坚持零依赖的库引入几百 MB 的开发依赖。
@@ -121,11 +120,15 @@ function connect(url) {
         send(method, params = {}, timeout = 30000) {
           const id = ++seq;
           return new Promise((res, rej) => {
-            waiters.set(id, res);
-            ws.send(JSON.stringify({ id, method, params }));
-            setTimeout(() => {
+            const timer = setTimeout(() => {
               if (waiters.delete(id)) rej(new Error(`CDP 超时: ${method}`));
             }, timeout);
+            waiters.set(id, (msg) => {
+              clearTimeout(timer);
+              if (msg.error) rej(new Error(`${method}: ${msg.error.message}`));
+              else res(msg);
+            });
+            ws.send(JSON.stringify({ id, method, params }));
           });
         },
         close: () => ws.close(),
@@ -144,6 +147,120 @@ async function waitForPort(port, ms) {
     await new Promise((r) => setTimeout(r, 150));
   }
   return null;
+}
+
+// 以下检查序列化后在页面内执行。只检查系统色之间的关系，不假定调色板。
+async function checkForcedColors() {
+  const fails = [];
+  let total = 0;
+  const check = (ok, name) => { total++; if (!ok) fails.push(name); };
+  const style = (sel, pseudo) => getComputedStyle(document.querySelector(sel), pseudo);
+  check(matchMedia('(forced-colors: active)').matches, '强制配色未开启');
+  // 切换系统配色可能触发背景过渡。只等过渡，不等无限循环的进度动画。
+  await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+  const prev = document.activeElement;
+  for (const sel of ['#themeBtn', '.cb-btn', '#tbDefault', '.cb-searchbox input',
+    '.cb-checkbox input', '.cb-radio input', '.cb-toggle input', '.cb-slider',
+    '.cb-sort-btn', '.cb-calendar-day--selected', '.cb-nav-item', '.cb-tab', '#segKbd button']) {
+    const el = document.querySelector(sel);
+    el.focus({ preventScroll: true });
+    const s = getComputedStyle(el);
+    check(el.matches(':focus-visible') && s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2,
+      `${sel} 缺少键盘焦点轮廓：${s.outline}`);
+    el.blur();
+  }
+  prev.focus({ preventScroll: true });
+  for (const sel of ['.cb-checkbox input:checked', '.cb-radio input:checked']) {
+    check(style(sel).appearance !== 'none' && style(sel, '::after').content === 'none', `${sel} 未恢复原生控件`);
+  }
+  const bg = (sel, pseudo) => style(sel, pseudo).backgroundColor;
+  const visibleFill = (sel, pseudo) => {
+    const color = bg(sel, pseudo);
+    return color !== 'rgba(0, 0, 0, 0)' && color !== bg('body');
+  };
+  for (const sel of ['.cb-toggle input:checked', '.cb-toggle input:not(:checked)']) {
+    check(visibleFill(sel, '::after') && bg(sel, '::after') !== bg(sel), `${sel} 圆点与轨道不可辨认`);
+  }
+  for (const [active, idle] of [
+    ['.cb-calendar-day--selected', '.cb-calendar-day--outside'],
+    ['.cb-segmented [aria-pressed="true"]', '.cb-segmented [aria-pressed="false"]'],
+    ['#segKbd [aria-selected="true"]', '#segKbd [aria-selected="false"]'],
+    ['.cb-chip[aria-pressed="true"]', '.cb-chip:not([aria-pressed])'],
+    ['.cb-page-btn--current', '.cb-page-btn:enabled:not(.cb-page-btn--current)'],
+  ]) {
+    check(visibleFill(active) && bg(active) !== bg(idle) && bg(active) !== style(active).color,
+      `${active} 选中态不可辨认：背景 ${bg(active)} / 未选 ${bg(idle)} / 文字 ${style(active).color}`);
+  }
+  check(style('.cb-tab[aria-selected="true"]').textDecorationLine === 'underline', '选中标签缺少下划线');
+  check(visibleFill('.cb-nav-item[aria-current="page"]', '::before'), '当前导航指示条不可见');
+  check(visibleFill('.cb-slider .cb-thumb') && visibleFill('.cb-slider .cb-fill'), '滑块位置不可见');
+  check(visibleFill('.cb-progressbar .cb-fill'), '进度填充不可见');
+  return { total, fails };
+}
+
+function checkMoreContrast() {
+  const root = document.documentElement;
+  const theme = root.getAttribute('data-theme');
+  const fails = [];
+  const card = document.querySelector('.cb-card');
+  try {
+    for (const mode of ['auto', 'light', 'dark']) {
+      if (mode === 'auto') root.removeAttribute('data-theme');
+      else root.dataset.theme = mode;
+      const s = getComputedStyle(card);
+      const token = (name) => s.getPropertyValue(name).trim();
+      if (!matchMedia('(prefers-contrast: more)').matches || s.borderTopColor !== s.color ||
+          s.boxShadow !== 'none' || token('--shadow-dialog') !== 'none' ||
+          token('--text-fill-tertiary') !== token('--text-fill-primary') ||
+          token('--control-stroke-on-accent-default') !== 'currentColor') {
+        fails.push(`${mode} 主题：增强对比度未生效，卡片描边 ${s.borderTopColor}，阴影 ${s.boxShadow}`);
+      }
+    }
+  } finally {
+    if (theme === null) root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', theme);
+  }
+  return { total: 3, fails };
+}
+
+// 只放大文字，不放大容器的像素尺寸。先读后写，避免每个日期格触发布局。
+function checkLargeText() {
+  const preview = location.pathname.endsWith('/preview.html');
+  const selectors = ['.cb-numberbox .cb-val'];
+  if (preview) selectors.push('.cb-btn--accent', '.cb-tab[aria-selected="true"]', '.cb-calendar-day');
+  const fails = [];
+  const days = [...document.querySelectorAll('.cb-calendar-day')];
+  if (preview && (days.length !== 35 || days.some((day, i) => {
+    const date = new Date(2026, 10, 30 + i);
+    const label = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    return day.ariaLabel !== label || day.classList.contains('cb-calendar-day--outside') !== (date.getMonth() !== 11);
+  }))) fails.push('日历日期或跨月样式与 2026 年 12 月不符');
+
+  // 关闭的抽屉也有按钮，但没有布局框。每类至少要测到一个可见样本。
+  const samples = selectors.map(sel => [...document.querySelectorAll(sel)].filter(el => el.getClientRects().length));
+  const enlarged = [...samples.flat(), ...document.querySelectorAll('.cb-numberbox .cb-unit, .cb-calendar')]
+    .map(el => ({ el, size: parseFloat(getComputedStyle(el).fontSize), original: el.getAttribute('style') }));
+  try {
+    for (const { el, size } of enlarged) el.style.fontSize = `${size * 2}px`;
+    const range = document.createRange();
+    for (const [i, group] of samples.entries()) {
+      const overflow = group.find(el => {
+        const box = (el.closest('.cb-numberbox') || el).getBoundingClientRect();
+        range.selectNodeContents(el);
+        const text = range.getBoundingClientRect();
+        return !text.height || text.top < box.top - 1 || text.bottom > box.bottom + 1 ||
+          text.left < box.left - 1 || text.right > box.right + 1;
+      });
+      if (!group.length) fails.push(`${selectors[i]}：缺少可见样本`);
+      else if (overflow) fails.push(`${selectors[i]}：两倍文字超出控件「${overflow.textContent.trim()}」`);
+    }
+  } finally {
+    for (const { el, original } of enlarged) {
+      if (original === null) el.removeAttribute('style');
+      else el.setAttribute('style', original);
+    }
+  }
+  return { total: selectors.length + Number(preview), fails };
 }
 
 /* ------------------------------------------------------------------ */
@@ -224,23 +341,22 @@ try {
        `http://127.0.0.1:${port}/examples/monitor.html`];
 
   const navigateTo = async (url) => {
-    const loaded = new Promise((res) => {
+    const loaded = new Promise((res, rej) => {
       const on = (ev) => {
         const m = JSON.parse(ev.data);
         if (m.method === 'Page.loadEventFired') {
           cdp.ws.removeEventListener('message', on);
+          clearTimeout(timer);
           res();
         }
       };
+      const timer = setTimeout(() => {
+        cdp.ws.removeEventListener('message', on);
+        rej(new Error('页面 30 秒内没有加载完成: ' + url));
+      }, 30000);
       cdp.ws.addEventListener('message', on);
     });
-    await cdp.send('Page.navigate', { url });
-    // loadEventFired 偶尔不来（页面在 CI 上卡住 / 网络挂起），别无限等
-    await Promise.race([
-      loaded,
-      new Promise((_, rej) =>
-        setTimeout(() => rej(new Error('页面 30 秒内没有加载完成: ' + url)), 30000)),
-    ]);
+    await Promise.all([cdp.send('Page.navigate', { url }), loaded]);
     // headless 里窗口默认没有焦点，:focus 类断言会假失败 ——
     // bringToFront 能让 document.hasFocus() 变 true，不调的话
     // 渲染审计会静默跳过「焦点可见性」那几项。
@@ -252,11 +368,12 @@ try {
   // 强制模拟「减少动效」。headless 在部分平台默认就是这个，
   // 于是组件走「直接移除」而不是「渐隐后移除」——
   // 两条路径都得能过审计，所以给一个显式开关。
-  if (forceReduced) {
-    await cdp.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-    });
-  }
+  const setMedia = (overrides = {}) => {
+    const features = Object.entries(overrides).map(([name, value]) => ({ name, value }));
+    if (forceReduced) features.push({ name: 'prefers-reduced-motion', value: 'reduce' });
+    return cdp.send('Emulation.setEmulatedMedia', { features });
+  };
+  if (forceReduced) await setMedia();
 
   const evaluate = async (expr) => {
     const r = await cdp.send('Runtime.evaluate', {
@@ -288,6 +405,20 @@ try {
     console.log(`页面:   ${target}`);
 
     const results = [];
+    if (!customUrl && (target === targets[0] || target.endsWith('/settings.html'))) {
+      results.push({ label: '两倍文字与日期', ...await evaluate(`(${checkLargeText})()`) });
+    }
+    // 固定样本是仓库自己的预览页；--url 和应用示例不应被强制要求包含全套控件。
+    if (!customUrl && target === targets[0]) {
+      try {
+        await setMedia({ 'forced-colors': 'active', 'prefers-contrast': 'no-preference' });
+        results.push({ label: '强制配色', ...await evaluate(`(${checkForcedColors})()`) });
+        await setMedia({ 'prefers-contrast': 'more', 'prefers-color-scheme': 'dark' });
+        results.push({ label: '增强对比度', ...await evaluate(`(${checkMoreContrast})()`) });
+      } finally {
+        await setMedia();
+      }
+    }
     for (const [label, file, key] of [
       ['渲染', 'audit_render.js', '__cobaltAudit'],
       ['行为', 'audit_behavior.js', '__cobaltBehavior'],
@@ -352,16 +483,9 @@ try {
   } else {
     console.log('\x1b[32m✓ 浏览器审计全部通过（' + targets.length + ' 个页面）\x1b[0m');
   }
-  if (keep && failed) {
-    // 写到系统临时目录，不往仓库里扔东西 ——
-    // 一个「检查失败时会在仓库根目录建文件夹」的工具很难信任。
-    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const out = join(tmpdir(), 'cobalt-audit-failure.png');
-    writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
-    console.log(`截图已保存: ${out}`);
-  }
 } catch (err) {
-  bail(err && err.message ? err.message : String(err));
+  console.error(`\x1b[31m✗ ${err.message || err}\x1b[0m`);
+  process.exitCode = 1;
 } finally {
   try { cdp?.close(); } catch {}
   try { chrome?.kill(); } catch {}

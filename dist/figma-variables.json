@@ -52,7 +52,7 @@
       },
       "text-fill-tertiary": {
         "type": "COLOR",
-        "value": "rgba(0,0,0,0.4458)"
+        "value": "rgba(0,0,0,0.56)"
       },
       "text-fill-disabled": {
         "type": "COLOR",

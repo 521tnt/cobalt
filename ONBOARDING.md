@@ -110,7 +110,7 @@ git submodule add <cobalt仓库地址> 你的项目/cobalt
 - 字重只用 `var(--font-weight-regular)` / `var(--font-weight-semibold)`
 - 按钮高度用 `var(--control-height)`，不写死 px
 - 数字列右对齐 + `font-variant-numeric: tabular-nums`
-- 可交互元素有 `:focus-visible { outline: none; box-shadow: var(--focus-ring); }`
+- 可交互元素有 `:focus-visible` 提示；普通模式用 `var(--focus-ring)`，强制配色时保留系统轮廓
 - 图标按钮加 `aria-label`
 
 ## 动手前先读
@@ -395,4 +395,3 @@ AI 再犯 → lint 报错 → AI 自己改掉
 
 **规则是可积累的资产。** 用久了你的 `cobalt-local/rules.json` 就是你项目
 「踩过的坑」的完整清单，而且是对 AI 强制生效的。
-

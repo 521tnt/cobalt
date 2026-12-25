@@ -304,9 +304,15 @@ def gen_web(plat: dict) -> dict:
    ========================================================================== */
 
 @media (prefers-contrast: more) {{
-  :root {{
+  /* 与系统暗色选择器同权重；局部暗色容器也会重新声明颜色和阴影。 */
+  :root, :root:not([data-theme="light"]), [data-theme="dark"] {{
     --control-stroke-default: currentColor;
     --control-stroke-secondary: currentColor;
+    --control-stroke-on-accent-default: currentColor;
+    --control-stroke-on-accent-secondary: currentColor;
+    --control-stroke-on-accent-tertiary: currentColor;
+    --control-stroke-on-accent-disabled: currentColor;
+    --card-stroke-default: currentColor;
     --divider-stroke-default: currentColor;
     --text-fill-secondary: var(--text-fill-primary);
     --text-fill-tertiary: var(--text-fill-primary);
@@ -346,6 +352,15 @@ body {{
   border-radius: var(--corner-control);
 }}
 
+/* 强制配色会清除 box-shadow，且不一定同时开启 prefers-contrast。
+   只在此处覆盖各组件为双圈焦点写的 outline: none。 */
+@media (forced-colors: active) {{
+  :focus-visible {{
+    outline: var(--focus-outer-thickness) solid Highlight !important;
+    outline-offset: 2px;
+  }}
+}}
+
 ::selection {{
   background: var(--accent-fill-default);
   color: var(--text-on-accent-primary);
@@ -355,7 +370,9 @@ body {{
   *, *::before, *::after {{
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 默认 transition-property 是 all，即使极短的非零时长也会给焦点轮廓插值。 */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }}
 }}
