@@ -567,6 +567,10 @@ WinUI 只有 Segoe Fluent Icons 字体。Web 项目需要跨平台，Cobalt 定�
 <svg class="icon" viewBox="0 0 20 20">…</svg>  <!-- SVG 方式 -->
 ```
 
+> **`fluent-icon` 的字体方式依赖 `Segoe Fluent Icons` / `Segoe MDL2 Assets` —— 只有 Windows 自带。**
+> 库不带字体文件，macOS / Linux 上会显示成方框。模板和预览页里的 `&#xE…;` 码位都是字体方式；
+> **跨平台请换成 SVG**（Fluent UI System Icons），别直接抄字体码位。
+
 ## 7.2 图标网格 【Cobalt】
 
 | 网格 | 描边 | 用途 |

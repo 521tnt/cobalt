@@ -1244,12 +1244,12 @@
 
 ```html
 <div class="cb-toast-host">
-  <div class="cb-toast cb-toast--ok">
-    <div>
+  <div class="cb-toast cb-toast--ok" role="status" aria-live="polite">
+    <div class="cb-body">
       <div class="cb-title">部署成功</div>
       <div class="cb-message">已切换到 rev_8f3a91</div>
     </div>
-    <button class="cb-close">&#xE711;</button>
+    <button class="cb-close" aria-label="关闭">&#xE711;</button>
   </div>
 </div>
 ```
@@ -1379,8 +1379,10 @@
 ```html
 <div class="cb-page">
   <div class="cb-page-head">
-    <h1 class="cb-page-title">标题</h1>
-    <p class="cb-page-desc">一句话说明</p>
+    <div>
+      <h1 class="cb-page-title">标题</h1>
+      <p class="cb-page-desc">一句话说明</p>
+    </div>
     <div class="cb-page-actions">
       <button class="cb-btn cb-btn--accent">新建</button>
     </div>
@@ -1408,8 +1410,10 @@
 
 ```html
 <div class="cb-page-head">
-  <h1 class="cb-page-title">标题</h1>
-  <p class="cb-page-desc">说明</p>
+  <div>
+    <h1 class="cb-page-title">标题</h1>
+    <p class="cb-page-desc">说明</p>
+  </div>
   <div class="cb-page-actions">…</div>
 </div>
 ```
@@ -1693,7 +1697,7 @@
   <div class="cb-toolbar">
     <button class="cb-btn cb-btn--subtle cb-btn--sm">筛选</button>
     <span class="cb-toolbar-spacer"></span>
-    <span class="cb-lbl">按时间倒序</span>
+    <span class="cb-caption">按时间倒序</span>
   </div>
 
   <div class="cb-datagrid">
@@ -2075,11 +2079,7 @@
 
 ```js
 (() => {
-  // 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样
-  const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
-    'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-    // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
+  // 弹层打开时把背景真的关掉：inert 拦 Tab，aria-hidden 让读屏读不到
   function inertOutside(scrim, on) {
     let node = scrim;
     while (node && node.parentElement && node.parentElement !== document.documentElement) {
@@ -2093,7 +2093,11 @@
     }
   }
 
-function makeModal(openBtn, scrim) {
+  // 一个函数同时管对话框和抽屉 —— 它们的交互行为完全一样
+  const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function makeModal(openBtn, scrim) {
     const panel = scrim.querySelector('[role="dialog"]');
     let lastFocus = null;
 
@@ -2103,9 +2107,11 @@ function makeModal(openBtn, scrim) {
 
     function close() {
       scrim.hidden = true;
+      inertOutside(scrim, false);
       document.removeEventListener('keydown', onKey);
-      // 焦点必须回到打开它的那个按钮，否则键盘用户会掉到页面开头
-      if (lastFocus) lastFocus.focus();
+      // 焦点回到打开它的那个按钮；如果那个按钮已经不在了（删除成功后），
+      // 不要硬 focus —— 交给调用方指定的稳定控件（见「输入确认删除」配方）
+      if (lastFocus && lastFocus.isConnected) lastFocus.focus();
     }
 
     function onKey(e) {
@@ -2124,11 +2130,11 @@ function makeModal(openBtn, scrim) {
 
     function open() {
       // 兜底：程序化 click() 不会让按钮获得焦点，此时 activeElement 是 body。
-      // 直接拿 body 当返回目标，关闭后焦点会落到页面开头。
       lastFocus = (document.activeElement && document.activeElement !== document.body)
         ? document.activeElement
         : openBtn;
       scrim.hidden = false;
+      inertOutside(scrim, true);
       document.addEventListener('keydown', onKey);
       const items = focusables();
       if (items.length) items[0].focus();
@@ -2406,6 +2412,99 @@ function makeModal(openBtn, scrim) {
       e.preventDefault();
       scrim.hidden ? open() : close();
     }
+  });
+})();
+```
+
+### 输入确认删除（完整闭环）
+
+**什么时候用**：删除、回滚、覆盖这类不可撤销的操作，且要求用户亲手输入资源名确认
+
+用到：`.cb-page-title` `.cb-btn` `.cb-btn--danger` `.cb-scrim` `.cb-dialog` `.cb-title` `.cb-caption` `.cb-confirm-input` `.cb-field` `.cb-code` `.cb-textbox` `.cb-actions`
+
+- 这是能直接抄的完整闭环：触发 → 输入确认 → 危险按钮启用 → 删除 → 焦点处理
+- **必须输入资源名才能确认**，且精确匹配（不 trim）；打开时清空输入框并禁用危险按钮
+- 确认后如果触发按钮所在的行被删了，焦点交给一个稳定控件（页面标题 `tabindex="-1"`）—— 否则 `focus()` 会落在 `body` 上
+- Esc / 点遮罩 / 取消都会关闭并让焦点回到触发按钮
+
+```html
+<h1 class="cb-page-title" id="pageTitle" tabindex="-1">服务</h1>
+
+<button class="cb-btn cb-btn--danger" id="deleteServer" data-name="api-gateway">删除 api-gateway</button>
+
+<div class="cb-scrim" id="confirmScrim" hidden>
+  <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle" class="cb-title">删除 api-gateway？</h3>
+    <p class="cb-caption">这会永久删除 24 个部署记录。此操作不可撤销。</p>
+    <div class="cb-confirm-input cb-field">
+      <label for="confirmName">请输入 <span class="cb-code">api-gateway</span> 以确认</label>
+      <input id="confirmName" class="cb-textbox" placeholder="api-gateway" autocomplete="off">
+    </div>
+    <div class="cb-actions">
+      <button class="cb-btn" data-close>取消</button>
+      <button class="cb-btn cb-btn--danger" id="confirmOk" disabled>删除 api-gateway</button>
+    </div>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+(() => {
+  const scrim = document.getElementById('confirmScrim');
+  const trigger = document.getElementById('deleteServer');
+  const input = document.getElementById('confirmName');
+  const ok = document.getElementById('confirmOk');
+  const pageTitle = document.getElementById('pageTitle');
+  const WANT = trigger.dataset.name;
+  let lastFocus = null;
+
+  // 打开时令背景 inert（Tab 到不了）+ aria-hidden（读屏读不到）
+  function inertOutside(on) {
+    let node = scrim;
+    while (node && node.parentElement && node.parentElement !== document.documentElement) {
+      const parent = node.parentElement;
+      for (const el of parent.children) {
+        if (el === node || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+        el.toggleAttribute('inert', on);
+        if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+      }
+      node = parent;
+    }
+  }
+
+  function open() {
+    lastFocus = document.activeElement && document.activeElement !== document.body
+      ? document.activeElement : trigger;
+    input.value = '';
+    ok.disabled = true;
+    scrim.hidden = false;
+    inertOutside(true);
+    input.focus();
+  }
+
+  function close() {
+    scrim.hidden = true;
+    inertOutside(false);
+    // 触发按钮还在就回到它；那一行被删了的话，焦点交给稳定控件（页面标题）
+    const back = lastFocus && lastFocus.isConnected ? lastFocus : pageTitle;
+    if (back) back.focus();
+  }
+
+  trigger.addEventListener('click', open);
+  input.addEventListener('input', () => { ok.disabled = input.value !== WANT; });
+  scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) close(); });
+  scrim.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !scrim.hidden) { e.preventDefault(); close(); }
+  });
+
+  ok.addEventListener('click', () => {
+    const row = trigger.closest('tr');   // 真实页面里：删掉这一行
+    if (row) row.remove();
+    close();                              // 行没了 → 焦点会落到 pageTitle
+    if (window.Cobalt && Cobalt.toast) Cobalt.toast({ variant: 'success', title: '已删除', message: WANT });
   });
 })();
 ```

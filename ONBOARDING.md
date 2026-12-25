@@ -31,6 +31,11 @@ git submodule add <cobalt仓库地址> 你的项目/cobalt
 **不需要 `npm install`，不需要构建。** `tokens.css`（变量）和 `components.css`
 （组件外观）都是已生成好的产物，直接可用。
 
+> **也可以只放一个文件**：把 `dist/cobalt.css`（或更小的 `dist/cobalt.min.css`）拷进项目，
+> 一个 `<link rel="stylesheet" href="cobalt.css">` 就够 —— 它是两者按顺序拼好的。
+> 或者一条命令：`python cobalt.py init 你的项目目录`（放好 CSS + 起手页 + `cobalt-local/`
+> 覆盖模板，见 README「快速开始」）。上面两种方式适合要跟着上游更新的场景。
+
 ---
 
 ## 第 1 步：让 AI 知道规范的存在

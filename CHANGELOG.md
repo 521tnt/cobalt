@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.116.0 | 2026-12-25 | 第七轮子代理审计：只读文档从零建页面（12 条，修 11） |
 | 2.115.0 | 2026-12-24 | 第六轮子代理审计：窄视口 / 主题 / 密度走查（9 条，修 9） |
 | 2.114.0 | 2026-12-24 | 给最近四轮修的交互补上行为回归断言 |
 | 2.113.0 | 2026-12-24 | 第五轮子代理审计：CSS 性能与冗余（12 条，动手 4） |
@@ -138,6 +139,73 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.116.0] — 2026-12-25
+
+### 第七轮子代理审计：只读文档从零建页面（12 条，修 11）
+
+模拟一个第一次用 Cobalt 的人：只读 8 份文档 + `dist/cobalt.css`，在临时目录
+从零写一个「服务列表」页（工具栏 + 卡片 + 表格 + 删除确认 + toast）。
+结果：视觉层几乎无痛（0 自定义 CSS、smoke 0 error、Chrome 无 JS 错误、无横向溢出）；
+**交互层最卡** —— 12 个障碍里有 7 个是文档互相打架或少了半边。
+
+**1. 「输入确认删除」没有一份能直接抄的完整模板（最高）**
+
+RECIPES 模板 C 的 HTML 没有 JS；REFERENCE 的「危险操作确认」只有
+`danger.disabled = input.value !== WANT`；「模态对话框」的 makeModal 只接一个触发按钮，
+也没有确认输入框。三段得自己拼。
+
+→ `recipes.json` 新增 **`confirm-delete`（输入确认删除·完整闭环）** 配方：
+触发 → 打开清空并禁用 → 输入精确匹配才启用 → 删除 → 焦点处理 → toast，
+Esc / 遮罩 / 取消都关闭并还焦点。RECIPES 模板 C 加了指针。
+
+**2. `makeModal` 的 `inertOutside` 只定义没调用（上一轮补丁的漏）**
+
+2.112 给 modal 配方加 `inertOutside(scrim, on)` 时，字符串替换因缩进变了没匹配上 ——
+函数在、调用不在（command-palette 那两处是好的）。照抄不生效。
+
+→ 重写 modal 配方 JS：`open()` 里 `inertOutside(scrim, true)`，
+`close()` 里 `inertOutside(scrim, false)`；顺带整理缩进，
+close 里改成 `lastFocus && lastFocus.isConnected` 才 focus。
+
+**3. 破坏性对话框初始焦点 · 两份规范互相矛盾**
+
+PATTERNS 2.4 说破坏性落「取消」；COMPONENTS C3 说确认输入框优先；makeModal 是
+`items[0].focus()`。→ 统一：**要求输入资源名时落确认输入框；没有输入框时落「取消」（不落主按钮）**。
+PATTERNS 2.4 顺手补：「触发元素已被移除时交给稳定控件（页面标题 tabindex=-1），别落到 body」。
+
+**4. 图标：SPEC 说 Web 用 SVG，模板全是 Windows 字体码位，库也不带字体**
+
+→ SPEC 7.1 加引用块：`fluent-icon` 字体方式依赖 `Segoe Fluent Icons`（只有 Windows 自带），
+跨平台请换 SVG；模板里的 `&#xE…;` 都是字体方式。
+
+**5. REFERENCE 的 `cb-page-head` 示例少一层 wrapper，照抄会横排**
+
+`gen_reference.py` 的 LAYOUT_EXAMPLES 里一个 `<div class="cb-page-head">` 直挂
+h1 + p + actions → space-between flex 把三个孩子排成一行。
+→ 模板补 `<div>` 包住标题块（cb-page 与 cb-page-head 两处）。
+**6. `cb-toast-host` 示例** → 补 `.cb-body`、`role="status" aria-live="polite"`、关闭按钮 `aria-label`。
+
+**7. `cb-lbl` 没有独立样式** → 列表页配方里的 `<span class="cb-lbl">` 换成 `.cb-caption`
+（`cb-lbl` 只在 stat / tree / step 的上下文里有样式）。
+
+**8. ONBOARDING 第 0 步只提两个 `<link>`** → 补：单文件 `dist/cobalt.css`
+（或 `cobalt.min.css`）+ `python cobalt.py init`。
+
+**9. 四态「硬要求」但模板依赖 `/api/deployments`** → 限定为「数据来自异步请求」；
+写死在 HTML 的静态页只要空态。
+
+**10. DataGrid 空态：COMPONENTS 说保留表头、RECIPES 是整块 `.cb-empty`** →
+RECIPES 四态表下补注：DataGrid 把 `.cb-empty` 放进 `<tbody>` 的 `<td colspan="N">`，保留表头。
+
+**11. RECIPES 模板 C 加了指向完整闭环配方的指针**（同 1）。
+
+**剩下 1 条（下一轮）**：`.cb-searchbox` 的「子元素：.cb-taginput」是生成错误；
+`.cb-search` 只在命令面板里生效，没标注。
+
+### 检查项 109 不变
 
 ---
 

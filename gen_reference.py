@@ -261,14 +261,17 @@ def tidy(snippet: str, library: set) -> str:
 
 # 布局原语在 preview 里没有展示（它们是结构性的），这里给规范示例
 LAYOUT_EXAMPLES = {
+    # 标题块要包一层 <div> —— cb-page-head 是 space-between 的 flex，
+    # 三个孩子平铺会横排（h1 / p / 按钮各占三分之一）
     "cb-page": '<div class="cb-page">\n  <div class="cb-page-head">\n'
-               '    <h1 class="cb-page-title">标题</h1>\n'
-               '    <p class="cb-page-desc">一句话说明</p>\n'
+               '    <div>\n      <h1 class="cb-page-title">标题</h1>\n'
+               '      <p class="cb-page-desc">一句话说明</p>\n    </div>\n'
                '    <div class="cb-page-actions">\n'
                '      <button class="cb-btn cb-btn--accent">新建</button>\n'
                '    </div>\n  </div>\n  <!-- 内容 -->\n</div>',
-    "cb-page-head": '<div class="cb-page-head">\n  <h1 class="cb-page-title">标题</h1>\n'
-                    '  <p class="cb-page-desc">说明</p>\n'
+    "cb-page-head": '<div class="cb-page-head">\n  <div>\n'
+                    '    <h1 class="cb-page-title">标题</h1>\n'
+                    '    <p class="cb-page-desc">说明</p>\n  </div>\n'
                     '  <div class="cb-page-actions">…</div>\n</div>',
     "cb-page-title": '<h1 class="cb-page-title">页面标题</h1>',
     "cb-page-desc": '<p class="cb-page-desc">这一页是干什么的</p>',
@@ -282,10 +285,11 @@ LAYOUT_EXAMPLES = {
     "cb-toolbar-spacer": '<span class="cb-toolbar-spacer"></span>',
     "cb-stack": '<div class="cb-stack">\n  <div class="cb-card">…</div>\n'
                 '  <div class="cb-card">…</div>\n</div>',
-    "cb-toast-host": '<div class="cb-toast-host">\n  <div class="cb-toast cb-toast--ok">\n'
-                      '    <div>\n      <div class="cb-title">部署成功</div>\n'
+    "cb-toast-host": '<div class="cb-toast-host">\n'
+                      '  <div class="cb-toast cb-toast--ok" role="status" aria-live="polite">\n'
+                      '    <div class="cb-body">\n      <div class="cb-title">部署成功</div>\n'
                       '      <div class="cb-message">已切换到 rev_8f3a91</div>\n'
-                      '    </div>\n    <button class="cb-close">&#xE711;</button>\n'
+                      '    </div>\n    <button class="cb-close" aria-label="关闭">&#xE711;</button>\n'
                       '  </div>\n</div>',
     "cb-grid": '<div class="cb-grid">\n  <div class="cb-card">…</div>\n'
                '  <div class="cb-card">…</div>\n  <div class="cb-card">…</div>\n</div>',
