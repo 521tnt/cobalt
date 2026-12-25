@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.124.0 — 单文件构建
+ * Cobalt 2.125.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -717,8 +717,17 @@ body {
   outline: none; box-shadow: var(--focus-ring);
 }
 .cb-slider {
-  display: inline-flex; align-items: center; width: 220px; height: var(--control-height); position: relative;
+  display: inline-flex; align-items: center; width: 220px; max-width: 100%; height: var(--control-height); position: relative;
 }
+label.cb-slider {
+  flex-direction: column; align-items: stretch; gap: var(--space-1); height: auto;
+  font-size: var(--font-size-body); line-height: 1.5;
+}
+input.cb-slider, .cb-slider input[type="range"] {
+  margin: 0; min-width: 0; height: var(--control-height); accent-color: var(--accent-fill-default);
+  cursor: pointer;
+}
+input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 .cb-slider .cb-track {
   position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
   background: var(--control-fill-secondary);
@@ -736,7 +745,7 @@ body {
 }
 .cb-slider:hover .cb-thumb,
   .cb-slider:active .cb-thumb { transform: translateX(-50%) scale(1.2); }
-.cb-slider:focus-visible { outline: none; }
+.cb-slider[role="slider"]:focus-visible { outline: none; }
 .cb-slider:focus-visible .cb-thumb { box-shadow: var(--focus-ring); }
 .cb-searchbox:focus-within,
   .cb-taginput:focus-within {

@@ -391,7 +391,7 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 
 | 元素 | 光标 | 本库是否已应用 |
 |---|---|---|
-| 按钮、链接、菜单项、可点卡片 | `pointer` | 是 —— `.cb-btn` / `.cb-nav-item` / `.cb-tab` / `.cb-tree-summary` 等 24 处 |
+| 按钮、链接、菜单项、可点卡片、滑块 | `pointer` | 是 —— `.cb-btn` / `.cb-nav-item` / `.cb-tab` / `.cb-tree-summary` / `.cb-slider` 等 |
 | 文本、输入框 | `text` | 由浏览器默认提供，不用写 |
 | 可拖拽手柄 | `grab` / `grabbing` | 是 —— `.cb-drag-handle`（`:active` 切 `grabbing`） |
 | 禁用 | `not-allowed` | 是 —— `.cb-btn[disabled]` 等 |
@@ -399,8 +399,8 @@ box-shadow: 0 0 0 1px var(--focus-stroke-inner),
 | 横向分隔条 | `row-resize` | **无对应组件** —— 要横向分隔得自己写 |
 | 表格列分隔 | `col-resize` | **未实现** —— 列宽拖拽需要 JS |
 
-**需 JS**：表格列宽拖拽、横向分隔条、以及所有「拖动」行为 ——
-本库只给光标和外观，真正的拖动逻辑由应用层实现。
+**需 JS**：表格列宽拖拽、横向分隔条和自绘控件的拖动逻辑由应用层实现。
+原生范围输入例外：保留浏览器提供的拖动、触摸和键盘行为，不再模拟指针坐标或拦截方向键。
 
 ---
 

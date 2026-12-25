@@ -99,18 +99,29 @@ placeholder text-fill-secondary
 过渡 transform 150ms easy-ease
 ```
 
-## A7 Slider 【Fluent】
+## A7 Slider 【Cobalt】
 
+可操作滑块用原生 `input[type="range"]`，不需要 JS。推荐让可见标签包住输入框，复制多个实例也不必分配 `id`：
+
+```html
+<label class="cb-slider">部署比例（%）
+  <input type="range" name="rollout" min="0" max="100" step="1" value="62">
+</label>
 ```
-轨道高 4 · 圆角 2
-已填充 accent-fill-default · 未填充 control-fill-secondary
-滑块 20px 圆形，accent-fill-default + 1px control-stroke-on-accent-secondary
-悬停 / 按住 滑块放大到 24px（:hover / :active，纯 CSS，用 scale 不改宽高）
-刻度标记 4×4 圆点，control-stroke-secondary
-可操作滑块：role="slider" + tabindex="0" + aria-valuemin/max/now/valuetext
-  方向键 ±1 · PageUp/PageDown ±10 · Home/End 到两端 · 点轨道跳到该处
-  :focus-visible 时滑块外圈画 focus-ring；强制配色改为控件轮廓和系统色轨道、滑块
+
+已有表单布局时，直接给输入框加类名，标签的 `for` 指向唯一的 `id`：
+
+```html
+<label for="offsetMs">时间偏移（毫秒）</label>
+<input class="cb-slider" type="range" id="offsetMs" name="offsetMs" min="-20" max="20" step="5" value="-5">
 ```
+
+- 默认宽 220px，不超过容器宽度；输入区高度跟随 `--control-height`。强调色取 `--accent-fill-default`，轨道和滑块由浏览器绘制，系统强制配色时保留原生外观。
+- 拖动、点轨道、触摸和键盘由浏览器处理。方向键按 `step` 微调，Home / End 到两端；翻页键步幅由浏览器决定。
+- `name` 用于提交，`value` 是表单重置时的初值。`disabled` 会跳过 Tab 且不参与提交。不要再加 `role="slider"`、`tabindex` 或手写 `aria-valuenow`。
+- 预览中额外的数字读数**需 JS**：监听 `input` 更新相邻的 `output`，给 `output.defaultValue` 设置初值即可跟随表单重置。没有脚本时不显示可能过期的读数。
+
+**自绘兼容样式**：旧版 `.cb-track` / `.cb-fill` / `.cb-thumb` 仍可使用。轨道高 4px，圆形滑块 20px，悬停或按住以 `scale(1.2)` 放大到 24px。它们不是原生输入的必需子元素；只复制自绘结构不会产生交互。
 
 ## A8 NumberBox 【Cobalt】
 

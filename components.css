@@ -369,9 +369,21 @@
 }
 
 .cb-slider {
-  display: inline-flex; align-items: center; width: 220px; height: var(--control-height); position: relative;
+  display: inline-flex; align-items: center; width: 220px; max-width: 100%; height: var(--control-height); position: relative;
 }
 
+/* 原生范围输入：浏览器负责轨道填充、拖动、步进和强制配色。 */
+label.cb-slider {
+  flex-direction: column; align-items: stretch; gap: var(--space-1); height: auto;
+  font-size: var(--font-size-body); line-height: 1.5;
+}
+input.cb-slider, .cb-slider input[type="range"] {
+  margin: 0; min-width: 0; height: var(--control-height); accent-color: var(--accent-fill-default);
+  cursor: pointer;
+}
+input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
+
+/* 自绘外观保留给已有控件，不参与原生 range 的命中测试。 */
 .cb-slider .cb-track {
   position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
   background: var(--control-fill-secondary);
@@ -394,8 +406,8 @@
 .cb-slider:hover .cb-thumb,
   .cb-slider:active .cb-thumb { transform: translateX(-50%) scale(1.2); }
 
-/* 可操作滑块（role=slider）：键盘焦点环画在滑块上 */
-.cb-slider:focus-visible { outline: none; }
+/* 只有自绘控件把键盘焦点环画在滑块上；原生输入沿用基础层。 */
+.cb-slider[role="slider"]:focus-visible { outline: none; }
 .cb-slider:focus-visible .cb-thumb { box-shadow: var(--focus-ring); }
 
 

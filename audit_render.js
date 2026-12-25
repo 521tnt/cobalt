@@ -79,8 +79,9 @@
 
   window.__auditStage = "1";
   // ---------- 1. 密度：控制尺寸必须三档递增 ----------
+  const rangeSel = 'input.cb-slider[type="range"]:enabled, .cb-slider input[type="range"]:enabled';
   const SEL = ['.cb-btn', '.cb-btn--sm', '.cb-btn--lg', '.cb-textbox',
-               '.cb-calendar-day', '.cb-page-btn', '.cb-segmented button'];
+               '.cb-calendar-day', '.cb-page-btn', '.cb-segmented button', rangeSel];
   const H = {};
   for (const d of ['compact', 'default', 'spacious']) {
     root.dataset.density = d;
@@ -252,6 +253,7 @@
       ['.cb-textbox:not([disabled])', '.cb-textbox:not([disabled])', '文本框'],
       ['.cb-searchbox input', '.cb-searchbox', '搜索框'],
       ['.cb-taginput input', '.cb-taginput', '标签输入框'],
+      [rangeSel, rangeSel, '原生滑块'],
       ['.cb-btn:not([disabled])', '.cb-btn:not([disabled])', '按钮'],
       ['.cb-page-btn:not([disabled])', '.cb-page-btn:not([disabled])', '分页按钮'],
       ['.cb-calendar-day:not([disabled])', '.cb-calendar-day:not([disabled])', '日历格'],

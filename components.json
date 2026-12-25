@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.124.0",
+  "version": "2.125.0",
   "counts": {
     "baseClasses": 152,
     "variants": 63
@@ -450,14 +450,14 @@
         "focus",
         "hover"
       ],
-      "example": "<details class=\"cb-expander\" open>\n  <summary>部署说明<span class=\"cb-expander-chevron\" aria-hidden=\"true\">&#xE70D;</span></summary>\n  <div class=\"cb-expander-body\">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div></details>"
+      "example": "<details class=\"cb-expander\">\n  <summary>自绘部件 · 仅展示外观<span class=\"cb-expander-chevron\" aria-hidden=\"true\">&#xE70D;</span></summary>\n  <div class=\"cb-expander-body\">\n    <div class=\"cb-slider\" role=\"img\" aria-label=\"部署比例 62%\">\n      <div class=\"cb-track\"></div>\n      <div class=\"cb-fill\"></div>\n      <div class=\"cb-thumb\"></div></div></div></details>"
     },
     "cb-expander-body": {
       "group": "容器",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-expander-body\">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>"
+      "example": "<div class=\"cb-expander-body\">\n  <div class=\"cb-slider\" role=\"img\" aria-label=\"部署比例 62%\">\n    <div class=\"cb-track\"></div>\n    <div class=\"cb-fill\"></div>\n    <div class=\"cb-thumb\"></div></div></div>"
     },
     "cb-expander-chevron": {
       "group": "容器",
@@ -1036,10 +1036,11 @@
       ],
       "states": [
         "active",
+        "disabled",
         "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-slider\" role=\"slider\" tabindex=\"0\" aria-label=\"部署比例\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"62\" aria-valuetext=\"62%\">\n  <div class=\"cb-track\"></div>\n  <div class=\"cb-fill\"></div>\n  <div class=\"cb-thumb\"></div></div>"
+      "example": "<label class=\"cb-slider\">部署比例（%） <input type=\"range\" id=\"rollout\" name=\"rollout\" min=\"0\" max=\"100\" step=\"1\" value=\"62\"></label>"
     },
     "cb-sort": {
       "group": "通用子元素",
@@ -1084,7 +1085,7 @@
       ],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-stack\">\n  <div class=\"cb-card\">…</div>\n  <div class=\"cb-card\">…</div>\n</div>"
+      "example": "<div class=\"cb-stack cb-stack--tight\">\n  <label for=\"offsetMs\">时间偏移（毫秒）</label>\n  <input class=\"cb-slider\" type=\"range\" id=\"offsetMs\" name=\"offsetMs\" min=\"-20\" max=\"20\" step=\"5\" value=\"-5\"></div>"
     },
     "cb-stat": {
       "group": "展示",

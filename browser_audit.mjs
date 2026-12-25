@@ -160,7 +160,7 @@ async function checkForcedColors() {
   await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
   const prev = document.activeElement;
   for (const sel of ['#themeBtn', '.cb-btn', '#tbDefault', '.cb-searchbox input',
-    '.cb-checkbox input', '.cb-radio input', '.cb-toggle input', '.cb-slider',
+    '.cb-checkbox input', '.cb-radio input', '.cb-toggle input', '#rollout',
     '.cb-sort-btn', '.cb-calendar-day--selected', '.cb-nav-item', '.cb-tab', '#segKbd button']) {
     const el = document.querySelector(sel);
     el.focus({ preventScroll: true });
@@ -194,6 +194,7 @@ async function checkForcedColors() {
   check(style('.cb-tab[aria-selected="true"]').textDecorationLine === 'underline', '选中标签缺少下划线');
   check(visibleFill('.cb-nav-item[aria-current="page"]', '::before'), '当前导航指示条不可见');
   check(visibleFill('.cb-slider .cb-thumb') && visibleFill('.cb-slider .cb-fill'), '滑块位置不可见');
+  check(style('#rollout').appearance !== 'none' && style('#rollout').forcedColorAdjust === 'auto', '原生滑块未保留系统配色');
   check(visibleFill('.cb-progressbar .cb-fill'), '进度填充不可见');
   return { total, fails };
 }
@@ -261,6 +262,86 @@ function checkLargeText() {
     }
   }
   return { total: selectors.length + Number(preview), fails };
+}
+
+// 脚本合成的 KeyboardEvent 不会触发 range 的默认动作。通过浏览器输入通道
+// 操作预览表单，既验证实际步进与拖动，也检查读数是否跟随原生 input 事件。
+async function checkRangeInput(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const form = document.getElementById('rangeDemo');
+    const { rollout, offsetMs, limit } = form.elements;
+    return ${expr};
+  })()`);
+  const key = async (key, code) => {
+    const params = { key, code: key, windowsVirtualKeyCode: code };
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+  };
+  const expect = async (action, want, offset = -5) => {
+    total++;
+    const values = await read('[rollout.value, offsetMs.value, limit.value, ...Array.from(form.querySelectorAll("output"), o => o.value)]');
+    const expected = [want, offset, 4, want, offset].join('/');
+    if (values.join('/') !== expected) fails.push(`${action}：期望 ${expected}，实测 ${values.join('/')}`);
+  };
+  const saved = await read('[scrollX, scrollY, rollout.value, offsetMs.value, document.activeElement.id]');
+  try {
+    await read('(form.reset(), rollout.scrollIntoView({block:"center", behavior:"instant"}), rollout.focus())');
+    for (const [name, code, want] of [['Home', 36, 0], ['ArrowLeft', 37, 0], ['ArrowRight', 39, 1],
+      ['PageUp', 33, 11], ['PageDown', 34, 1], ['End', 35, 100], ['ArrowUp', 38, 100]]) {
+      await key(name, code);
+      await expect(name, want);
+    }
+    await key('Tab', 9);
+    await key('ArrowLeft', 37);
+    await expect('Tab 切换至第二个滑块，按步长 5 递减', 100, -10);
+    await key('ArrowRight', 39);
+    await expect('第二个滑块恢复原值', 100);
+    await key('Tab', 9);
+    total++;
+    if (!await read('document.activeElement === form.querySelector("button[type=reset]")')) {
+      fails.push('Tab 应跳过禁用滑块并聚焦重置按钮');
+    }
+    const [track, locked] = await read('[rollout, limit].map(el => el.getBoundingClientRect().toJSON())');
+    const point = (box, fraction) => ({ x: box.left + box.width * fraction, y: box.top + box.height / 2 });
+    const mouse = (type, pos) => cdp.send('Input.dispatchMouseEvent', {
+      type, ...pos, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1,
+    });
+    const middle = point(track, 0.5);
+    await mouse('mousePressed', middle);
+    await mouse('mouseReleased', middle);
+    await expect('点击轨道中点', 50);
+    await mouse('mousePressed', middle);
+    await mouse('mouseMoved', point(track, 0));
+    await expect('按住拖至起点', 0);
+    await mouse('mouseReleased', point(track, 0));
+    await mouse('mousePressed', point(locked, 0.9));
+    await mouse('mouseReleased', point(locked, 0.9));
+    await expect('禁用滑块不响应点击', 0);
+
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    try {
+      const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await touch('touchStart', [{ x: track.left + 8, y: middle.y }]);
+      await touch('touchMove', [middle]);
+      await touch('touchEnd', []);
+      await expect('触摸拖至中点', 50);
+    } finally {
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  } finally {
+    await read(`(() => {
+      const [left, top, first, second, focusId] = ${JSON.stringify(saved)};
+      rollout.value = first;
+      offsetMs.value = second;
+      for (const input of [rollout, offsetMs]) input.dispatchEvent(new Event('input'));
+      document.activeElement.blur();
+      document.getElementById(focusId)?.focus({ preventScroll: true });
+      scrollTo({ left, top, behavior: 'instant' });
+    })()`);
+  }
+  return { total, fails };
 }
 
 /* ------------------------------------------------------------------ */
@@ -446,6 +527,9 @@ try {
         continue;
       }
       results.push({ label, ...r });
+    }
+    if (!customUrl && target === targets[0]) {
+      results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
     }
 
     let failed = 0;

@@ -250,13 +250,10 @@
 ### `.cb-slider`
 
 子元素：`.cb-fill` `.cb-thumb` `.cb-track`
-状态：active / focus / hover
+状态：active / disabled / focus / hover
 
 ```html
-<div class="cb-slider" role="slider" tabindex="0" aria-label="部署比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="62%">
-  <div class="cb-track"></div>
-  <div class="cb-fill"></div>
-  <div class="cb-thumb"></div></div>
+<label class="cb-slider">部署比例（%） <input type="range" id="rollout" name="rollout" min="0" max="100" step="1" value="62"></label>
 ```
 
 ### `.cb-taginput`
@@ -390,15 +387,23 @@
 状态：focus / hover
 
 ```html
-<details class="cb-expander" open>
-  <summary>部署说明<span class="cb-expander-chevron" aria-hidden="true">&#xE70D;</span></summary>
-  <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div></details>
+<details class="cb-expander">
+  <summary>自绘部件 · 仅展示外观<span class="cb-expander-chevron" aria-hidden="true">&#xE70D;</span></summary>
+  <div class="cb-expander-body">
+    <div class="cb-slider" role="img" aria-label="部署比例 62%">
+      <div class="cb-track"></div>
+      <div class="cb-fill"></div>
+      <div class="cb-thumb"></div></div></div></details>
 ```
 
 ### `.cb-expander-body`
 
 ```html
-<div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>
+<div class="cb-expander-body">
+  <div class="cb-slider" role="img" aria-label="部署比例 62%">
+    <div class="cb-track"></div>
+    <div class="cb-fill"></div>
+    <div class="cb-thumb"></div></div></div>
 ```
 
 ### `.cb-expander-chevron`
@@ -1445,10 +1450,9 @@
 变体：`.cb-stack--loose` `.cb-stack--tight`
 
 ```html
-<div class="cb-stack">
-  <div class="cb-card">…</div>
-  <div class="cb-card">…</div>
-</div>
+<div class="cb-stack cb-stack--tight">
+  <label for="offsetMs">时间偏移（毫秒）</label>
+  <input class="cb-slider" type="range" id="offsetMs" name="offsetMs" min="-20" max="20" step="5" value="-5"></div>
 ```
 
 ### `.cb-toolbar`

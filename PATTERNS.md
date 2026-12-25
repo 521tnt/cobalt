@@ -319,7 +319,7 @@ L3 对话框文案：
 | 表单说明 / 错误 | 文本加 `id`，输入框 `aria-describedby`；出错时 `aria-invalid="true"` |
 | 命令面板 | listbox 只放 option / group；分组 `role="group"` + 名字；空结果 `role="status"` |
 | 菜单 | `role="menu"` + `aria-label`；menuitem 用 roving tabindex（只有一个 `tabindex="0"`） |
-| 滑块 | `role="slider"` + `tabindex="0"` + `aria-valuenow/min/max`；方向键 ±1、PageUp/PageDown ±10、Home/End |
+| 滑块 | `label` 标出名称和单位，`input type="range"` 提供范围、步长与当前值；不重复设置角色或值属性。方向键按 `step` 调整，Home / End 到两端 |
 | 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed` |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。

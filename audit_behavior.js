@@ -751,34 +751,40 @@
     }
   }
 
-  // ---------- 13. Slider：role=slider + 键盘改值 ----------
+  // ---------- 13. 原生滑块：只在演示表单上测，不能重置使用者的表单 ----------
   {
-    const sl = document.querySelector('.cb-slider[role="slider"]');
-    if (!sl) skip('滑块');
+    const form = document.querySelector('form#rangeDemo[data-cobalt-range-demo]');
+    if (!form) skip('滑块演示表单');
     else {
-      ok();
-      const fill = sl.querySelector('.cb-fill');
-      const thumb = sl.querySelector('.cb-thumb');
-      const num = () => Number(sl.getAttribute('aria-valuenow'));
-      eq('滑块有 aria-valuemin/max', sl.getAttribute('aria-valuemin') + '/' + sl.getAttribute('aria-valuemax'), '0/100');
-      sl.focus();
-      eq('滑块可聚焦', document.activeElement, sl);
-      const v0 = num();
-      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      eq('ArrowRight 值 +1', num(), v0 + 1);
-      eq('fill 宽度跟着变', fill.style.width, (v0 + 1) + '%');
-      eq('thumb 位置跟着变', thumb.style.left, (v0 + 1) + '%');
-      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
-      eq('End 到最大值', num(), 100);
-      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      eq('到顶后 ArrowRight 不越界', num(), 100);
-      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
-      eq('Home 到最小值', num(), 0);
-      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, cancelable: true }));
-      eq('PageUp +10', num(), 10);
-      const r = sl.getBoundingClientRect();
-      sl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
-      eq('点击中点 → 50', num(), 50);
+      const { rollout, offsetMs, limit } = form.elements;
+      const sliders = [rollout, offsetMs, limit];
+      const readings = () => [...form.querySelectorAll('output')].map(o => o.value);
+      const saved = sliders.map(el => el.value);
+      const sync = el => el.dispatchEvent(new Event('input', { bubbles: true }));
+      try {
+        eq('三个带可见标签的原生滑块', sliders.every(el => el.type === 'range' && !!el.labels[0]?.textContent.trim()), true);
+        eq('禁用滑块不参与提交', new FormData(form).has('limit'), false);
+        form.reset();
+        eq('初始读数', readings(), ['62', '-5']);
+        rollout.stepUp();
+        sync(rollout);
+        eq('按步长递增，另一滑块不变', readings(), ['63', '-5']);
+        offsetMs.stepDown();
+        sync(offsetMs);
+        eq('负值按自定义步长递减', readings(), ['63', '-10']);
+        eq('表单提交当前值', Object.fromEntries(new FormData(form)), { rollout: '63', offsetMs: '-10' });
+        rollout.value = '101';
+        eq('上限钳制', rollout.valueAsNumber, 100);
+        offsetMs.value = '-21';
+        eq('下限钳制', offsetMs.valueAsNumber, -20);
+        offsetMs.value = '9';
+        eq('对齐步长', offsetMs.valueAsNumber, 10);
+        form.querySelector('button[type="reset"]').click();
+        eq('重置恢复表单值', sliders.map(el => el.value), ['62', '-5', '4']);
+        eq('重置恢复读数', readings(), ['62', '-5']);
+      } finally {
+        sliders.forEach((el, i) => { el.value = saved[i]; if (!el.disabled) sync(el); });
+      }
     }
   }
 
