@@ -751,6 +751,37 @@
     }
   }
 
+  // ---------- 13. Slider：role=slider + 键盘改值 ----------
+  {
+    const sl = document.querySelector('.cb-slider[role="slider"]');
+    if (!sl) skip('滑块');
+    else {
+      ok();
+      const fill = sl.querySelector('.cb-fill');
+      const thumb = sl.querySelector('.cb-thumb');
+      const num = () => Number(sl.getAttribute('aria-valuenow'));
+      eq('滑块有 aria-valuemin/max', sl.getAttribute('aria-valuemin') + '/' + sl.getAttribute('aria-valuemax'), '0/100');
+      sl.focus();
+      eq('滑块可聚焦', document.activeElement, sl);
+      const v0 = num();
+      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      eq('ArrowRight 值 +1', num(), v0 + 1);
+      eq('fill 宽度跟着变', fill.style.width, (v0 + 1) + '%');
+      eq('thumb 位置跟着变', thumb.style.left, (v0 + 1) + '%');
+      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+      eq('End 到最大值', num(), 100);
+      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      eq('到顶后 ArrowRight 不越界', num(), 100);
+      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+      eq('Home 到最小值', num(), 0);
+      sl.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true, cancelable: true }));
+      eq('PageUp +10', num(), 10);
+      const r = sl.getBoundingClientRect();
+      sl.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+      eq('点击中点 → 50', num(), 50);
+    }
+  }
+
   const skipNote = skips.length ? `\n（跳过 ${skips.length} 项：页面里没有 ${skips.join('、')}）` : '';
   const summary = (fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')

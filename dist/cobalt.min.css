@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.122.0 — 单文件构建
+ * Cobalt 2.123.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -723,6 +723,8 @@ body {
 }
 .cb-slider:hover .cb-thumb,
   .cb-slider:active .cb-thumb { transform: translateX(-50%) scale(1.2); }
+.cb-slider:focus-visible { outline: none; }
+.cb-slider:focus-visible .cb-thumb { box-shadow: var(--focus-ring); }
 .cb-searchbox:focus-within,
   .cb-taginput:focus-within {
   background: var(--control-fill-input-active);

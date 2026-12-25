@@ -107,6 +107,9 @@ placeholder text-fill-secondary
 滑块 20px 圆形，accent-fill-default + 1px control-stroke-on-accent-secondary
 悬停 / 按住 滑块放大到 24px（:hover / :active，纯 CSS，用 scale 不改宽高）
 刻度标记 4×4 圆点，control-stroke-secondary
+可操作滑块：role="slider" + tabindex="0" + aria-valuemin/max/now/valuetext
+  方向键 ±1 · PageUp/PageDown ±10 · Home/End 到两端 · 点轨道跳到该处
+  :focus-visible 时滑块外圈画 focus-ring
 ```
 
 ## A8 NumberBox 【Cobalt】

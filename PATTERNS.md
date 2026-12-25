@@ -318,6 +318,7 @@ L3 对话框文案：
 | 表单说明 / 错误 | 文本加 `id`，输入框 `aria-describedby`；出错时 `aria-invalid="true"` |
 | 命令面板 | listbox 只放 option / group；分组 `role="group"` + 名字；空结果 `role="status"` |
 | 菜单 | `role="menu"` + `aria-label`；menuitem 用 roving tabindex（只有一个 `tabindex="0"`） |
+| 滑块 | `role="slider"` + `tabindex="0"` + `aria-valuenow/min/max`；方向键 ±1、PageUp/PageDown ±10、Home/End |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。
 

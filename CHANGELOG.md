@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.123.0 | 2026-12-25 | a11y 低危：`.cb-slider` 从「纯 div」变成真的可操作滑块 |
 | 2.122.0 | 2026-12-25 | a11y 审计里剩下的「可疑」项，修了 2 条 |
 | 2.121.0 | 2026-12-25 | 第八轮 a11y 审计剩下的中危 4 条（#5 #6 #9 #10） |
 | 2.120.0 | 2026-12-25 | 第八轮子代理审计：AX 无障碍树完整走查（12 条，本轮修 7） |
@@ -145,6 +146,31 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.123.0] — 2026-12-25
+
+### a11y 低危：`.cb-slider` 从「纯 div」变成真的可操作滑块
+
+audit 之前指出：preview 的 `.cb-slider` 只是三个 div —— AX 树里不存在、键盘到不了、没有值语义。
+
+→ preview 的滑块改成 `role="slider" tabindex="0" aria-label="部署比例"
+aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="62%"`；
+`.cb-fill` / `.cb-thumb` 用内联 width/left 反映值。新增 preview JS：
+
+- 方向键 / ↑↓ ±1，PageUp / PageDown ±10，Home / End 到两端
+- 点轨道任意位置跳到该处（按 bounding rect 算百分比）
+- 每次变化同步 `aria-valuenow` / `aria-valuetext` / fill / thumb
+
+CSS：`.cb-slider:focus-visible { outline:none }` + `.cb-slider:focus-visible .cb-thumb
+{ box-shadow: var(--focus-ring) }`。
+
+行为测试 **+11 条**：可聚焦、ArrowRight +1、fill width、thumb left、End 到 100、
+到顶不越界、Home 到 0、PageUp +10、点击中点 → 50。
+COMPONENTS A7 补交互规格；PATTERNS 4.3 补滑块一行。
+
+### 行为审计 172 → 183；检查项 111 不变
 
 ---
 

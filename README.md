@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 215 个类（152 基础 + 63 变体）· 450 条规则 · gzip 13.9 KB |
+| 有什么 | 215 个类（152 基础 + 63 变体）· 452 条规则 · gzip 13.9 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 31 + 172 项，全在 CI |
+| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 31 + 183 项，全在 CI |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2079 行 / 450 个规则 / 215 个类**（152 基础 + 63 变体），零硬编码颜色，全部走 token。
+`components.css`：**2083 行 / 452 个规则 / 215 个类**（152 基础 + 63 变体），零硬编码颜色，全部走 token。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -558,7 +558,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**172 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**183 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -638,7 +638,7 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 31 + 行为 172（headless Chrome）
+node browser_audit.mjs                    渲染 31 + 行为 183（headless Chrome）
 node browser_audit.mjs --reduced-motion   减少动效：行为 148
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步

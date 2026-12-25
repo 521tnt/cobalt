@@ -250,10 +250,10 @@
 ### `.cb-slider`
 
 子元素：`.cb-fill` `.cb-thumb` `.cb-track`
-状态：active / hover
+状态：active / focus / hover
 
 ```html
-<div class="cb-slider">
+<div class="cb-slider" role="slider" tabindex="0" aria-label="部署比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="62%">
   <div class="cb-track"></div>
   <div class="cb-fill"></div>
   <div class="cb-thumb"></div></div>
@@ -1644,7 +1644,7 @@
 
 ### `.cb-thumb`
 
-状态：active / hover
+状态：active / focus / hover
 
 ```html
 <div class="cb-thumb"></div>

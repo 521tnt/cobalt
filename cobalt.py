@@ -1664,7 +1664,7 @@ def cmd_doctor() -> int:
         _found = next((b for b in _browsers if Path(b).exists()), None)
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
-            print("    渲染 31 项 + 行为 172 项可以跑：node browser_audit.mjs")
+            print("    渲染 31 项 + 行为 183 项可以跑：node browser_audit.mjs")
             print("    会测 4 个页面：preview.html + examples/dashboard.html、")
             print("    examples/settings.html、examples/monitor.html")
         else:
