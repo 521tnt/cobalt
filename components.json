@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.126.0",
+  "version": "2.127.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -115,7 +115,7 @@
         "cb-spacer"
       ],
       "states": [],
-      "example": "<div class=\"cb-bulkbar\">\n  <span>已选 2 项</span>\n  <span class=\"cb-spacer\"></span>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>"
+      "example": "<div class=\"cb-bulkbar\" hidden>\n  <span role=\"status\" data-cb-count></span>\n  <span class=\"cb-spacer\"></span>\n  <button class=\"cb-btn cb-btn--subtle cb-btn--sm\" type=\"button\" data-cb-clear>取消选择</button></div>"
     },
     "cb-calendar": {
       "group": "输入",
@@ -243,8 +243,10 @@
       ],
       "descendants": [],
       "states": [
+        "checked",
         "focus",
-        "hover"
+        "hover",
+        "indeterminate"
       ],
       "example": "<label class=\"cb-checkbox\">\n  <input type=\"checkbox\" checked> 已选中</label>"
     },
@@ -314,7 +316,7 @@
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-datagrid\">\n  <div class=\"cb-bulkbar\">\n    <span>已选 2 项</span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">导出</button>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button></div>\n  <table>\n    <thead>\n      <tr>\n        <th>\n          <label class=\"cb-checkbox cb-checkbox--sm\">\n            <input type=\"checkbox\" checked aria-label=\"选择全部行\"></label></th>\n        <th aria-sort=\"ascending\" data-col=\"1\">\n          <!-- … 中间省略 -->\n        </th>\n      </tr>\n    </thead>\n  </table>\n</div>"
+      "example": "<div class=\"cb-datagrid\" id=\"serviceGrid\" data-cb-selection>\n  <div class=\"cb-bulkbar\" hidden>\n    <span role=\"status\" data-cb-count></span>\n    <span class=\"cb-spacer\"></span>\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\" type=\"button\" data-cb-clear>取消选择</button></div>\n  <table>\n    <caption class=\"sr-only\">服务部署记录</caption>\n    <thead>\n      <tr>\n        <th scope=\"col\">\n          <label class=\"cb-checkbox cb-checkbox--sm\">\n            <input type=\"checkbox\" data-cb-all disabled aria-label=\"选择本页全部服务\"></label></th>\n        <th scope=\"col\" aria-sort=\"ascending\" data-col=\"1\">\n          <button class=\"cb-sort-btn\" type=\"button\">服务<span class=\"cb-sort\" aria-hidden=\"true\">&#xE70D;</span></button></th>\n        <!-- … 中间省略 -->\n      </tr>\n    </thead>\n  </table>\n</div>"
     },
     "cb-datepicker": {
       "group": "输入",
@@ -622,18 +624,19 @@
         "cb-name"
       ],
       "states": [
+        "current",
         "focus",
         "hover",
         "selected"
       ],
-      "example": "<div class=\"cb-list-item\" aria-selected=\"true\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n  <span class=\"cb-name\">api-gateway</span>\n  <span class=\"cb-meta\">rev_8f3a91</span>\n  <span class=\"cb-status cb-status--ok\">运行中</span></div>"
+      "example": "<li class=\"cb-list-item\" aria-current=\"true\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n  <span class=\"cb-name\">api-gateway</span>\n  <span class=\"cb-meta\">rev_8f3a91</span>\n  <span class=\"cb-status cb-status--ok\">运行中</span></li>"
     },
     "cb-listview": {
       "group": "列表与表格",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-listview\">\n  <div class=\"cb-list-item\" aria-selected=\"true\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">api-gateway</span>\n    <span class=\"cb-meta\">rev_8f3a91</span>\n    <span class=\"cb-status cb-status--ok\">运行中</span></div>\n  <div class=\"cb-list-item\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">auth-service</span>\n    <span class=\"cb-meta\">rev_8f3a8c</span>\n    <span class=\"cb-status cb-status--info\">部署中</span></div>\n  <div class=\"cb-list-item\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">billing-worker</span>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
+      "example": "<ul class=\"cb-listview\" aria-label=\"服务状态\">\n  <li class=\"cb-list-item\" aria-current=\"true\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">api-gateway</span>\n    <span class=\"cb-meta\">rev_8f3a91</span>\n    <span class=\"cb-status cb-status--ok\">运行中</span></li>\n  <li class=\"cb-list-item\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">auth-service</span>\n    <span class=\"cb-meta\">rev_8f3a8c</span>\n    <span class=\"cb-status cb-status--info\">部署中</span></li>\n  <li class=\"cb-list-item\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-name\">billing-worker</span>\n    <!-- … 中间省略 -->\n  </li>\n</ul>"
     },
     "cb-menu-item": {
       "group": "导航",
@@ -703,6 +706,7 @@
         "cb-count"
       ],
       "states": [
+        "current",
         "focus",
         "hover",
         "selected"
@@ -731,7 +735,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<th class=\"cb-num\" aria-sort=\"none\" data-col=\"5\">\n  <button class=\"cb-sort-btn\" type=\"button\">耗时<span class=\"cb-sort\" aria-hidden=\"true\">&#xE70D;</span></button></th>"
+      "example": "<th scope=\"col\" class=\"cb-num\" aria-sort=\"none\" data-col=\"5\">\n  <button class=\"cb-sort-btn\" type=\"button\">耗时<span class=\"cb-sort\" aria-hidden=\"true\">&#xE70D;</span></button></th>"
     },
     "cb-numberbox": {
       "group": "输入",
@@ -799,7 +803,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-pagination\">\n  <span class=\"cb-pagination-total\">共 248 条</span>\n  <button class=\"cb-page-btn\" type=\"button\" disabled aria-label=\"上一页\">&#xE76B;</button>\n  <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\">1</button>\n  <button class=\"cb-page-btn\" type=\"button\">2</button>\n  <button class=\"cb-page-btn\" type=\"button\">3</button>\n  <span class=\"cb-pagination-ellipsis\">…</span>\n  <button class=\"cb-page-btn\" type=\"button\">25</button>\n  <button class=\"cb-page-btn\" type=\"button\" aria-label=\"下一页\">&#xE76C;</button></div>"
+      "example": "<div class=\"cb-pagination\">\n  <span class=\"cb-pagination-total\">共 248 条</span>\n  <button class=\"cb-page-btn\" type=\"button\" disabled aria-label=\"上一页\">&#xE76B;</button>\n  <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\" aria-current=\"page\">1</button>\n  <button class=\"cb-page-btn\" type=\"button\">2</button>\n  <button class=\"cb-page-btn\" type=\"button\">3</button>\n  <span class=\"cb-pagination-ellipsis\">…</span>\n  <button class=\"cb-page-btn\" type=\"button\">25</button>\n  <button class=\"cb-page-btn\" type=\"button\" aria-label=\"下一页\">&#xE76C;</button></div>"
     },
     "cb-pagination-ellipsis": {
       "group": "列表与表格",
@@ -880,6 +884,7 @@
       "variants": [],
       "descendants": [],
       "states": [
+        "checked",
         "focus"
       ],
       "example": "<label class=\"cb-radio\">\n  <input type=\"radio\" name=\"r1\" checked> 选项 A</label>"
@@ -1283,6 +1288,7 @@
       "variants": [],
       "descendants": [],
       "states": [
+        "checked",
         "disabled",
         "focus"
       ],
@@ -1339,7 +1345,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tree\">\n  <details class=\"cb-tree-item\" open>\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n      <span class=\"cb-lbl\">services</span>\n      <span class=\"cb-tree-count\">4</span></summary>\n    <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n      <span class=\"cb-lbl\">api-gateway</span></div>\n    <details class=\"cb-tree-item cb-tree-indent-1\">\n      <summary class=\"cb-tree-summary\">\n        <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n        <!-- … 中间省略 -->\n      </summary>\n    </details>\n  </details>\n</div>"
+      "example": "<div class=\"cb-tree\">\n  <details class=\"cb-tree-item\" open>\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n      <span class=\"cb-lbl\">services</span>\n      <span class=\"cb-tree-count\">4</span></summary>\n    <div class=\"cb-tree-item cb-tree-indent-1\" aria-current=\"true\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n      <span class=\"cb-lbl\">api-gateway</span></div>\n    <details class=\"cb-tree-item cb-tree-indent-1\">\n      <summary class=\"cb-tree-summary\">\n        <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n        <!-- … 中间省略 -->\n      </summary>\n    </details>\n  </details>\n</div>"
     },
     "cb-tree-chevron": {
       "group": "树形",
@@ -1360,7 +1366,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n  <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">api-gateway</span></div>"
+      "example": "<div class=\"cb-tree-item cb-tree-indent-1\" aria-current=\"true\">\n  <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n  <span class=\"cb-lbl\">api-gateway</span></div>"
     },
     "cb-tree-indent-2": {
       "group": "树形",
@@ -1379,17 +1385,19 @@
         "cb-tree-summary"
       ],
       "states": [
+        "current",
         "hover",
         "selected"
       ],
-      "example": "<details class=\"cb-tree-item\" open>\n  <summary class=\"cb-tree-summary\">\n    <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n    <span class=\"cb-lbl\">services</span>\n    <span class=\"cb-tree-count\">4</span></summary>\n  <div class=\"cb-tree-item cb-tree-indent-1\" aria-selected=\"true\">\n    <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">api-gateway</span></div>\n  <details class=\"cb-tree-item cb-tree-indent-1\">\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n      <!-- … 中间省略 -->\n    </summary>\n  </details>\n</details>"
+      "example": "<details class=\"cb-tree-item\" open>\n  <summary class=\"cb-tree-summary\">\n    <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n    <span class=\"cb-lbl\">services</span>\n    <span class=\"cb-tree-count\">4</span></summary>\n  <div class=\"cb-tree-item cb-tree-indent-1\" aria-current=\"true\">\n    <span class=\"cb-tree-chevron\" aria-hidden=\"true\"></span>\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8A5;</span>\n    <span class=\"cb-lbl\">api-gateway</span></div>\n  <details class=\"cb-tree-item cb-tree-indent-1\">\n    <summary class=\"cb-tree-summary\">\n      <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n      <!-- … 中间省略 -->\n    </summary>\n  </details>\n</details>"
     },
     "cb-tree-summary": {
       "group": "树形",
       "variants": [],
       "descendants": [],
       "states": [
-        "focus"
+        "focus",
+        "hover"
       ],
       "example": "<summary class=\"cb-tree-summary\">\n  <span class=\"cb-tree-chevron\" aria-hidden=\"true\">&#xE76C;</span>\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8B7;</span>\n  <span class=\"cb-lbl\">services</span>\n  <span class=\"cb-tree-count\">4</span></summary>"
     },

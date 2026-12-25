@@ -1,5 +1,5 @@
 {
-  "$comment": "组合配方：哪些组件配在一起、按什么顺序、有什么规则。单个组件好抄，难的是知道怎么拼。uses 里的每个类都会被检查 24 校验必须真实存在。",
+  "$comment": "组合配方：哪些组件配在一起、按什么顺序、有什么规则。检查 25 校验类名与脚本；交互可用 js 内联或 jsFile 引用示例脚本。",
   "recipes": [
     {
       "id": "list-page",
@@ -15,6 +15,13 @@
         "cb-toolbar-spacer",
         "cb-datagrid",
         "cb-bulkbar",
+        "cb-checkbox",
+        "cb-checkbox--sm",
+        "cb-caption",
+        "cb-page-btn--current",
+        "cb-btn--accent",
+        "cb-btn--subtle",
+        "cb-btn--sm",
         "cb-spacer",
         "cb-pagination",
         "cb-pagination-total",
@@ -24,13 +31,15 @@
         "cb-mono"
       ],
       "notes": [
-        "bulkbar 放在表格**上方**、表格容器内，只在有选中项时渲染",
+        "只在有勾选项时显示批量条，保留表头。当前页的可用行决定全选、半选与未选状态。",
+        "表头用 data-cb-all；行复选框用 data-cb-row，放在 td 的直接子元素 label 内。普通表格不写 aria-selected。",
+        "需 JS：在文档末尾运行下方代码或通过 defer 加载 examples/table-selection.js，二选一。筛选、翻页和业务操作由应用接管。",
         "分页放在表格**下方**，与表格同宽，`cb-pagination-total` 在最左",
         "数字列用 `cb-num`（等宽数字），标识符用 `cb-mono`（等宽字体）",
         "工具条里的 `cb-toolbar-spacer` 把右侧按钮推到边上"
       ],
-      "html": "<div class=\"cb-page\">\n  <div class=\"cb-page-head\">\n    <h1 class=\"cb-page-title\">部署记录</h1>\n    <p class=\"cb-page-desc\">最近 30 天共 248 次部署</p>\n    <div class=\"cb-page-actions\">\n      <button class=\"cb-btn cb-btn--accent\">新建部署</button>\n    </div>\n  </div>\n\n  <div class=\"cb-toolbar\">\n    <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">筛选</button>\n    <span class=\"cb-toolbar-spacer\"></span>\n    <span class=\"cb-caption\">按时间倒序</span>\n  </div>\n\n  <div class=\"cb-datagrid\">\n    <div class=\"cb-bulkbar\">\n      <span>已选 2 项</span>\n      <span class=\"cb-spacer\"></span>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">重新部署</button>\n      <button class=\"cb-btn cb-btn--subtle cb-btn--sm\">取消选择</button>\n    </div>\n    <table>\n      <thead><tr><th style=\"width: 32px\"><label class=\"cb-checkbox cb-checkbox--sm\"><input type=\"checkbox\" aria-label=\"选择全部行\"></label></th><th>服务</th><th>版本</th><th class=\"cb-num\">耗时</th></tr></thead>\n      <tbody>\n        <tr><td><label class=\"cb-checkbox cb-checkbox--sm\"><input type=\"checkbox\" aria-label=\"选择 api-gateway\"></label></td><td>api-gateway</td><td class=\"cb-mono\">rev_8f3a91</td><td class=\"cb-num\">1.24s</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div class=\"cb-pagination\" style=\"margin-top: var(--space-3)\">\n    <span class=\"cb-pagination-total\">共 248 条</span>\n    <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\">1</button>\n    <button class=\"cb-page-btn\" type=\"button\">2</button>\n    <button class=\"cb-page-btn\" type=\"button\">3</button>\n  </div>\n</div>",
-      "js": "(() => {\n  const grid = document.querySelector('.cb-datagrid');\n  const bulk = grid.querySelector('.cb-bulkbar');\n  const count = bulk.querySelector('span');\n\n  function syncBulk() {\n    const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;\n    // 没有选中项就整条隐藏，不要留一条空壳\n    bulk.hidden = n === 0;\n    count.textContent = `已选 ${n} 项`;\n  }\n\n  grid.addEventListener('change', (e) => {\n    if (e.target.type === 'checkbox') syncBulk();\n  });\n\n  // 全选：表头复选框驱动所有行\n  const all = grid.querySelector('thead input[type=checkbox]');\n  if (all) {\n    all.addEventListener('change', () => {\n      grid.querySelectorAll('tbody input[type=checkbox]')\n          .forEach((c) => { c.checked = all.checked; });\n      syncBulk();\n    });\n  }\n\n  // 「取消选择」\n  bulk.querySelectorAll('.cb-btn').forEach((btn) => {\n    if (btn.textContent.trim() !== '取消选择') return;\n    btn.addEventListener('click', () => {\n      grid.querySelectorAll('tbody input[type=checkbox]')\n          .forEach((c) => { c.checked = false; });\n      syncBulk();\n    });\n  });\n\n  syncBulk();\n})();"
+      "html": "<div class=\"cb-page\">\n  <div class=\"cb-page-head\">\n    <div>\n      <h1 class=\"cb-page-title\">部署记录</h1>\n      <p class=\"cb-page-desc\">最近 30 天共 248 次部署</p>\n    </div>\n    <div class=\"cb-page-actions\">\n      <button type=\"button\" class=\"cb-btn cb-btn--accent\">新建部署</button>\n    </div>\n  </div>\n\n  <div class=\"cb-toolbar\">\n    <button type=\"button\" class=\"cb-btn cb-btn--subtle cb-btn--sm\">筛选</button>\n    <span class=\"cb-toolbar-spacer\"></span>\n    <span class=\"cb-caption\">按时间倒序</span>\n  </div>\n\n  <div class=\"cb-datagrid\" data-cb-selection>\n    <div class=\"cb-bulkbar\" hidden>\n      <span role=\"status\" data-cb-count></span>\n      <span class=\"cb-spacer\"></span>\n      <button type=\"button\" class=\"cb-btn cb-btn--subtle cb-btn--sm\" data-cb-clear>取消选择</button>\n    </div>\n    <table>\n      <caption class=\"sr-only\">服务部署记录</caption>\n      <thead><tr>\n        <th scope=\"col\"><label class=\"cb-checkbox cb-checkbox--sm\"><input type=\"checkbox\" data-cb-all disabled aria-label=\"选择本页全部服务\"></label></th>\n        <th scope=\"col\">服务</th><th scope=\"col\">版本</th><th scope=\"col\" class=\"cb-num\">耗时</th>\n      </tr></thead>\n      <tbody>\n        <tr>\n          <td><label class=\"cb-checkbox cb-checkbox--sm\"><input type=\"checkbox\" data-cb-row checked aria-label=\"选择 api-gateway\"></label></td>\n          <td>api-gateway</td><td class=\"cb-mono\">rev_8f3a91</td><td class=\"cb-num\">1.24s</td>\n        </tr>\n        <tr>\n          <td><label class=\"cb-checkbox cb-checkbox--sm\"><input type=\"checkbox\" data-cb-row aria-label=\"选择 auth-service\"></label></td>\n          <td>auth-service</td><td class=\"cb-mono\">rev_8f3a8c</td><td class=\"cb-num\">2.10s</td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div class=\"cb-pagination\" style=\"margin-top: var(--space-3)\">\n    <span class=\"cb-pagination-total\">共 248 条</span>\n    <button class=\"cb-page-btn cb-page-btn--current\" type=\"button\" aria-current=\"page\">1</button>\n    <button class=\"cb-page-btn\" type=\"button\">2</button>\n    <button class=\"cb-page-btn\" type=\"button\">3</button>\n  </div>\n</div>",
+      "jsFile": "examples/table-selection.js"
     },
     {
       "id": "confirm-destroy",

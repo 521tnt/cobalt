@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.126.0 — 单文件构建
+ * Cobalt 2.127.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -657,7 +657,7 @@ body {
 .cb-checkbox input:hover {
   background: var(--control-fill-secondary);
 }
-.cb-checkbox input:checked {
+.cb-checkbox input:checked, .cb-checkbox input:indeterminate {
   background: var(--accent-fill-default); border-color: transparent;
 }
 .cb-checkbox input:checked::after {
@@ -671,6 +671,10 @@ body {
 .cb-checkbox--sm input { width: 16px; height: 16px; }
 .cb-checkbox--sm input:checked::after {
   left: 4px; top: 1px; width: 4px; height: 8px;
+}
+.cb-checkbox input:indeterminate::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 2px; border: 0; background: var(--text-on-accent-primary);
 }
 .cb-radio {
   display: inline-flex; align-items: center; gap: var(--space-2);
@@ -914,8 +918,10 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
   padding: var(--space-1);
 }
+ul.cb-listview, ol.cb-listview { margin: 0; }
 .cb-list-item {
-  height: var(--list-item-height); display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--list-item-height); display: flex; align-items: center; flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3); line-height: 1.5;
   padding: 0 var(--space-3) 0 14px; border-radius: var(--corner-control);
   position: relative; font-size: var(--font-size-body);
   transition: background-color var(--duration-faster) var(--curve-easy-ease);
@@ -923,10 +929,10 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 .cb-list-item:hover {
   background: var(--subtle-fill-secondary);
 }
-.cb-list-item[aria-selected="true"] {
+.cb-list-item[aria-current="true"], .cb-list-item[aria-selected="true"] {
   background: var(--subtle-fill-secondary);
 }
-.cb-list-item[aria-selected="true"]::before {
+.cb-list-item[aria-current="true"]::before, .cb-list-item[aria-selected="true"]::before {
   content: ""; position: absolute; left: 0; top: 50%;
   transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--accent-fill-default);
@@ -935,10 +941,10 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   font-size: 16px; color: var(--text-fill-secondary); flex: none;
 }
 .cb-list-item .cb-name {
-  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1 1 12ch; min-width: 0; overflow-wrap: anywhere;
 }
 .cb-list-item .cb-meta {
-  font-size: var(--font-size-caption); color: var(--text-fill-secondary);
+  font-size: var(--font-size-caption); color: var(--text-fill-secondary); overflow-wrap: anywhere;
 }
 .cb-datagrid {
   border: 1px solid var(--card-stroke-default); border-radius: var(--corner-control);
@@ -968,7 +974,8 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
 .cb-datagrid tbody tr:hover {
   background: var(--subtle-fill-tertiary);
 }
-.cb-datagrid tbody tr[aria-selected="true"] {
+.cb-datagrid tbody tr[aria-selected="true"],
+.cb-datagrid tbody tr[data-cb-checked] {
   background: var(--accent-fill-subtle);
   box-shadow: inset 3px 0 0 var(--accent-fill-default);
 }
@@ -995,11 +1002,12 @@ input.cb-slider:disabled, .cb-slider input:disabled { cursor: not-allowed; }
   font-family: var(--font-family-mono); font-size: 11px; color: var(--text-fill-secondary);
 }
 .cb-bulkbar {
-  height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--control-height); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
   padding: 0 12px; background: var(--accent-fill-subtle);
   border-bottom: 1px solid var(--divider-stroke-default);
   font-size: var(--font-size-caption);
 }
+.cb-bulkbar[hidden] { display: none; }
 .cb-bulkbar .cb-spacer {
   flex: 1;
 }
@@ -1629,16 +1637,16 @@ details.cb-tree-item {
   height: auto; display: block;
 }
 .cb-tree-item, .cb-tree-summary {
-  height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px;
+  min-height: var(--list-item-height-dense); display: flex; align-items: center; gap: 6px; line-height: 1.5;
   padding: 0 12px 0 8px; border-radius: var(--corner-control); position: relative;
 }
-.cb-tree-item:hover {
+.cb-tree-item:not(details):hover, .cb-tree-summary:hover {
   background: var(--subtle-fill-secondary);
 }
-.cb-tree-item[aria-selected="true"] {
+.cb-tree-item[aria-current="true"], .cb-tree-item[aria-selected="true"] {
   background: var(--subtle-fill-secondary);
 }
-.cb-tree-item[aria-selected="true"]::before {
+.cb-tree-item[aria-current="true"]::before, .cb-tree-item[aria-selected="true"]::before {
   content: ""; position: absolute; left: 0; top: 50%;
   transform: translateY(-50%); width: 3px; height: 16px; border-radius: 1.5px;
   background: var(--accent-fill-default);
@@ -1651,7 +1659,7 @@ details.cb-tree-item {
   font-size: 16px; color: var(--text-fill-secondary);
 }
 .cb-tree-item .cb-lbl {
-  flex: 1; min-width: 0;
+  flex: 1; min-width: 0; overflow-wrap: anywhere;
 }
 .cb-tree-item .cb-tree-count {
   font-size: var(--font-size-caption); color: var(--text-fill-secondary);
@@ -1883,7 +1891,8 @@ textarea.cb-textbox {
   border-top: 1px solid var(--divider-stroke-default);
 }
 .cb-kv-item {
-  display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3);
+  display: grid; grid-template-columns: min(140px, 40%) minmax(0, 1fr); gap: var(--space-3);
+  line-height: 1.5; overflow-wrap: anywhere;
   align-items: center; min-height: var(--list-item-height-dense);
   padding: 0 var(--space-2);
   border-bottom: 1px solid var(--divider-stroke-default);
@@ -1893,7 +1902,6 @@ textarea.cb-textbox {
 }
 .cb-kv-val {
   font-size: var(--font-size-body); color: var(--text-fill-primary);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .cb-kv--inline .cb-kv-item {
   display: block; border: 0; min-height: 0; padding: 0;
@@ -2017,7 +2025,7 @@ textarea.cb-textbox {
   .cb-tree-summary:focus-visible, .cb-numberbox button:focus-visible,
   .cb-sort-btn:focus-visible, .cb-palette-item:focus-visible { outline-offset: -2px; }
   .cb-checkbox input, .cb-radio input { appearance: auto; }
-  .cb-checkbox input:checked::after, .cb-radio input:checked::after { content: none; }
+  .cb-checkbox input:checked::after, .cb-checkbox input:indeterminate::after, .cb-radio input:checked::after { content: none; }
   .cb-toggle input::after, .cb-toggle input:checked::after { background: ButtonText; }
   .cb-toggle input:disabled::after { background: GrayText; }
   .cb-toggle input:checked { background: ButtonFace; border-color: ButtonText; }
@@ -2030,9 +2038,11 @@ textarea.cb-textbox {
     text-decoration: underline 2px; text-underline-offset: 3px;
   }
   .cb-nav-item[aria-current="page"]::before, .cb-nav-item[aria-selected="true"]::before,
+  .cb-list-item[aria-current="true"]::before, .cb-tree-item[aria-current="true"]::before,
   .cb-list-item[aria-selected="true"]::before, .cb-tree-item[aria-selected="true"]::before {
     background: Highlight;
   }
+  .cb-datagrid tbody tr[data-cb-checked],
   .cb-datagrid tr[aria-selected="true"], .cb-palette-item[aria-selected="true"] {
     outline: 1px dashed CanvasText; outline-offset: -1px;
   }

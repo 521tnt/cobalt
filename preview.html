@@ -486,7 +486,7 @@ html { scroll-padding-top: 48px; }
     <!-- 卡片 / 列表 -->
     <section class="group">
       <h2>Card 与 ListView</h2>
-      <p class="desc">选中态 = 微填充背景 + 左侧 3×16 强调色胶囊</p>
+      <p class="desc">当前服务用左侧 3×16 强调色标记，右侧显示版本和运行状态。</p>
       <div class="grid2">
         <div class="cb-card">
           <div class="cb-card-head"><span class="fluent-icon" aria-hidden="true">&#xE9D9;</span><span class="cb-card-title">构建状态</span></div>
@@ -497,28 +497,28 @@ html { scroll-padding-top: 48px; }
           <div class="cb-card-body">当前部署 <code class="cb-code">rev_8f3a91</code>，对应提交 <code class="cb-code">a41f0e2</code>。</div>
         </div>
       </div>
-      <div class="cb-listview">
-        <div class="cb-list-item" aria-selected="true">
+      <ul class="cb-listview" aria-label="服务状态">
+        <li class="cb-list-item" aria-current="true">
           <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">api-gateway</span>
           <span class="cb-meta">rev_8f3a91</span><span class="cb-status cb-status--ok">运行中</span>
-        </div>
-        <div class="cb-list-item">
+        </li>
+        <li class="cb-list-item">
           <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">auth-service</span>
           <span class="cb-meta">rev_8f3a8c</span><span class="cb-status cb-status--info">部署中</span>
-        </div>
-        <div class="cb-list-item">
+        </li>
+        <li class="cb-list-item">
           <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">billing-worker</span>
           <span class="cb-meta">rev_8f3a7f</span><span class="cb-status cb-status--warn">降级</span>
-        </div>
-        <div class="cb-list-item">
+        </li>
+        <li class="cb-list-item">
           <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">search-indexer</span>
           <span class="cb-meta">rev_8f3a71</span><span class="cb-status cb-status--err">失败</span>
-        </div>
-        <div class="cb-list-item">
+        </li>
+        <li class="cb-list-item">
           <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-name">legacy-reporter</span>
           <span class="cb-meta">rev_8f3a5c</span><span class="cb-status cb-status--idle">已停止</span>
-        </div>
-      </div>
+        </li>
+      </ul>
     </section>
 
     <!-- 导航 -->
@@ -633,47 +633,46 @@ html { scroll-padding-top: 48px; }
     <!-- DataGrid -->
     <section class="group">
       <h2>DataGrid</h2>
-      <p class="desc">无斑马纹 · 1px 行分隔 · 数字右对齐 · 批量操作条替换表头</p>
-      <div class="cb-datagrid">
-        <div class="cb-bulkbar">
-          <span>已选 2 项</span>
+      <p class="desc">勾选服务或用表头全选本页。排序保留选择，按 Esc 或点击“取消选择”清空。</p>
+      <div class="cb-datagrid" id="serviceGrid" data-cb-selection>
+        <div class="cb-bulkbar" hidden>
+          <span role="status" data-cb-count></span>
           <span class="cb-spacer"></span>
-          <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
-          <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
-          <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
+          <button class="cb-btn cb-btn--subtle cb-btn--sm" type="button" data-cb-clear>取消选择</button>
         </div>
         <table>
+          <caption class="sr-only">服务部署记录</caption>
           <thead>
             <tr>
-              <th style="width:32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择全部行"></label></th>
-              <th aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
-              <th>修订</th><th>状态</th><th>提交</th>
-              <th class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
-              <th class="cb-num" aria-sort="none" data-col="6"><button class="cb-sort-btn" type="button">请求<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
-              <th class="cb-num" aria-sort="none" data-col="7"><button class="cb-sort-btn" type="button">错误率<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th scope="col" style="width:32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-all disabled aria-label="选择本页全部服务"></label></th>
+              <th scope="col" aria-sort="ascending" data-col="1"><button class="cb-sort-btn" type="button">服务<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th scope="col">修订</th><th scope="col">状态</th><th scope="col">提交</th>
+              <th scope="col" class="cb-num" aria-sort="none" data-col="5"><button class="cb-sort-btn" type="button">耗时<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th scope="col" class="cb-num" aria-sort="none" data-col="6"><button class="cb-sort-btn" type="button">请求<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+              <th scope="col" class="cb-num" aria-sort="none" data-col="7"><button class="cb-sort-btn" type="button">错误率<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
             </tr>
           </thead>
           <tbody>
-            <tr aria-selected="true">
-              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择 api-gateway"></label></td>
+            <tr>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row checked aria-label="选择 api-gateway"></label></td>
               <td>api-gateway</td><td class="cb-mono">rev_8f3a91</td>
               <td><span class="cb-status cb-status--ok">运行中</span></td><td class="cb-mono">a41f0e2</td>
               <td class="cb-num">1.24s</td><td class="cb-num">1,284,930</td><td class="cb-num">0.02%</td>
             </tr>
-            <tr aria-selected="true">
-              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" checked aria-label="选择 auth-service"></label></td>
+            <tr>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row checked aria-label="选择 auth-service"></label></td>
               <td>auth-service</td><td class="cb-mono">rev_8f3a8c</td>
               <td><span class="cb-status cb-status--info">部署中</span></td><td class="cb-mono">7b2c9d1</td>
               <td class="cb-num">—</td><td class="cb-num">—</td><td class="cb-num">—</td>
             </tr>
             <tr>
-              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 billing-worker"></label></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row aria-label="选择 billing-worker"></label></td>
               <td>billing-worker</td><td class="cb-mono">rev_8f3a7f</td>
               <td><span class="cb-status cb-status--warn">降级</span></td><td class="cb-mono">e90aa34</td>
               <td class="cb-num">3.81s</td><td class="cb-num">94,201</td><td class="cb-num">1.87%</td>
             </tr>
             <tr>
-              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 search-indexer"></label></td>
+              <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row aria-label="选择 search-indexer"></label></td>
               <td>search-indexer</td><td class="cb-mono">rev_8f3a71</td>
               <td><span class="cb-status cb-status--err">失败</span></td><td class="cb-mono">1c4d8f0</td>
               <td class="cb-num">12.40s</td><td class="cb-num">0</td><td class="cb-num">100%</td>
@@ -684,7 +683,7 @@ html { scroll-padding-top: 48px; }
       <div class="cb-pagination" style="margin-top: var(--space-3)">
         <span class="cb-pagination-total">共 248 条</span>
         <button class="cb-page-btn" type="button" disabled aria-label="上一页">&#xE76B;</button>
-        <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+        <button class="cb-page-btn cb-page-btn--current" type="button" aria-current="page">1</button>
         <button class="cb-page-btn" type="button">2</button>
         <button class="cb-page-btn" type="button">3</button>
         <span class="cb-pagination-ellipsis">…</span>
@@ -701,7 +700,7 @@ html { scroll-padding-top: 48px; }
         <div class="cb-tree">
           <details class="cb-tree-item" open>
             <summary class="cb-tree-summary"><span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span><span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span class="cb-lbl">services</span><span class="cb-tree-count">4</span></summary>
-            <div class="cb-tree-item cb-tree-indent-1" aria-selected="true"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
+            <div class="cb-tree-item cb-tree-indent-1" aria-current="true"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">api-gateway</span></div>
             <details class="cb-tree-item cb-tree-indent-1">
               <summary class="cb-tree-summary"><span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span><span class="fluent-icon" aria-hidden="true">&#xE8B7;</span><span class="cb-lbl">manifests</span></summary>
               <div class="cb-tree-item cb-tree-indent-2"><span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span><span class="fluent-icon" aria-hidden="true">&#xE8A5;</span><span class="cb-lbl">deployment.yaml</span></div>
@@ -1861,6 +1860,7 @@ html { scroll-padding-top: 48px; }
 
 </script>
 <script src="examples/tabs.js" defer></script>
+<script src="examples/table-selection.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

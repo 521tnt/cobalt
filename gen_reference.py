@@ -112,7 +112,8 @@ def parse_states(css: str):
     """这个类有哪些状态样式（:hover/:active/:focus/[disabled]/[aria-*]）。"""
     states = {}
     markers = {"hover": ":hover", "active": ":active", "focus": ":focus",
-               "selected": "[aria-selected", "pressed": "[aria-pressed"}
+               "selected": "[aria-selected", "pressed": "[aria-pressed", "current": "[aria-current",
+               "checked": ":checked", "indeterminate": ":indeterminate"}
     for group in selector_groups(css):
         # 共享声明不代表共享状态；排除条件 :not(:disabled) 不是禁用态样式。
         for part in group.split(","):
@@ -391,6 +392,8 @@ def main():
                 md.append("")
             if base in {"cb-tab", "cb-tabs", "cb-tabpanel"}:
                 md.extend(["以下为单个部件。完整的标签与面板关联及交互见[分段控件的键盘导航](#分段控件的键盘导航)。", ""])
+            if base in {"cb-datagrid", "cb-bulkbar"}:
+                md.extend(["下方仅展示局部结构。完整表格、半选及取消逻辑见[列表页全貌](#列表页全貌)。", ""])
             if "example" in e:
                 md.append("```html")
                 md.append(e["example"].replace("  ", "", 1) if e["example"].startswith("  ") else e["example"])

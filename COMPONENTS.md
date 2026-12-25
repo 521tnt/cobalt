@@ -76,9 +76,11 @@ placeholder text-fill-secondary
 方框 20×20 · 圆角 4
 未选 背景 control-fill-default，边框 1px control-stroke-secondary
 已选 背景 accent-fill-default，无边框，对勾 12px / 描边 1.5 / text-on-accent-primary
-不确定 背景 accent-fill-default，横线 10×1.5
+半选 背景 accent-fill-default，居中横线 10×2；强制配色恢复浏览器原生标记
 标签 14px，与方框间距 8px
 ```
+
+半选设置原生 `input.indeterminate` 属性，不是 HTML 属性。它只表示一部分行已选，不是第三种提交值。表格配方用 16px 的 `.cb-checkbox--sm`，半选与普通尺寸使用同一横线。
 
 ## A5 RadioButton 【Fluent】
 
@@ -261,15 +263,13 @@ Hex 输入框 + RGB/HSV 切换
 ## B2 ListView 【Fluent】
 
 ```
-项高 var(--list-item-height) · 圆角 4 · 内边距 0 12px 0 14px
+最小项高 var(--list-item-height) · 圆角 4 · 内边距 0 12px 0 14px
 悬停 subtle-fill-secondary
-选中 subtle-fill-secondary + 左侧 3×16 强调色胶囊（圆角 1.5，垂直居中）
-多选：选中项左侧出现 CheckBox，而非替换胶囊
-分隔线 1px divider-stroke-default（可关闭）
+当前项 subtle-fill-secondary + 左侧 3×16 强调色胶囊（圆角 1.5，垂直居中）
+长名称可断行，空间不足时版本号和状态换到下一行
 ```
 
-**需 JS**：多选本身（选择集、Ctrl/Shift 语义、全选）由应用维护。
-CSS 只提供「行被标记为选中时，左侧出现 CheckBox」的外观。
+静态清单用 `ul` 与 `li`，当前项标 `aria-current="true"`。列表项不会自动生成复选框；需要多选时请显式提供有名称的原生复选框。**需 JS**：全选、范围选择和批量操作由应用维护。已有 `role="option"` 等选择控件仍可沿用 `aria-selected` 样式。
 
 
 ## B3 DataGrid 【Cobalt】
@@ -288,7 +288,7 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
     斑马纹 不使用
 单元格：内边距 0 12px · 字号 var(--density-font-size)
         数字右对齐 + tabular-nums
-        长文本省略号 + Tooltip 显示全文
+        表格过宽时在容器内部横向滚动
 ```
 
 | 能力 | 规格 |
@@ -297,8 +297,8 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 | 列宽 | 可拖拽，拖拽手柄 8px 宽，悬停 `col-resize`，拖动时显示 2px 强调色指示线 |
 | 列固定 | 左固定列右侧 1px `control-stroke-secondary`；右固定列左侧同理 |
 | 列显隐 | 表头右侧按钮 → Flyout 内 CheckBox 列表 |
-| 行选择 | 单击选中；`Shift` 范围选；`Ctrl` 增量选；表头 CheckBox 全选 |
-| 批量操作 | 选中后表头**替换**为操作条（不叠加），显示「已选 N 项」+ 操作按钮 + 取消 |
+| 行选择 | 原生复选框支持点击和空格键；表头勾选本页可用行，部分勾选显示半选 |
+| 批量操作 | 有选择时在表头上方显示「已选 N 项」和取消按钮，保留列标题、排序和全选入口 |
 | 行展开 | 左侧 16px ChevronRight，展开时旋转 90°，`200ms decelerate-mid` |
 | 内联编辑 | 双击进入编辑，单元格变 `control-fill-input-active` + 底边 2px 强调色 |
 | 加载 | 骨架行 × 5（保持表头），不用居中转圈 |
@@ -306,12 +306,14 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 | 虚拟滚动 | > 100 行必须虚拟化；行高固定以便计算 |
 | 键盘 | ↑↓ 移行 · ←→ 移列 · Enter 编辑 · Esc 取消 · Space 选中 · Ctrl+A 全选 |
 
-**需 JS**：以下全部由应用实现 —— 组件库只给外观。
+**需 JS**：普通 `<table>` 不需要改成 `grid`。直接复制[列表页配方](REFERENCE.md#列表页全貌)或在相同结构上加载 [table-selection.js](examples/table-selection.js)。行复选框的 `checked` 是唯一选择依据；状态是“失败”不等于选中。脚本在计数时同步 `data-cb-checked`，只用于行背景和左侧标记，强制配色下改为虚线框。
+
+以下高级能力是交互规格，不能靠 CSS 自动获得：
 
 ```
 排序的点击处理与数据重排（.cb-sort-btn 的外观和 aria-sort 三态是 CSS）
 列宽拖拽（8px 手柄、col-resize 光标、2px 指示线）
-行选择（单击 / Shift 范围 / Ctrl 增量 / 表头全选）
+行选择（整行点击 / Shift 范围 / Ctrl 增量 / 跨页选择）
 行展开的展开逻辑（16px ChevronRight 与旋转是 CSS）
 虚拟滚动（> 100 行）
 键盘导航（↑↓←→ / Enter / Esc / Space / Ctrl+A）
@@ -323,10 +325,10 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 ```
 结构      分支用原生 <details class="cb-tree-item">，标题行是 <summary class="cb-tree-summary">
           零 JS：展开状态、键盘（Enter/Space）、屏幕阅读器播报全部由浏览器提供
-项高      32（compact 24 · spacious 40），跟随 --list-item-height-dense
+最小项高  32（compact 24 · spacious 40），跟随 --list-item-height-dense，长名称可换行
 缩进      每级 16px（.cb-tree-indent-1 = 24，.cb-tree-indent-2 = 40，基准 8）
 展开箭头  16px 框内 12px 字形，展开时旋转 90°，150ms（--duration-fast）
-选中      同 ListView（微填充 + 左侧 3×16 强调色胶囊）
+当前项    同 ListView（微填充 + 左侧 3×16 强调色胶囊）
 分支折叠  子项由 <details> 原生隐藏，容器高度从 n 行收回 1 行
 ```
 
@@ -334,14 +336,14 @@ WinUI 的 DataGrid 能力有限，Cobalt 定义完整规格——这是数据后
 <div class="cb-tree">
   <details class="cb-tree-item" open>
     <summary class="cb-tree-summary">
-      <span class="cb-tree-chevron">&#xE76C;</span>
-      <span class="fluent-icon">&#xE8B7;</span>
+      <span class="cb-tree-chevron" aria-hidden="true">&#xE76C;</span>
+      <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
       <span class="cb-lbl">services</span>
       <span class="cb-tree-count">4</span>
     </summary>
-    <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
-      <span class="cb-tree-chevron" style="visibility:hidden"></span>
-      <span class="fluent-icon">&#xE8A5;</span>
+    <div class="cb-tree-item cb-tree-indent-1" aria-current="true">
+      <span class="cb-tree-chevron" style="visibility:hidden" aria-hidden="true"></span>
+      <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
       <span class="cb-lbl">api-gateway</span>
     </div>
   </details>
@@ -581,9 +583,9 @@ CSS 只提供按钮本身的 28×28 Subtle 外观和右上角定位。
 
 ```
 容器       .cb-kv，顶边 1px divider-stroke-default
-行         .cb-kv-item，两列 grid 140px + 1fr，行高 ≥ 32，底边 1px 分隔
+行         .cb-kv-item，键列宽 min(140px, 40%)，值列占剩余宽度，最小高度跟随密度
 键         .cb-kv-key，Body 14 text-fill-secondary
-值         .cb-kv-val，Body 14 text-fill-primary，超长省略
+值         .cb-kv-val，Body 14 text-fill-primary，长标识符和键均可断行，不截断
 紧凑       .cb-kv--inline：键值同行，用「 · 」分隔
 ```
 

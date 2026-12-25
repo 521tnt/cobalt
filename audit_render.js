@@ -215,17 +215,12 @@
     skip('错误态输入框（页面里没有）');
   }
 
-  // 选中指示条：列表项选中时左边缘应有强调色胶囊
-  const selItem = document.querySelector('.cb-list-item[aria-selected="true"]');
-  if (selItem) {
-    n++;
-    const before = getComputedStyle(selItem, '::before');
-    const w = px(before.width);
-    if (!before.content || before.content === 'none' || !(w > 0)) {
-      fails.push('列表项选中态没有左侧指示条');
-    }
-  } else {
-    skip('列表项选中态（页面里没有）');
+  // “当前”不等于“已选择”，两种合法用法都保留非颜色指示。
+  for (const cls of ['.cb-list-item', '.cb-tree-item']) {
+    const item = document.querySelector(`${cls}[aria-current="true"], ${cls}[aria-selected="true"]`);
+    if (!item) { skip(`${cls} 当前项或选中项（页面里没有）`); continue; }
+    const mark = getComputedStyle(item, '::before');
+    checkTrue(`${cls} 左侧指示条`, mark.content !== 'none' && px(mark.width) === 3 && px(mark.height) === 16);
   }
 
   // ---------- 恢复默认 ----------

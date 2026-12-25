@@ -189,7 +189,7 @@
 ### `.cb-checkbox`
 
 变体：`.cb-checkbox--sm`
-状态：focus / hover
+状态：checked / focus / hover / indeterminate
 
 ```html
 <label class="cb-checkbox">
@@ -231,7 +231,7 @@
 
 ### `.cb-radio`
 
-状态：focus
+状态：checked / focus
 
 ```html
 <label class="cb-radio">
@@ -280,7 +280,7 @@
 
 ### `.cb-toggle`
 
-状态：disabled / focus
+状态：checked / disabled / focus
 
 ```html
 <label class="cb-toggle">
@@ -502,13 +502,13 @@
 
 子元素：`.cb-spacer`
 
+下方仅展示局部结构。完整表格、半选及取消逻辑见[列表页全貌](#列表页全貌)。
+
 ```html
-<div class="cb-bulkbar">
-  <span>已选 2 项</span>
+<div class="cb-bulkbar" hidden>
+  <span role="status" data-cb-count></span>
   <span class="cb-spacer"></span>
-  <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
-  <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
-  <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button></div>
+  <button class="cb-btn cb-btn--subtle cb-btn--sm" type="button" data-cb-clear>取消选择</button></div>
 ```
 
 ### `.cb-datagrid`
@@ -516,23 +516,24 @@
 子元素：`.cb-mono` `.cb-num` `.cb-sort` `.cb-sort-btn`
 状态：focus / hover / selected
 
+下方仅展示局部结构。完整表格、半选及取消逻辑见[列表页全貌](#列表页全貌)。
+
 ```html
-<div class="cb-datagrid">
-  <div class="cb-bulkbar">
-    <span>已选 2 项</span>
+<div class="cb-datagrid" id="serviceGrid" data-cb-selection>
+  <div class="cb-bulkbar" hidden>
+    <span role="status" data-cb-count></span>
     <span class="cb-spacer"></span>
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">导出</button>
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button></div>
+    <button class="cb-btn cb-btn--subtle cb-btn--sm" type="button" data-cb-clear>取消选择</button></div>
   <table>
+    <caption class="sr-only">服务部署记录</caption>
     <thead>
       <tr>
-        <th>
+        <th scope="col">
           <label class="cb-checkbox cb-checkbox--sm">
-            <input type="checkbox" checked aria-label="选择全部行"></label></th>
-        <th aria-sort="ascending" data-col="1">
-          <!-- … 中间省略 -->
-        </th>
+            <input type="checkbox" data-cb-all disabled aria-label="选择本页全部服务"></label></th>
+        <th scope="col" aria-sort="ascending" data-col="1">
+          <button class="cb-sort-btn" type="button">服务<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
+        <!-- … 中间省略 -->
       </tr>
     </thead>
   </table>
@@ -602,36 +603,36 @@
 
 变体：`.cb-list-item--dragging` `.cb-list-item--placeholder`
 子元素：`.cb-meta` `.cb-name`
-状态：focus / hover / selected
+状态：current / focus / hover / selected
 
 ```html
-<div class="cb-list-item" aria-selected="true">
+<li class="cb-list-item" aria-current="true">
   <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
   <span class="cb-name">api-gateway</span>
   <span class="cb-meta">rev_8f3a91</span>
-  <span class="cb-status cb-status--ok">运行中</span></div>
+  <span class="cb-status cb-status--ok">运行中</span></li>
 ```
 
 ### `.cb-listview`
 
 ```html
-<div class="cb-listview">
-  <div class="cb-list-item" aria-selected="true">
+<ul class="cb-listview" aria-label="服务状态">
+  <li class="cb-list-item" aria-current="true">
     <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">api-gateway</span>
     <span class="cb-meta">rev_8f3a91</span>
-    <span class="cb-status cb-status--ok">运行中</span></div>
-  <div class="cb-list-item">
+    <span class="cb-status cb-status--ok">运行中</span></li>
+  <li class="cb-list-item">
     <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">auth-service</span>
     <span class="cb-meta">rev_8f3a8c</span>
-    <span class="cb-status cb-status--info">部署中</span></div>
-  <div class="cb-list-item">
+    <span class="cb-status cb-status--info">部署中</span></li>
+  <li class="cb-list-item">
     <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-name">billing-worker</span>
     <!-- … 中间省略 -->
-  </div>
-</div>
+  </li>
+</ul>
 ```
 
 ### `.cb-page-btn`
@@ -649,7 +650,7 @@
 <div class="cb-pagination">
   <span class="cb-pagination-total">共 248 条</span>
   <button class="cb-page-btn" type="button" disabled aria-label="上一页">&#xE76B;</button>
-  <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+  <button class="cb-page-btn cb-page-btn--current" type="button" aria-current="page">1</button>
   <button class="cb-page-btn" type="button">2</button>
   <button class="cb-page-btn" type="button">3</button>
   <span class="cb-pagination-ellipsis">…</span>
@@ -1063,7 +1064,7 @@
 ### `.cb-nav-item`
 
 子元素：`.cb-count`
-状态：focus / hover / selected
+状态：current / focus / hover / selected
 
 ```html
 <a class="cb-nav-item" href="#" aria-current="page">
@@ -1281,7 +1282,7 @@
       <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
       <span class="cb-lbl">services</span>
       <span class="cb-tree-count">4</span></summary>
-    <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+    <div class="cb-tree-item cb-tree-indent-1" aria-current="true">
       <span class="cb-tree-chevron" aria-hidden="true"></span>
       <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
       <span class="cb-lbl">api-gateway</span></div>
@@ -1310,7 +1311,7 @@
 ### `.cb-tree-indent-1`
 
 ```html
-<div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+<div class="cb-tree-item cb-tree-indent-1" aria-current="true">
   <span class="cb-tree-chevron" aria-hidden="true"></span>
   <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
   <span class="cb-lbl">api-gateway</span></div>
@@ -1328,7 +1329,7 @@
 ### `.cb-tree-item`
 
 子元素：`.cb-lbl` `.cb-tree-chevron` `.cb-tree-count` `.cb-tree-summary`
-状态：hover / selected
+状态：current / hover / selected
 
 ```html
 <details class="cb-tree-item" open>
@@ -1337,7 +1338,7 @@
     <span class="fluent-icon" aria-hidden="true">&#xE8B7;</span>
     <span class="cb-lbl">services</span>
     <span class="cb-tree-count">4</span></summary>
-  <div class="cb-tree-item cb-tree-indent-1" aria-selected="true">
+  <div class="cb-tree-item cb-tree-indent-1" aria-current="true">
     <span class="cb-tree-chevron" aria-hidden="true"></span>
     <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
     <span class="cb-lbl">api-gateway</span></div>
@@ -1353,7 +1354,7 @@
 
 ### `.cb-tree-summary`
 
-状态：focus
+状态：focus / hover
 
 ```html
 <summary class="cb-tree-summary">
@@ -1614,7 +1615,7 @@
 ### `.cb-num`
 
 ```html
-<th class="cb-num" aria-sort="none" data-col="5">
+<th scope="col" class="cb-num" aria-sort="none" data-col="5">
   <button class="cb-sort-btn" type="button">耗时<span class="cb-sort" aria-hidden="true">&#xE70D;</span></button></th>
 ```
 
@@ -1677,9 +1678,11 @@
 
 **什么时候用**：表格页需要标题、工具条、多选批量操作、翻页
 
-用到：`.cb-page` `.cb-page-head` `.cb-page-title` `.cb-page-desc` `.cb-page-actions` `.cb-toolbar` `.cb-toolbar-spacer` `.cb-datagrid` `.cb-bulkbar` `.cb-spacer` `.cb-pagination` `.cb-pagination-total` `.cb-page-btn` `.cb-btn` `.cb-num` `.cb-mono`
+用到：`.cb-page` `.cb-page-head` `.cb-page-title` `.cb-page-desc` `.cb-page-actions` `.cb-toolbar` `.cb-toolbar-spacer` `.cb-datagrid` `.cb-bulkbar` `.cb-checkbox` `.cb-checkbox--sm` `.cb-caption` `.cb-page-btn--current` `.cb-btn--accent` `.cb-btn--subtle` `.cb-btn--sm` `.cb-spacer` `.cb-pagination` `.cb-pagination-total` `.cb-page-btn` `.cb-btn` `.cb-num` `.cb-mono`
 
-- bulkbar 放在表格**上方**、表格容器内，只在有选中项时渲染
+- 只在有勾选项时显示批量条，保留表头。当前页的可用行决定全选、半选与未选状态。
+- 表头用 data-cb-all；行复选框用 data-cb-row，放在 td 的直接子元素 label 内。普通表格不写 aria-selected。
+- 需 JS：在文档末尾运行下方代码或通过 defer 加载 examples/table-selection.js，二选一。筛选、翻页和业务操作由应用接管。
 - 分页放在表格**下方**，与表格同宽，`cb-pagination-total` 在最左
 - 数字列用 `cb-num`（等宽数字），标识符用 `cb-mono`（等宽字体）
 - 工具条里的 `cb-toolbar-spacer` 把右侧按钮推到边上
@@ -1687,37 +1690,49 @@
 ```html
 <div class="cb-page">
   <div class="cb-page-head">
-    <h1 class="cb-page-title">部署记录</h1>
-    <p class="cb-page-desc">最近 30 天共 248 次部署</p>
+    <div>
+      <h1 class="cb-page-title">部署记录</h1>
+      <p class="cb-page-desc">最近 30 天共 248 次部署</p>
+    </div>
     <div class="cb-page-actions">
-      <button class="cb-btn cb-btn--accent">新建部署</button>
+      <button type="button" class="cb-btn cb-btn--accent">新建部署</button>
     </div>
   </div>
 
   <div class="cb-toolbar">
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">筛选</button>
+    <button type="button" class="cb-btn cb-btn--subtle cb-btn--sm">筛选</button>
     <span class="cb-toolbar-spacer"></span>
     <span class="cb-caption">按时间倒序</span>
   </div>
 
-  <div class="cb-datagrid">
-    <div class="cb-bulkbar">
-      <span>已选 2 项</span>
+  <div class="cb-datagrid" data-cb-selection>
+    <div class="cb-bulkbar" hidden>
+      <span role="status" data-cb-count></span>
       <span class="cb-spacer"></span>
-      <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
-      <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
+      <button type="button" class="cb-btn cb-btn--subtle cb-btn--sm" data-cb-clear>取消选择</button>
     </div>
     <table>
-      <thead><tr><th style="width: 32px"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择全部行"></label></th><th>服务</th><th>版本</th><th class="cb-num">耗时</th></tr></thead>
+      <caption class="sr-only">服务部署记录</caption>
+      <thead><tr>
+        <th scope="col"><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-all disabled aria-label="选择本页全部服务"></label></th>
+        <th scope="col">服务</th><th scope="col">版本</th><th scope="col" class="cb-num">耗时</th>
+      </tr></thead>
       <tbody>
-        <tr><td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" aria-label="选择 api-gateway"></label></td><td>api-gateway</td><td class="cb-mono">rev_8f3a91</td><td class="cb-num">1.24s</td></tr>
+        <tr>
+          <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row checked aria-label="选择 api-gateway"></label></td>
+          <td>api-gateway</td><td class="cb-mono">rev_8f3a91</td><td class="cb-num">1.24s</td>
+        </tr>
+        <tr>
+          <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row aria-label="选择 auth-service"></label></td>
+          <td>auth-service</td><td class="cb-mono">rev_8f3a8c</td><td class="cb-num">2.10s</td>
+        </tr>
       </tbody>
     </table>
   </div>
 
   <div class="cb-pagination" style="margin-top: var(--space-3)">
     <span class="cb-pagination-total">共 248 条</span>
-    <button class="cb-page-btn cb-page-btn--current" type="button">1</button>
+    <button class="cb-page-btn cb-page-btn--current" type="button" aria-current="page">1</button>
     <button class="cb-page-btn" type="button">2</button>
     <button class="cb-page-btn" type="button">3</button>
   </div>
@@ -1727,44 +1742,55 @@
 交互：
 
 ```js
-(() => {
-  const grid = document.querySelector('.cb-datagrid');
-  const bulk = grid.querySelector('.cb-bulkbar');
-  const count = bulk.querySelector('span');
+// 可选配方：只处理当前表格中显式标记且可用的行复选框。排序不改变选择。
+document.querySelectorAll('.cb-datagrid[data-cb-selection]').forEach(grid => {
+  const all = grid.querySelector(':scope > table > thead [data-cb-all]');
+  const bar = grid.querySelector(':scope > .cb-bulkbar');
+  const count = bar?.querySelector('[data-cb-count]');
+  const clear = bar?.querySelector('[data-cb-clear]');
+  if (!all || !count || !clear) return;
 
-  function syncBulk() {
-    const n = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
-    // 没有选中项就整条隐藏，不要留一条空壳
-    bulk.hidden = n === 0;
-    count.textContent = `已选 ${n} 项`;
+  const row = 'input[type="checkbox"][data-cb-row]';
+  function sync(check) {
+    const boxes = grid.querySelectorAll(`:scope > table > tbody > tr > td > label > ${row}`);
+    let enabled = 0, selected = 0;
+    for (const box of boxes) {
+      const active = box.matches(':enabled');
+      if (active) {
+        enabled++;
+        if (check !== undefined) box.checked = check;
+        if (box.checked) selected++;
+      }
+      // 仅派生视觉标记；不为普通 tr 编造选择语义，也不用父选择器。
+      box.closest('tr').toggleAttribute('data-cb-checked', active && box.checked);
+    }
+    all.disabled = !enabled;
+    all.checked = selected > 0 && selected === enabled;
+    all.indeterminate = selected > 0 && selected < enabled;
+    count.textContent = `已选 ${selected} 项`;
+    bar.hidden = selected === 0;
   }
 
-  grid.addEventListener('change', (e) => {
-    if (e.target.type === 'checkbox') syncBulk();
+  grid.addEventListener('change', event => {
+    if (event.target === all) sync(all.checked);
+    else if (event.target.matches(row) && event.target.closest('.cb-datagrid') === grid) sync();
   });
-
-  // 全选：表头复选框驱动所有行
-  const all = grid.querySelector('thead input[type=checkbox]');
-  if (all) {
-    all.addEventListener('change', () => {
-      grid.querySelectorAll('tbody input[type=checkbox]')
-          .forEach((c) => { c.checked = all.checked; });
-      syncBulk();
-    });
+  function cancel() {
+    const returnFocus = bar.contains(document.activeElement);
+    sync(false);
+    if (returnFocus) all.focus();
   }
-
-  // 「取消选择」
-  bulk.querySelectorAll('.cb-btn').forEach((btn) => {
-    if (btn.textContent.trim() !== '取消选择') return;
-    btn.addEventListener('click', () => {
-      grid.querySelectorAll('tbody input[type=checkbox]')
-          .forEach((c) => { c.checked = false; });
-      syncBulk();
-    });
+  clear.addEventListener('click', cancel);
+  grid.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || bar.hidden || event.target.closest('.cb-datagrid') !== grid) return;
+    if (event.target !== all && !event.target.matches(row) && !bar.contains(event.target)) return;
+    event.preventDefault();
+    cancel();
   });
-
-  syncBulk();
-})();
+  // reset 事件先于浏览器恢复 checked，等重置完成再读取。
+  all.form?.addEventListener('reset', () => requestAnimationFrame(() => sync()));
+  sync();
+});
 ```
 
 ### 危险操作确认

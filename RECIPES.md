@@ -151,17 +151,17 @@ AI 最常只写「数据态」。**数据来自异步请求**的列表页必须�
   </div>
 
   <!-- 数据态 -->
-  <div class="cb-listview" data-state="ready" hidden>
-    <div class="cb-list-item" tabindex="0">
-      <span class="fluent-icon">&#xE8A5;</span>
+  <ul class="cb-listview" data-state="ready" hidden>
+    <li class="cb-list-item" aria-current="true">
+      <span class="fluent-icon" aria-hidden="true">&#xE8A5;</span>
       <span class="cb-name">api-gateway</span>
       <span class="cb-meta">rev_8f3a91</span>
       <span class="cb-status cb-status--ok">运行中</span>
-      <button class="cb-btn cb-btn--subtle cb-btn--icon" aria-label="更多操作">
-        <span class="fluent-icon">&#xE712;</span>
+      <button type="button" class="cb-btn cb-btn--subtle cb-btn--icon" aria-label="更多操作">
+        <span class="fluent-icon" aria-hidden="true">&#xE712;</span>
       </button>
-    </div>
-  </div>
+    </li>
+  </ul>
 
 </section>
 ```
@@ -361,14 +361,15 @@ form.addEventListener('submit', async (e) => {
 
 ## 模板 D · 数据表格
 
+行和表头使用原生复选框。选中行标记跟随 `checked`，不在普通 `tr` 上维护第二套状态。表头半选、计数和取消需 JS：用 `defer` 加载 [table-selection.js](examples/table-selection.js) 一次，或复制[列表页全貌](REFERENCE.md#列表页全貌)里的脚本。行复选框请保留 `td > label > input` 结构。
+
 ```html
-<div class="cb-datagrid">
-  <!-- 批量操作条：选中后替换表头，不叠加 -->
+<div class="cb-datagrid" data-cb-selection>
+  <!-- 保留表头，全选和取消始终可达 -->
   <div class="cb-bulkbar" hidden>
-    <span class="cb-lbl">已选 2 项</span>
+    <span role="status" data-cb-count></span>
     <span class="cb-toolbar-spacer"></span>
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">重新部署</button>
-    <button class="cb-btn cb-btn--subtle cb-btn--sm">取消选择</button>
+    <button type="button" class="cb-btn cb-btn--subtle cb-btn--sm" data-cb-clear>取消选择</button>
   </div>
 
   <table>
@@ -376,19 +377,17 @@ form.addEventListener('submit', async (e) => {
     <thead>
       <tr>
         <th scope="col">
-          <input type="checkbox" aria-label="全选">
+          <label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-all disabled aria-label="选择本页全部服务"></label>
         </th>
-        <th scope="col" aria-sort="descending">
-          服务 <span class="fluent-icon cb-sort">&#xE70D;</span>
-        </th>
+        <th scope="col">服务</th>
         <th scope="col">状态</th>
         <th scope="col" class="cb-num">请求数</th>
         <th scope="col" class="cb-num">错误率</th>
       </tr>
     </thead>
     <tbody>
-      <tr aria-selected="true">
-        <td><input type="checkbox" checked aria-label="选择 api-gateway"></td>
+      <tr>
+        <td><label class="cb-checkbox cb-checkbox--sm"><input type="checkbox" data-cb-row checked aria-label="选择 api-gateway"></label></td>
         <td>api-gateway</td>
         <td><span class="cb-status cb-status--ok">运行中</span></td>
         <td class="cb-num">1,284,930</td>

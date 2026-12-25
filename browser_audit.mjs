@@ -170,7 +170,7 @@ async function checkForcedColors() {
     el.blur();
   }
   prev.focus({ preventScroll: true });
-  for (const sel of ['.cb-checkbox input:checked', '.cb-radio input:checked']) {
+  for (const sel of ['.cb-checkbox input:checked', '.cb-radio input:checked', '#serviceGrid [data-cb-all]:indeterminate']) {
     check(style(sel).appearance !== 'none' && style(sel, '::after').content === 'none', `${sel} 未恢复原生控件`);
   }
   const bg = (sel, pseudo) => style(sel, pseudo).backgroundColor;
@@ -193,6 +193,9 @@ async function checkForcedColors() {
   }
   check(style('.cb-tab[aria-selected="true"]').textDecorationLine === 'underline', '选中标签缺少下划线');
   check(visibleFill('.cb-nav-item[aria-current="page"]', '::before'), '当前导航指示条不可见');
+  check(visibleFill('.cb-list-item[aria-current="true"]', '::before'), '当前列表项指示条不可见');
+  check(visibleFill('.cb-tree-item[aria-current="true"]', '::before'), '当前树叶指示条不可见');
+  check(style('#serviceGrid tr[data-cb-checked]').outlineStyle === 'dashed', '勾选行缺少系统色虚线框');
   check(visibleFill('.cb-slider .cb-thumb') && visibleFill('.cb-slider .cb-fill'), '滑块位置不可见');
   check(style('#rollout').appearance !== 'none' && style('#rollout').forcedColorAdjust === 'auto', '原生滑块未保留系统配色');
   check(visibleFill('.cb-progressbar .cb-fill'), '进度填充不可见');
@@ -265,9 +268,64 @@ function checkLargeText() {
 }
 
 async function pressKey(cdp, key, code, modifiers = 0) {
-  const params = { key, code: key, windowsVirtualKeyCode: code, modifiers };
+  const params = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code, modifiers };
   await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+}
+
+// 只在预览页驱动真实按键。检查已选行的身份，而不依赖表格的当前排序。
+async function checkTableKeys(cdp, evaluate) {
+  const fails = [];
+  const read = expression => evaluate(`(() => {
+    const grid = document.getElementById('serviceGrid');
+    const all = grid.querySelector('[data-cb-all]');
+    const rows = [...grid.querySelectorAll('[data-cb-row]')];
+    const bar = grid.querySelector('.cb-bulkbar');
+    return ${expression};
+  })()`);
+  const saved = await read('rows.map(box => box.checked)');
+  try {
+    if (!await read('all.indeterminate && !all.checked && rows.filter(b => b.checked).length === 2')) fails.push('初始选择应为半选');
+    await read('all.focus()');
+    await pressKey(cdp, ' ', 32);
+    if (!await read('all.checked && rows.every(b => b.checked)')) fails.push('空格未全选');
+    await read('rows[0].focus()');
+    await pressKey(cdp, ' ', 32);
+    if (!await read(`all.indeterminate && !rows[0].checked && rows.every(box =>
+      (getComputedStyle(box.closest('tr')).boxShadow !== 'none') === box.checked)`)) fails.push('行标记未跟随空格切换');
+    await pressKey(cdp, 'Escape', 27);
+    if (!await read('!bar.getClientRects().length && rows.every(b => !b.checked) && document.activeElement === rows[0]')) {
+      fails.push('Esc 应清空选择并保留行焦点');
+    }
+  } finally {
+    await read(`(rows.forEach((box, i) => box.checked = ${JSON.stringify(saved)}[i]),
+      rows[0].dispatchEvent(new Event('change', { bubbles: true })), document.activeElement.blur())`);
+  }
+  return { total: 4, fails };
+}
+
+// 在窄视口内单独放大标识符。验证文字的实际排版矩形，而非仅检查根页面滚动条。
+function checkNarrowText() {
+  const selectors = ['.cb-kv-key', '.cb-kv-val'];
+  if (document.getElementById('serviceGrid')) selectors.push('.cb-list-item .cb-name', '.cb-tree-item .cb-lbl');
+  const groups = selectors.map(sel => [...document.querySelectorAll(sel)].filter(el => el.getClientRects().length));
+  const samples = groups.flat().map(el => ({ el, style: el.getAttribute('style'), size: parseFloat(getComputedStyle(el).fontSize) }));
+  const range = document.createRange();
+  try {
+    for (const { el, size } of samples) el.style.fontSize = `${size * 2}px`;
+    return selectors.filter((_, i) => !groups[i].length || groups[i].some(el => {
+      range.selectNodeContents(el);
+      const row = el.closest('.cb-list-item, .cb-kv-item, .cb-tree-summary, .cb-tree-item');
+      const box = row.getBoundingClientRect();
+      const text = range.getBoundingClientRect();
+      return !text.height || el.scrollWidth > el.clientWidth + 1 || text.left < box.left - 1 || text.right > box.right + 1 ||
+        text.top < box.top - 1 || text.bottom > box.bottom + 1;
+    }));
+  } finally {
+    for (const { el, style } of samples) {
+      if (style === null) el.removeAttribute('style'); else el.setAttribute('style', style);
+    }
+  }
 }
 
 // 限定仓库样本，在常规审计之后走真正的 Tab 顺序。只限制标签栏宽度，
@@ -297,6 +355,8 @@ async function checkNarrowTabs(cdp, evaluate) {
       // 不把系统滚动条计作内容溢出；外壳宽度必须等于实际布局视口。
       check(layout.page <= layout.viewport + 1 && Math.abs(layout.viewport - layout.content) <= 1 &&
         layout.overflow <= 1 && layout.above, `外壳或内容区溢出：${JSON.stringify(layout)}`);
+      const clipped = await evaluate(`(${checkNarrowText})()`);
+      check(!clipped.length, `两倍文字被裁切或缺少样本：${clipped.join('、')}`);
       await inspect('(list.style.maxWidth = "160px", first.click(), first.focus(), list.scrollIntoView({block:"center"}))');
       await pressKey(cdp, 'End', 35);
       const bounds = await inspect(`({ focus: document.activeElement === last, active: last.ariaSelected === 'true' && !panel.hidden,
@@ -593,9 +653,10 @@ try {
     }
     if (!customUrl && target === targets[0]) {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
+      results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
     }
     if (!customUrl && (target === targets[0] || target.endsWith('/dashboard.html'))) {
-      results.push({ label: '窄屏标签导航', ...await checkNarrowTabs(cdp, evaluate) });
+      results.push({ label: '窄屏标签导航与长文本', ...await checkNarrowTabs(cdp, evaluate) });
     }
 
     let failed = 0;

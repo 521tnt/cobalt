@@ -77,35 +77,49 @@
     }
   }
 
-  // ---------- 3. 批量操作条计数 ----------
+  // ---------- 3. 只测标记过的示例表格，不替页面写选择逻辑 ----------
   {
-    const grid = document.querySelector('.cb-datagrid');
-    const bulk = grid && grid.querySelector('.cb-bulkbar');
-    if (!bulk) skip('批量操作条');
+    const grid = document.querySelector('#serviceGrid[data-cb-selection]');
+    if (!grid) skip('批量操作条示例');
     else {
-      ok();
-      const count = bulk.querySelector('span');
-      const sync = () => {
-        const c = grid.querySelectorAll('tbody input[type=checkbox]:checked').length;
-        bulk.hidden = c === 0;
-        count.textContent = `已选 ${c} 项`;
+      const bulk = grid.querySelector('.cb-bulkbar');
+      const count = grid.querySelector('[data-cb-count]');
+      const clear = grid.querySelector('[data-cb-clear]');
+      const all = grid.querySelector('[data-cb-all]');
+      const boxes = [...grid.querySelectorAll('[data-cb-row]')];
+      const original = boxes.map(box => box.checked);
+      const previous = document.activeElement;
+      const check = (label, selected, mixed, full) => {
+        eq(`${label} 计数与勾选一致`, [count.textContent, boxes.filter(b => b.checked).length], [`已选 ${selected} 项`, selected]);
+        eq(`${label} 表头状态`, [all.indeterminate, all.checked], [mixed, full]);
+        eq(`${label} 批量条参与布局`, !!bulk.getClientRects().length, selected > 0);
       };
-      grid.addEventListener('change', (e) => { if (e.target.type === 'checkbox') sync(); });
-      const boxes = [...grid.querySelectorAll('tbody input[type=checkbox]')];
-      boxes.forEach((b) => { b.checked = false; });
-      sync();
-      eq('没选中时隐藏', bulk.hidden, true);
-      boxes.slice(0, 2).forEach((b) => {
-        b.checked = true;
-        b.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      eq('选中 2 项时显示', bulk.hidden, false);
-      eq('计数文案', count.textContent, '已选 2 项');
-      boxes.forEach((b) => {
-        b.checked = false;
-        b.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      eq('清空后又隐藏', bulk.hidden, true);
+      try {
+        eq('表头可操作', all.disabled, false);
+        clear.click();
+        check('清空', 0, false, false);
+        boxes[0].click();
+        check('单选', 1, true, false);
+        const mixedMark = getComputedStyle(all, '::after');
+        eq('半选用原生绘制或横杠', getComputedStyle(all).appearance !== 'none' ||
+          (mixedMark.content !== 'none' && mixedMark.height === '2px' && mixedMark.width === '10px'), true);
+        all.click();
+        check('从半选到全选', boxes.length, false, true);
+        all.click();
+        check('再点表头', 0, false, false);
+        boxes.at(-1).disabled = true;
+        all.click();
+        check('排除禁用项', boxes.length - 1, false, true);
+        eq('禁用行不变', boxes.at(-1).checked, false);
+        clear.focus();
+        clear.click();
+        eq('取消后焦点回到表头', document.activeElement, all);
+      } finally {
+        boxes.at(-1).disabled = false;
+        boxes.forEach((box, i) => { box.checked = original[i]; });
+        boxes[0].dispatchEvent(new Event('change', { bubbles: true }));
+        previous?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -512,6 +526,8 @@
       // 初始状态：按服务名升序，且 DOM 顺序与 aria-sort 一致
       eq('初始 aria-sort', th(1).getAttribute('aria-sort'), 'ascending');
       const names = col(1);
+      const selectedRows = () => [...tbody.querySelectorAll('[data-cb-row]:checked')].map(box => box.ariaLabel).sort();
+      const selectedBefore = selectedRows();
       eq('初始顺序已按名称升序', names.join(',') === [...names].sort().join(','), true);
 
       // 数字列升序：空值沉底
@@ -529,6 +545,7 @@
       const desc = col(5);
       eq('降序第一个是 12.40s', desc[0], '12.40s');
       eq('降序空值仍然沉底', desc[desc.length - 1], '—');
+      if (tbody.querySelector('[data-cb-row]')) eq('排序保留勾选的服务', selectedRows(), selectedBefore);
 
       // 同一时刻只有一列处于排序状态
       eq('只有一列有排序状态',
@@ -668,8 +685,10 @@
       const kill = document.createElement('style');
       kill.textContent = '.cb-tree-chevron{transition:none !important}';
       document.head.appendChild(kill);
+      const d = branches[0];
+      const wasOpen = d.open;
+      const previous = document.activeElement;
       try {
-        const d = branches[0];
         const chev = d.querySelector('.cb-tree-summary .cb-tree-chevron');
         const rot = () => {
           const m = getComputedStyle(chev).transform;
@@ -683,7 +702,9 @@
         ok();
         eq('分支是 <details>', d.tagName, 'DETAILS');
         eq('标题行是 <summary>', !!d.querySelector('.cb-tree-summary'), true);
-        eq('summary 可被键盘聚焦', d.querySelector('.cb-tree-summary').tabIndex >= -1, true);
+        const sum = d.querySelector('.cb-tree-summary');
+        sum.focus({ preventScroll: true });
+        eq('summary 可被键盘聚焦', document.activeElement, sum);
 
         d.open = true;
         void d.offsetHeight;
@@ -695,10 +716,9 @@
         const hClosed = d.getBoundingClientRect().height;
         eq('折叠时箭头回到 0°', rot(), 0);
         eq('折叠后高度小于展开', hClosed < hOpen, true);
-        eq('折叠后只剩一行', Math.round(hClosed), 32);
+        eq('折叠后只剩标题', Math.round(hClosed), Math.round(sum.getBoundingClientRect().height));
 
         // 点 <summary> 必须真的切换 —— 这是整棵树的交互入口
-        const sum = d.querySelector('.cb-tree-summary');
         d.open = false;
         void d.offsetHeight;
         sum.click();
@@ -708,6 +728,8 @@
         await Promise.resolve();
         eq('再点一次折叠', d.open, false);
       } finally {
+        d.open = wasOpen;
+        previous?.focus({ preventScroll: true });
         kill.remove();
       }
     }

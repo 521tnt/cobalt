@@ -1664,8 +1664,8 @@ def cmd_doctor() -> int:
         _found = next((b for b in _browsers if Path(b).exists()), None)
         if _found:
             print(f"  ✓ 找到浏览器：{Path(_found).name}")
-            print("    渲染 39 项 + 行为 212 项可以跑：node browser_audit.mjs")
-            print("    另测系统配色、两倍文字、跨年日历、原生滑块输入和窄屏标签导航")
+            print("    渲染 40 项 + 行为 227 项可以跑：node browser_audit.mjs")
+            print("    另测系统配色、两倍文字、跨年日历、原生滑块、表格选择和窄屏标签导航")
             print("    会测 4 个页面：preview.html + examples/dashboard.html、")
             print("    examples/settings.html、examples/monitor.html")
         else:
@@ -3231,8 +3231,8 @@ def cmd_test(argv=None) -> int:
         if not _p.exists():
             continue
         _txt = _p.read_text(encoding="utf-8", errors="replace")
-        # 只看形如 `cb-xxx` 的完整标识符；带 -- 的变体也算
-        for _m in re.findall(r"\b(cb-[a-z][\w-]*)\b", _txt):
+        # 连字符也属于标识符：data-cb-row 是 HTML 属性，不是 cb-row 类。
+        for _m in re.findall(r"(?<![\w-])(cb-[a-z][\w-]*)\b", _txt):
             if _m.endswith("-"):
                 continue
             if _m not in _lib:
@@ -3463,31 +3463,54 @@ def cmd_test(argv=None) -> int:
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
-    _section("78. 导航链接要能 Tab 到、选中态用 aria-current");
-    # dashboard/preview 的 <a class="cb-nav-item"> 原来没有 href —— 不在 Tab 顺序里，
-    # 键盘用户根本走不进去；而且 <a> 上写 aria-selected 不合法（link role 没有这个状态）。
+    _section("78. 导航链接可达，普通列表、折叠树与只读表格不冒充选择控件")
+    from html.parser import HTMLParser as _HP78
+
+    class _Selection78(_HP78):
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            classes = set((attrs.get('class') or '').split())
+            role = attrs.get('role')
+            if tag == 'table':
+                self.tables.append(role)
+            if 'aria-selected' not in attrs and tag != 'a':
+                return
+            where = f"{self.source}:{self.getpos()[0]} <{tag}>"
+            if tag == 'a' and 'cb-nav-item' in classes and 'href' not in attrs:
+                _bad78.append(where + ' 没有 href（Tab 不到）')
+            if 'aria-selected' not in attrs:
+                return
+            # 只约束本仓库的示例。完整的 grid/tree/listbox 另有焦点和选择协议。
+            if (tag == 'a' and 'cb-nav-item' in classes) or (
+                    classes & {'cb-list-item', 'cb-tree-item'} and role not in {'option', 'treeitem'}):
+                _bad78.append(where + ' 当前项应使用 aria-current')
+            if tag == 'tr' and self.tables and self.tables[-1] not in {'grid', 'treegrid'}:
+                _bad78.append(where + ' 普通表格应通过复选框表达选择')
+
+        def handle_endtag(self, tag):
+            if tag == 'table' and self.tables:
+                self.tables.pop()
+
+        def check(self, source, html):
+            self.source = source
+            self.tables = []
+            self.feed(html)
+            self.close()
+
     _pages78 = [ROOT / "preview.html", ROOT / "index.html", ROOT / "verify.html"]
     _pages78 += sorted((ROOT / "examples").glob("*.html"))
     _bad78 = []
     for _p78 in _pages78:
         if not _p78.exists():
             continue
-        _t78 = _p78.read_text(encoding="utf-8")
-        for _i78, _ln78 in enumerate(_t78.splitlines(), 1):
-            if "cb-nav-item" not in _ln78:
-                continue
-            _tag78 = re.search(r"<(\w+)\b[^>]*cb-nav-item", _ln78)
-            if not _tag78 or _tag78.group(1) != "a":
-                continue
-            if "href=" not in _ln78:
-                _bad78.append(f"{_p78.name}:{_i78} <a> 没有 href（Tab 不到）")
-            if "aria-selected=" in _ln78:
-                _bad78.append(f"{_p78.name}:{_i78} <a> 上用了 aria-selected（应为 aria-current）")
+        _Selection78().check(_p78.name, _p78.read_text(encoding="utf-8"))
+    for _r78 in json.loads((ROOT / 'recipes.json').read_text(encoding='utf-8-sig'))['recipes']:
+        _Selection78().check(_r78['id'], _r78['html'])
 
     if _bad78:
-        no(f"{len(_bad78)} 处导航链接不可达或 ARIA 不合法", "；".join(_bad78[:3]))
+        no(f"{len(_bad78)} 处导航链接不可达或选择语义不符", "；".join(_bad78[:3]))
     else:
-        ok("导航链接都有 href，选中态用 aria-current")
+        ok("示例和配方的导航链接可达，当前项与勾选行语义分离")
 
     _section("83. doctor、README 和示例目录的浏览器审计项数必须一致");
     # 同时对账渲染和行为，不能把其中一个计数写死在正则里。
@@ -3530,11 +3553,13 @@ def cmd_test(argv=None) -> int:
 
     from gen_reference import parse_classes, parse_states
     _states82 = parse_states('.cb-a[aria-pressed="true"]:not(:disabled), '
-                             '.cb-b[aria-selected="true"], .cb-c:disabled { color: inherit; }')
+                             '.cb-b[aria-selected="true"], .cb-c:disabled, .cb-d[aria-current="true"], '
+                             '.cb-e input:indeterminate, .cb-e input:checked { color: inherit; }')
     _media82 = parse_classes('@media (max-width: 600px) { .cb-nav--small { display: flex; } }')
     if _media82.get('cb-nav', {}).get('variants') != ['small']:
         no("媒体查询内的类被参考文档漏掉了")
-    elif _states82 != {"cb-a": ["pressed"], "cb-b": ["selected"], "cb-c": ["disabled"]}:
+    elif _states82 != {"cb-a": ["pressed"], "cb-b": ["selected"], "cb-c": ["disabled"],
+                       "cb-d": ["current"], "cb-e": ["checked", "indeterminate"]}:
         no("并列选择器的状态提取不正确", str(_states82))
     elif _bad82:
         no(f"{len(_bad82)} 个子元素在 CSS 里找不到真后代选择器",
@@ -5415,8 +5440,8 @@ def cmd_test(argv=None) -> int:
         for _m in re.finditer(r"(?m)^.*cobalt\.py verify.*?(\d+)\s*\+", _dt):
             _doc_claims.append((_dn, _dt[:_m.start()].count("\n") + 1,
                                 int(_m.group(1)), _m.group(0).strip()[:60]))
-    # --only 模式下列表是残缺的，这个数字没有意义，不能拿去和文档比
-    if not _only:
+    # 部分运行或有失败时，通过数不代表总项数。优先报告真正的失败原因。
+    if not _only and not failed:
         _doc_bad = [(f, ln, n, s) for f, ln, n, s in _doc_claims if n != passed]
     else:
         _doc_bad = []
