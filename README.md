@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 217 个类（153 基础 + 64 变体）· 497 条规则 · gzip 15.6 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 40 + 254 项，另测系统配色、放大阅读、窄屏键盘和原生输入 |
+| 怎么验 | `python cobalt.py verify` —— 111 + 18 + 40 + 254 项，另测系统配色、放大阅读、窄屏键盘和原生输入 |
 
 ## 为什么是组件库
 
@@ -527,7 +527,7 @@ background: linear-gradient(135deg, #1b3a5c, #0e2233);
 
 ```bash
 python cobalt.py test      # 111 项
-node test.mjs              # 17 项（独立实现，用于交叉验证）
+node test.mjs              # 18 项（含浏览器启动失败后的临时目录回收）
 ```
 
 三层一起跑（含浏览器审计）：
@@ -604,6 +604,8 @@ WebSocket 和 fetch，`browser_audit.mjs` 内置一个极简静态服务器，
 
 **一行 npm 都不用装**，和库本身的零依赖哲学一致。
 CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算失败）。
+
+每次审计使用独立的临时浏览器配置和自动分配的调试端口。正常结束或出现错误时，先等待本次浏览器退出，再回收本次配置目录；清理失败会报告路径并返回非零退出码。`--keep` 仅保留页面断言失败时的截图，不保留浏览器配置。空间紧张时，可在当前终端把 `TEMP`、`TMP`（Windows）或 `TMPDIR`（macOS / Linux）指向有足够空间的可写目录。
 
 默认会跑**四个页面**：`preview.html`（组件全集）和 `examples/` 下的三个示例页
 （dashboard / settings / monitor —— 拿这个库搭出来的完整页面）。都要绿 —— 只测组件预览是不够的，

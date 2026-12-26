@@ -17,15 +17,15 @@
  *   node browser_audit.mjs --reduced-motion      # 强制模拟「减少动效」再跑一遍
  *   node browser_audit.mjs --keep                # 失败时截图，存到系统临时目录
  *
- * 退出码：0 = 全过（或本机没浏览器，跳过），1 = 有失败。
+ * 退出码：0 = 全过（或本机没浏览器，跳过），1 = 启动、审计或配置回收失败。
  * 找不到浏览器不算失败 —— 本地没装很常见，CI 上装了就会真跑。
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { mkdtempSync, rmSync, existsSync, writeFileSync } from 'node:fs';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, extname, resolve } from 'node:path';
+import { join, extname, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
@@ -77,7 +77,7 @@ const MIME = {
 };
 
 function startServer() {
-  return new Promise((ok) => {
+  return new Promise((ok, fail) => {
     const srv = createServer(async (req, res) => {
       try {
         const url = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -94,6 +94,7 @@ function startServer() {
         res.writeHead(404).end('not found');
       }
     });
+    srv.once('error', fail);
     srv.listen(0, '127.0.0.1', () => ok(srv));
   });
 }
@@ -137,16 +138,57 @@ function connect(url) {
   });
 }
 
-async function waitForPort(port, ms) {
-  const end = Date.now() + ms;
+// 只连接本次临时配置目录中记录的浏览器，避免并行审计抢占同一调试端口。
+async function waitForBrowser(profile, child) {
+  const end = Date.now() + 45000;
+  let startError;
+  child.once('error', err => { startError = err; });
   while (Date.now() < end) {
+    if (startError) throw startError;
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`浏览器在就绪前退出（${child.exitCode ?? child.signalCode}）`);
+    }
     try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (r.ok) return await r.json();
-    } catch { /* 还没起来 */ }
+      const info = await readFile(join(profile, 'DevToolsActivePort'), 'utf8');
+      const [port, socket] = info.trim().split(/\r?\n/);
+      if (/^\d+$/.test(port) && socket) {
+        const base = `http://127.0.0.1:${port}`;
+        const r = await fetch(`${base}/json/version`, { signal: AbortSignal.timeout(1500) });
+        if (r.ok) {
+          const version = await r.json();
+          if (new URL(version.webSocketDebuggerUrl).pathname === socket) return { base, version };
+        }
+      }
+    } catch (err) {
+      // 端口文件可能尚未写完；磁盘访问错误不要静默重试成启动超时。
+      if (err.code && !['ENOENT', 'EBUSY'].includes(err.code) && err.name !== 'TimeoutError') throw err;
+    }
     await new Promise((r) => setTimeout(r, 150));
   }
-  return null;
+  throw new Error('Chrome 45 秒内没有就绪');
+}
+
+function waitForExit(child, ms) {
+  if (child.exitCode !== null || child.signalCode !== null || !child.pid) return Promise.resolve(true);
+  return new Promise(resolve => {
+    const exited = () => { clearTimeout(timer); resolve(true); };
+    const timer = setTimeout(() => { child.off('exit', exited); resolve(false); }, ms);
+    child.once('exit', exited);
+  });
+}
+
+async function stopBrowser(child, cdp) {
+  if (!child) return;
+  if (cdp) {
+    // Chrome 可能在回送命令结果之前关掉连接，进程退出才是最终依据。
+    try { await cdp.send('Browser.close', {}, 1500); } catch {}
+    cdp.close();
+    if (await waitForExit(child, 3000)) return;
+  }
+  if (child.pid && child.exitCode === null && child.signalCode === null) {
+    child.kill('SIGKILL');
+    if (!await waitForExit(child, 3000)) throw new Error('浏览器仍在运行，未删除使用中的临时目录');
+  }
 }
 
 // 以下检查序列化后在页面内执行。只检查系统色之间的关系，不假定调色板。
@@ -653,11 +695,6 @@ const forceReduced = args.includes('--reduced-motion');
 const chromePath = findChrome(
   args.includes('--chrome') ? args[args.indexOf('--chrome') + 1] : null);
 
-function bail(msg) {
-  console.error(`\x1b[31m✗ ${msg}\x1b[0m`);
-  process.exit(1);
-}
-
 if (!chromePath) {
   // 没有浏览器不算失败：本地可能没装，CI 上应该装。
   console.log('\x1b[33m! 没找到 Chrome / Edge / Chromium，跳过浏览器审计\x1b[0m');
@@ -665,18 +702,19 @@ if (!chromePath) {
   process.exit(0);
 }
 
-const profile = mkdtempSync(join(tmpdir(), 'cobalt-cdp-'));
-const srv = customUrl ? null : await startServer();
-const port = srv ? srv.address().port : 0;
-const dbgPort = 9500 + Math.floor(Math.random() * 400);
-
+const tempRoot = resolve(tmpdir());
+let profile = null;
+let srv = null;
 let chrome = null;
 let cdp = null;
 
 try {
+  profile = await mkdtemp(join(tempRoot, 'cobalt-cdp-'));
+  if (!customUrl) srv = await startServer();
+  const port = srv?.address().port;
   chrome = spawn(chromePath, [
     '--headless=new',
-    `--remote-debugging-port=${dbgPort}`,
+    '--remote-debugging-port=0',
     `--user-data-dir=${profile}`,
     '--no-first-run',
     '--no-default-browser-check',
@@ -692,20 +730,18 @@ try {
     '--mute-audio',
     '--window-size=1280,900',
     'about:blank',
-  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
   // 45 秒而不是 20 秒：CI runner 经常在跑并行任务，冷启动一个
   // headless Chrome 超过 20 秒是常事 —— 那会让审计随机红一次。
   let chromeErr = '';
-  chrome.stderr.on('data', (d) => { chromeErr += d.toString(); });
-  const ver = await waitForPort(dbgPort, 45000);
-  if (!ver) {
-    bail('Chrome 45 秒内没有就绪（' + chromePath + '）\n' +
-      (chromeErr ? '  stderr: ' + chromeErr.slice(-300) : '  没有 stderr 输出'));
-  }
+  chrome.stderr.on('data', d => { chromeErr = (chromeErr + d).slice(-300); });
+  const { base, version: ver } = await waitForBrowser(profile, chrome).catch(err => {
+    throw new Error(`${err.message}（${chromePath}）${chromeErr ? '\n  ' + chromeErr : ''}`);
+  });
 
-  const tab = await (await fetch(`http://127.0.0.1:${dbgPort}/json/new?about:blank`,
-    { method: 'PUT' })).json();
+  const tab = await (await fetch(`${base}/json/new?about:blank`,
+    { method: 'PUT', signal: AbortSignal.timeout(10000) })).json();
   cdp = await connect(tab.webSocketDebuggerUrl);
   await cdp.send('Runtime.enable');
   await cdp.send('Page.enable');
@@ -879,8 +915,19 @@ try {
   console.error(`\x1b[31m✗ ${err.message || err}\x1b[0m`);
   process.exitCode = 1;
 } finally {
-  try { cdp?.close(); } catch {}
-  try { chrome?.kill(); } catch {}
-  try { srv.close(); } catch {}
-  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  srv?.close();
+  srv?.closeAllConnections();
+  try {
+    await stopBrowser(chrome, cdp);
+    if (profile) {
+      // 只回收本次创建的目录。Windows 上子进程释放文件句柄可能晚于主进程退出。
+      if (dirname(profile) !== tempRoot || !/^cobalt-cdp-[a-zA-Z0-9]{6}$/.test(basename(profile))) {
+        throw new Error('临时目录路径与预期不符');
+      }
+      await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+  } catch (err) {
+    console.error(`✗ 浏览器审计清理失败：${profile} — ${err.message}`);
+    process.exitCode = 1;
+  }
 }

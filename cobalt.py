@@ -2022,7 +2022,10 @@ def cmd_verify(args) -> int:
             print("  · 跳过（命令不存在）")
             steps.append((label, None))
             return
+        # 失败时也展示子进程的标准错误，否则启动失败和清理报错只能看到“失败”。
         out = (r.stdout or "").strip()
+        if r.returncode and r.stderr:
+            out = (out + "\n" + r.stderr.strip()).strip()
         lines = [ln for ln in out.splitlines() if ln.strip()]
         if r.returncode == 0:
             # 成功只留最后一行摘要（「✓ 全部通过 (93 项)」这种）——

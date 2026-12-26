@@ -11,14 +11,22 @@
  * 用法：node test.mjs
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const TMP = join(ROOT, '_tmp-test');
+const tempRoot = resolve(tmpdir());
+const TMP = mkdtempSync(join(tempRoot, 'cobalt-test-'));
 const NODE = process.execPath;
+
+// 只处理本次创建的独立目录，异常退出也不触碰仓库里的同名文件。
+process.once('exit', () => {
+  if (dirname(TMP) !== tempRoot) throw new Error('测试临时目录路径异常');
+  rmSync(TMP, { recursive: true, force: true, maxRetries: 3 });
+});
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -32,7 +40,7 @@ function no(name, detail) {
 
 function run(args, opts = {}) {
   try {
-    const out = execFileSync(NODE, args, { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+    const out = execFileSync(NODE, args, { cwd: ROOT, encoding: 'utf8', stdio: 'pipe', timeout: 120000, ...opts });
     return { code: 0, out };
   } catch (e) {
     return { code: e.status ?? 1, out: (e.stdout || '') + (e.stderr || '') };
@@ -48,7 +56,7 @@ function findPython() {
   ].filter(Boolean);
   for (const c of candidates) {
     try {
-      const v = execFileSync(c, ['--version'], { encoding: 'utf8', stdio: 'pipe' });
+      const v = execFileSync(c, ['--version'], { encoding: 'utf8', stdio: 'pipe', timeout: 10000 });
       if (/Python/.test(v)) return c;
     } catch { /* 继续找下一个 */ }
   }
@@ -61,7 +69,7 @@ function runPy(args) {
   if (!PYTHON) return { code: 127, out: 'no python' };
   try {
     const out = execFileSync(PYTHON, args, {
-      cwd: ROOT, encoding: 'utf8', stdio: 'pipe',
+      cwd: ROOT, encoding: 'utf8', stdio: 'pipe', timeout: 120000,
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     });
     return { code: 0, out };
@@ -69,8 +77,6 @@ function runPy(args) {
     return { code: e.status ?? 1, out: (e.stdout || '') + (e.stderr || '') };
   }
 }
-
-if (!existsSync(TMP)) mkdirSync(TMP, { recursive: true });
 
 console.log('\nCobalt 自检\n');
 
@@ -425,8 +431,23 @@ console.log('\n10. 内核与平台');
   }
 }
 
-/* ---------- 清理 ---------- */
-rmSync(TMP, { recursive: true, force: true });
+/* ---------- 11. 浏览器在启动阶段异常退出也必须回收临时配置 ---------- */
+console.log('\n11. 浏览器审计临时目录');
+{
+  // 用 Node 自身代替浏览器，遇到 Chrome 参数立即退出。此测试不依赖本机安装 Chrome。
+  const scratch = join(TMP, 'audit');
+  const sentinel = join(scratch, 'cobalt-cdp-ABC123');
+  mkdirSync(sentinel, { recursive: true });
+  const r = run(['browser_audit.mjs', '--chrome', NODE], {
+    timeout: 15000, env: { ...process.env, TMPDIR: scratch, TEMP: scratch, TMP: scratch },
+  });
+  const remaining = readdirSync(scratch).filter(name => name.startsWith('cobalt-cdp-'));
+  if (r.code === 1 && r.out.includes('浏览器在就绪前退出') && remaining.length === 1 && existsSync(sentinel)) {
+    ok('启动失败会报错、只回收本次浏览器配置');
+  } else {
+    no('浏览器启动失败或临时目录回收不符合预期', `残留：${remaining.join(', ')}\n${r.out.slice(-300)}`);
+  }
+}
 
 console.log(`\n${'─'.repeat(50)}`);
 if (fail === 0) {
