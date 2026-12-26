@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.128.0 — 单文件构建
+ * Cobalt 2.129.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -1596,8 +1596,9 @@ ul.cb-listview, ol.cb-listview { margin: 0; }
 }
 
 .cb-infobar .cb-body {
-  flex: 1; min-width: 0;
+  flex: 1; min-width: 0; overflow-wrap: anywhere;
 }
+.cb-infobar[hidden], .cb-infobar .cb-close[hidden] { display: none; }
 
 .cb-infobar .cb-title {
   font-size: var(--font-size-body); font-weight: var(--font-weight-semibold);
@@ -1608,8 +1609,8 @@ ul.cb-listview, ol.cb-listview { margin: 0; }
 }
 
 .cb-infobar .cb-close {
-  font-family: var(--font-family-icon); font-size: 10px; border: 0;
-  background: transparent; color: var(--text-fill-primary); width: 24px; height: var(--control-height-sm);
+  font-family: var(--font-family-icon); font-size: 10px; border: 0; padding: 0;
+  background: transparent; color: var(--text-fill-primary); width: 24px; height: max(24px, var(--control-height-sm));
   border-radius: var(--corner-control); cursor: pointer; flex: none;
 }
 
@@ -1785,11 +1786,19 @@ ul.cb-listview, ol.cb-listview { margin: 0; }
 .cb-flyout[hidden] { display: none; }
 
 .cb-menu-item {
-  height: var(--control-height); display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-3); line-height: 1.5;
   padding: 0 12px; border-radius: var(--corner-control); font-size: var(--font-size-body);
 }
+button.cb-menu-item {
+  width: 100%; border: 0; background: transparent; font-family: inherit;
+  color: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.cb-menu-item[hidden] { display: none; }
+.cb-menu-item:disabled, .cb-menu-item[aria-disabled="true"] {
+  background: transparent; color: var(--text-fill-disabled); cursor: not-allowed;
+}
 
-.cb-menu-item:hover {
+.cb-menu-item:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--subtle-fill-secondary);
 }
 

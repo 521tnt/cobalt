@@ -419,10 +419,12 @@ Chip（可选中标签）
 圆角 8 · 内边距 4 · 亚克力底 · 边框 1px · shadow-flyout
 宽度按内容伸缩：min 260 · max 400
 定位 锚点下方偏移 4px；靠近右边时用 `--end` 右对齐，避免溢出视口
-出现 opacity + scale(0.97→1) 150ms decelerate-mid
-点击外部 / Esc 关闭 · 关闭后焦点回到触发按钮
+出现 opacity + scale(0.97→1) · duration-fast + curve-decelerate-min
+非模态菜单：Esc 或选中项后回到触发按钮，移出或点外时不抢回焦点
 未做：箭头、自动翻转、最大高限制（需要 JS 量视口空间，留给使用方）
 ```
+
+**单层操作菜单需 JS**：见[完整配方](REFERENCE.md#单层操作菜单)。菜单项使用原生 `button type="button" role="menuitem"`，箭头在可用命令间循环，Tab 不困在菜单内。触发器和菜单互相引用；`disabled` 项、隐藏项及分隔线跳过。普通内容浮层不应套 `role="menu"`。
 
 ## B9 Skeleton 【Cobalt】
 
@@ -633,7 +635,7 @@ Cobalt 抽出来是因为三者的遮罩、层级、动画完全一样，重复�
 圆角 4 · 内边距 12 16 · 边框 1px system-* 主色
 背景 system-* background
 图标 16px system-* 主色 · 标题 Body Strong 14/600 · 正文 Body 14
-关闭按钮 24×24 Subtle，最右
+关闭按钮 宽 24，高度跟随 control-height-sm（不低于 24），最右
 ```
 
 | 变体 | 图标 | 主色 |
@@ -642,6 +644,8 @@ Cobalt 抽出来是因为三者的遮罩、层级、动画完全一样，重复�
 | Success | CheckMark `E73E` | system-success |
 | Warning | Warning `E7BA` | system-caution |
 | Error | ErrorBadge `E783` | system-critical |
+
+**关闭需 JS**：见[可关闭的提示条](REFERENCE.md#可关闭的提示条)。消息正文用 `role="status"`，紧急错误才用 `role="alert"`。关闭按钮和操作链接是正文的兄弟元素，不参与播报。静态提示可直接省略按钮；启用配方时初始隐藏按钮，提供一个稳定且可聚焦的外部目标。
 
 ## C2 Toast / Snackbar 【Cobalt】
 

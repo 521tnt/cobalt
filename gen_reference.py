@@ -396,6 +396,10 @@ def main():
                 md.extend(["下方仅展示局部结构。完整表格、半选及取消逻辑见[列表页全貌](#列表页全貌)。", ""])
             if base == "cb-drag-handle":
                 md.extend(["手柄本身不是按钮。完整列表、上移和下移操作见[拖拽排序](#拖拽排序)。", ""])
+            if base in {"cb-flyout-anchor", "cb-flyout", "cb-menu-item"}:
+                md.extend(["完整的触发器、菜单项和键盘行为见[单层操作菜单](#单层操作菜单)。", ""])
+            if base == "cb-infobar":
+                md.extend(["完整的关闭逻辑和焦点回退目标见[可关闭的提示条](#可关闭的提示条)。", ""])
             if "example" in e:
                 md.append("```html")
                 md.append(e["example"].replace("  ", "", 1) if e["example"].startswith("  ") else e["example"])

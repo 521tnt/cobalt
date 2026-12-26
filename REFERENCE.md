@@ -415,17 +415,26 @@
 
 ### `.cb-flyout`
 
+完整的触发器、菜单项和键盘行为见[单层操作菜单](#单层操作菜单)。
+
 ```html
-<div class="cb-flyout" id="flyout" role="menu" aria-label="更多操作" hidden>
-  <div class="cb-menu-item" role="menuitem" tabindex="0">
-    <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="-1">
-    <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="-1">
-    <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
+<div class="cb-flyout" id="flyout" role="menu" aria-labelledby="flyoutBtn" hidden>
+  <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>
+    <span>复制</span>
+    <span class="cb-accelerator">Ctrl+C</span></button>
+  <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>
+    <span>重命名</span>
+    <span class="cb-accelerator">F2</span></button>
+  <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1" disabled>
+    <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</button>
   <div class="cb-menu-sep" role="separator"></div>
-  <div class="cb-menu-item" role="menuitem" tabindex="-1">
-    <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div>
+  <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+    <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>
+    <!-- … 中间省略 -->
+  </button>
+</div>
 ```
 
 ### `.cb-flyout-anchor`
@@ -433,19 +442,26 @@
 变体：`.cb-flyout-anchor--end`
 子元素：`.cb-flyout`
 
+完整的触发器、菜单项和键盘行为见[单层操作菜单](#单层操作菜单)。
+
 ```html
-<div class="cb-flyout-anchor" id="flyoutAnchor">
-  <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
-  <div class="cb-flyout" id="flyout" role="menu" aria-label="更多操作" hidden>
-    <div class="cb-menu-item" role="menuitem" tabindex="0">
-      <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="-1">
-      <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="-1">
-      <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
+<div class="cb-flyout-anchor" id="flyoutAnchor" data-cb-menu>
+  <button class="cb-btn" id="flyoutBtn" type="button" aria-haspopup="menu" aria-controls="flyout" aria-expanded="false" disabled>更多操作</button>
+  <div class="cb-flyout" id="flyout" role="menu" aria-labelledby="flyoutBtn" hidden>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+      <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>
+      <span>复制</span>
+      <span class="cb-accelerator">Ctrl+C</span></button>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+      <span class="fluent-icon" aria-hidden="true">&#xE70F;</span>
+      <span>重命名</span>
+      <span class="cb-accelerator">F2</span></button>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1" disabled>
+      <span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</button>
     <div class="cb-menu-sep" role="separator"></div>
-    <div class="cb-menu-item" role="menuitem" tabindex="-1">
-      <span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div></div></div>
+    <!-- … 中间省略 -->
+  </div>
+</div>
 ```
 
 ### `.cb-scrim`
@@ -1036,11 +1052,15 @@
 ### `.cb-menu-item`
 
 子元素：`.cb-accelerator`
-状态：focus / hover
+状态：disabled / focus / hover
+
+完整的触发器、菜单项和键盘行为见[单层操作菜单](#单层操作菜单)。
 
 ```html
-<div class="cb-menu-item" role="menuitem" tabindex="0">
-  <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
+<button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">
+  <span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>
+  <span>复制</span>
+  <span class="cb-accelerator">Ctrl+C</span></button>
 ```
 
 ### `.cb-menu-sep`
@@ -1230,13 +1250,15 @@
 子元素：`.cb-body` `.cb-close` `.cb-message` `.cb-title`
 状态：hover
 
+完整的关闭逻辑和焦点回退目标见[可关闭的提示条](#可关闭的提示条)。
+
 ```html
-<div class="cb-infobar cb-infobar--info">
+<div class="cb-infobar cb-infobar--info" data-cb-dismiss="restoreNotices">
   <span class="fluent-icon" aria-hidden="true">&#xE946;</span>
-  <div class="cb-body">
+  <div class="cb-body" role="status">
     <div class="cb-title">有可用更新</div>
     <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
-  <button class="cb-close" aria-label="关闭">&#xE711;</button></div>
+  <button class="cb-close" type="button" aria-label="关闭更新提示" hidden>&#xE711;</button></div>
 ```
 
 ### `.cb-toast`
@@ -1501,7 +1523,7 @@
 ### `.cb-body`
 
 ```html
-<div class="cb-body">
+<div class="cb-body" role="status">
   <div class="cb-title">有可用更新</div>
   <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
 ```
@@ -1517,7 +1539,7 @@
 状态：focus / hover
 
 ```html
-<button class="cb-close" aria-label="关闭">&#xE711;</button>
+<button class="cb-close" type="button" aria-label="关闭更新提示" hidden>&#xE711;</button>
 ```
 
 ### `.cb-code`
@@ -2070,6 +2092,168 @@ document.querySelectorAll('ol[data-cb-sortable]').forEach(list => {
     if (target && target === itemOf(event.target)) move(item, after ? target.nextElementSibling : target);
   });
   list.addEventListener('dragend', finish);
+});
+```
+
+### 单层操作菜单
+
+**什么时候用**：一个按钮展开一组命令，操作后关闭；不要把普通导航链接改成菜单。
+
+用到：`.cb-flyout-anchor` `.cb-btn` `.cb-flyout` `.cb-menu-item` `.cb-menu-sep`
+
+- 需 JS：用 defer 加载 examples/flyout.js 或复制以下脚本，二选一。按钮与菜单放在同一个 data-cb-menu 容器内。每组使用不同的 ID。
+- 触发器初始 disabled，脚本就绪后启用。菜单项是直属的原生 button，操作绑定到各自的 click。没有可用命令时不展开。
+- 上下箭头循环，Home / End 到首尾；隐藏项、禁用项和分隔线不参与导航。Enter 或空格执行当前项。
+- Esc 和选中后回到触发器；Tab、Shift+Tab、外部点按或程序移焦正常离开，不拦截页面上的方向键。
+
+```html
+<div class="cb-flyout-anchor" data-cb-menu>
+  <button class="cb-btn" type="button" id="actionsBtn" aria-haspopup="menu" aria-controls="actionsMenu" aria-expanded="false" disabled>更多操作</button>
+  <div class="cb-flyout" id="actionsMenu" role="menu" aria-labelledby="actionsBtn" hidden>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">重命名</button>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1" disabled>导出</button>
+    <div class="cb-menu-sep" role="separator"></div>
+    <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">归档</button>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+// 可选配方：按钮后紧跟单层菜单，按浏览器原有的 Tab 顺序离开。
+document.querySelectorAll('.cb-flyout-anchor[data-cb-menu]').forEach(anchor => {
+  const button = anchor.querySelector(':scope > button[aria-haspopup="menu"]');
+  const menu = anchor.querySelector(':scope > [role="menu"]');
+  if (!menu?.id || button?.getAttribute('aria-controls') !== menu.id || anchor.dataset.cbMenu === 'ready') return;
+  anchor.dataset.cbMenu = 'ready';
+
+  const blocked = ':disabled, [aria-disabled="true"], [hidden]';
+  const usable = item => !item.matches(blocked) && item.getClientRects().length &&
+    getComputedStyle(item).visibility === 'visible';
+  const choices = () => [...menu.querySelectorAll(':scope > button[role="menuitem"]')].filter(usable);
+  function focusItem(target) {
+    const current = menu.querySelector('[role="menuitem"][tabindex="0"]');
+    if (current && current !== target) current.tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus();
+  }
+  function outside(event) {
+    if (!anchor.contains(event.target)) close(false);
+  }
+  function close(restore) {
+    if (menu.hidden) return;
+    document.removeEventListener('pointerdown', outside, true);
+    button.setAttribute('aria-expanded', 'false');
+    menu.hidden = true;
+    if (restore) button.focus();
+  }
+  function open(last = false) {
+    menu.hidden = false;
+    const available = choices();
+    if (!available.length) return close(false);
+    button.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', outside, true);
+    focusItem(last ? available.at(-1) : available[0]);
+  }
+  // 指针按下时不让浏览器提前移焦，避免 click 前误关；激活仍由原生 click 处理。
+  anchor.addEventListener('pointerdown', event => {
+    if (!menu.hidden && event.button === 0) event.preventDefault();
+  });
+  button.addEventListener('click', () => menu.hidden ? open() : close(true));
+  const plain = event => !event.defaultPrevented && !event.isComposing &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
+  button.addEventListener('keydown', event => {
+    if (!plain(event) || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    open(event.key === 'ArrowUp');
+  });
+  menu.addEventListener('focusout', event => {
+    if (!menu.contains(event.relatedTarget)) close(false);
+  });
+  menu.addEventListener('keydown', event => {
+    if (menu.hidden || !plain(event)) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+      return;
+    }
+    // Enter 和空格交给原生按钮，Tab 和 Shift+Tab 不拦截。
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const available = choices();
+    if (!available.length) return close(true);
+    const index = available.indexOf(document.activeElement);
+    const step = event.key === 'ArrowUp' ? -1 : 1;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 :
+      (index + step + available.length) % available.length;
+    event.preventDefault();
+    focusItem(available[next]);
+  });
+  menu.addEventListener('click', event => {
+    const item = event.target.closest('[role="menuitem"]');
+    if (menu.hidden || item?.parentElement !== menu) return;
+    if (!usable(item)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    close(true);
+  }, true);
+  button.disabled = false;
+});
+```
+
+### 可关闭的提示条
+
+**什么时候用**：页面内需要保留消息，直到用户主动关闭。
+
+用到：`.cb-infobar` `.cb-infobar--warn` `.cb-body` `.cb-title` `.cb-message` `.cb-close`
+
+- 需 JS：用 defer 加载 examples/infobar.js 或复制下方代码。关闭按钮初始 hidden；没有脚本时消息仍然可读。
+- 把 role=status 放在正文容器，只有需要立即打断的紧急错误才用 role=alert。关闭按钮、详情链接等操作放在正文外。
+- data-cb-dismiss 填外部稳定焦点目标的 ID，不带 #。键盘关闭后优先移至连续相邻的下一条或上一条，再回到指定目标。
+- 关闭时元素保留在 DOM 中并发出冒泡事件 cobalt:dismiss。是否记住关闭状态由应用决定。
+
+```html
+<div class="cb-infobar cb-infobar--warn" data-cb-dismiss="quotaHeading">
+  <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
+  <div class="cb-body" role="status">
+    <div class="cb-title">配额接近上限</div>
+    <div class="cb-message">本月已使用 87% 的构建分钟数。</div>
+  </div>
+  <button class="cb-close" type="button" aria-label="关闭配额提示" hidden>&#xE711;</button>
+</div>
+<h2 id="quotaHeading" tabindex="-1">本月用量</h2>
+```
+
+交互：
+
+```js
+// 可选配方：关闭按钮不属于播报区域。未加载脚本时只展示消息。
+document.querySelectorAll('.cb-infobar[data-cb-dismiss]').forEach(bar => {
+  const button = bar.querySelector(':scope > button.cb-close');
+  if (!button || !button.hidden) return;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (bar.hidden) return;
+    const restore = bar.contains(document.activeElement);
+    bar.hidden = true;
+    bar.dispatchEvent(new CustomEvent('cobalt:dismiss', { bubbles: true }));
+    if (!restore || (document.activeElement !== document.body && !bar.contains(document.activeElement))) return;
+    // 仅在同一组中寻找相邻提示，不跨区域抢走焦点。
+    for (const direction of ['nextElementSibling', 'previousElementSibling']) {
+      for (let el = bar[direction]; el; el = el[direction]) {
+        if (!el.matches('.cb-infobar[data-cb-dismiss]')) break;
+        const next = el.querySelector(':scope > button.cb-close:enabled:not([hidden])');
+        if (next?.getClientRects().length) {
+          next.focus();
+          if (document.activeElement === next) return;
+        }
+      }
+    }
+    document.getElementById(bar.dataset.cbDismiss)?.focus();
+  });
 });
 ```
 

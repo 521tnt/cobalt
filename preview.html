@@ -757,33 +757,34 @@ html { scroll-padding-top: 48px; }
     <!-- InfoBar -->
     <section class="group">
       <h2>InfoBar</h2>
-      <p class="desc">圆角 4 · 边框与图标取系统色 · 背景为对应系统色的浅色底</p>
-      <div style="display:flex;flex-direction:column;gap:var(--space-3)">
-        <div class="cb-infobar cb-infobar--info">
+      <p class="desc">每条提示独立关闭。用键盘关闭后，焦点移到相邻提示；全部关闭后可以重新显示。</p>
+      <div class="cb-stack" id="demoNotices">
+        <div class="cb-infobar cb-infobar--info" data-cb-dismiss="restoreNotices">
           <span class="fluent-icon" aria-hidden="true">&#xE946;</span>
-          <div class="cb-body"><div class="cb-title">有可用更新</div>
+          <div class="cb-body" role="status"><div class="cb-title">有可用更新</div>
             <div class="cb-message">版本 1.4.0 已发布，包含 12 项修复。</div></div>
-          <button class="cb-close" aria-label="关闭">&#xE711;</button>
+          <button class="cb-close" type="button" aria-label="关闭更新提示" hidden>&#xE711;</button>
         </div>
-        <div class="cb-infobar cb-infobar--ok">
+        <div class="cb-infobar cb-infobar--ok" data-cb-dismiss="restoreNotices">
           <span class="fluent-icon" aria-hidden="true">&#xE73E;</span>
-          <div class="cb-body"><div class="cb-title">部署成功</div>
+          <div class="cb-body" role="status"><div class="cb-title">部署成功</div>
             <div class="cb-message">api-gateway 已切换到 rev_8f3a91。</div></div>
-          <button class="cb-close" aria-label="关闭">&#xE711;</button>
+          <button class="cb-close" type="button" aria-label="关闭部署成功提示" hidden>&#xE711;</button>
         </div>
-        <div class="cb-infobar cb-infobar--warn">
+        <div class="cb-infobar cb-infobar--warn" data-cb-dismiss="restoreNotices">
           <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
-          <div class="cb-body"><div class="cb-title">配额接近上限</div>
+          <div class="cb-body" role="status"><div class="cb-title">配额接近上限</div>
             <div class="cb-message">本月已使用 87% 的构建分钟数。</div></div>
-          <button class="cb-close" aria-label="关闭">&#xE711;</button>
+          <button class="cb-close" type="button" aria-label="关闭配额提示" hidden>&#xE711;</button>
         </div>
-        <div class="cb-infobar cb-infobar--err">
+        <div class="cb-infobar cb-infobar--err" data-cb-dismiss="restoreNotices">
           <span class="fluent-icon" aria-hidden="true">&#xE783;</span>
-          <div class="cb-body"><div class="cb-title">构建失败</div>
+          <div class="cb-body" role="alert"><div class="cb-title">构建失败</div>
             <div class="cb-message">search-indexer 在依赖安装阶段退出，退出码 1。请检查 package.json 中的依赖版本。</div></div>
-          <button class="cb-close" aria-label="关闭">&#xE711;</button>
+          <button class="cb-close" type="button" aria-label="关闭构建失败提示" hidden>&#xE711;</button>
         </div>
       </div>
+      <div class="cb-row"><button class="cb-btn" type="button" id="restoreNotices" disabled>重新显示提示</button></div>
     </section>
 
     <!-- Toast -->
@@ -928,23 +929,23 @@ html { scroll-padding-top: 48px; }
       <p class="desc">圆角 8 · 亚克力底 · Flyout 阴影（两段式）· Tooltip 纯 CSS，悬停或聚焦即显示</p>
       <div class="row-lg" style="gap:var(--space-6);align-items:flex-start">
         <!-- Flyout：点击开合 -->
-        <div class="cb-flyout-anchor" id="flyoutAnchor">
-          <button class="cb-btn" id="flyoutBtn" aria-haspopup="menu" aria-expanded="false">更多操作</button>
-          <div class="cb-flyout" id="flyout" role="menu" aria-label="更多操作" hidden>
-            <div class="cb-menu-item" role="menuitem" tabindex="0"><span class="fluent-icon" aria-hidden="true">&#xE8C8;</span>复制<span class="cb-accelerator">Ctrl+C</span></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE70F;</span>重命名<span class="cb-accelerator">F2</span></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</div>
+        <div class="cb-flyout-anchor" id="flyoutAnchor" data-cb-menu>
+          <button class="cb-btn" id="flyoutBtn" type="button" aria-haspopup="menu" aria-controls="flyout" aria-expanded="false" disabled>更多操作</button>
+          <div class="cb-flyout" id="flyout" role="menu" aria-labelledby="flyoutBtn" hidden>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE8C8;</span><span>复制</span><span class="cb-accelerator">Ctrl+C</span></button>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE70F;</span><span>重命名</span><span class="cb-accelerator">F2</span></button>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1" disabled><span class="fluent-icon" aria-hidden="true">&#xE898;</span>导出</button>
             <div class="cb-menu-sep" role="separator"></div>
-            <div class="cb-menu-item" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE74D;</span>删除<span class="cb-accelerator">Del</span></div>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1"><span class="fluent-icon" aria-hidden="true">&#xE74D;</span><span>删除</span><span class="cb-accelerator">Del</span></button>
           </div>
         </div>
 
         <!-- Flyout 右对齐 -->
-        <div class="cb-flyout-anchor cb-flyout-anchor--end" id="flyoutEndAnchor">
-          <button class="cb-btn" id="flyoutEndBtn" aria-haspopup="menu" aria-expanded="false">右对齐菜单</button>
-          <div class="cb-flyout" id="flyoutEnd" role="menu" aria-label="右对齐菜单" hidden>
-            <div class="cb-menu-item" role="menuitem" tabindex="0">置顶</div>
-            <div class="cb-menu-item" role="menuitem" tabindex="-1">归档</div>
+        <div class="cb-flyout-anchor cb-flyout-anchor--end" id="flyoutEndAnchor" data-cb-menu>
+          <button class="cb-btn" id="flyoutEndBtn" type="button" aria-haspopup="menu" aria-controls="flyoutEnd" aria-expanded="false" disabled>右对齐菜单</button>
+          <div class="cb-flyout" id="flyoutEnd" role="menu" aria-labelledby="flyoutEndBtn" hidden>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">置顶</button>
+            <button class="cb-menu-item" type="button" role="menuitem" tabindex="-1">归档</button>
           </div>
         </div>
 
@@ -964,6 +965,7 @@ html { scroll-padding-top: 48px; }
           </div>
         </div>
       </div>
+      <p class="desc" role="status" id="menuResult">菜单仅演示选择，不执行实际操作。</p>
     </section>
 
     <!-- 命令面板 -->
@@ -1314,71 +1316,23 @@ html { scroll-padding-top: 48px; }
     densityBtn.textContent = '密度：' + densities[di];
   });
 
-  // Flyout —— 点击开合、Esc 关闭、点外关闭、方向键移动
-  (() => {
-    function makeFlyout(btn, panel) {
-      if (!btn || !panel) return null;
-      const items = () => [...panel.querySelectorAll('[role="menuitem"]:not([disabled])')];
-
-      function close(returnFocus) {
-        panel.hidden = true;
-        btn.setAttribute('aria-expanded', 'false');
-        document.removeEventListener('keydown', onKey);
-        document.removeEventListener('mousedown', onOutside);
-        if (returnFocus) btn.focus();
-      }
-
-      function onKey(e) {
-        if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
-        // div[role=menuitem] 不像 <button> 那样自带 Enter/Space 激活
-        if (e.key === 'Enter' || e.key === ' ') {
-          const el = document.activeElement;
-          if (el && el.getAttribute('role') === 'menuitem') {
-            e.preventDefault();
-            el.click();
-          }
-          return;
-        }
-        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-        e.preventDefault();
-        const list = items();
-        if (!list.length) return;
-        const i = list.indexOf(document.activeElement);
-        const next = e.key === 'ArrowDown' ? (i + 1) % list.length
-          : e.key === 'ArrowUp' ? (i - 1 + list.length) % list.length
-          : e.key === 'Home' ? 0 : list.length - 1;
-        // roving tabindex：菜单里始终只有一个项在 Tab 顺序里
-        list.forEach((el, j) => { el.tabIndex = j === next ? 0 : -1; });
-        list[next].focus();
-      }
-
-      function onOutside(e) {
-        if (!panel.contains(e.target) && !btn.contains(e.target)) close(false);
-      }
-
-      function open() {
-        panel.hidden = false;
-        btn.setAttribute('aria-expanded', 'true');
-        document.addEventListener('keydown', onKey);
-        // 用 mousedown 而不是 click：click 在按钮抬起时才触发，
-        // 会和打开它的那次点击撞上，导致刚开就关
-        setTimeout(() => document.addEventListener('mousedown', onOutside), 0);
-        const list = items();
-        const first = list.find((el) => el.tabIndex === 0) || list[0];
-        if (first) first.focus();
-      }
-
-      btn.addEventListener('click', () => { panel.hidden ? open() : close(false); });
-      panel.querySelectorAll('[role="menuitem"]').forEach((it) =>
-        it.addEventListener('click', () => close(true)));
-      return { open, close, panel, btn };
-    }
-
-    window.__cobaltFlyout = {
-      a: makeFlyout(document.getElementById('flyoutBtn'), document.getElementById('flyout')),
-      b: makeFlyout(document.getElementById('flyoutEndBtn'), document.getElementById('flyoutEnd')),
-    };
-  })();
+  // 只演示菜单选择，不调用真实业务操作。
+  for (const menu of document.querySelectorAll('[data-cb-menu] [role="menu"]')) {
+    menu.addEventListener('click', event => {
+      const item = event.target.closest('[role="menuitem"]');
+      if (!item) return;
+      const label = item.querySelector('span:not([class])') || item;
+      document.getElementById('menuResult').textContent = '已选择：' + label.textContent.trim();
+    });
+  }
+  const restoreNotices = document.getElementById('restoreNotices');
+  const notices = document.getElementById('demoNotices');
+  notices.addEventListener('cobalt:dismiss', () => { restoreNotices.disabled = false; });
+  restoreNotices.addEventListener('click', () => {
+    for (const bar of notices.children) bar.hidden = false;
+    notices.querySelector('.cb-close').focus();
+    restoreNotices.disabled = true;
+  });
 
   // 命令面板 —— 和 REFERENCE.md「命令面板」配方一致
   (() => {
@@ -1830,6 +1784,8 @@ html { scroll-padding-top: 48px; }
 <script src="examples/tabs.js" defer></script>
 <script src="examples/table-selection.js" defer></script>
 <script src="examples/sortable.js" defer></script>
+<script src="examples/flyout.js" defer></script>
+<script src="examples/infobar.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

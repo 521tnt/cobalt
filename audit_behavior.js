@@ -460,79 +460,81 @@
       eq('role=tooltip', tip.getAttribute('role'), 'tooltip');
     }
 
-    // 实现里用 setTimeout(0) 才挂上「点外关闭」的监听（避免被打开它的那次
-    // 点击立刻关掉），所以测试要在 open 之后等一个宏任务。
-    const tick = () => new Promise((r) => setTimeout(r, 0));
-
-    // Flyout：点击开合 + 方向键 + Esc + 点外关闭
-    const f = window.__cobaltFlyout && window.__cobaltFlyout.a;
-    if (!f) skip('Flyout helper ');
+    // 从真实控件检查行为，不依赖页面暴露的全局 helper。
+    const btn = document.querySelector('#flyoutAnchor[data-cb-menu] #flyoutBtn');
+    if (!btn) skip('菜单示例');
     else {
-      ok();
-      const { btn, panel } = f;
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      const other = document.getElementById('flyoutEndBtn');
+      const otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+      const result = document.getElementById('menuResult');
+      const saved = result.textContent;
+      const items = [...panel.querySelectorAll('[role="menuitem"]')];
+      const key = (key, options = {}) => document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key, ...options, bubbles: true, cancelable: true }));
+      const down = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       eq('Flyout 初始隐藏', panel.hidden, true);
-
+      eq('菜单与触发按钮互相引用', panel.getAttribute('aria-labelledby'), btn.id);
+      eq('菜单项使用原生非提交按钮', items.every(el => el.matches('button[type="button"]')), true);
       btn.focus();
       btn.click();
-      await tick();
       eq('点击后打开', panel.hidden, false);
       eq('aria-expanded=true', btn.getAttribute('aria-expanded'), 'true');
-
-      const items = [...panel.querySelectorAll('[role="menuitem"]')];
-      if (items.length < 2) bad('Flyout 有菜单项', String(items.length));
-      else {
-        ok();
-        eq('打开后焦点在第一项', document.activeElement, items[0]);
-        eq('菜单是 roving tabindex：只有一项 tabindex=0',
-          items.filter((el) => el.tabIndex === 0).length, 1);
-
-        const key = (k) => panel.dispatchEvent(
-          new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-
-        key('ArrowDown'); await Promise.resolve();
-        eq('ArrowDown 到第二项', document.activeElement, items[1]);
-        eq('ArrowDown 后 tabindex=0 跟到第二项', items[1].tabIndex, 0);
-        eq('第一项 tabindex 变 -1', items[0].tabIndex, -1);
-        key('End'); await Promise.resolve();
-        eq('End 到最后一项', document.activeElement, items[items.length - 1]);
-        key('ArrowDown'); await Promise.resolve();
-        eq('末尾向下循环到第一项', document.activeElement, items[0]);
-        key('ArrowUp'); await Promise.resolve();
-        eq('开头向上循环到最后一项', document.activeElement, items[items.length - 1]);
-      }
-
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-      await Promise.resolve();
+      eq('打开后焦点在第一项', document.activeElement, items[0]);
+      eq('菜单只有一个 Tab 入口', items.filter(el => el.tabIndex === 0).length, 1);
+      eq('不拦截组合键', key('ArrowDown', { ctrlKey: true }), true);
+      eq('不拦截输入法按键', key('ArrowDown', { isComposing: true }), true);
+      key('ArrowDown');
+      eq('ArrowDown 到第二项', document.activeElement, items[1]);
+      eq('焦点入口跟随', items.map(el => el.tabIndex), [-1, 0, -1, -1]);
+      key('ArrowDown');
+      eq('跳过禁用项和分隔线', document.activeElement, items.at(-1));
+      key('ArrowDown');
+      eq('末尾向下循环到第一项', document.activeElement, items[0]);
+      key('ArrowUp');
+      eq('开头向上循环到最后一项', document.activeElement, items.at(-1));
+      key('Home');
+      eq('Home 到第一项', document.activeElement, items[0]);
+      items[1].hidden = true;
+      key('ArrowDown');
+      eq('隐藏项退出布局与方向键顺序', !items[1].getClientRects().length && document.activeElement === items.at(-1), true);
+      items[1].hidden = false;
+      key('Escape');
       eq('Esc 关闭', panel.hidden, true);
       eq('Esc 后 aria-expanded=false', btn.getAttribute('aria-expanded'), 'false');
       eq('Esc 后焦点回到按钮', document.activeElement, btn);
-
-      // 菜单项是 div[role=menuitem]，没有原生 Enter 激活 —— 靠 onKey 里 el.click()
+      key('ArrowUp');
+      eq('触发按钮上箭头从末项打开', document.activeElement, items.at(-1));
+      items[1].querySelector('.fluent-icon').click();
+      eq('点图标只选中对应命令', result.textContent, '已选择：重命名');
+      eq('点菜单项关闭并返回触发按钮', panel.hidden && document.activeElement === btn, true);
       btn.click();
-      await tick();
-      items[0].focus();
-      items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      await Promise.resolve();
-      eq('Enter 激活菜单项后关闭', panel.hidden, true);
-
-      // 点外部关闭
-      btn.click();
-      await tick();
-      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      await Promise.resolve();
+      down(items[0]);
+      eq('点菜单内部不关', panel.hidden, false);
+      down(document.body);
       eq('点外部关闭', panel.hidden, true);
-
-      // 点内部不关
       btn.click();
-      await tick();
-      items[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      await Promise.resolve();
-      eq('点面板内部不会关', panel.hidden, false);
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-      await Promise.resolve();
-
-      // 隐藏时必须是 display:none，否则里面的项还能被 Tab 到
+      other.click();
+      eq('打开第二组会收起第一组', panel.hidden && !otherPanel.hidden, true);
+      btn.focus();
+      eq('程序化移出后关闭且不抢回焦点', otherPanel.hidden && document.activeElement === btn, true);
+      eq('关闭后不拦截页面方向键', key('End'), true);
       eq('隐藏后 display:none', getComputedStyle(panel).display, 'none');
+      const enabled = items.filter(item => !item.disabled);
+      try {
+        for (const item of enabled) item.disabled = true;
+        btn.click();
+        eq('没有可用命令时不打开', panel.hidden && btn.ariaExpanded === 'false' && document.activeElement === btn, true);
+      } finally {
+        for (const item of enabled) item.disabled = false;
+      }
+      btn.click();
+      items[1].setAttribute('aria-disabled', 'true');
+      items[1].click();
+      eq('ARIA 禁用项不激活', !panel.hidden && document.activeElement === items[0], true);
+      items[1].removeAttribute('aria-disabled');
+      key('Escape');
+      result.textContent = saved;
     }
   }
 

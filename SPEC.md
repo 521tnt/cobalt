@@ -460,7 +460,7 @@ components.css 里真有规则在用它们。改了 token 却忘了改表，检�
 | 进度条不确定态 | `2s` + `--curve-linear` | `.cb-progressbar--ind .cb-fill` |
 | ProgressRing | `1.5s` + `linear` | `.cb-ring` |
 
-**退出动画一律没做。** 对话框 / Flyout / Drawer 关闭时直接 `display: none`，
+**对话框、Flyout、Drawer 和 InfoBar 关闭时立即隐藏。** 使用 `hidden` 退出布局和焦点顺序，
 没有「淡出 → 再移除」。原因很实际：本库不含 JS，而纯 CSS 的退出动画要等
 过渡结束才能隐藏元素，一旦过渡不触发元素就会永久留在屏幕上。
 `display` 过渡 + `@starting-style` 能做到，但那是新特性，加了就得处理兼容分支。

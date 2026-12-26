@@ -275,6 +275,99 @@ async function pressKey(cdp, key, code, modifiers = 0) {
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
 }
 
+// 合成 keydown 不触发 Tab 的默认移焦，也不能检验点击触发器时的失焦顺序。
+async function checkMenuInput(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const button = document.getElementById('flyoutBtn');
+    const menu = document.getElementById('flyout');
+    const other = document.getElementById('flyoutEndBtn');
+    const output = document.getElementById('menuResult');
+    const focus = document.activeElement;
+    return ${expr};
+  })()`);
+  const check = async (expr, name) => { total++; if (!await read(expr)) fails.push(name); };
+  const saved = await read('output.textContent');
+  const click = async (target = 'button') => {
+    const point = await read(`(() => {
+      const r = ${target}.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await cdp.send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
+    }
+  };
+  try {
+    await read('(button.scrollIntoView({block:"center", behavior:"instant"}), button.focus())');
+    await pressKey(cdp, 'Enter', 13);
+    await check('focus === menu.firstElementChild', 'Enter 未打开菜单');
+    await pressKey(cdp, 'Tab', 9);
+    await check('menu.hidden && focus === other && button.ariaExpanded === "false"', 'Tab 未移到下一个触发按钮');
+    await pressKey(cdp, 'ArrowUp', 38);
+    await pressKey(cdp, 'Tab', 9, 8);
+    await check('focus === other && other.ariaExpanded === "false"', 'Shift+Tab 未收起菜单并返回触发按钮');
+    await pressKey(cdp, 'ArrowDown', 40);
+    await pressKey(cdp, 'End', 35);
+    await pressKey(cdp, ' ', 32);
+    await check('focus === other && output.textContent === "已选择：归档" && other.ariaExpanded === "false"', '空格未激活末项');
+    await click();
+    await check('!menu.hidden && menu.contains(focus)', '鼠标未打开菜单');
+    await click();
+    await check('menu.hidden && focus === button', '再次点击触发器后菜单重新打开或丢失焦点');
+    await click();
+    await click('menu.firstElementChild');
+    await check('menu.hidden && focus === button && output.textContent === "已选择：复制"', '鼠标未激活第一项并返回触发器');
+    await pressKey(cdp, 'Enter', 13);
+    await pressKey(cdp, 'ArrowDown', 40);
+    await pressKey(cdp, 'Enter', 13);
+    await check('menu.hidden && focus === button && output.textContent === "已选择：重命名"', 'Enter 未激活第二项');
+  } finally {
+    await read(`(button.focus(), output.textContent = ${JSON.stringify(saved)})`);
+  }
+  return { total, fails };
+}
+
+// 只操作仓库中的固定示例，避免在 --url 指向的业务页面关闭真实提示。
+async function checkInfoBars(cdp, evaluate, preview) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const bars = [...document.querySelectorAll('.cb-infobar[data-cb-dismiss]')];
+    const buttons = bars.map(bar => bar.querySelector('button.cb-close'));
+    const fallback = document.getElementById(bars[0].dataset.cbDismiss);
+    const visible = bars.map(bar => !!bar.getClientRects().length);
+    return ${expr};
+  })()`);
+  const check = async (expr, name) => { total++; if (!await read(expr)) fails.push(name); };
+  try {
+    await check(`bars.length === ${preview ? 4 : 1} && visible.every(Boolean) && buttons.every(b =>
+      b.type === 'button' && b.ariaLabel && !b.hidden && !b.closest('[role=status], [role=alert]'))`, '提示关闭按钮位置、名称或类型错误');
+    await check(`bars.every(bar => {
+      const body = bar.querySelector('.cb-body');
+      return body.getAttribute('role') === (bar.classList.contains('cb-infobar--err') ? 'alert' : 'status') && !body.querySelector('button, a');
+    })`, '提示内容与操作未分离');
+    await read('buttons[0].focus()');
+    await pressKey(cdp, 'Enter', 13);
+    await check('!visible[0] && visible.slice(1).every(Boolean)', '关闭后仍占位或影响其他提示');
+    if (preview) {
+      await check('document.activeElement === buttons[1]', '关闭首条后未移到下一条');
+      await read('(buttons[3].focus(), buttons[3].click())');
+      await check('document.activeElement === buttons[2]', '关闭末条后未移到上一条');
+      await pressKey(cdp, ' ', 32);
+      await pressKey(cdp, 'Enter', 13);
+    }
+    await check('!visible.some(Boolean) && fallback && document.activeElement === fallback', '最后一条关闭后未移到指定位置');
+    if (preview) {
+      await pressKey(cdp, 'Enter', 13);
+      await check('visible.every(Boolean) && document.activeElement === buttons[0]', '重新显示后未恢复提示和焦点');
+    }
+  } finally {
+    await read('(bars.forEach(bar => bar.hidden = false), document.activeElement.blur())');
+  }
+  return { total, fails };
+}
+
 // 只在预览页驱动真实按键。检查已选行的身份，而不依赖表格的当前排序。
 async function checkTableKeys(cdp, evaluate) {
   const fails = [];
@@ -738,6 +831,10 @@ try {
       results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
       results.push({ label: '键盘排序', ...await checkReorderKeys(cdp, evaluate) });
       results.push({ label: '手柄拖放', ...await checkReorderDrag(cdp, evaluate) });
+      results.push({ label: '菜单键鼠输入', ...await checkMenuInput(cdp, evaluate) });
+    }
+    if (!customUrl && (target === targets[0] || target.endsWith('/dashboard.html') || target.endsWith('/monitor.html'))) {
+      results.push({ label: '提示条关闭', ...await checkInfoBars(cdp, evaluate, target === targets[0]) });
     }
     if (!customUrl && (target === targets[0] || target.endsWith('/dashboard.html'))) {
       results.push({ label: '窄屏标签导航与长文本', ...await checkNarrowTabs(cdp, evaluate) });

@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.128.0",
+  "version": "2.129.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -61,7 +61,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-body\">\n  <div class=\"cb-title\">有可用更新</div>\n  <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>"
+      "example": "<div class=\"cb-body\" role=\"status\">\n  <div class=\"cb-title\">有可用更新</div>\n  <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>"
     },
     "cb-breadcrumb": {
       "group": "导航",
@@ -269,7 +269,7 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button>"
+      "example": "<button class=\"cb-close\" type=\"button\" aria-label=\"关闭更新提示\" hidden>&#xE711;</button>"
     },
     "cb-code": {
       "group": "通用子元素",
@@ -506,7 +506,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-label=\"更多操作\" hidden>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n  <div class=\"cb-menu-sep\" role=\"separator\"></div>\n  <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div>"
+      "example": "<div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-labelledby=\"flyoutBtn\" hidden>\n  <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>\n    <span>复制</span>\n    <span class=\"cb-accelerator\">Ctrl+C</span></button>\n  <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>\n    <span>重命名</span>\n    <span class=\"cb-accelerator\">F2</span></button>\n  <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\" disabled>\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</button>\n  <div class=\"cb-menu-sep\" role=\"separator\"></div>\n  <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>\n    <!-- … 中间省略 -->\n  </button>\n</div>"
     },
     "cb-flyout-anchor": {
       "group": "容器",
@@ -517,7 +517,7 @@
         "cb-flyout"
       ],
       "states": [],
-      "example": "<div class=\"cb-flyout-anchor\" id=\"flyoutAnchor\">\n  <button class=\"cb-btn\" id=\"flyoutBtn\" aria-haspopup=\"menu\" aria-expanded=\"false\">更多操作</button>\n  <div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-label=\"更多操作\" hidden>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>重命名<span class=\"cb-accelerator\">F2</span></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</div>\n    <div class=\"cb-menu-sep\" role=\"separator\"></div>\n    <div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE74D;</span>删除<span class=\"cb-accelerator\">Del</span></div></div></div>"
+      "example": "<div class=\"cb-flyout-anchor\" id=\"flyoutAnchor\" data-cb-menu>\n  <button class=\"cb-btn\" id=\"flyoutBtn\" type=\"button\" aria-haspopup=\"menu\" aria-controls=\"flyout\" aria-expanded=\"false\" disabled>更多操作</button>\n  <div class=\"cb-flyout\" id=\"flyout\" role=\"menu\" aria-labelledby=\"flyoutBtn\" hidden>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>\n      <span>复制</span>\n      <span class=\"cb-accelerator\">Ctrl+C</span></button>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE70F;</span>\n      <span>重命名</span>\n      <span class=\"cb-accelerator\">F2</span></button>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\" disabled>\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE898;</span>导出</button>\n    <div class=\"cb-menu-sep\" role=\"separator\"></div>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
     },
     "cb-foot": {
       "group": "通用子元素",
@@ -574,7 +574,7 @@
       "states": [
         "hover"
       ],
-      "example": "<div class=\"cb-infobar cb-infobar--info\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE946;</span>\n  <div class=\"cb-body\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\" aria-label=\"关闭\">&#xE711;</button></div>"
+      "example": "<div class=\"cb-infobar cb-infobar--info\" data-cb-dismiss=\"restoreNotices\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE946;</span>\n  <div class=\"cb-body\" role=\"status\">\n    <div class=\"cb-title\">有可用更新</div>\n    <div class=\"cb-message\">版本 1.4.0 已发布，包含 12 项修复。</div></div>\n  <button class=\"cb-close\" type=\"button\" aria-label=\"关闭更新提示\" hidden>&#xE711;</button></div>"
     },
     "cb-kv": {
       "group": "展示",
@@ -645,10 +645,11 @@
         "cb-accelerator"
       ],
       "states": [
+        "disabled",
         "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-menu-item\" role=\"menuitem\" tabindex=\"0\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>复制<span class=\"cb-accelerator\">Ctrl+C</span></div>"
+      "example": "<button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE8C8;</span>\n  <span>复制</span>\n  <span class=\"cb-accelerator\">Ctrl+C</span></button>"
     },
     "cb-menu-sep": {
       "group": "导航",

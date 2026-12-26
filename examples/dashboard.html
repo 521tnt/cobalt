@@ -112,16 +112,14 @@
 
       <section class="cb-tabpanel cb-stack cb-stack--loose" role="tabpanel" id="deploySummary" aria-labelledby="deployOverview" tabindex="0">
       <!-- 提示条 -->
-      <div class="cb-infobar cb-infobar--warn" role="status">
+      <div class="cb-infobar cb-infobar--warn" data-cb-dismiss="deploySummary">
         <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
-        <div class="cb-body">
+        <div class="cb-body" role="status">
           <strong>search-indexer 已失败 12 分钟</strong>
           <div>最近三次部署都卡在建立索引连接这一步。</div>
         </div>
-        <button class="cb-btn cb-btn--subtle" type="button">查看详情</button>
-        <button class="cb-close" type="button" aria-label="关闭提示">
-          <span class="fluent-icon" aria-hidden="true">&#xE711;</span>
-        </button>
+        <a class="cb-btn cb-btn--subtle" href="#indexerStatus">查看详情</a>
+        <button class="cb-close" type="button" aria-label="关闭索引服务异常提示" hidden>&#xE711;</button>
       </div>
 
       <!-- 指标卡 -->
@@ -193,7 +191,7 @@
                 <td class="cb-num">94,201</td>
                 <td class="cb-num">3,810 ms</td>
               </tr>
-              <tr>
+              <tr id="indexerStatus" tabindex="-1">
                 <td>search-indexer</td>
                 <td><span class="cb-status cb-status--err">失败</span></td>
                 <td class="cb-mono">rev_8f3a71</td>
@@ -278,6 +276,7 @@
 })();
 </script>
 <script src="tabs.js" defer></script>
+<script src="infobar.js" defer></script>
 <script src="../audit_runner.js" defer></script>
 </body>
 </html>

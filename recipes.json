@@ -149,6 +149,34 @@
       "jsFile": "examples/sortable.js"
     },
     {
+      "id": "flyout-menu",
+      "title": "单层操作菜单",
+      "when": "一个按钮展开一组命令，操作后关闭；不要把普通导航链接改成菜单。",
+      "uses": ["cb-flyout-anchor", "cb-btn", "cb-flyout", "cb-menu-item", "cb-menu-sep"],
+      "notes": [
+        "需 JS：用 defer 加载 examples/flyout.js 或复制以下脚本，二选一。按钮与菜单放在同一个 data-cb-menu 容器内。每组使用不同的 ID。",
+        "触发器初始 disabled，脚本就绪后启用。菜单项是直属的原生 button，操作绑定到各自的 click。没有可用命令时不展开。",
+        "上下箭头循环，Home / End 到首尾；隐藏项、禁用项和分隔线不参与导航。Enter 或空格执行当前项。",
+        "Esc 和选中后回到触发器；Tab、Shift+Tab、外部点按或程序移焦正常离开，不拦截页面上的方向键。"
+      ],
+      "html": "<div class=\"cb-flyout-anchor\" data-cb-menu>\n  <button class=\"cb-btn\" type=\"button\" id=\"actionsBtn\" aria-haspopup=\"menu\" aria-controls=\"actionsMenu\" aria-expanded=\"false\" disabled>更多操作</button>\n  <div class=\"cb-flyout\" id=\"actionsMenu\" role=\"menu\" aria-labelledby=\"actionsBtn\" hidden>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">重命名</button>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\" disabled>导出</button>\n    <div class=\"cb-menu-sep\" role=\"separator\"></div>\n    <button class=\"cb-menu-item\" type=\"button\" role=\"menuitem\" tabindex=\"-1\">归档</button>\n  </div>\n</div>",
+      "jsFile": "examples/flyout.js"
+    },
+    {
+      "id": "dismiss-infobar",
+      "title": "可关闭的提示条",
+      "when": "页面内需要保留消息，直到用户主动关闭。",
+      "uses": ["cb-infobar", "cb-infobar--warn", "cb-body", "cb-title", "cb-message", "cb-close"],
+      "notes": [
+        "需 JS：用 defer 加载 examples/infobar.js 或复制下方代码。关闭按钮初始 hidden；没有脚本时消息仍然可读。",
+        "把 role=status 放在正文容器，只有需要立即打断的紧急错误才用 role=alert。关闭按钮、详情链接等操作放在正文外。",
+        "data-cb-dismiss 填外部稳定焦点目标的 ID，不带 #。键盘关闭后优先移至连续相邻的下一条或上一条，再回到指定目标。",
+        "关闭时元素保留在 DOM 中并发出冒泡事件 cobalt:dismiss。是否记住关闭状态由应用决定。"
+      ],
+      "html": "<div class=\"cb-infobar cb-infobar--warn\" data-cb-dismiss=\"quotaHeading\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE7BA;</span>\n  <div class=\"cb-body\" role=\"status\">\n    <div class=\"cb-title\">配额接近上限</div>\n    <div class=\"cb-message\">本月已使用 87% 的构建分钟数。</div>\n  </div>\n  <button class=\"cb-close\" type=\"button\" aria-label=\"关闭配额提示\" hidden>&#xE711;</button>\n</div>\n<h2 id=\"quotaHeading\" tabindex=\"-1\">本月用量</h2>",
+      "jsFile": "examples/infobar.js"
+    },
+    {
       "id": "segmented-keyboard",
       "title": "分段控件的键盘导航",
       "when": "分段控件或横向标签栏切换本地已有的内容面板。没有面板的筛选用 aria-pressed，不套 tablist。",

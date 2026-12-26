@@ -415,6 +415,13 @@ document.querySelector('ol[data-cb-sortable]').addEventListener('cobalt:reorder'
 
 ---
 
+### 操作菜单与常驻提示条
+
+- [单层操作菜单](REFERENCE.md#单层操作菜单)：用 `defer` 加载 [flyout.js](examples/flyout.js)，只增强 `data-cb-menu` 标记的组。把业务动作绑定到原生菜单按钮的 `click`，不要再给 Enter 和空格各绑一次。
+- [可关闭的提示条](REFERENCE.md#可关闭的提示条)：用 `defer` 加载 [infobar.js](examples/infobar.js)。`data-cb-dismiss` 指向条外的稳定焦点目标；若需要重新显示，令对应提示条的 `hidden` 为 `false`。普通消息无需抢占式播报。
+
+两个配方均可单独使用。引用文件和复制参考中的脚本二选一，不重复安装。
+
 ## 模板 E · Toast（瞬时反馈）
 
 ```js

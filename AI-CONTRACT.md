@@ -227,6 +227,7 @@ node lint.mjs <你的目录>
 [ ] 切换内容面板才用 tablist；每个 tab 和 tabpanel 用 ID 双向关联，筛选按钮用 aria-pressed
 [ ] 当前项用 aria-current，普通表格用原生复选框；不要用 aria-selected 标示失败或当前服务
 [ ] 拖动排序同时提供点按和键盘入口；取消后顺序不变，移动后焦点跟随原操作按钮
+[ ] 非模态菜单能用 Tab 移出，Esc 回到触发按钮；提示条的关闭和操作按钮不放进消息播报区域
 [ ] 切 data-density="compact" —— 不破版
 [ ] 切 data-theme="dark" —— 正常
 [ ] 缩放到 200% —— 不破版

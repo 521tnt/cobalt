@@ -28,10 +28,10 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 |---|---|
 | 是什么 | WinUI 3 / Fluent 2 风格（蓝色强调色）的 **CSS 组件库**，零依赖、零运行时 |
 | 怎么用 | 引两个 CSS，写 `cb-*` 类名。页面里只写布局，不写组件外观 |
-| 有什么 | 217 个类（153 基础 + 64 变体）· 493 条规则 · gzip 15.5 KB |
+| 有什么 | 217 个类（153 基础 + 64 变体）· 497 条规则 · gzip 15.6 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 40 + 244 项，另测系统配色、放大阅读、窄屏键盘和原生输入 |
+| 怎么验 | `python cobalt.py verify` —— 111 + 17 + 40 + 254 项，另测系统配色、放大阅读、窄屏键盘和原生输入 |
 
 ## 为什么是组件库
 
@@ -50,7 +50,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 样式声明 | 120 个 | 3 个 |
 | 手写「组件外观」 | **40 处** | **0 处** |
 
-`components.css`：**2183 行 / 493 个规则 / 217 个类**（153 基础 + 64 变体），常规配色使用 token，强制配色使用系统色。
+`components.css`：**2192 行 / 497 个规则 / 217 个类**（153 基础 + 64 变体），常规配色使用 token，强制配色使用系统色。
 
 > 这行数字由检查 53 校验：改了 CSS 却忘了改这里，提交会被拦下。
 
@@ -152,7 +152,15 @@ curl -O <raw地址>/components.css
 <span class="cb-status cb-status--ok">运行中</span>
 ```
 
-**没有一行样式。** 原生控件无需脚本。联动内容面板可使用 [标签配方](REFERENCE.md#分段控件的键盘导航) 和 [标签脚本](examples/tabs.js)。表格全选、半选与取消可使用 [列表页配方](REFERENCE.md#列表页全貌) 和 [批量选择脚本](examples/table-selection.js)。脚本按需引入，不打进 CSS，也不接管未标记的组件。
+**没有一行样式。** 原生控件无需脚本。以下交互按需加载，不打进 CSS，也不接管未标记的组件。每个配方可直接复制，或用 `defer` 引用对应脚本，二选一。
+
+| 交互与完整示例 | 可选脚本 |
+|---|---|
+| [标签切换与分段导航](REFERENCE.md#分段控件的键盘导航) | [tabs.js](examples/tabs.js) |
+| [表格勾选与批量操作](REFERENCE.md#列表页全貌) | [table-selection.js](examples/table-selection.js) |
+| [拖放与键盘排序](REFERENCE.md#拖拽排序) | [sortable.js](examples/sortable.js) |
+| [单层操作菜单](REFERENCE.md#单层操作菜单) | [flyout.js](examples/flyout.js) |
+| [可关闭的提示条](REFERENCE.md#可关闭的提示条) | [infobar.js](examples/infobar.js) |
 
 完整可跑的三个页面：
 
@@ -296,6 +304,8 @@ cobalt/
 │       ├── tabs.js        可选的横向标签与面板切换配方
 │       ├── table-selection.js  可选的本页表格批量选择配方
 │       ├── sortable.js    可选的列表排序配方：拖放、点按和键盘共用一套顺序
+│       ├── flyout.js      单层操作菜单与键盘焦点管理
+│       ├── infobar.js     提示条独立关闭和焦点回退
 │       ├── settings.html  表单页：输入框五态 + 开关 + 单选 + 复选 + 数字框 + 标签输入
 │       ├── monitor.html   单列页面（表格 + 提示条 + 指标卡）
 │       └── task-brief.md  给 AI 的任务简报，可当模板改
@@ -565,7 +575,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**244 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**254 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -602,6 +612,8 @@ CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算
 自动化入口在仓库预览页额外检查强制配色（32 项）、增强对比度（3 项）、两倍文字与跨年日历（5 项），并通过浏览器输入通道检查原生滑块（14 项）、表格键盘选择（4 项）、键盘排序和手柄拖放（各 4 项）。设置页另测数字框放大（1 项）。这些固定样本不计入上面的通用审计；`?audit` 和 `--url` 不会替换使用者的系统配色或模拟指针操作。
 
 预览页和部署控制台还会分别在 390px、640px 宽度检查窄屏标签导航与两倍文字（每页共 14 项）。除滚动、焦点往返、禁用和阅读方向外，检查可见键值的实际文字边界，预览还检查列表名和树节点。
+
+菜单另测 8 项键鼠输入，覆盖 Tab / Shift+Tab 移出、点击触发器、Enter 与空格激活。提示条检查播报区、关闭后的实际可见性与焦点恢复：预览 7 项，部署控制台与监控各 4 项。
 
 也可以指向你自己的页面（跨域也行，审计是内联注入的）：
 
@@ -649,8 +661,8 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 40 + 行为 244，另测配色、放大、日期、滑块、表格选择、排序与窄屏标签
-node browser_audit.mjs --reduced-motion   减少动效：行为 243（不测渐隐中间帧）
+node browser_audit.mjs                    渲染 40 + 行为 254，另测配色、放大、日期、滑块、选择、排序、菜单、提示条与窄屏标签
+node browser_audit.mjs --reduced-motion   减少动效：行为 253（不测渐隐中间帧）
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步
 python cobalt.py api                      公共 API 必须是快照里的样子

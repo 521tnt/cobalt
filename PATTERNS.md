@@ -185,7 +185,9 @@ L3 对话框文案：
 
 - 弹层打开：焦点移入弹层的第一个可聚焦元素。破坏性确认**要求输入资源名时落确认输入框**（没有输入框时落「取消」，不落主按钮）
 - 弹层关闭：焦点返回触发它的元素；**触发元素已被移除时**（删除成功后），交给一个稳定控件（页面标题 `tabindex="-1"`），不要落到 `body`
-- 弹层打开时背景 `aria-hidden="true"` 且不可 Tab 到达（焦点陷阱）
+- 仅模态弹层需要禁用背景并限制焦点。非模态菜单允许 Tab / Shift+Tab 按文档顺序离开，失焦时收起，不抢回焦点。
+- 在菜单触发按钮按 ↓ 打开并聚焦首项，↑ 从末项打开。菜单内 ↑ / ↓ 循环，Home / End 到首尾，Enter 或空格激活，Esc 关闭并返回触发按钮。关闭后不接管页面快捷键。
+- 提示条关闭时，如果焦点原本在条内，依次尝试同组下一条、上一条和指定的稳定位置。程序关闭其他提示条时不要移动用户焦点。
 - 元素被移除时：焦点移到逻辑上的相邻元素，不要丢到 `body`
 - 页面切换时焦点移到页面主标题（`h1`，加 `tabindex="-1"`）
 
@@ -326,7 +328,8 @@ L3 对话框文案：
 | 分段控件 | 没有对应面板时用 `aria-pressed`，别套 `role="tablist"`（那要求 tabpanel） |
 | 表单说明 / 错误 | 文本加 `id`，输入框 `aria-describedby`；出错时 `aria-invalid="true"` |
 | 命令面板 | listbox 只放 option / group；分组 `role="group"` + 名字；空结果 `role="status"` |
-| 菜单 | `role="menu"` + `aria-label`；menuitem 用 roving tabindex（只有一个 `tabindex="0"`） |
+| 菜单 | 触发按钮有 `aria-haspopup="menu"`、`aria-expanded` 和 `aria-controls`，菜单通过 `aria-labelledby` 引用按钮。展开后只有一个可用项 `tabindex="0"` |
+| 提示条 | 仅消息正文使用 `role="status"` 或紧急时使用 `role="alert"`；操作放在播报区外，关闭按钮名称应能区分每条消息 |
 | 滑块 | `label` 标出名称和单位，`input type="range"` 提供范围、步长与当前值；不重复设置角色或值属性。方向键按 `step` 调整，Home / End 到两端 |
 | 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed` |
 

@@ -65,20 +65,18 @@
   </section>
 
   <!-- 提示条：cb-infobar -->
-  <div class="cb-infobar cb-infobar--warn" role="status">
+  <div class="cb-infobar cb-infobar--warn" data-cb-dismiss="serviceHealth">
     <span class="fluent-icon" aria-hidden="true">&#xE7BA;</span>
-    <div class="cb-body">
+    <div class="cb-body" role="status">
       <strong>1 个服务异常</strong>
       <div>search-indexer 已连续 12 分钟无法建立索引连接。</div>
     </div>
-    <button class="cb-close" type="button" aria-label="关闭提示">
-      <span class="fluent-icon" aria-hidden="true">&#xE711;</span>
-    </button>
+    <button class="cb-close" type="button" aria-label="关闭服务异常提示" hidden>&#xE711;</button>
   </div>
 
   <!-- 服务表格：cb-datagrid -->
   <div class="cb-datagrid">
-    <table>
+    <table id="serviceHealth" tabindex="-1">
       <caption class="sr-only">服务健康状态</caption>
       <thead>
         <tr>
@@ -144,6 +142,7 @@
 
 </main>
 
+<script src="infobar.js" defer></script>
 <script src="../audit_runner.js" defer></script>
 </body>
 </html>
