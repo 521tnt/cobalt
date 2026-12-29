@@ -211,6 +211,14 @@ async function checkForcedColors() {
       `${sel} 缺少键盘焦点轮廓：${s.outline}`);
     el.blur();
   }
+  const splitter = document.getElementById('splitterDemo');
+  if (splitter) {
+    splitter.focus({ preventScroll: true });
+    const s = getComputedStyle(splitter, '::before');
+    check(splitter.matches(':focus-visible') && s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2,
+      `分隔条缺少强制配色焦点轮廓：${s.outline}`);
+    splitter.blur();
+  }
   prev.focus({ preventScroll: true });
   for (const sel of ['.cb-checkbox input:checked', '.cb-radio input:checked', '#serviceGrid [data-cb-all]:indeterminate']) {
     check(style(sel).appearance !== 'none' && style(sel, '::after').content === 'none', `${sel} 未恢复原生控件`);

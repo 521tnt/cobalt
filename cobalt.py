@@ -5349,6 +5349,7 @@ def cmd_test(argv=None) -> int:
     _js_files = sorted(
         set([p.name for p in ROOT.glob("*.js")] +
             [p.name for p in ROOT.glob("*.mjs")] +
+            [p.relative_to(ROOT).as_posix() for p in (ROOT / "examples").glob("*.js")] +
             ["dist/tailwind.config.js"]))
     _js_files = [f for f in _js_files if (ROOT / f).exists()]
     if not _js_files:
