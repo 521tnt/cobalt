@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.129.1",
+  "version": "2.130.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -897,7 +897,7 @@
       ],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-rating\">\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"1 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"2 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"3 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"4 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star\" type=\"button\" aria-label=\"5 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE734;</span></button>\n  <span class=\"cb-rating-value\">4.0</span></div>"
+      "example": "<div class=\"cb-rating\" id=\"ratingDemo\" role=\"radiogroup\" aria-label=\"服务评分\" data-cb-rating=\"4\" data-cb-rating-clear>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"1 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"2 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"3 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"true\" tabindex=\"0\" aria-label=\"4 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"5 星\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE734;</span></button>\n  <span class=\"cb-rating-value\">4.0</span></div>"
     },
     "cb-rating-star": {
       "group": "展示",
@@ -910,7 +910,7 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" aria-label=\"1 星\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>"
+      "example": "<button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"1 星\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>"
     },
     "cb-rating-value": {
       "group": "展示",

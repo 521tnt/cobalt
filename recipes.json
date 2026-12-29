@@ -193,6 +193,23 @@
       "jsFile": "examples/tabs.js"
     },
     {
+      "id": "rating-control",
+      "title": "可交互评分",
+      "when": "让用户给服务、内容或结果打 1–5 星；只读展示不需要脚本。",
+      "uses": [
+        "cb-rating", "cb-rating-star", "cb-rating-star--on", "cb-rating-value"
+      ],
+      "notes": [
+        "需 JS：在页面末尾运行下方代码，或用 defer 加载 examples/rating.js，二选一。仅增强带 data-cb-rating 的组；初始值必须是 0 到星数之间的整数，只读组不加载脚本。",
+        "组是带名称的 radiogroup，星是原生按钮上的 radio。只有选中的星 aria-checked=true 且 tabindex=0；值为 0 时第一颗星进入 Tab 顺序，其他星均为 -1。",
+        "点击或 Enter / 空格选择。左右、上下键按阅读方向循环并立即选择，Home / End 到首尾；不拦截组合键、Shift 或输入法按键。",
+        "加 data-cb-rating-clear 后，再次点击已选星或按 Delete / Backspace 可清零，0 表示未评分；清零后第一颗星是唯一 Tab 入口。焦点先更新再派发冒泡的 cobalt:rating（detail 为 { value, previousValue, max }），应用可在监听器中接管焦点；应用负责保存。",
+        "指针移入时只预览到所指星，离开后恢复已选值，不改变 aria 状态。.cb-rating-value 若存在，脚本会同步显示为一位小数。"
+      ],
+      "html": "<div class=\"cb-rating\" role=\"radiogroup\" aria-label=\"服务评分\" data-cb-rating=\"4\" data-cb-rating-clear>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"1 星\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"2 星\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"3 星\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star cb-rating-star--on\" type=\"button\" role=\"radio\" aria-checked=\"true\" tabindex=\"0\" aria-label=\"4 星\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE735;</span></button>\n  <button class=\"cb-rating-star\" type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" aria-label=\"5 星\"><span class=\"fluent-icon\" aria-hidden=\"true\">&#xE734;</span></button>\n  <span class=\"cb-rating-value\">4.0</span>\n</div>",
+      "jsFile": "examples/rating.js"
+    },
+    {
       "id": "modal",
       "title": "模态对话框与抽屉",
       "when": "需要用户先处理完再回来的操作：确认删除、编辑详情、查看大图",

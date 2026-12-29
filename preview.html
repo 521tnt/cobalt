@@ -604,15 +604,15 @@ html { scroll-padding-top: 48px; }
     <!-- 评分 -->
     <section class="group">
       <h2>Rating</h2>
-      <p class="desc">实心星 = 已选中（强调色）· 空心星 = 未选中（三级文字）· 只读模式不可点</p>
+      <p class="desc">可交互评分：方向键调整，Home / End 到首尾，悬停预览；只读模式不可点。</p>
       <div class="cb-card">
         <div class="cb-row mb-5">
-          <div class="cb-rating">
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="1 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="2 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="3 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
-            <button class="cb-rating-star cb-rating-star--on" type="button" aria-label="4 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
-            <button class="cb-rating-star" type="button" aria-label="5 星"><span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
+          <div class="cb-rating" id="ratingDemo" role="radiogroup" aria-label="服务评分" data-cb-rating="4" data-cb-rating-clear>
+            <button class="cb-rating-star cb-rating-star--on" type="button" role="radio" aria-checked="false" tabindex="-1" aria-label="1 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" role="radio" aria-checked="false" tabindex="-1" aria-label="2 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" role="radio" aria-checked="false" tabindex="-1" aria-label="3 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star cb-rating-star--on" type="button" role="radio" aria-checked="true" tabindex="0" aria-label="4 星"><span class="fluent-icon" aria-hidden="true">&#xE735;</span></button>
+            <button class="cb-rating-star" type="button" role="radio" aria-checked="false" tabindex="-1" aria-label="5 星"><span class="fluent-icon" aria-hidden="true">&#xE734;</span></button>
             <span class="cb-rating-value">4.0</span>
           </div>
         </div>
@@ -1786,6 +1786,7 @@ html { scroll-padding-top: 48px; }
 <script src="examples/sortable.js" defer></script>
 <script src="examples/flyout.js" defer></script>
 <script src="examples/infobar.js" defer></script>
+<script src="examples/rating.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

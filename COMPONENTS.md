@@ -190,12 +190,14 @@ SearchBox 高度 var(--control-height) · 圆角 4（可全圆角胶囊，二选
 ## A11 RatingControl 【Cobalt】
 
 ```
-星 20×20 · 间距 4
+星 24×24 · 间距 2 · 字形 18px
 未选 stroke currentColor + text-fill-tertiary
-已选 fill accent-fill-default
-悬停 预览到该星，未达部分 text-fill-secondary
-键盘 ← → 调整，Home/End 到极值
+已选 fill accent-text-primary
+悬停 预览到该星，离开后恢复已选值
+键盘 ← → / ↑ ↓ 循环调整，Home/End 到极值
 ```
+
+**交互（需 JS）**：用 [可交互评分](REFERENCE.md#可交互评分) 配方，或在页面末尾引入 [rating.js](examples/rating.js)。`data-cb-rating` 写 0 到星数的初始值；每颗星是原生按钮上的 `radio`，整个组是带名称的 `radiogroup`，只有选中星进入 Tab 顺序（0 分时为第一颗星）。加 `data-cb-rating-clear` 后，再次点击已选星或按 Delete / Backspace 清零；焦点先更新再派发 `cobalt:rating`，应用可在监听器中接管焦点并自行保存。未加载脚本或 `.cb-rating--readonly` 的禁用星只负责静态展示。
 
 ## A12 ColorPicker 【Cobalt】
 

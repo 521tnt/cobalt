@@ -854,6 +854,111 @@
     }
   }
 
+  // ---------- 14. 可交互评分：单选、键盘、悬停预览与清除 ----------
+  {
+    const group = document.getElementById('ratingDemo');
+    if (!group) skip('评分交互');
+    else {
+      const stars = [...group.querySelectorAll(':scope > button.cb-rating-star')];
+      const label = group.querySelector(':scope > .cb-rating-value');
+      const original = Number(group.getAttribute('data-cb-rating'));
+      const previous = document.activeElement;
+      const changes = [];
+      const onRating = event => changes.push(event.detail);
+      const value = () => Number(group.getAttribute('data-cb-rating'));
+      const filled = () => stars.map(star => star.classList.contains('cb-rating-star--on'));
+      const checked = () => stars.map(star => star.getAttribute('aria-checked'));
+      const tabs = () => stars.map(star => star.tabIndex);
+      const key = (name, extra = {}) => stars.find(star => star === document.activeElement)
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...extra }));
+      group.addEventListener('cobalt:rating', onRating);
+      try {
+        eq('评分组是带名称的 radiogroup',
+          [group.getAttribute('role'), !!group.getAttribute('aria-label')], ['radiogroup', true]);
+        eq('评分星使用原生按钮和单选语义',
+          stars.length === 5 && stars.every(star => star.matches('button[type="button"][role="radio"][aria-label]')), true);
+        eq('初始评分与星形、单选状态、读数一致',
+          [value(), filled(), checked(), label.textContent],
+          [4, [true, true, true, true, false], ['false', 'false', 'false', 'true', 'false'], '4.0']);
+        eq('评分组只有一个 Tab 入口', tabs(), [-1, -1, -1, 0, -1]);
+        const readonly = group.closest('.cb-card')?.querySelector('.cb-rating--readonly');
+        eq('只读组保持原生禁用按钮',
+          !!readonly && !readonly.hasAttribute('data-cb-rating-ready') &&
+          [...readonly.querySelectorAll('.cb-rating-star')].every(star => star.disabled), true);
+
+        stars[1].click();
+        eq('点击星选择对应评分',
+          [value(), filled(), checked(), label.textContent, tabs()],
+          [2, [true, true, false, false, false], ['false', 'true', 'false', 'false', 'false'], '2.0', [-1, 0, -1, -1, -1]]);
+        eq('点击后派发完整评分事件', changes.at(-1), { value: 2, previousValue: 4, max: 5 });
+
+        stars[1].focus();
+        eq('ArrowRight 改分并把焦点移到新星',
+          [key('ArrowRight'), value(), checked(), tabs(), document.activeElement],
+          [false, 3, ['false', 'false', 'true', 'false', 'false'], [-1, -1, 0, -1, -1], stars[2]]);
+        key('End');
+        eq('End 到最高分', [value(), document.activeElement], [5, stars[4]]);
+        key('Home');
+        eq('Home 到最低分', [value(), document.activeElement], [1, stars[0]]);
+        key('ArrowLeft');
+        eq('向左从首项循环到末项', [value(), document.activeElement], [5, stars[4]]);
+        eq('组合键不拦截、不改分',
+          [key('ArrowRight', { ctrlKey: true }), key('ArrowLeft', { shiftKey: true }), value()],
+          [true, true, 5]);
+        eq('输入法组合期间不改分也不拦截', [key('ArrowLeft', { isComposing: true }), value()], [true, 5]);
+
+        stars[1].dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }));
+        eq('悬停只预览星形，不改单选状态与读数',
+          [filled(), checked(), value(), label.textContent],
+          [[true, true, false, false, false], ['false', 'false', 'false', 'false', 'true'], 5, '5.0']);
+        group.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        eq('指针离开后恢复已选评分',
+          [filled(), checked(), value()],
+          [[true, true, true, true, true], ['false', 'false', 'false', 'false', 'true'], 5]);
+
+        stars[2].click();
+        eq('选中新星后 Tab 入口跟随', [value(), tabs()], [3, [-1, -1, 0, -1, -1]]);
+        stars[2].click();
+        eq('再次点击已选星清除评分',
+          [value(), filled(), checked(), label.textContent, tabs(), document.activeElement],
+          [0, [false, false, false, false, false], ['false', 'false', 'false', 'false', 'false'], '0.0', [0, -1, -1, -1, -1], stars[0]]);
+        eq('清零事件保留先前值', changes.at(-1), { value: 0, previousValue: 3, max: 5 });
+
+        stars[2].focus();
+        stars[2].click();
+        key('Delete');
+        eq('Delete 清零后回到首项 Tab 入口',
+          [value(), checked(), tabs(), document.activeElement],
+          [0, ['false', 'false', 'false', 'false', 'false'], [0, -1, -1, -1, -1], stars[0]]);
+        key('ArrowRight');
+        eq('清零后方向键从首项继续', [value(), document.activeElement], [2, stars[1]]);
+
+        const moveFocus = () => document.getElementById('openDlg').focus({ preventScroll: true });
+        group.addEventListener('cobalt:rating', moveFocus);
+        try {
+          stars[1].focus();
+          key('ArrowRight');
+          eq('键盘改分后应用可在事件中接管焦点',
+            [value(), document.activeElement], [3, document.getElementById('openDlg')]);
+          stars[3].click();
+          eq('点击改分后应用可在事件中接管焦点',
+            [value(), document.activeElement], [4, document.getElementById('openDlg')]);
+        } finally {
+          group.removeEventListener('cobalt:rating', moveFocus);
+        }
+      } finally {
+        group.removeEventListener('cobalt:rating', onRating);
+        if (value() !== original) {
+          if (original > 0) stars[original - 1].click();
+          else if (value() > 0) { stars[0].click(); if (value() > 0) stars[0].click(); }
+        }
+        group.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        document.activeElement?.blur();
+        previous?.focus({ preventScroll: true });
+      }
+    }
+  }
+
   const skipNote = skips.length ? `\n（跳过 ${skips.length} 项：页面里没有 ${skips.join('、')}）` : '';
   const summary = (fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')

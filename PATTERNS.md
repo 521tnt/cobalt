@@ -150,6 +150,8 @@ L3 对话框文案：
 
 横向标签栏：左右键按阅读方向循环切换，`Home` / `End` 到首尾，跳过禁用和带 `hidden` 的项。`Tab` 从选中标签进入面板，`Shift+Tab` 返回。不拦截系统组合键。自动激活适用于本地已有面板；远程加载的内容应另做手动激活，避免每次移动焦点都发请求。
 
+可交互评分组用 `radiogroup` / `radio`：方向键按阅读方向循环并立即选择，`Home` / `End` 到最低分和最高分。只有选中的星（0 分时为第一颗）进入 Tab 顺序。带 `data-cb-rating-clear` 时，`Delete` / `Backspace` 或再次激活已选星清零；鼠标悬停只做临时预览。
+
 ## 2.2 列表 / 表格
 
 有序列表的拖动排序要有不依赖拖动的操作。每行提供带项目名的“上移 / 下移”按钮，既能点按，也能用 Tab 定位后按 Enter 或空格。移动后焦点跟着该按钮；到达首尾用 `aria-disabled="true"` 标记边界并由脚本阻止继续移动。只在顺序实际改变后，用 `role="status"` 提示项目名、新位次和总数，不播报鼠标途经的每个位置。
@@ -331,6 +333,7 @@ L3 对话框文案：
 | 菜单 | 触发按钮有 `aria-haspopup="menu"`、`aria-expanded` 和 `aria-controls`，菜单通过 `aria-labelledby` 引用按钮。展开后只有一个可用项 `tabindex="0"` |
 | 提示条 | 仅消息正文使用 `role="status"` 或紧急时使用 `role="alert"`；操作放在播报区外，关闭按钮名称应能区分每条消息 |
 | 滑块 | `label` 标出名称和单位，`input type="range"` 提供范围、步长与当前值；不重复设置角色或值属性。方向键按 `step` 调整，Home / End 到两端 |
+| 评分 | 带名称的 `radiogroup`；每颗星是原生按钮上的 `radio`，只有选中的星 `aria-checked="true"`。只读组保留原生 `disabled` |
 | 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed` |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。

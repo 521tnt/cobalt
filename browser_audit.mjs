@@ -684,6 +684,99 @@ async function checkRangeInput(cdp, evaluate) {
   return { total, fails };
 }
 
+// 评分的方向键必须经过浏览器输入通道；鼠标移动同时检查悬停不提交评分。
+async function checkRatingInput(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const group = document.getElementById('ratingDemo');
+    const stars = [...group.querySelectorAll(':scope > button.cb-rating-star')];
+    return ${expr};
+  })()`);
+  const check = async (expr, name) => { total++; if (!await read(expr)) fails.push(name); };
+  const saved = await read(`({
+    value: Number(group.dataset.cbRating),
+    focus: document.activeElement.id || document.activeElement.tagName,
+    x: scrollX, y: scrollY,
+  })`);
+  try {
+    await read('(group.scrollIntoView({block:"center", behavior:"instant"}), stars[3].focus())');
+    await pressKey(cdp, 'ArrowRight', 39);
+    await check('Number(group.dataset.cbRating) === 5 && document.activeElement === stars[4]',
+      'ArrowRight 未选到 5 星或焦点未跟随');
+    await pressKey(cdp, 'Home', 36);
+    await check('Number(group.dataset.cbRating) === 1 && document.activeElement === stars[0]',
+      'Home 未选到 1 星或焦点未跟随');
+    await pressKey(cdp, 'End', 35);
+    await check('Number(group.dataset.cbRating) === 5 && document.activeElement === stars[4]',
+      'End 未选到 5 星或焦点未跟随');
+    await pressKey(cdp, 'ArrowLeft', 37);
+    await check('Number(group.dataset.cbRating) === 4 && document.activeElement === stars[3]',
+      'ArrowLeft 未从 5 星退到 4 星');
+
+    await read('stars[1].scrollIntoView({block:"center", behavior:"instant"})');
+    const point = await read(`(() => {
+      const r = stars[1].getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    const mouse = (type, buttons) => cdp.send('Input.dispatchMouseEvent', {
+      type, ...point, buttons, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1,
+    });
+    await mouse('mouseMoved', 0);
+    await check('Number(group.dataset.cbRating) === 4 && stars.filter(s => s.classList.contains("cb-rating-star--on")).length === 2',
+      '悬停应只预览到第二颗星，不提交评分');
+    await mouse('mousePressed', 1);
+    await mouse('mouseReleased', 0);
+    await check('Number(group.dataset.cbRating) === 2 && document.activeElement === stars[1]',
+      '鼠标点击未选到第二颗星');
+    await mouse('mousePressed', 1);
+    await mouse('mouseReleased', 0);
+    await check('Number(group.dataset.cbRating) === 0 && !stars.some(s => s.getAttribute("aria-checked") === "true")',
+      '再次点击已选星未清零');
+    await mouse('mouseMoved', 0);
+    await read('stars[3].scrollIntoView({block:"center", behavior:"instant"})');
+    const fourth = await read(`(() => {
+      const r = stars[3].getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    })()`);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...fourth, buttons: 0 });
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await cdp.send('Input.dispatchMouseEvent', {
+        type, ...fourth, buttons: type === 'mousePressed' ? 1 : 0, button: 'left', clickCount: 1,
+      });
+    }
+    await check('Number(group.dataset.cbRating) === 4', '清零后无法再次点击选分');
+
+    await read('stars[2].focus()');
+    await pressKey(cdp, 'Enter', 13);
+    await check('Number(group.dataset.cbRating) === 3 && document.activeElement === stars[2]',
+      'Enter 未选择对应评分');
+    await read('stars[1].focus()');
+    await pressKey(cdp, ' ', 32);
+    await check('Number(group.dataset.cbRating) === 2 && document.activeElement === stars[1]',
+      '空格未选择对应评分');
+    await read('stars[1].focus()');
+    await pressKey(cdp, 'Delete', 46);
+    await check('Number(group.dataset.cbRating) === 0 && document.activeElement === stars[0] && stars[0].tabIndex === 0',
+      'Delete 未清零并回到首项 Tab 入口');
+    await read('stars[2].focus()');
+    await pressKey(cdp, 'Enter', 13);
+    await pressKey(cdp, 'Backspace', 8);
+    await check('Number(group.dataset.cbRating) === 0 && document.activeElement === stars[0]',
+      'Backspace 未清零并回到首项 Tab 入口');
+  } finally {
+    await read(`(() => {
+      if (Number(group.dataset.cbRating) !== ${saved.value}) {
+        stars[${Math.max(0, saved.value - 1)}]?.click();
+      }
+      group.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      document.activeElement?.blur();
+      scrollTo({ left: ${saved.x}, top: ${saved.y}, behavior: 'instant' });
+    })()`);
+  }
+  return { total, fails };
+}
+
 /* ------------------------------------------------------------------ */
 /* 主流程                                                              */
 /* ------------------------------------------------------------------ */
@@ -864,6 +957,7 @@ try {
     }
     if (!customUrl && target === targets[0]) {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
+      results.push({ label: '评分键鼠输入', ...await checkRatingInput(cdp, evaluate) });
       results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
       results.push({ label: '键盘排序', ...await checkReorderKeys(cdp, evaluate) });
       results.push({ label: '手柄拖放', ...await checkReorderDrag(cdp, evaluate) });
