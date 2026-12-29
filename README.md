@@ -31,7 +31,7 @@ WinUI 3 / Fluent 2 基线，蓝色强调色。
 | 有什么 | 217 个类（153 基础 + 64 变体）· 497 条规则 · gzip 15.6 KB |
 | 看效果 | [`preview.html`](preview.html) 组件全集 · [`examples/`](examples/) 三个真实页面 |
 | 怎么改 | 编辑 `tokens.json` → `python cobalt.py build`；项目级覆盖放 `cobalt-local/` |
-| 怎么验 | `python cobalt.py verify` —— 111 + 18 + 40 + 276 项，另测系统配色、放大阅读、窄屏键盘、原生输入和评分键鼠 |
+| 怎么验 | `python cobalt.py verify` —— 111 + 18 + 40 + 308 项，另测系统配色、放大阅读、窄屏键盘、原生输入、评分键鼠和日历键鼠 |
 
 ## 为什么是组件库
 
@@ -162,6 +162,7 @@ curl -O <raw地址>/components.css
 | [单层操作菜单](REFERENCE.md#单层操作菜单) | [flyout.js](examples/flyout.js) |
 | [可关闭的提示条](REFERENCE.md#可关闭的提示条) | [infobar.js](examples/infobar.js) |
 | [可交互评分](REFERENCE.md#可交互评分) | [rating.js](examples/rating.js) |
+| [可交互日历](REFERENCE.md#可交互日历) | [calendar.js](examples/calendar.js) |
 
 完整可跑的三个页面：
 
@@ -308,6 +309,7 @@ cobalt/
 │       ├── flyout.js      单层操作菜单与键盘焦点管理
 │       ├── infobar.js     提示条独立关闭和焦点回退
 │       ├── rating.js      可交互评分：单选、键盘调整、清除和悬停预览
+│       ├── calendar.js    可交互日历：月份切换、选日、键盘导航和事件
 │       ├── settings.html  表单页：输入框五态 + 开关 + 单选 + 复选 + 数字框 + 标签输入
 │       ├── monitor.html   单列页面（表格 + 提示条 + 指标卡）
 │       └── task-brief.md  给 AI 的任务简报，可当模板改
@@ -577,7 +579,7 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 ### 第 3 层：行为（需要真浏览器）
 
-同一个链接，一起跑。**276 项**。真的派发事件、真的断言结果。
+同一个链接，一起跑。**308 项**。真的派发事件、真的断言结果。
 
 **两个脚本都可以拿去测你自己的页面** —— 页面里没有的组件会自动跳过，
 并明确告诉你跳过了多少项（而不是静默报假失败）。
@@ -593,7 +595,8 @@ https://521tnt.github.io/cobalt/preview.html?audit
 
 配方里的 JS 真的跑一遍：拖放高亮、确认框精确匹配、批量计数、
 [拖拽排序](REFERENCE.md#拖拽排序)检查取消时顺序不变、放下后位次与事件一致、按钮移动后焦点跟随；
-[可交互评分](REFERENCE.md#可交互评分)检查点击、键盘、清除和预览状态；还会验证键盘导航与弹层关闭后的焦点恢复。
+[可交互评分](REFERENCE.md#可交互评分)检查点击、键盘、清除和预览状态，
+[可交互日历](REFERENCE.md#可交互日历)检查月份切换、选日、键盘和事件；还会验证键盘导航与弹层关闭后的焦点恢复。
 
 **第 2、3 层也在 CI 里跑** —— 而且没有引入 Playwright 这类重依赖：
 
@@ -614,7 +617,7 @@ CI 的 Linux / Windows 任务都会跑；本机没装浏览器则跳过（不算
 （dashboard / settings / monitor —— 拿这个库搭出来的完整页面）。都要绿 —— 只测组件预览是不够的，
 真正会出问题的是「组件都对，拼起来不对」。
 
-自动化入口在仓库预览页额外检查强制配色（32 项）、增强对比度（3 项）、两倍文字与跨年日历（5 项），并通过浏览器输入通道检查原生滑块（14 项）、评分键鼠（12 项）、表格键盘选择（4 项）、键盘排序和手柄拖放（各 4 项）。设置页另测数字框放大（1 项）。这些固定样本不计入上面的通用审计；`?audit` 和 `--url` 不会替换使用者的系统配色或模拟指针操作。
+自动化入口在仓库预览页额外检查强制配色（32 项）、增强对比度（3 项）、两倍文字与跨年日历（5 项），并通过浏览器输入通道检查原生滑块（14 项）、评分键鼠（12 项）、日历键鼠（9 项）、表格键盘选择（4 项）、键盘排序和手柄拖放（各 4 项）。设置页另测数字框放大（1 项）。这些固定样本不计入上面的通用审计；`?audit` 和 `--url` 不会替换使用者的系统配色或模拟指针操作。
 
 预览页和部署控制台还会分别在 390px、640px 宽度检查窄屏标签导航与两倍文字（每页共 14 项）。除滚动、焦点往返、禁用和阅读方向外，检查可见键值的实际文字边界，预览还检查列表名和树节点。
 
@@ -666,8 +669,8 @@ CI 会跑同一套检查，**红了不会合并**。
 ```
 python cobalt.py test                     全套自检
 node test.mjs                             Node 版交叉验证
-node browser_audit.mjs                    渲染 40 + 行为 276，另测配色、放大、日期、滑块、评分、选择、排序、菜单、提示条与窄屏标签
-node browser_audit.mjs --reduced-motion   减少动效：行为 275（不测渐隐中间帧）
+node browser_audit.mjs                    渲染 40 + 行为 308，另测配色、放大、日期、滑块、评分、日历、选择、排序、菜单、提示条与窄屏标签
+node browser_audit.mjs --reduced-motion   减少动效：行为 307（不测渐隐中间帧）
 python extract_core.py && python adapt.py web
 git diff --exit-code tokens.css core.json 产物必须与源同步
 python cobalt.py api                      公共 API 必须是快照里的样子

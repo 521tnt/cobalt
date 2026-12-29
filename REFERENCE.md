@@ -98,12 +98,12 @@
 ### `.cb-calendar`
 
 ```html
-<div class="cb-calendar">
+<div class="cb-calendar" id="calendarDemo" role="group" aria-label="选择部署日期" data-cb-calendar="2026-12-13" data-cb-calendar-today="2026-12-10" data-cb-calendar-disabled="2026-12-21 2026-12-22">
   <div class="cb-calendar-head">
-    <button class="cb-calendar-nav" type="button" aria-label="上个月">
+    <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="prev" aria-label="上个月">
       <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
-    <span class="cb-calendar-title">2026 年 12 月</span>
-    <button class="cb-calendar-nav" type="button" aria-label="下个月">
+    <span class="cb-calendar-title" aria-live="polite">2026 年 12 月</span>
+    <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="next" aria-label="下个月">
       <span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button></div>
   <div class="cb-calendar-weekdays">
     <span>一</span>
@@ -123,14 +123,14 @@
 状态：disabled / focus / hover
 
 ```html
-<button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日">30</button>
+<button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日" aria-pressed="false">30</button>
 ```
 
 ### `.cb-calendar-grid`
 
 ```html
 <div class="cb-calendar-grid">
-  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日">30</button>
+  <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日" aria-pressed="false">30</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月1日" aria-pressed="false">1</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月2日" aria-pressed="false">2</button>
   <button class="cb-calendar-day" type="button" aria-label="2026年12月3日" aria-pressed="false">3</button>
@@ -151,10 +151,10 @@
 
 ```html
 <div class="cb-calendar-head">
-  <button class="cb-calendar-nav" type="button" aria-label="上个月">
+  <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="prev" aria-label="上个月">
     <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
-  <span class="cb-calendar-title">2026 年 12 月</span>
-  <button class="cb-calendar-nav" type="button" aria-label="下个月">
+  <span class="cb-calendar-title" aria-live="polite">2026 年 12 月</span>
+  <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="next" aria-label="下个月">
     <span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button></div>
 ```
 
@@ -163,14 +163,14 @@
 状态：focus / hover
 
 ```html
-<button class="cb-calendar-nav" type="button" aria-label="上个月">
+<button class="cb-calendar-nav" type="button" data-cb-calendar-nav="prev" aria-label="上个月">
   <span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
 ```
 
 ### `.cb-calendar-title`
 
 ```html
-<span class="cb-calendar-title">2026 年 12 月</span>
+<span class="cb-calendar-title" aria-live="polite">2026 年 12 月</span>
 ```
 
 ### `.cb-calendar-weekdays`
@@ -2452,6 +2452,283 @@ document.querySelectorAll('.cb-rating[data-cb-rating]').forEach(group => {
   });
 
   paint();
+});
+```
+
+### 可交互日历
+
+**什么时候用**：选择部署、截止或发布日期的单月日历；只需要静态展示时不用加载脚本。
+
+用到：`.cb-calendar` `.cb-calendar-head` `.cb-calendar-nav` `.cb-calendar-title` `.cb-calendar-weekdays` `.cb-calendar-grid` `.cb-calendar-day` `.cb-calendar-day--outside` `.cb-calendar-day--today` `.cb-calendar-day--selected`
+
+- 需 JS：在页面末尾运行下方代码，或用 defer 加载 examples/calendar.js，二选一。只增强带 data-cb-calendar 的 .cb-calendar；值为 YYYY-MM-DD，留空表示未选。
+- data-cb-calendar-today 覆盖“今天”标记，省略时用本地日期；data-cb-calendar-disabled 用空白分隔禁用日期。初始值非法或落在禁用日期时按未选择处理并清空属性，日历仍会初始化。本配方只增强日历，DatePicker 触发器的弹出、收起和焦点返回由应用管理。
+- 月份标题是 aria-live；每个日期按钮有完整年月日，选中用 aria-pressed=true 与 --selected，今天用 aria-current=date 与 --today。点击相邻月日期会切换视图并选中。
+- 方向键按天或周移动，Home / End 到本周内首个 / 最后一个可用日（不越出本周），PageUp / PageDown 换月，Shift+PageUp / Shift+PageDown 换年；跳过禁用日期。方向键只移动焦点，Enter 或空格才选择。
+- 初始及月份按钮切换后，Tab 停靠点为选中日（没有选中时为今天或本月第一个可用日）；方向键移动后停靠点跟随当前焦点日，其余日期 tabIndex=-1。改选派发冒泡的 cobalt:datechange（value、previousValue），视图变化派发 cobalt:monthchange（year、month，month 为 1–12）；保存由应用负责。
+
+```html
+<div class="cb-calendar" id="calendarDemo" role="group" aria-label="选择部署日期" data-cb-calendar="2026-12-13" data-cb-calendar-today="2026-12-10" data-cb-calendar-disabled="2026-12-21 2026-12-22">
+  <div class="cb-calendar-head">
+    <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="prev" aria-label="上个月"><span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
+    <span class="cb-calendar-title" aria-live="polite">2026 年 12 月</span>
+    <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="next" aria-label="下个月"><span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button>
+  </div>
+  <div class="cb-calendar-weekdays">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+  </div>
+  <div class="cb-calendar-grid">
+    <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日" aria-pressed="false">30</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月1日" aria-pressed="false">1</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月2日" aria-pressed="false">2</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月3日" aria-pressed="false">3</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月4日" aria-pressed="false">4</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月5日" aria-pressed="false">5</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月6日" aria-pressed="false">6</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月7日" aria-pressed="false">7</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月8日" aria-pressed="false">8</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月9日" aria-pressed="false">9</button>
+    <button class="cb-calendar-day cb-calendar-day--today" type="button" aria-label="2026年12月10日" aria-current="date" aria-pressed="false">10</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月11日" aria-pressed="false">11</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月12日" aria-pressed="false">12</button>
+    <button class="cb-calendar-day cb-calendar-day--selected" type="button" aria-label="2026年12月13日" aria-pressed="true">13</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月14日" aria-pressed="false">14</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月15日" aria-pressed="false">15</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月16日" aria-pressed="false">16</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月17日" aria-pressed="false">17</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月18日" aria-pressed="false">18</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月19日" aria-pressed="false">19</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月20日" aria-pressed="false">20</button>
+    <button class="cb-calendar-day" type="button" disabled aria-label="2026年12月21日" aria-pressed="false">21</button>
+    <button class="cb-calendar-day" type="button" disabled aria-label="2026年12月22日" aria-pressed="false">22</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月23日" aria-pressed="false">23</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月24日" aria-pressed="false">24</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月25日" aria-pressed="false">25</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月26日" aria-pressed="false">26</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月27日" aria-pressed="false">27</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月28日" aria-pressed="false">28</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月29日" aria-pressed="false">29</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月30日" aria-pressed="false">30</button>
+    <button class="cb-calendar-day" type="button" aria-label="2026年12月31日" aria-pressed="false">31</button>
+    <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月1日" aria-pressed="false">1</button>
+    <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月2日" aria-pressed="false">2</button>
+    <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月3日" aria-pressed="false">3</button>
+  </div>
+</div>
+```
+
+交互：
+
+```js
+// 可选配方：只增强带有 data-cb-calendar 的日历。日期用 YYYY-MM-DD。
+document.querySelectorAll('.cb-calendar[data-cb-calendar]').forEach(calendar => {
+  const head = calendar.querySelector(':scope > .cb-calendar-head');
+  const grid = calendar.querySelector(':scope > .cb-calendar-grid');
+  const title = head?.querySelector(':scope > .cb-calendar-title');
+  const prev = head?.querySelector(':scope > [data-cb-calendar-nav="prev"]');
+  const next = head?.querySelector(':scope > [data-cb-calendar-nav="next"]');
+  if (!head || !grid || !title || !prev || !next || calendar.dataset.cbCalendarReady === 'true' ||
+      (!calendar.getAttribute('aria-label') && !calendar.getAttribute('aria-labelledby'))) return;
+
+  const DAY = 86400000;
+  const pad = n => String(n).padStart(2, '0');
+  const iso = (y, m, d) => `${String(y).padStart(4, '0')}-${pad(m)}-${pad(d)}`;
+  const parse = value => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+    if (!match) return null;
+    const [y, m, d] = match.slice(1).map(Number);
+    const time = Date.UTC(y, m - 1, d);
+    const date = new Date(time);
+    if (y < 1000 || date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
+    return { y, m, d, time, key: iso(y, m, d) };
+  };
+  const localToday = () => {
+    const now = new Date();
+    return iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  };
+
+  const rawSelected = calendar.getAttribute('data-cb-calendar') || '';
+  const selectedStart = parse(rawSelected);
+  const today = parse(calendar.getAttribute('data-cb-calendar-today'))?.key || localToday();
+  const todayDate = parse(today);
+  const disabled = new Set((calendar.getAttribute('data-cb-calendar-disabled') || '')
+    .split(/\s+/).filter(Boolean).map(parse).filter(Boolean).map(date => date.key));
+  let selected = selectedStart?.key || null;
+  if (selected && disabled.has(selected)) selected = null;
+  calendar.setAttribute('data-cb-calendar', selected || '');
+
+  const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const addDays = (key, delta) => {
+    const date = new Date(parse(key).time + delta * DAY);
+    return iso(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+  };
+  const firstEnabled = (y, m) => {
+    for (let d = 1; d <= daysInMonth(y, m); d++) {
+      const key = iso(y, m, d);
+      if (!disabled.has(key)) return key;
+    }
+    return null;
+  };
+  const findEnabled = (key, direction) => {
+    let current = key;
+    for (let i = 0; i < 366; i++) {
+      if (!disabled.has(current)) return current;
+      current = addDays(current, direction);
+    }
+    return null;
+  };
+  const enabledInMonth = (y, m, day, direction) => {
+    const last = daysInMonth(y, m);
+    for (let d = day; d >= 1 && d <= last; d += direction) {
+      const key = iso(y, m, d);
+      if (!disabled.has(key)) return key;
+    }
+    for (let d = day - direction; d >= 1 && d <= last; d -= direction) {
+      const key = iso(y, m, d);
+      if (!disabled.has(key)) return key;
+    }
+    return null;
+  };
+  const scanEnabled = (startKey, endKey, direction) => {
+    for (let key = startKey; direction > 0 ? key <= endKey : key >= endKey; key = addDays(key, direction)) {
+      if (!disabled.has(key)) return key;
+    }
+    return null;
+  };
+
+  const start = selectedStart || parse(today);
+  let viewYear = start.y;
+  let viewMonth = start.m;
+  let tabStop = selected || (todayDate.y === viewYear && todayDate.m === viewMonth && !disabled.has(today)
+    ? today : firstEnabled(viewYear, viewMonth));
+
+  const emit = (type, detail) => calendar.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }));
+  const focusDay = key => {
+    const button = [...grid.children].find(day => day.dataset.cbDate === key);
+    if (button && !button.disabled) button.focus({ preventScroll: true });
+  };
+  const setTabStop = key => {
+    tabStop = key;
+    for (const button of grid.children) {
+      button.tabIndex = button.dataset.cbDate === key && !button.disabled ? 0 : -1;
+    }
+  };
+
+  function render() {
+    title.textContent = `${viewYear} 年 ${viewMonth} 月`;
+    const first = Date.UTC(viewYear, viewMonth - 1, 1);
+    const offset = (new Date(first).getUTCDay() + 6) % 7;
+    const total = Math.ceil((offset + daysInMonth(viewYear, viewMonth)) / 7) * 7;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < total; i++) {
+      const date = new Date(first + (i - offset) * DAY);
+      const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1, d = date.getUTCDate();
+      const key = iso(y, m, d);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cb-calendar-day' +
+        (m !== viewMonth ? ' cb-calendar-day--outside' : '') +
+        (key === today ? ' cb-calendar-day--today' : '') +
+        (key === selected ? ' cb-calendar-day--selected' : '');
+      button.dataset.cbDate = key;
+      button.textContent = String(d);
+      button.setAttribute('aria-label', `${y}年${m}月${d}日`);
+      button.setAttribute('aria-pressed', String(key === selected));
+      if (key === today) button.setAttribute('aria-current', 'date');
+      if (disabled.has(key)) button.disabled = true;
+      button.tabIndex = key === tabStop && !button.disabled ? 0 : -1;
+      fragment.appendChild(button);
+    }
+    grid.replaceChildren(fragment);
+  }
+
+  function showMonth(year, month) {
+    const date = new Date(Date.UTC(year, month - 1, 1));
+    const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1;
+    const selectedDate = parse(selected);
+    const target = selectedDate && selectedDate.y === y && selectedDate.m === m
+      ? selected
+      : (todayDate.y === y && todayDate.m === m && !disabled.has(today) ? today : firstEnabled(y, m));
+    const changed = y !== viewYear || m !== viewMonth;
+    viewYear = y;
+    viewMonth = m;
+    tabStop = target;
+    render();
+    if (changed) emit('cobalt:monthchange', { year: y, month: m });
+  }
+
+  function chooseDate(key) {
+    const date = parse(key);
+    if (!date || disabled.has(key)) return;
+    const previousValue = selected;
+    const changedMonth = date.y !== viewYear || date.m !== viewMonth;
+    const changedValue = selected !== key;
+    viewYear = date.y;
+    viewMonth = date.m;
+    tabStop = key;
+    if (changedValue) {
+      selected = key;
+      calendar.setAttribute('data-cb-calendar', key);
+    }
+    render();
+    focusDay(key);
+    if (changedMonth) emit('cobalt:monthchange', { year: viewYear, month: viewMonth });
+    if (changedValue) emit('cobalt:datechange', { value: key, previousValue });
+  }
+
+  prev.addEventListener('click', () => showMonth(viewYear, viewMonth - 1));
+  next.addEventListener('click', () => showMonth(viewYear, viewMonth + 1));
+  grid.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('button.cb-calendar-day');
+    if (button && button.parentElement === grid && !button.disabled) chooseDate(button.dataset.cbDate);
+  });
+  grid.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.shiftKey && event.key !== 'PageUp' && event.key !== 'PageDown') return;
+    const button = event.target.closest('button.cb-calendar-day');
+    if (!button || button.parentElement !== grid) return;
+    const current = parse(button.dataset.cbDate);
+    if (!current) return;
+    let target = null;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+      const rtl = getComputedStyle(grid).direction === 'rtl';
+      const delta = event.key === 'ArrowUp' ? -7 : event.key === 'ArrowDown' ? 7 :
+        event.key === 'ArrowLeft' ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+      target = findEnabled(addDays(current.key, delta), delta < 0 ? -1 : 1);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      const weekday = (new Date(current.time).getUTCDay() + 6) % 7;
+      const weekStart = addDays(current.key, -weekday);
+      const weekEnd = addDays(current.key, 6 - weekday);
+      target = event.key === 'Home'
+        ? scanEnabled(weekStart, weekEnd, 1)
+        : scanEnabled(weekEnd, weekStart, -1);
+    } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+      const months = (event.key === 'PageDown' ? 1 : -1) * (event.shiftKey ? 12 : 1);
+      const date = new Date(Date.UTC(current.y, current.m - 1 + months, 1));
+      const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1;
+      target = enabledInMonth(y, m, Math.min(current.d, daysInMonth(y, m)), months > 0 ? 1 : -1);
+    } else return;
+    if (!target) return;
+    event.preventDefault();
+    const nextDate = parse(target);
+    if (nextDate.y !== viewYear || nextDate.m !== viewMonth) {
+      viewYear = nextDate.y;
+      viewMonth = nextDate.m;
+      tabStop = target;
+      render();
+      focusDay(target);
+      emit('cobalt:monthchange', { year: viewYear, month: viewMonth });
+    } else {
+      setTabStop(target);
+      focusDay(target);
+    }
+  });
+
+  calendar.setAttribute('role', 'group');
+  if (!title.hasAttribute('aria-live')) title.setAttribute('aria-live', 'polite');
+  calendar.dataset.cbCalendarReady = 'true';
+  render();
 });
 ```
 

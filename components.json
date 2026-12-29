@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.130.0",
+  "version": "2.131.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -122,7 +122,7 @@
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-calendar\">\n  <div class=\"cb-calendar-head\">\n    <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>\n    <span class=\"cb-calendar-title\">2026 年 12 月</span>\n    <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"下个月\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76C;</span></button></div>\n  <div class=\"cb-calendar-weekdays\">\n    <span>一</span>\n    <span>二</span>\n    <span>三</span>\n    <span>四</span>\n    <span>五</span>\n    <span>六</span>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
+      "example": "<div class=\"cb-calendar\" id=\"calendarDemo\" role=\"group\" aria-label=\"选择部署日期\" data-cb-calendar=\"2026-12-13\" data-cb-calendar-today=\"2026-12-10\" data-cb-calendar-disabled=\"2026-12-21 2026-12-22\">\n  <div class=\"cb-calendar-head\">\n    <button class=\"cb-calendar-nav\" type=\"button\" data-cb-calendar-nav=\"prev\" aria-label=\"上个月\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>\n    <span class=\"cb-calendar-title\" aria-live=\"polite\">2026 年 12 月</span>\n    <button class=\"cb-calendar-nav\" type=\"button\" data-cb-calendar-nav=\"next\" aria-label=\"下个月\">\n      <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76C;</span></button></div>\n  <div class=\"cb-calendar-weekdays\">\n    <span>一</span>\n    <span>二</span>\n    <span>三</span>\n    <span>四</span>\n    <span>五</span>\n    <span>六</span>\n    <!-- … 中间省略 -->\n  </div>\n</div>"
     },
     "cb-calendar-day": {
       "group": "输入",
@@ -137,21 +137,21 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"2026年11月30日\">30</button>"
+      "example": "<button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"2026年11月30日\" aria-pressed=\"false\">30</button>"
     },
     "cb-calendar-grid": {
       "group": "输入",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-calendar-grid\">\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"2026年11月30日\">30</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月1日\" aria-pressed=\"false\">1</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月2日\" aria-pressed=\"false\">2</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月3日\" aria-pressed=\"false\">3</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月4日\" aria-pressed=\"false\">4</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月5日\" aria-pressed=\"false\">5</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月6日\" aria-pressed=\"false\">6</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月7日\" aria-pressed=\"false\">7</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月8日\" aria-pressed=\"false\">8</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月9日\" aria-pressed=\"false\">9</button>\n  <button class=\"cb-calendar-day cb-calendar-day--today\" type=\"button\" aria-label=\"2026年12月10日\" aria-current=\"date\" aria-pressed=\"false\">10</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月11日\" aria-pressed=\"false\">11</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月12日\" aria-pressed=\"false\">12</button>\n  <!-- … 中间省略 -->\n</div>"
+      "example": "<div class=\"cb-calendar-grid\">\n  <button class=\"cb-calendar-day cb-calendar-day--outside\" type=\"button\" aria-label=\"2026年11月30日\" aria-pressed=\"false\">30</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月1日\" aria-pressed=\"false\">1</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月2日\" aria-pressed=\"false\">2</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月3日\" aria-pressed=\"false\">3</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月4日\" aria-pressed=\"false\">4</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月5日\" aria-pressed=\"false\">5</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月6日\" aria-pressed=\"false\">6</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月7日\" aria-pressed=\"false\">7</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月8日\" aria-pressed=\"false\">8</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月9日\" aria-pressed=\"false\">9</button>\n  <button class=\"cb-calendar-day cb-calendar-day--today\" type=\"button\" aria-label=\"2026年12月10日\" aria-current=\"date\" aria-pressed=\"false\">10</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月11日\" aria-pressed=\"false\">11</button>\n  <button class=\"cb-calendar-day\" type=\"button\" aria-label=\"2026年12月12日\" aria-pressed=\"false\">12</button>\n  <!-- … 中间省略 -->\n</div>"
     },
     "cb-calendar-head": {
       "group": "输入",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<div class=\"cb-calendar-head\">\n  <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>\n  <span class=\"cb-calendar-title\">2026 年 12 月</span>\n  <button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"下个月\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76C;</span></button></div>"
+      "example": "<div class=\"cb-calendar-head\">\n  <button class=\"cb-calendar-nav\" type=\"button\" data-cb-calendar-nav=\"prev\" aria-label=\"上个月\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>\n  <span class=\"cb-calendar-title\" aria-live=\"polite\">2026 年 12 月</span>\n  <button class=\"cb-calendar-nav\" type=\"button\" data-cb-calendar-nav=\"next\" aria-label=\"下个月\">\n    <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76C;</span></button></div>"
     },
     "cb-calendar-nav": {
       "group": "输入",
@@ -161,14 +161,14 @@
         "focus",
         "hover"
       ],
-      "example": "<button class=\"cb-calendar-nav\" type=\"button\" aria-label=\"上个月\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>"
+      "example": "<button class=\"cb-calendar-nav\" type=\"button\" data-cb-calendar-nav=\"prev\" aria-label=\"上个月\">\n  <span class=\"fluent-icon\" aria-hidden=\"true\">&#xE76B;</span></button>"
     },
     "cb-calendar-title": {
       "group": "输入",
       "variants": [],
       "descendants": [],
       "states": [],
-      "example": "<span class=\"cb-calendar-title\">2026 年 12 月</span>"
+      "example": "<span class=\"cb-calendar-title\" aria-live=\"polite\">2026 年 12 月</span>"
     },
     "cb-calendar-weekdays": {
       "group": "输入",

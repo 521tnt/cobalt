@@ -117,6 +117,8 @@ AI 最常只写「数据态」。**数据来自异步请求**的列表页必须�
 
 评分组需要选择、键盘与清除时，用 [可交互评分](REFERENCE.md#可交互评分) 配方，或 `defer` 加载 [rating.js](examples/rating.js)。只增强显式带 `data-cb-rating` 的 `.cb-rating`；值变化监听 `cobalt:rating`，由应用保存。未加载脚本时仍是可读的静态评分。
 
+日期需要切月、选日和键盘导航时，用 [可交互日历](REFERENCE.md#可交互日历) 配方，或 `defer` 加载 [calendar.js](examples/calendar.js)。脚本只增强带 `data-cb-calendar` 的 `.cb-calendar`；值变化监听 `cobalt:datechange`，月份切换监听 `cobalt:monthchange`。DatePicker 触发器如何弹出和归还焦点仍由应用管理。
+
 ## 模板 A · CRUD 列表页（最常用）
 
 四态齐全：**加载 / 空 / 错误 / 数据**。这是 AI 最常漏的地方。

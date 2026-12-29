@@ -414,7 +414,7 @@ html { scroll-padding-top: 48px; }
     <!-- 日期选择 -->
     <section class="group">
       <h2>DatePicker / Calendar</h2>
-      <p class="desc">选中态用强调色实心圆 · 今天用强调色文字 · 非本月日期降为三级文字</p>
+      <p class="desc">选择日期：方向键按天或周移动，PageUp / PageDown 换月，Home / End 到本周首尾，禁用日期自动跳过。</p>
       <div class="cb-card">
         <div class="cb-row mb-5">
           <button class="cb-datepicker" type="button">
@@ -433,17 +433,17 @@ html { scroll-padding-top: 48px; }
           </button>
         </div>
 
-        <div class="cb-calendar">
+        <div class="cb-calendar" id="calendarDemo" role="group" aria-label="选择部署日期" data-cb-calendar="2026-12-13" data-cb-calendar-today="2026-12-10" data-cb-calendar-disabled="2026-12-21 2026-12-22">
           <div class="cb-calendar-head">
-            <button class="cb-calendar-nav" type="button" aria-label="上个月"><span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
-            <span class="cb-calendar-title">2026 年 12 月</span>
-            <button class="cb-calendar-nav" type="button" aria-label="下个月"><span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button>
+            <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="prev" aria-label="上个月"><span class="fluent-icon" aria-hidden="true">&#xE76B;</span></button>
+            <span class="cb-calendar-title" aria-live="polite">2026 年 12 月</span>
+            <button class="cb-calendar-nav" type="button" data-cb-calendar-nav="next" aria-label="下个月"><span class="fluent-icon" aria-hidden="true">&#xE76C;</span></button>
           </div>
           <div class="cb-calendar-weekdays">
             <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
           </div>
           <div class="cb-calendar-grid">
-            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日">30</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2026年11月30日" aria-pressed="false">30</button>
             <button class="cb-calendar-day" type="button" aria-label="2026年12月1日" aria-pressed="false">1</button>
             <button class="cb-calendar-day" type="button" aria-label="2026年12月2日" aria-pressed="false">2</button>
             <button class="cb-calendar-day" type="button" aria-label="2026年12月3日" aria-pressed="false">3</button>
@@ -475,9 +475,9 @@ html { scroll-padding-top: 48px; }
             <button class="cb-calendar-day" type="button" aria-label="2026年12月29日" aria-pressed="false">29</button>
             <button class="cb-calendar-day" type="button" aria-label="2026年12月30日" aria-pressed="false">30</button>
             <button class="cb-calendar-day" type="button" aria-label="2026年12月31日" aria-pressed="false">31</button>
-            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月1日">1</button>
-            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月2日">2</button>
-            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月3日">3</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月1日" aria-pressed="false">1</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月2日" aria-pressed="false">2</button>
+            <button class="cb-calendar-day cb-calendar-day--outside" type="button" aria-label="2027年1月3日" aria-pressed="false">3</button>
           </div>
         </div>
       </div>
@@ -1787,6 +1787,7 @@ html { scroll-padding-top: 48px; }
 <script src="examples/flyout.js" defer></script>
 <script src="examples/infobar.js" defer></script>
 <script src="examples/rating.js" defer></script>
+<script src="examples/calendar.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

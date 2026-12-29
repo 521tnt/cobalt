@@ -170,6 +170,8 @@ CalendarView：
 月份标题 Body Strong · 左右箭头按钮宽 28，高度跟随密度
 ```
 
+**交互（需 JS）**：用 [可交互日历](REFERENCE.md#可交互日历) 配方，或在页面末尾引入 [calendar.js](examples/calendar.js)。带 `data-cb-calendar` 的日历才会初始化：值为选中的 `YYYY-MM-DD`（可留空），非法或落在禁用日期时按未选择处理；`data-cb-calendar-today` 覆盖今天标记，`data-cb-calendar-disabled` 用空白分隔禁用日期。方向键按天或周移动，Home / End 到本周内首个 / 最后一个可用日，PageUp / PageDown 换月（加 Shift 换年），方向键只移动焦点，Enter 或空格选择；禁用日期自动跳过。初始及月份按钮切换后，Tab 停靠点为选中日（无选中时为今天或本月首个可用日）；方向键移动后停靠点跟随焦点日。值变化派发 `cobalt:datechange`，视图变化派发 `cobalt:monthchange`。DatePicker 触发器的弹出与焦点返回由应用管理。
+
 ## A10 AutoSuggestBox / SearchBox 【Cobalt】
 
 ```

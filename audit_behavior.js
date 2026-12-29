@@ -959,6 +959,172 @@
     }
   }
 
+  // ---------- 15. 可交互日历：月份切换、选日、事件和键盘导航 ----------
+  {
+    const calendar = document.getElementById('calendarDemo');
+    if (!calendar) skip('日历交互');
+    else {
+      const head = calendar.querySelector(':scope > .cb-calendar-head');
+      const grid = calendar.querySelector(':scope > .cb-calendar-grid');
+      const title = head.querySelector('.cb-calendar-title');
+      const prev = head.querySelector('[data-cb-calendar-nav="prev"]');
+      const next = head.querySelector('[data-cb-calendar-nav="next"]');
+      const original = calendar.getAttribute('data-cb-calendar');
+      const previous = document.activeElement;
+      const day = key => grid.querySelector(`[data-cb-date="${key}"]`);
+      const days = () => [...grid.children];
+      const selected = () => calendar.getAttribute('data-cb-calendar');
+      const changes = [];
+      const months = [];
+      const onDate = event => changes.push(event.detail);
+      const onMonth = event => months.push(event.detail);
+      const keydown = (key, extra = {}) => document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }));
+      const restore = () => {
+        for (let i = 0; i < 24 && title.textContent.trim() !== '2026 年 12 月'; i++) prev.click();
+        day(original)?.click();
+        document.activeElement?.blur();
+      };
+      calendar.addEventListener('cobalt:datechange', onDate);
+      calendar.addEventListener('cobalt:monthchange', onMonth);
+      try {
+        eq('日历是可交互分组且月份正确',
+          [calendar.getAttribute('role'), !!calendar.getAttribute('aria-label'), title.textContent],
+          ['group', true, '2026 年 12 月']);
+        eq('日历初始生成 35 个带完整名称的日期格',
+          [days().length, day('2026-11-30').getAttribute('aria-label'), day('2027-01-03').getAttribute('aria-label')],
+          [35, '2026年11月30日', '2027年1月3日']);
+        eq('初始选中、今天、跨月与禁用状态正确',
+          [day('2026-12-13').getAttribute('aria-pressed'), day('2026-12-13').classList.contains('cb-calendar-day--selected'),
+            day('2026-12-10').getAttribute('aria-current'), day('2026-11-30').classList.contains('cb-calendar-day--outside'),
+            day('2026-12-21').disabled, day('2026-12-22').disabled],
+          ['true', true, 'date', true, true, true]);
+        eq('日历只有一个 Tab 入口且是选中日',
+          days().filter(d => d.tabIndex === 0).map(d => d.dataset.cbDate), ['2026-12-13']);
+
+        prev.click();
+        eq('六周月份生成 42 个日期格', [title.textContent, days().length], ['2026 年 11 月', 42]);
+        next.click();
+        next.click();
+        eq('下个月按钮切换月份并保留选中值',
+          [title.textContent, selected(), days().filter(d => d.tabIndex === 0).map(d => d.dataset.cbDate)],
+          ['2027 年 1 月', '2026-12-13', ['2027-01-01']]);
+        eq('切换月份派发 monthchange', months.at(-1), { year: 2027, month: 1 });
+        prev.click();
+        eq('上个月按钮恢复月份和选中日',
+          [title.textContent, day('2026-12-13').getAttribute('aria-pressed')], ['2026 年 12 月', 'true']);
+
+        day('2026-12-15').click();
+        eq('点击日期更新选中状态和读数',
+          [selected(), day('2026-12-15').getAttribute('aria-pressed'), day('2026-12-13').getAttribute('aria-pressed'),
+            days().filter(d => d.tabIndex === 0).map(d => d.dataset.cbDate)],
+          ['2026-12-15', 'true', 'false', ['2026-12-15']]);
+        eq('点击日期派发 datechange', changes.at(-1), { value: '2026-12-15', previousValue: '2026-12-13' });
+        const before = changes.length;
+        day('2026-12-15').click();
+        eq('再次点击已选日期不重复派发', changes.length, before);
+        day('2026-12-21').click();
+        eq('禁用日期不改变选中值', selected(), '2026-12-15');
+
+        day('2027-01-02').click();
+        eq('点击相邻月份日期会切换视图并选中',
+          [title.textContent, selected(), day('2027-01-02').getAttribute('aria-pressed'),
+            day('2027-01-02').classList.contains('cb-calendar-day--outside')],
+          ['2027 年 1 月', '2027-01-02', 'true', false]);
+        eq('跨月选日先派发 monthchange 再派发 datechange',
+          [months.at(-1), changes.at(-1)],
+          [{ year: 2027, month: 1 }, { value: '2027-01-02', previousValue: '2026-12-15' }]);
+
+        restore();
+        eq('恢复初始日历状态', [title.textContent, selected()], ['2026 年 12 月', '2026-12-13']);
+        day('2026-12-13').focus();
+        eq('方向键只移动焦点，Tab 停靠点跟随焦点',
+          [keydown('ArrowRight'), document.activeElement.dataset.cbDate, selected(),
+            days().filter(d => d.tabIndex === 0).map(d => d.dataset.cbDate)],
+          [false, '2026-12-14', '2026-12-13', ['2026-12-14']]);
+        keydown('ArrowLeft');
+        eq('ArrowLeft 回到前一天', document.activeElement.dataset.cbDate, '2026-12-13');
+        keydown('ArrowUp');
+        eq('ArrowUp 跳到上周', document.activeElement.dataset.cbDate, '2026-12-06');
+        keydown('ArrowDown');
+        eq('ArrowDown 回到下周', document.activeElement.dataset.cbDate, '2026-12-13');
+        keydown('Home');
+        eq('Home 到本周一', document.activeElement.dataset.cbDate, '2026-12-07');
+        keydown('End');
+        eq('End 到本周日', document.activeElement.dataset.cbDate, '2026-12-13');
+        day('2026-12-20').focus();
+        keydown('ArrowRight');
+        eq('方向键跳过禁用日期', document.activeElement.dataset.cbDate, '2026-12-23');
+        keydown('ArrowLeft');
+        eq('反向同样跳过禁用日期', document.activeElement.dataset.cbDate, '2026-12-20');
+        day('2026-12-24').focus();
+        keydown('Home');
+        const home = document.activeElement.dataset.cbDate;
+        keydown('End');
+        eq('Home / End 遇到禁用边界仍停留在本周',
+          [home, document.activeElement.dataset.cbDate], ['2026-12-23', '2026-12-27']);
+        day('2026-12-13').focus();
+        keydown('PageDown');
+        eq('PageDown 切到下个月同一天并保持选中值',
+          [title.textContent, document.activeElement.dataset.cbDate, selected()],
+          ['2027 年 1 月', '2027-01-13', '2026-12-13']);
+        keydown('PageUp');
+        eq('PageUp 回到上个月同一天',
+          [title.textContent, document.activeElement.dataset.cbDate], ['2026 年 12 月', '2026-12-13']);
+        keydown('PageDown', { shiftKey: true });
+        eq('Shift+PageDown 切到明年同一天',
+          [title.textContent, document.activeElement.dataset.cbDate], ['2027 年 12 月', '2027-12-13']);
+        keydown('PageUp', { shiftKey: true });
+        eq('Shift+PageUp 回到原月份', title.textContent, '2026 年 12 月');
+        day('2026-12-31').focus();
+        keydown('ArrowRight');
+        eq('方向键跨月后同步标题与焦点',
+          [title.textContent, document.activeElement.dataset.cbDate, selected()],
+          ['2027 年 1 月', '2027-01-01', '2026-12-13']);
+        day('2027-01-31').focus();
+        keydown('PageDown');
+        eq('PageDown 从月末进入下月时钳制到月末',
+          [title.textContent, document.activeElement.dataset.cbDate], ['2027 年 2 月', '2027-02-28']);
+
+        const probes = [];
+        let probeScript = null;
+        try {
+          const disabledStart = calendar.cloneNode(true);
+          const invalidStart = calendar.cloneNode(true);
+          for (const probe of [disabledStart, invalidStart]) {
+            probe.removeAttribute('id');
+            probe.removeAttribute('data-cb-calendar-ready');
+            probe.hidden = true;
+            calendar.parentElement.append(probe);
+            probes.push(probe);
+          }
+          disabledStart.setAttribute('data-cb-calendar', '2026-12-21');
+          invalidStart.setAttribute('data-cb-calendar', '2026-02-30');
+          await new Promise((resolve, reject) => {
+            probeScript = document.createElement('script');
+            probeScript.src = new URL('examples/calendar.js', location.href).href;
+            probeScript.onload = resolve;
+            probeScript.onerror = reject;
+            document.head.appendChild(probeScript);
+          });
+          const stamp = probe => [probe.dataset.cbCalendar, probe.querySelector('.cb-calendar-title').textContent,
+            probe.querySelectorAll('.cb-calendar-day--selected').length,
+            [...probe.querySelectorAll('.cb-calendar-day')].filter(d => d.tabIndex === 0).map(d => d.dataset.cbDate)];
+          eq('被禁用的初始选中日按未选择初始化', stamp(disabledStart), ['', '2026 年 12 月', 0, ['2026-12-10']]);
+          eq('非法初始选中日期按未选择初始化', stamp(invalidStart), ['', '2026 年 12 月', 0, ['2026-12-10']]);
+        } finally {
+          probes.forEach(probe => probe.remove());
+          probeScript?.remove();
+        }
+      } finally {
+        calendar.removeEventListener('cobalt:datechange', onDate);
+        calendar.removeEventListener('cobalt:monthchange', onMonth);
+        restore();
+        previous?.focus({ preventScroll: true });
+      }
+    }
+  }
+
   const skipNote = skips.length ? `\n（跳过 ${skips.length} 项：页面里没有 ${skips.join('、')}）` : '';
   const summary = (fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')

@@ -152,6 +152,8 @@ L3 对话框文案：
 
 可交互评分组用 `radiogroup` / `radio`：方向键按阅读方向循环并立即选择，`Home` / `End` 到最低分和最高分。只有选中的星（0 分时为第一颗）进入 Tab 顺序。带 `data-cb-rating-clear` 时，`Delete` / `Backspace` 或再次激活已选星清零；鼠标悬停只做临时预览。
 
+可交互日历用 roving tabindex：初始及月份按钮切换后，选中日（没有选中时为今天或本月第一个可用日）是 Tab 停靠点；方向键移动后停靠点跟随当前焦点日，其余日期 `tabIndex=-1`。方向键按天或周移动，`Home` / `End` 到本周内首个 / 最后一个可用日（不越出本周），`PageUp` / `PageDown` 换月，加 Shift 换年；跳过禁用日期。方向键只移动焦点，`Enter` 或空格选择，`aria-pressed` 跟随选中日期。
+
 ## 2.2 列表 / 表格
 
 有序列表的拖动排序要有不依赖拖动的操作。每行提供带项目名的“上移 / 下移”按钮，既能点按，也能用 Tab 定位后按 Enter 或空格。移动后焦点跟着该按钮；到达首尾用 `aria-disabled="true"` 标记边界并由脚本阻止继续移动。只在顺序实际改变后，用 `role="status"` 提示项目名、新位次和总数，不播报鼠标途经的每个位置。
@@ -334,7 +336,7 @@ L3 对话框文案：
 | 提示条 | 仅消息正文使用 `role="status"` 或紧急时使用 `role="alert"`；操作放在播报区外，关闭按钮名称应能区分每条消息 |
 | 滑块 | `label` 标出名称和单位，`input type="range"` 提供范围、步长与当前值；不重复设置角色或值属性。方向键按 `step` 调整，Home / End 到两端 |
 | 评分 | 带名称的 `radiogroup`；每颗星是原生按钮上的 `radio`，只有选中的星 `aria-checked="true"`。只读组保留原生 `disabled` |
-| 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed` |
+| 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed`；可交互时只用 roving tabindex，方向键与 Enter / 空格分开焦点和选择 |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。
 

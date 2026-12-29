@@ -777,6 +777,74 @@ async function checkRatingInput(cdp, evaluate) {
   return { total, fails };
 }
 
+// 日历的月份切换和键盘选日走真实输入通道；同时验证 roving tabindex。
+async function checkCalendarInput(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const calendar = document.getElementById('calendarDemo');
+    const grid = calendar.querySelector(':scope > .cb-calendar-grid');
+    const title = calendar.querySelector('.cb-calendar-title');
+    const day = key => grid.querySelector('[data-cb-date="' + key + '"]');
+    return ${expr};
+  })()`);
+  const check = async (expr, name) => { total++; if (!await read(expr)) fails.push(name); };
+  const saved = await read(`({
+    value: calendar.dataset.cbCalendar,
+    x: scrollX, y: scrollY,
+  })`);
+  try {
+    await read('(calendar.scrollIntoView({block:"center", behavior:"instant"}), day("2026-12-13").focus())');
+    await pressKey(cdp, 'Tab', 9);
+    await check('!grid.contains(document.activeElement)', 'Tab 应离开日历网格');
+    await pressKey(cdp, 'Tab', 9, 8);
+    await check('document.activeElement === day("2026-12-13")', 'Shift+Tab 应回到选中的日期');
+    await pressKey(cdp, 'ArrowRight', 39);
+    await check('document.activeElement === day("2026-12-14") && day("2026-12-14").tabIndex === 0 && ' +
+      'day("2026-12-13").tabIndex === -1 && calendar.dataset.cbCalendar === "2026-12-13"',
+      'ArrowRight 应只移动焦点，不提交日期');
+    await pressKey(cdp, 'PageDown', 34);
+    await check('title.textContent === "2027 年 1 月" && document.activeElement === day("2027-01-14")',
+      'PageDown 应切到下个月同一天');
+    await pressKey(cdp, 'PageUp', 33);
+    await check('title.textContent === "2026 年 12 月" && document.activeElement === day("2026-12-14")',
+      'PageUp 应切回上个月同一天');
+    await read('day("2026-12-15").focus()');
+    await pressKey(cdp, 'Enter', 13);
+    await check('calendar.dataset.cbCalendar === "2026-12-15" && document.activeElement === day("2026-12-15")',
+      'Enter 应选择当前日期');
+    await read('day("2026-12-16").focus()');
+    await pressKey(cdp, ' ', 32);
+    await check('calendar.dataset.cbCalendar === "2026-12-16" && document.activeElement === day("2026-12-16")',
+      '空格应选择当前日期');
+    const click = async selector => {
+      const point = await read(`(() => {
+        const r = (${selector}).getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await cdp.send('Input.dispatchMouseEvent', {
+          type, ...point, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1,
+        });
+      }
+    };
+    await click('calendar.querySelector("[data-cb-calendar-nav=next]")');
+    await check('title.textContent === "2027 年 1 月"', '鼠标点击下个月未切换月份');
+    await click('day("2027-01-10")');
+    await check('calendar.dataset.cbCalendar === "2027-01-10" && title.textContent === "2027 年 1 月"',
+      '鼠标点击日期未更新选中值');
+  } finally {
+    await read(`(() => {
+      const prev = calendar.querySelector('[data-cb-calendar-nav="prev"]');
+      for (let i = 0; i < 24 && title.textContent.trim() !== '2026 年 12 月'; i++) prev.click();
+      day(${JSON.stringify(saved.value)})?.click();
+      document.activeElement?.blur();
+      scrollTo({ left: ${saved.x}, top: ${saved.y}, behavior: 'instant' });
+    })()`);
+  }
+  return { total, fails };
+}
+
 /* ------------------------------------------------------------------ */
 /* 主流程                                                              */
 /* ------------------------------------------------------------------ */
@@ -958,6 +1026,7 @@ try {
     if (!customUrl && target === targets[0]) {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
       results.push({ label: '评分键鼠输入', ...await checkRatingInput(cdp, evaluate) });
+      results.push({ label: '日历键鼠输入', ...await checkCalendarInput(cdp, evaluate) });
       results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
       results.push({ label: '键盘排序', ...await checkReorderKeys(cdp, evaluate) });
       results.push({ label: '手柄拖放', ...await checkReorderDrag(cdp, evaluate) });
