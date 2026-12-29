@@ -119,6 +119,8 @@ AI 最常只写「数据态」。**数据来自异步请求**的列表页必须�
 
 日期需要切月、选日和键盘导航时，用 [可交互日历](REFERENCE.md#可交互日历) 配方，或 `defer` 加载 [calendar.js](examples/calendar.js)。脚本只增强带 `data-cb-calendar` 的 `.cb-calendar`；值变化监听 `cobalt:datechange`，月份切换监听 `cobalt:monthchange`。DatePicker 触发器如何弹出和归还焦点仍由应用管理。
 
+两栏需要用户调整宽度时，用 [可调整窗格分隔条](REFERENCE.md#可调整窗格分隔条) 配方，或 `defer` 加载 [splitter.js](examples/splitter.js)。脚本只增强带 `data-cb-splitter`、同一单行 flex 容器唯一分隔条、后窗格已可伸缩的两栏结构；不满足时保持静态。拖动结束和键盘调整监听 `cobalt:resize`。
+
 ## 模板 A · CRUD 列表页（最常用）
 
 四态齐全：**加载 / 空 / 错误 / 数据**。这是 AI 最常漏的地方。

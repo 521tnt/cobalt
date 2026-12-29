@@ -845,6 +845,88 @@ async function checkCalendarInput(cdp, evaluate) {
   return { total, fails };
 }
 
+// 分隔条必须同时经过真实 Tab、方向键和鼠标拖动；虚拟事件由行为审计覆盖。
+async function checkSplitterInput(cdp, evaluate) {
+  const fails = [];
+  let total = 0;
+  const read = expr => evaluate(`(() => {
+    const splitter = document.getElementById('splitterDemo');
+    const start = document.getElementById('splitterStartPane');
+    const width = () => Math.round(start.getBoundingClientRect().width);
+    return ${expr};
+  })()`);
+  const check = async (expr, name) => {
+    total++;
+    if (!await read(expr)) fails.push(name);
+  };
+  const saved = await read('({ x: scrollX, y: scrollY })');
+  const point = async () => read(`(() => {
+    const r = splitter.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  })()`);
+  const mouse = async (type, pos, clickCount, buttons = type === 'mouseReleased' ? 0 : 1) => {
+    await cdp.send('Input.dispatchMouseEvent', {
+      type, ...pos, button: 'left', buttons, clickCount,
+    });
+  };
+  const click = async (pos, count) => {
+    await mouse('mousePressed', pos, count);
+    await mouse('mouseReleased', pos, count);
+  };
+  try {
+    await read('(splitter.scrollIntoView({block:"center", behavior:"instant"}), ' +
+      'splitter.parentElement.previousElementSibling.querySelector("summary").focus())');
+    await pressKey(cdp, 'Tab', 9);
+    await check('document.activeElement === splitter && splitter.matches(":focus-visible") && ' +
+      'getComputedStyle(splitter, "::before").outlineStyle !== "none"',
+      'Tab 应聚焦分隔条并显示焦点轮廓');
+    await check('splitter.getAttribute("role") === "separator" && ' +
+      'splitter.getAttribute("aria-orientation") === "vertical" && ' +
+      'splitter.getAttribute("aria-valuenow") === "320" && width() === 320',
+      '分隔条的角色、方向或初始值错误');
+    await pressKey(cdp, 'ArrowRight', 39);
+    await check('width() === 328 && splitter.getAttribute("aria-valuenow") === "328"',
+      'ArrowRight 未调整 8px');
+    await pressKey(cdp, 'ArrowRight', 39, 8);
+    await check('width() === 360 && splitter.getAttribute("aria-valuenow") === "360"',
+      'Shift+ArrowRight 未调整 32px');
+    await pressKey(cdp, 'ArrowLeft', 37);
+    await check('width() === 352 && splitter.getAttribute("aria-valuenow") === "352"',
+      'ArrowLeft 未回调 8px');
+    let center = await point();
+    await click(center, 1);
+    await click(center, 2);
+    await check('width() === 320 && splitter.getAttribute("aria-valuenow") === "320"',
+      '双击未回到默认宽度');
+    center = await point();
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', ...center, button: 'none', buttons: 0, clickCount: 0,
+    });
+    await mouse('mousePressed', center, 1);
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', x: center.x + 80, y: center.y, button: 'left', buttons: 1, clickCount: 0,
+    });
+    await mouse('mouseReleased', { x: center.x + 80, y: center.y }, 1);
+    await check('width() === 400 && splitter.getAttribute("aria-valuenow") === "400"',
+      '鼠标拖动未调整窗格宽度');
+    center = await point();
+    await mouse('mousePressed', center, 1);
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved', x: center.x + 200, y: center.y, button: 'left', buttons: 1, clickCount: 0,
+    });
+    await mouse('mouseReleased', { x: center.x + 200, y: center.y }, 1);
+    await check('width() === 480 && splitter.getAttribute("aria-valuenow") === "480"',
+      '鼠标拖动未限制在最大宽度');
+    await pressKey(cdp, 'Tab', 9);
+    await check('document.activeElement !== splitter', 'Tab 应离开分隔条');
+  } finally {
+    await read('(splitter.dispatchEvent(new MouseEvent("dblclick", { bubbles: true })), ' +
+      'document.activeElement?.blur(), scrollTo({ left: ' + JSON.stringify(saved.x) +
+      ', top: ' + JSON.stringify(saved.y) + ', behavior: "instant" }))');
+  }
+  return { total, fails };
+}
+
 /* ------------------------------------------------------------------ */
 /* 主流程                                                              */
 /* ------------------------------------------------------------------ */
@@ -1027,6 +1109,7 @@ try {
       results.push({ label: '原生滑块输入', ...await checkRangeInput(cdp, evaluate) });
       results.push({ label: '评分键鼠输入', ...await checkRatingInput(cdp, evaluate) });
       results.push({ label: '日历键鼠输入', ...await checkCalendarInput(cdp, evaluate) });
+      results.push({ label: '分隔条键鼠输入', ...await checkSplitterInput(cdp, evaluate) });
       results.push({ label: '表格键盘选择', ...await checkTableKeys(cdp, evaluate) });
       results.push({ label: '键盘排序', ...await checkReorderKeys(cdp, evaluate) });
       results.push({ label: '手柄拖放', ...await checkReorderDrag(cdp, evaluate) });

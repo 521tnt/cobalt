@@ -543,7 +543,7 @@ CSS 只提供 .cb-breadcrumb-sep 这类静态外观。
 
 ```
 可见宽度   1px（.cb-splitter）
-命中区     8px（::before 向两侧各扩 4px，不可见，居中）
+命中区     9px（1px 可见线 + ::before 左右各扩 4px，不可见，居中）
 颜色       divider-stroke-default
 悬停       accent-fill-default，box-shadow 向外 1px 凑成 2px 观感
 拖动中     加 .cb-splitter--active 保持强调色
@@ -551,26 +551,25 @@ CSS 只提供 .cb-breadcrumb-sep 这类静态外观。
 ```
 
 ```html
-<div style="display:flex">
-  <div style="flex:1">左</div>
-  <div class="cb-splitter"></div>
-  <div style="flex:1">右</div>
+<div style="display:flex;height:160px">
+  <div style="flex:0 0 320px;min-width:0">左</div>
+  <div class="cb-splitter" data-cb-splitter="320" aria-label="调整左窗格宽度"></div>
+  <div style="flex:1;min-width:0">右</div>
 </div>
 ```
 
 **宽度为什么用 box-shadow 加粗而不是改 width**：改 width 会让两侧窗格在拖动时
 反复 reflow，帧率直接掉；box-shadow 只走绘制。
 
-**未实现**（需要 JS 才能做，本库不含 JS）：
-
-```
-拖动实际调整窗格宽度
-双击重置为默认宽度
-键盘 ←→ 调整 8px / Shift+←→ 调整 32px
-pane-min 240 / pane-max 480 的范围约束
-```
-
-CSS 只负责「看起来可以拖」。真正的拖动交给应用层。
+**需 JS（可选配方）**：用[可调整窗格分隔条](REFERENCE.md#可调整窗格分隔条)配方，或在页面末尾引入
+[splitter.js](examples/splitter.js)。只增强 `.cb-splitter[data-cb-splitter]`，两侧是同一单行 flex 容器中的
+直接兄弟；一个容器只放一个分隔条，多栏用嵌套 flex。后一个窗格必须已经可伸缩（`flex-grow` /
+`flex-shrink` > 0、`min-width:0`、`max-width:none`），否则保持静态。脚本补 `role="separator"`、
+`aria-orientation="vertical"`、`aria-valuenow/min/max` 和 Tab 入口；只接管前一个窗格的
+`flex` / `min-width` / `max-width` / `box-sizing`，不改写后窗格。拖动、双击复位、方向键 8px /
+Shift 32px 以及 `--pane-min` / `--pane-max` 的范围约束都在脚本里。像素宽度不随容器自动重排，
+窄屏用媒体查询或布局切换；`data-cb-splitter` 是双击复位的像素宽度（数字或数字+px，省略或非法时保留当前宽度，
+有效值夹在 min/max 内），`data-cb-splitter-min` / `max` 可覆盖范围。未加载脚本时保留 1px 外观和 9px 命中区。
 
 ## B17 CodeBlock 【Cobalt】
 

@@ -17,6 +17,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| 2.132.0 | 2026-12-29 | 分隔条可拖动、键盘微调并派发 resize |
 | 2.131.0 | 2026-12-29 | 日历可选交互：月份切换、选日、键盘导航与事件 |
 | 2.130.0 | 2026-12-29 | 评分控件支持单选键盘操作、清除与事件 |
 | 2.129.1 | 2026-12-26 | 浏览器审计先等进程退出再回收临时配置 |
@@ -155,6 +156,16 @@
 | 2.1.0 | 2026-12-13 | 改动 |
 | 2.0.0 | 2026-12-13 | 迁移表 |
 | 1.0.0 | 2026-12-13 | 新增 |
+
+---
+
+## [2.132.0] — 2026-12-29
+
+### 分隔条可选拖动、键盘调整与复位
+
+- 新增可选 `examples/splitter.js`，只增强 `.cb-splitter[data-cb-splitter]` 的严格两栏结构：同一 flex 容器只允许一个分隔条，后窗格必须已可伸缩（`flex-grow` / `flex-shrink` > 0、`min-width:0`、`max-width:none`）；不满足时保持静态，不修改任何窗格。脚本补 `role="separator"`、`aria-orientation="vertical"`、`aria-valuenow/min/max` 与 Tab 入口，并只接管前窗格的 `flex` / `min-width` / `max-width` / `box-sizing`。
+- 支持指针拖动、双击回到默认宽度，以及左右方向键按阅读方向 8px / Shift + 方向键 32px 的键盘调整；拖动期间加 `.cb-splitter--active`，取消或失焦恢复原宽，松开有变化才派发冒泡的 `cobalt:resize`（含 `width`、`previousWidth`、`min`、`max`）。省略或非法 `data-cb-splitter` 时保留当前宽度并扩展范围，不主动改布局；像素宽度不随容器自动重排。
+- `.cb-splitter` 增加 `touch-action: none` 和 `:focus-visible::before` 焦点轮廓，命中区按实际 9px 记录。预览、参考配方、COMPONENTS、PATTERNS、SPEC、RECIPES 与 AI-CONTRACT 同步；行为审计 308 → 335 项，Chrome 输入通道新增 9 项分隔条键鼠检查（减少动效时 334 项）。未新增公共类或运行时依赖。
 
 ---
 

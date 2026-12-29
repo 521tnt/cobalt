@@ -230,6 +230,7 @@ node lint.mjs <你的目录>
 [ ] 非模态菜单能用 Tab 移出，Esc 回到触发按钮；提示条的关闭和操作按钮不放进消息播报区域
 [ ] 可交互评分用带名称的 radiogroup / radio，方向键和 Home / End 可改分；只读组保留禁用星
 [ ] 可交互日历用方向键移动焦点、Enter / 空格选日，跨月按钮与禁用日期可达；DatePicker 弹出由应用接管
+[ ] 可调整分隔条用可聚焦的 role="separator" 和 aria-valuenow；同一单行 flex 容器只放一个，后窗格已可伸缩；方向键 8px、Shift 32px
 [ ] 切 data-density="compact" —— 不破版
 [ ] 切 data-theme="dark" —— 正常
 [ ] 缩放到 200% —— 不破版

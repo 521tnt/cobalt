@@ -1951,12 +1951,13 @@ textarea.cb-textbox {
 .cb-expander-body { padding: 0 var(--space-4) var(--space-4); }
 
 /* ---- 分隔条 Splitter ----
-   视觉和命中区分开：可见 1px，可抓 8px。
+   视觉和命中区分开：可见 1px，可抓 9px。
    悬停/拖动用 box-shadow 加粗到 2px，不改 width —— 改宽度会触发 reflow，
    而且会让两侧窗格在拖动时抖动。
-   真正的拖动、双击重置、方向键微调需要应用自己接（本库不含 JS）。 */
+   真正的拖动、双击重置、方向键微调由可选的 examples/splitter.js 提供。 */
 .cb-splitter {
   position: relative; flex: none; width: 1px; align-self: stretch;
+  touch-action: none;
   background: var(--divider-stroke-default);
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
     box-shadow var(--duration-faster) var(--curve-easy-ease);
@@ -1968,6 +1969,10 @@ textarea.cb-textbox {
 .cb-splitter:hover, .cb-splitter--active {
   background: var(--accent-fill-default);
   box-shadow: 0 0 0 1px var(--accent-fill-default);
+}
+.cb-splitter:focus-visible::before {
+  outline: 2px solid var(--focus-stroke-outer);
+  outline-offset: -2px;
 }
 
 /* ---- 键值列表 KeyValueList ---- */

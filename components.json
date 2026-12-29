@@ -1,6 +1,6 @@
 {
   "$comment": "由 gen_reference.py 从 components.css + preview.html 生成，不要手改。",
-  "version": "2.131.0",
+  "version": "2.132.0",
   "counts": {
     "baseClasses": 153,
     "variants": 64
@@ -1080,9 +1080,10 @@
       ],
       "descendants": [],
       "states": [
+        "focus",
         "hover"
       ],
-      "example": "<div class=\"cb-splitter\" title=\"拖动调整宽度\"></div>"
+      "example": "<div class=\"cb-splitter\" id=\"splitterDemo\" data-cb-splitter=\"320\" aria-label=\"调整左窗格宽度\" title=\"拖动或使用左右方向键调整宽度\"></div>"
     },
     "cb-stack": {
       "group": "布局",

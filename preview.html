@@ -1224,7 +1224,7 @@ html { scroll-padding-top: 48px; }
     <!-- 多行输入 / 折叠 / 分隔 / 键值 -->
     <section class="group">
       <h2>多行输入 · 折叠 · 分隔 · 键值</h2>
-      <p class="desc">TextArea 复用 TextBox 的四态 · Expander 用原生 &lt;details&gt;，零 JS · Splitter 只给外观和命中区</p>
+      <p class="desc">TextArea 复用 TextBox 的四态 · Expander 用原生 &lt;details&gt;，零 JS · Splitter 拖动或键盘调整左窗格宽度</p>
 
       <div class="cb-card">
         <textarea class="cb-textbox" rows="3" aria-label="多行输入" placeholder="多行输入：悬停、聚焦、错误、禁用四态和单行框一致"></textarea>
@@ -1235,11 +1235,12 @@ html { scroll-padding-top: 48px; }
         <div class="cb-expander-body">展开时右侧箭头旋转 180°，内容区参与布局；折叠后高度只留 48px 的标题行。整段由浏览器原生提供，不需要 JS。</div>
       </details>
 
-      <div style="display:flex;height:120px;border:1px solid var(--card-stroke-default);border-radius:var(--corner-control);overflow:hidden">
-        <div style="flex:1;padding:12px">左窗格</div>
-        <div class="cb-splitter" title="拖动调整宽度"></div>
-        <div style="flex:1;padding:12px">右窗格</div>
+      <div style="display:flex;height:160px;border:1px solid var(--card-stroke-default);border-radius:var(--corner-control);overflow:hidden">
+        <div id="splitterStartPane" style="flex:0 0 320px;min-width:0;padding:12px">左窗格</div>
+        <div class="cb-splitter" id="splitterDemo" data-cb-splitter="320" aria-label="调整左窗格宽度" title="拖动或使用左右方向键调整宽度"></div>
+        <div id="splitterEndPane" style="flex:1;min-width:0;padding:12px">右窗格</div>
       </div>
+      <p class="cb-caption">拖动分隔条，或聚焦后按 ← / → 调整 8px；加 Shift 调整 32px，双击复位。</p>
 
       <div class="cb-kv">
         <div class="cb-kv-item"><span class="cb-kv-key">镜像</span><span class="cb-kv-val">ghcr.io/acme/gateway:rev_8f3a91</span></div>
@@ -1788,6 +1789,7 @@ html { scroll-padding-top: 48px; }
 <script src="examples/infobar.js" defer></script>
 <script src="examples/rating.js" defer></script>
 <script src="examples/calendar.js" defer></script>
+<script src="examples/splitter.js" defer></script>
 <script src="audit_runner.js" defer></script>
 </body>
 </html>

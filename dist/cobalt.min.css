@@ -1,5 +1,5 @@
 /*!
- * Cobalt 2.131.0 — 单文件构建
+ * Cobalt 2.132.0 — 单文件构建
  * https://github.com/521tnt/cobalt
  *
  * 本文件由 cobalt.py build 自动生成，不要手动编辑。
@@ -1891,6 +1891,7 @@ textarea.cb-textbox {
 .cb-expander-body { padding: 0 var(--space-4) var(--space-4); }
 .cb-splitter {
   position: relative; flex: none; width: 1px; align-self: stretch;
+  touch-action: none;
   background: var(--divider-stroke-default);
   transition: background-color var(--duration-faster) var(--curve-easy-ease),
     box-shadow var(--duration-faster) var(--curve-easy-ease);
@@ -1902,6 +1903,10 @@ textarea.cb-textbox {
 .cb-splitter:hover, .cb-splitter--active {
   background: var(--accent-fill-default);
   box-shadow: 0 0 0 1px var(--accent-fill-default);
+}
+.cb-splitter:focus-visible::before {
+  outline: 2px solid var(--focus-stroke-outer);
+  outline-offset: -2px;
 }
 .cb-kv {
   border-top: 1px solid var(--divider-stroke-default);

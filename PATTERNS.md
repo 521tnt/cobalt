@@ -154,6 +154,8 @@ L3 对话框文案：
 
 可交互日历用 roving tabindex：初始及月份按钮切换后，选中日（没有选中时为今天或本月第一个可用日）是 Tab 停靠点；方向键移动后停靠点跟随当前焦点日，其余日期 `tabIndex=-1`。方向键按天或周移动，`Home` / `End` 到本周内首个 / 最后一个可用日（不越出本周），`PageUp` / `PageDown` 换月，加 Shift 换年；跳过禁用日期。方向键只移动焦点，`Enter` 或空格选择，`aria-pressed` 跟随选中日期。
 
+可调整分隔条用可聚焦的 `role="separator"`，`aria-orientation="vertical"`，`aria-valuenow` / `min` / `max` 跟随脚本接管的起始窗格宽度。左右方向键按阅读方向调整 8px，加 Shift 调整 32px；双击复位。指针拖动期间只更新宽度和拖动样式，松开且宽度有变才派发 `cobalt:resize`；取消或失焦恢复原宽。后窗格必须已经可伸缩，脚本不改写它的内联尺寸。
+
 ## 2.2 列表 / 表格
 
 有序列表的拖动排序要有不依赖拖动的操作。每行提供带项目名的“上移 / 下移”按钮，既能点按，也能用 Tab 定位后按 Enter 或空格。移动后焦点跟着该按钮；到达首尾用 `aria-disabled="true"` 标记边界并由脚本阻止继续移动。只在顺序实际改变后，用 `role="status"` 提示项目名、新位次和总数，不播报鼠标途经的每个位置。
@@ -337,6 +339,7 @@ L3 对话框文案：
 | 滑块 | `label` 标出名称和单位，`input type="range"` 提供范围、步长与当前值；不重复设置角色或值属性。方向键按 `step` 调整，Home / End 到两端 |
 | 评分 | 带名称的 `radiogroup`；每颗星是原生按钮上的 `radio`，只有选中的星 `aria-checked="true"`。只读组保留原生 `disabled` |
 | 日历 | 每个日期都有完整年月日，跨月跨年也不省略；今天用 `aria-current="date"`，本月选择用 `aria-pressed`；可交互时只用 roving tabindex，方向键与 Enter / 空格分开焦点和选择 |
+| 分隔条 | 可调整时用可聚焦的 `role="separator"`，`aria-orientation="vertical"` 和 `aria-valuenow/min/max` 表示当前宽度；拖动与键盘调整共享同一套范围约束 |
 
 **动态内容播报**：搜索结果数量、保存状态、Toast 内容都需要 `aria-live`。不要给整个页面加 `aria-live`。
 

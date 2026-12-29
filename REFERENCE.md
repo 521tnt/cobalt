@@ -1466,10 +1466,10 @@
 ### `.cb-splitter`
 
 变体：`.cb-splitter--active`
-状态：hover
+状态：focus / hover
 
 ```html
-<div class="cb-splitter" title="拖动调整宽度"></div>
+<div class="cb-splitter" id="splitterDemo" data-cb-splitter="320" aria-label="调整左窗格宽度" title="拖动或使用左右方向键调整宽度"></div>
 ```
 
 ### `.cb-stack`
@@ -2729,6 +2729,214 @@ document.querySelectorAll('.cb-calendar[data-cb-calendar]').forEach(calendar => 
   if (!title.hasAttribute('aria-live')) title.setAttribute('aria-live', 'polite');
   calendar.dataset.cbCalendarReady = 'true';
   render();
+});
+```
+
+### 可调整窗格分隔条
+
+**什么时候用**：左右两栏需要用户调整宽度时；只做视觉分隔不需要脚本。
+
+用到：`.cb-splitter` `.cb-splitter--active`
+
+- 需 JS：用 defer 加载 examples/splitter.js 或复制下方代码，二选一。只增强带 data-cb-splitter 的 .cb-splitter；两侧直接兄弟，同一单行 flex 容器只放一个分隔条（多栏用嵌套 flex）。
+- 后一个窗格必须已经可伸缩：flex-grow / flex-shrink 大于 0、min-width:0、max-width:none，否则脚本保持静态。脚本只接管前一个窗格的 flex / min-width / max-width / box-sizing，不改写后窗格。
+- data-cb-splitter 是双击复位的像素宽度（数字或数字+px）；省略或非法时保留当前宽度并把 min/max 范围扩到包含它。data-cb-splitter-min / max 覆盖 --pane-min / --pane-max（默认 240 / 480）。
+- 脚本补 role=separator、aria-orientation=vertical、aria-valuenow/min/max 与 tabindex。左右方向键按阅读方向调整 8px，Shift 加方向键调整 32px；到达边界不派发事件。像素宽度不随容器自动重排，窄屏用媒体查询或布局切换。
+- 拖动时临时加 cb-splitter--active，松开且宽度有变才派发冒泡的 cobalt:resize（detail 为 { width, previousWidth, min, max }）；键盘和双击也派发。取消或失焦会恢复原宽。未加载脚本时只保留 1px 外观和 9px 命中区。
+
+```html
+<div style="display:flex;height:160px;border:1px solid var(--card-stroke-default);border-radius:var(--corner-control);overflow:hidden">
+  <div style="flex:0 0 320px;min-width:0;padding:12px">左窗格</div>
+  <div class="cb-splitter" data-cb-splitter="320" aria-label="调整左窗格宽度"></div>
+  <div style="flex:1;min-width:0;padding:12px">右窗格</div>
+</div>
+```
+
+交互：
+
+```js
+// 可选配方：只增强带 data-cb-splitter 的分隔条。
+// 约定：同一 flex 容器只放一个分隔条；前一个兄弟是受控窗格，后一个兄弟必须已经可伸缩
+// （flex-grow > 0、flex-shrink > 0、min-width:0、max-width:none）。
+// 不满足约定时保持静态，不修改任何窗格。
+document.querySelectorAll('.cb-splitter[data-cb-splitter]').forEach(splitter => {
+  if (splitter.dataset.cbSplitterReady === 'true') return;
+  if (!splitter.getAttribute('aria-label') && !splitter.getAttribute('aria-labelledby')) return;
+
+  const parent = splitter.parentElement;
+  const start = splitter.previousElementSibling;
+  const end = splitter.nextElementSibling;
+  if (!parent || !start || !end) return;
+
+  // 一个容器里出现多个可拖动分隔条时，简单的两栏算法无法同时维护三栏；留给嵌套 flex。
+  const splitters = Array.from(parent.children).filter(child =>
+    child.matches('.cb-splitter[data-cb-splitter]'));
+  if (splitters.length !== 1) return;
+
+  const parentStyle = getComputedStyle(parent);
+  const flexDirection = parentStyle.flexDirection;
+  if (!/^(inline-)?flex$/.test(parentStyle.display) ||
+      (flexDirection !== 'row' && flexDirection !== 'row-reverse') ||
+      parentStyle.flexWrap !== 'nowrap') return;
+
+  // 只接管 start 的尺寸；end 必须由页面自己声明为可伸缩，避免把固定宽度的右栏悄悄改掉。
+  const endStyle = getComputedStyle(end);
+  if (!(Number.parseFloat(endStyle.flexGrow) > 0) ||
+      !(Number.parseFloat(endStyle.flexShrink) > 0) ||
+      endStyle.minWidth !== '0px' || endStyle.maxWidth !== 'none') return;
+
+  const numberOr = (value, fallback) => {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+  const strictNumber = value => {
+    if (typeof value !== 'string' || value.trim() === '') return null;
+    const match = /^\d+(?:\.\d+)?(?:px)?$/i.exec(value.trim());
+    if (!match) return null;
+    const parsed = Number.parseFloat(match[0]);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+
+  const style = getComputedStyle(splitter);
+  let min = Math.max(0, strictNumber(splitter.dataset.cbSplitterMin) ??
+    numberOr(style.getPropertyValue('--pane-min'), 240));
+  let max = Math.max(0, strictNumber(splitter.dataset.cbSplitterMax) ??
+    numberOr(style.getPropertyValue('--pane-max'), 480));
+  if (min > max) [min, max] = [max, min];
+
+  const startStyle = getComputedStyle(start);
+  const measured = start.getBoundingClientRect().width;
+  const basis = numberOr(startStyle.flexBasis, 0);
+  const cssWidth = numberOr(startStyle.width, 0);
+  // 隐藏的窗格测不到 rect 宽度，退回 flex-basis / width，避免首次打开时把它改成 320。
+  const currentWidth = Math.round(measured > 0 ? measured : (basis > 0 ? basis : (cssWidth > 0 ? cssWidth : 0)));
+  const requested = strictNumber(splitter.dataset.cbSplitter);
+  let defaultWidth;
+  if (requested !== null) {
+    defaultWidth = Math.round(Math.min(max, Math.max(min, requested)));
+  } else if (currentWidth > 0) {
+    // 省略或非法值：保留页面当前宽度；若它超出配置范围，扩展范围来包含它，而不是在加载时跳变。
+    defaultWidth = currentWidth;
+    min = Math.min(min, currentWidth);
+    max = Math.max(max, currentWidth);
+  } else {
+    defaultWidth = Math.round(Math.min(max, Math.max(min, 320)));
+  }
+
+  splitter.dataset.cbSplitterReady = 'true';
+  splitter.setAttribute('role', 'separator');
+  splitter.setAttribute('aria-orientation', 'vertical');
+  splitter.setAttribute('aria-valuemin', String(min));
+  splitter.setAttribute('aria-valuemax', String(max));
+  splitter.tabIndex = 0;
+
+  // start 的尺寸完全由脚本维护，确保 aria-valuenow 与实际宽度一致。
+  start.style.boxSizing = 'border-box';
+  start.style.minWidth = '0';
+  start.style.maxWidth = 'none';
+
+  // 每次事件读取方向：运行期切 dir 后不需要重新初始化。
+  const startOnRight = () => {
+    const current = getComputedStyle(parent);
+    return (current.direction === 'rtl') !== (current.flexDirection === 'row-reverse');
+  };
+  let width = defaultWidth;
+  let drag = null;
+
+  const paint = () => {
+    start.style.flex = `0 0 ${width}px`;
+    splitter.setAttribute('aria-valuenow', String(width));
+  };
+  const emit = previous => {
+    splitter.dispatchEvent(new CustomEvent('cobalt:resize', {
+      bubbles: true,
+      detail: { width, previousWidth: previous, min, max },
+    }));
+  };
+  const resize = next => {
+    if (!Number.isFinite(next)) return false;
+    const target = Math.round(Math.min(max, Math.max(min, next)));
+    if (target === width) return false;
+    width = target;
+    paint();
+    return true;
+  };
+
+  splitter.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey ||
+        event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const step = (event.key === 'ArrowRight' ? 1 : -1) *
+      (startOnRight() ? -1 : 1) * (event.shiftKey ? 32 : 8);
+    event.preventDefault();
+    const previous = width;
+    if (resize(width + step)) emit(previous);
+  });
+
+  splitter.addEventListener('dblclick', event => {
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    const previous = width;
+    if (resize(defaultWidth)) emit(previous);
+  });
+
+  const move = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const delta = (event.clientX - drag.x) * (drag.rtl ? -1 : 1);
+    resize(drag.width + delta);
+  };
+  const finish = (event, commit) => {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.id)) return;
+    const { id, width: previous, userSelect } = drag;
+    const changed = width !== previous;
+    drag = null;
+    if (!commit) {
+      width = previous;
+      paint();
+    }
+    splitter.classList.remove('cb-splitter--active');
+    document.body.style.userSelect = userSelect;
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('blur', onCancel);
+    try {
+      splitter.releasePointerCapture(id);
+    } catch {
+      // 合成事件或浏览器已释放捕获时无需处理。
+    }
+    if (commit && changed) emit(previous);
+  };
+  const onUp = event => finish(event, true);
+  const onCancel = event => finish(event, false);
+  const onLostCapture = event => {
+    if (drag && event.pointerId === drag.id) finish(event, false);
+  };
+
+  splitter.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || drag) return;
+    splitter.focus({ preventScroll: true });
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      width,
+      rtl: startOnRight(),
+      userSelect: document.body.style.userSelect,
+    };
+    splitter.classList.add('cb-splitter--active');
+    document.body.style.userSelect = 'none';
+    try {
+      splitter.setPointerCapture(event.pointerId);
+    } catch {
+      // 合成事件没有活跃指针；window 监听仍能完成拖动。
+    }
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', onCancel);
+  });
+  splitter.addEventListener('lostpointercapture', onLostCapture);
+
+  paint();
 });
 ```
 

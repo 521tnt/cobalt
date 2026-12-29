@@ -1125,6 +1125,203 @@
     }
   }
 
+  // ---------- 16. 可调整窗格分隔条 ----------
+  {
+    const splitter = document.getElementById('splitterDemo');
+    if (!splitter) skip('分隔条');
+    else {
+      const start = document.getElementById('splitterStartPane');
+      const width = () => Math.round(start.getBoundingClientRect().width);
+      const events = [];
+      const record = event => events.push(event.detail);
+      const press = (key, extra = {}) => splitter.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }));
+      const pointer = (type, x, target = splitter) => target.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0,
+        buttons: type === 'pointerup' ? 0 : 1, clientX: x,
+      }));
+      const reset = () => splitter.dispatchEvent(
+        new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+      const previous = document.activeElement;
+      const originalUserSelect = document.body.style.userSelect;
+      splitter.addEventListener('cobalt:resize', record);
+      try {
+        eq('分隔条是可聚焦的垂直 separator',
+          [splitter.getAttribute('role'), splitter.getAttribute('aria-orientation'), splitter.tabIndex],
+          ['separator', 'vertical', 0]);
+        eq('分隔条暴露范围与初始宽度',
+          [Number(splitter.getAttribute('aria-valuemin')), Number(splitter.getAttribute('aria-valuemax')),
+            Number(splitter.getAttribute('aria-valuenow')), width()],
+          [240, 480, 320, 320]);
+        eq('脚本接管起始窗格的尺寸约束',
+          [start.style.minWidth, start.style.maxWidth, start.style.boxSizing], ['0px', 'none', 'border-box']);
+        splitter.focus();
+        eq('ArrowRight 增加 8px',
+          [press('ArrowRight'), width(), Number(splitter.getAttribute('aria-valuenow'))], [false, 328, 328]);
+        eq('键盘调整派发一次 resize',
+          events.at(-1), { width: 328, previousWidth: 320, min: 240, max: 480 });
+        eq('Shift+ArrowRight 增加 32px', [press('ArrowRight', { shiftKey: true }), width()], [false, 360]);
+        eq('Shift+ArrowLeft 减少 32px', [press('ArrowLeft', { shiftKey: true }), width()], [false, 328]);
+        eq('ArrowLeft 减少 8px', [press('ArrowLeft'), width()], [false, 320]);
+        eq('未处理的键不被拦截', press('ArrowUp'), true);
+        for (let i = 0; i < 6; i++) press('ArrowRight', { shiftKey: true });
+        eq('键盘调整不超过最大值', width(), 480);
+        for (let i = 0; i < 8; i++) press('ArrowLeft', { shiftKey: true });
+        eq('键盘调整不低于最小值', width(), 240);
+        reset();
+        eq('双击回到默认宽度', [width(), Number(splitter.getAttribute('aria-valuenow'))], [320, 320]);
+        eq('重置也派发 resize',
+          events.at(-1), { width: 320, previousWidth: 240, min: 240, max: 480 });
+        const before = events.length;
+        const x = splitter.getBoundingClientRect().left + 0.5;
+        document.body.style.userSelect = 'text';
+        pointer('pointerdown', x);
+        eq('按住分隔条进入拖动状态并禁用文本选择',
+          [splitter.classList.contains('cb-splitter--active'), document.body.style.userSelect], [true, 'none']);
+        pointer('pointerup', x, window);
+        eq('未移动的拖动结束后恢复状态且不派发',
+          [splitter.classList.contains('cb-splitter--active'), events.length, document.body.style.userSelect],
+          [false, before, 'text']);
+        pointer('pointerdown', x);
+        pointer('pointermove', x + 40, window);
+        eq('拖动期间只更新宽度，不提前派发事件', [width(), events.length], [360, before]);
+        pointer('pointerup', x + 40, window);
+        eq('指针拖动在松开时派发一次 resize',
+          [width(), events.at(-1)], [360, { width: 360, previousWidth: 320, min: 240, max: 480 }]);
+        const cancelBefore = events.length;
+        const cancelX = splitter.getBoundingClientRect().left + 0.5;
+        pointer('pointerdown', cancelX);
+        pointer('pointermove', cancelX + 40, window);
+        pointer('pointercancel', cancelX + 40, window);
+        eq('取消拖动恢复原宽度、选择样式且不提交',
+          [width(), splitter.classList.contains('cb-splitter--active'), document.body.style.userSelect, events.length],
+          [360, false, 'text', cancelBefore]);
+        const lostBefore = events.length;
+        const lostX = splitter.getBoundingClientRect().left + 0.5;
+        pointer('pointerdown', lostX);
+        pointer('pointermove', lostX + 40, window);
+        splitter.dispatchEvent(new PointerEvent('lostpointercapture', {
+          bubbles: true, cancelable: true, pointerId: 1,
+        }));
+        eq('失去指针捕获时回滚且不提交',
+          [width(), splitter.classList.contains('cb-splitter--active'), document.body.style.userSelect, events.length],
+          [360, false, 'text', lostBefore]);
+
+        const probeRoot = document.createElement('div');
+        probeRoot.style.cssText = 'position:absolute;left:-10000px;top:0';
+        document.body.appendChild(probeRoot);
+        let probeScript = null;
+        try {
+          const add = html => {
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            probeRoot.appendChild(wrapper);
+            return wrapper;
+          };
+          const multi = add(
+            '<div style="display:flex;width:900px;height:20px">' +
+            '<div style="flex:0 0 300px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="300" aria-label="左分隔条"></div>' +
+            '<div style="flex:1;min-width:0"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="300" aria-label="右分隔条"></div>' +
+            '<div style="flex:0 0 300px"></div></div>');
+          const fixed = add(
+            '<div style="display:flex;width:800px;height:20px">' +
+            '<div style="flex:0 0 320px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="320" aria-label="固定右栏分隔条"></div>' +
+            '<div style="flex:0 0 280px"></div></div>');
+          const wide = add(
+            '<div style="display:flex;width:1000px;height:20px">' +
+            '<div style="flex:0 0 640px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="50%" aria-label="百分比默认值"></div>' +
+            '<div style="flex:1;min-width:0"></div></div>');
+          const constrained = add(
+            '<div style="display:flex;width:800px;height:20px">' +
+            '<div style="flex:0 0 320px;min-width:280px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="320" aria-label="受约束左窗格"></div>' +
+            '<div style="flex:1;min-width:0"></div></div>');
+          const bounded = add(
+            '<div style="display:flex;width:800px;height:20px">' +
+            '<div style="flex:0 0 300px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="300px" data-cb-splitter-min="200px" ' +
+            'data-cb-splitter-max="700px" aria-label="自定义范围"></div>' +
+            '<div style="flex:1;min-width:0"></div></div>');
+          const rtl = add(
+            '<div dir="rtl" style="display:flex;width:800px;height:20px">' +
+            '<div style="flex:0 0 320px"></div>' +
+            '<div class="cb-splitter" data-cb-splitter="320" aria-label="RTL 分隔条"></div>' +
+            '<div style="flex:1;min-width:0"></div></div>');
+          const hidden = add(
+            '<div style="display:flex;width:800px;height:20px">' +
+            '<div style="flex:0 0 300px;display:none"></div>' +
+            '<div class="cb-splitter" data-cb-splitter aria-label="隐藏窗格"></div>' +
+            '<div style="flex:1;min-width:0"></div></div>');
+          await new Promise((resolve, reject) => {
+            probeScript = document.createElement('script');
+            probeScript.src = new URL('examples/splitter.js', location.href).href;
+            probeScript.onload = resolve;
+            probeScript.onerror = reject;
+            document.head.appendChild(probeScript);
+          });
+          const splitters = root => [...root.querySelectorAll('.cb-splitter')];
+          eq('同一容器有多个分隔条时不增强任何一方',
+            splitters(multi).map(el => [el.getAttribute('role'), el.tabIndex]),
+            [[null, -1], [null, -1]]);
+          eq('右窗格不是可伸缩项时保持静态',
+            [fixed.querySelector('.cb-splitter').getAttribute('role'), fixed.querySelector('.cb-splitter').tabIndex],
+            [null, -1]);
+          eq('非数字 data 值保留当前宽度并扩大范围',
+            (() => {
+              const s = wide.querySelector('.cb-splitter');
+              return [s.getAttribute('aria-valuenow'), s.getAttribute('aria-valuemax'),
+                Math.round(wide.firstElementChild.firstElementChild.getBoundingClientRect().width)];
+            })(),
+            ['640', '640', 640]);
+          eq('隐藏窗格保留作者宽度',
+            [hidden.querySelector('.cb-splitter').getAttribute('aria-valuenow'),
+              hidden.firstElementChild.firstElementChild.style.flexBasis],
+            ['300', '300px']);
+          const constrainedSplitter = constrained.querySelector('.cb-splitter');
+          for (let i = 0; i < 12; i++) constrainedSplitter.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+          eq('起始窗格作者的 min-width 不会让 aria 与实宽脱节',
+            [Math.round(constrained.firstElementChild.firstElementChild.getBoundingClientRect().width),
+              constrainedSplitter.getAttribute('aria-valuenow')],
+            [240, '240']);
+          const boundedSplitter = bounded.querySelector('.cb-splitter');
+          for (let i = 0; i < 4; i++) boundedSplitter.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true, cancelable: true }));
+          eq('data 的 min/max 覆盖默认范围',
+            [boundedSplitter.getAttribute('aria-valuemin'), boundedSplitter.getAttribute('aria-valuemax'),
+              Math.round(bounded.firstElementChild.firstElementChild.getBoundingClientRect().width),
+              boundedSplitter.getAttribute('aria-valuenow')],
+            ['200', '700', 200, '200']);
+          const rtlSplitter = rtl.querySelector('.cb-splitter');
+          rtlSplitter.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+          eq('RTL 下向右键缩小起始窗格',
+            [Math.round(rtl.firstElementChild.firstElementChild.getBoundingClientRect().width),
+              rtlSplitter.getAttribute('aria-valuenow')],
+            [312, '312']);
+          rtl.firstElementChild.setAttribute('dir', 'ltr');
+          rtlSplitter.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+          eq('运行期切换 dir 后方向键重新映射',
+            [Math.round(rtl.firstElementChild.firstElementChild.getBoundingClientRect().width),
+              rtlSplitter.getAttribute('aria-valuenow')],
+            [320, '320']);
+        } finally {
+          probeRoot.remove();
+          probeScript?.remove();
+        }
+      } finally {
+        splitter.removeEventListener('cobalt:resize', record);
+        reset();
+        document.body.style.userSelect = originalUserSelect;
+        document.activeElement?.blur();
+        previous?.focus({ preventScroll: true });
+      }
+    }
+  }
+
   const skipNote = skips.length ? `\n（跳过 ${skips.length} 项：页面里没有 ${skips.join('、')}）` : '';
   const summary = (fails.length
     ? `FAIL ${fails.length} / ${n}\n` + fails.join('\n')
